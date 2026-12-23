@@ -1,0 +1,3769 @@
+=== PAGE 420 ===
+You can also specify the mixture of decimal and hexadecimal numbers. For example, -ldev_range
+0x12c-305
+When the -ldev_range <range> option is not specified, the largest LDEV number in the resource
+group that contains the pool volumes in the pool to which the specified parity group belongs is
+assigned.
+The command cannot be run if either of the following conditions is met:
+1. There are not enough unimplemented LDEVs to create an LDEV in the resource group for
+which the user has operation permission.
+2. When the -ldev_range <range> option is specified, in addition to condition 1, there are not
+enough unimplemented LDEVs to create an LDEV among the LDEV numbers specified in
+<range>.
+Before running the command, use the raidcom get ldev -ldev_list undefined -resource
+<resource_grp_id> command to verify whether there are enough unimplemented LDEVs to create
+the LDEV. If there are not enough unimplemented LDEVs to create the LDEV, use the raidcom add
+resource -ldev_id <ldev#> command or the raidcom delete resource -ldev_id <ldev#> command to
+move the unimplemented LDEV numbers to the target resource group, or use the raidcom delete
+ldev command to delete unnecessary LDEVs.
+-request_id auto
+-request_id is a request ID assigned for each time the command is run. For details, see Request ID
+function.
+Examples
+Adds the drive whose drive location is Drive02-01 to parity group: 1-2 to expand the data capacity.
+# raidcom extend parity_grp -parity_grp_id 1-2 -drive_location 2-1 -request_id auto
+raidcom get parity_grp
+Displays parity group information.
+Syntax
+raidcom get parity_grp [-parity_grp_id <gno-sgno> | -key <keyword> ] [-pcap]
+Options and parameters
+[-parity_grp_id <gno-sgno> ]
+Specifies the parity group number (gno: 1 to 52, sgno: 1 to 32).
+If this option is specified, the LDEV and free space information defined in the specified parity group is
+displayed. For example:
+3-1
+Note: If this option is omitted, the list of parity groups defined in the storage system is displayed.
+[-key <keyword>]
+Specifies a display keyword. Specify opt for <keyword>. When this option is specified, the following
+information is displayed:
+Total capacity of the parity group
+Information whether accelerated compression setting for the parity group is enabled or
+disabled
+Information whether copy back mode is enabled or disabled
+Information whether encryption is enabled or disabled
+When a parity group is contained in a distributed parity group, the number of the parity group
+that has the smallest number and the operation status of the capacity saving feature.
+Note: If this option is omitted, the list of parity groups defined in the storage system is displayed.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 420/620
+
+=== PAGE 421 ===
+[-pcap]
+Supported storage systems:
+VSP One B85
+VSP 5000 series
+VSP One B20 series
+VSP E series
+VSP G130, G/F350, G/F370, G/F700, G/F900
+Displays the actual capacity. This option is valid only when the -key <keyword> option is not
+specified, or when the -key opt option is specified. For VSP One Block 85, VSP 5000 series, VSP
+One B20 series, VSP E series, VSP G130, G/F350, G/F370, G/F700, G/F900, specify this option to
+check the capacity information.
+If the microcode version does not support this option, nothing is displayed when this option is
+specified.
+Example 1
+Displaying parity group information.
+# raidcom get parity_grp
+T GROUP  Num_LDEV  U(%) AV_CAP(GB) R_LVL R_TYPE SL CL DRIVE_TYPE
+M E_TYPE
+R 5-2          4   45     140000  RAID1  2D+2D  0  0 DKS2C-K072FC
+Y OPEN-V
+R 5-3          4   45     140000  RAID1  2D+2D  0  0 DKS2C-K072FC
+N OPEN-V
+# raidcom get parity_grp -key opt
+T GROUP TOTAL_CAP(GB) V C E C_GROUP PWSV_S RGID NUM_SPARE NUM_REMAIN_SPARE PROCESS_STAT
+US PROGRESS(%)
+R 1-1 　  300 D E E 1-1 - 0 - - - -
+R 1-2 　  300 D E E 1-1 - 0 - - - -
+R 1-3 　  300 D E E 1-1 - 1 - - - -
+R 1-4 　  300 D E E 1-1 - 2 - - - -
+R 2-16 　  500 E D D - - 3 - - - -
+R 3-1 　  300 D E E - PS 1 - - - -
+Description of each column in output example:
+T
+Displays the type of the volume group.
+R: parity group
+P: DDP
+GROUP
+Displays the parity group number.
+Num_LDEV
+Displays the number of LDEVs assigned to this parity group.
+U(%)
+Displays the usage rate of this parity group. Displays the actual usage rate of the parity group when
+the -pcap option is specified.
+AV_CAP(GB)
+Displays the available capacity (free space) for this parity group. A value less than 1 GB is rounded
+down and 0 is displayed. When the -pcap option is specified, displays the actual capacity that can be
+used for the parity group (free area).
+R_LVL
+Displays the RAID level of the parity group.
+R_TYPE
+Displays the RAID type of the parity group.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 421/620
+
+=== PAGE 422 ===
+SL
+Displays the SLPR number to which the parity group belongs.
+CL
+Displays the CLPR number to which the parity group belongs.
+DRIVE_TYPE
+Drive type code which is set when the parity group is set. This drive type code is a typical code of a
+drive that is compatible with drives contained in the parity group, and therefore might not match the
+actual code of the drive contained in the parity group.
+To view the drive type code of the drive in the parity group, execute the raidcom get drive command.
+M
+Displays whether the allocation of parity group to CLPR is changed.
+Y: The allocation of parity group is being changed.
+N: The allocation of parity group is not changed.
+- (hyphen): a hyphen (-) is always displayed for VSP G200, G400, G600, G800, and VSP
+F400, F600, F800.
+E_TYPE
+Displays the base emulation type of the parity group.
+TOTAL_CAP(GB)
+Displays the total capacity of the parity group.
+Displays the actual usage rate of the parity group when the -pcap option is specified.
+V
+Displays whether accelerated compression of the parity group is enabled or disabled.
+E: Accelerated compression is enabled.
+D: Accelerated compression is disabled.
+C
+Displays whether the copy back mode is enabled or disabled.
+E: Copy back mode is enabled.
+D: Copy back mode is disabled.
+- (hyphen): Displaying copy back mode is not supported.
+E
+Displays whether encryption is enabled or disabled.
+E: Encryption is enabled.
+D: Encryption is disabled.
+- (hyphen): Displaying the encryption status is not supported.
+C_GROUP
+When a parity group is contained in a distributed parity group, displays the smallest parity group
+number in the distributed parity group. If parity groups are not contained in distributed parity groups,
+or the function for displaying the parity group numbers is not supported, a hyphen (-) is displayed.
+RGID
+Displays the resource group ID. A hyphen (-) is displayed if the DKCMAIN microcode version is not
+supported.
+NUM_SPARE
+Displays the number of times that a backup is available in the spare area.
+A hyphen (-) is displayed if this information is not valid in this parity group.
+NUM_REMAIN_SPARE
+Displays the number of times that a backup is available in the remaining spare area.
+A hyphen (-) is displayed if this information is not valid in this parity group.
+PROCESS_STATUS
+Processing status of the parity group
+NONE: Processing of expanding the parity group is not running.
+EXTENDING: The parity group is being expanded.
+SUSPEND_EXTEND: Expansion of the parity group is stopped.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 422/620
+
+=== PAGE 423 ===
+- (hyphen): The information is not available for this parity group.
+PROGRESS(%)
+Percentage of the progress of the processing status of the parity group
+- (hyphen): The information is not available for this parity group. A hyphen (-) is displayed if
+PROCESS_STATUS is NONE.
+Example 2
+Displaying information on LDEVs and the free space defined in the parity group.
+# raidcom get parity_grp -parity_grp_id 5-2
+T GROUP P_NO LDEV#  STS         LOC_LBA        SIZE_LBA Serial# SP
+R 5-2      0     -  NML  0x000000000000  0x000000003f00   64034  -
+R 5-2      1   100  NML  0x000000003f00  0x000000010000   64034  R
+R 5-2      2   101  REG  0x000000013f00  0x000000010000   64034  V
+R 5-2      3     -  DEL  0x000000023f00  0x0000f0000000   64034  -
+Example 3
+Displaying information on the parity group 33-16 whose attribute is not DDP.
+# raidcom get parity_grp -parity_grp_id 33-16
+T GROUP P_NO LDEV# STS LOC_LBA SIZE_LBA Serial# SP
+R 33-16 0 - NML 0x000000000000 0x000000003f00 – 64034 -
+R 33-16 1 100 NML 0x000000003f00 0x000000010000 64034 R
+R 33-16 2 101 REG 0x000000013f00 0x000000010000 64034 V
+R 33-16 3 - DEL 0x000000023f00 0x0000f0000000 – 64034 -
+Example 4
+Displaying information on the DDP parity group 1-2 that contains no LDEVs.
+# raidcom get parity_grp -parity_grp_id 1-2
+T GROUP P_NO LDEV# STS LOC_LBA SIZE_LBA Serial# SP
+P 1-2 0 - NML - 0x000000000000 800089 -
+Example 5
+Displaying information on the DDP parity group 1-2 that contains LDEVs.
+# raidcom get parity_grp -parity_grp_id 1-2
+c:\HORCM\etc>raidcom get parity_grp -parity_grp_id 1-2 -I1
+T GROUP P_NO LDEV# STS LOC_LBA SIZE_LBA Serial# SP
+P 1-2 0 226 NML - 0x0000a4e20000 800089 R
+P 1-2 1 227 NML - 0x0000a4e20000 800089 R
+P 1-2 2 228 NML - 0x0000a4e20000 800089 R
+P 1-2 3 229 NML - 0x0000a4e20000 800089 R
+P 1-2 4 230 NML - 0x0000a4e20000 800089 R
+P 1-2 5 231 NML - 0x0000a4e20000 800089 R
+P 1-2 6 232 NML - 0x0000a4e20000 800089 R
+P 1-2 7 233 NML - 0x0000a4e20000 800089 R
+P 1-2 8 234 NML - 0x0000a4e20000 800089 R
+P 1-2 9 235 NML - 0x0000a4e20000 800089 R
+P 1-2 10 - NML - 0x000000000000 800089 -
+Description of each column in output example:
+T
+Displays the type of the volume group.
+R: parity group
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 423/620
+
+=== PAGE 424 ===
+P: DDP
+GROUP
+Displays the parity group number.
+P_NO
+Displays the partition number partitioning this parity group.
+LDEV#
+Displays LDEV number.
+A hyphen (-) is displayed if no LDEVs are defined for the partition.
+For a DDP parity group, a partition whose SIZE_LBA is 0x000000000000 with no LDEVs defined is
+displayed at the end. For details, see the display example above.
+STS
+Displays the following status.
+NML: LDEV is installed or free space is settled.
+REG: LDEV is being created.
+DEL: LDEV is being deleted.
+LOC_LBA
+Displays the Start of LBA for this partition on this parity group, in blocks (512 bytes).
+A hyphen (-) is displayed if the parity group is a DDP parity group.
+SIZE_LBA
+Displays the size for this partition on this parity group, in blocks (512 bytes).
+Serial#
+Product serial number.
+SP
+Displays whether the LDEV uses the expanded space of the parity group.
+V: LDEV uses the expanded space.
+R: LDEV does not use the expanded space.
+-: LDEVs are not mounted.
+raidcom initialize parity_grp
+Supported storage systems:
+VSP One Block 85
+VSP 5000 series
+VSP One B20 series
+VSP E series
+VSP G130, G/F350, G/F370, G/F700, G/F900
+VSP G200, G400, G600, G800 and VSP F400, F600, F800
+This command formats all areas in the drives of the specified parity group (the parity-group formatting
+operation).
+This command is executed asynchronously with the command input. Check the completion of this process
+using the raidcom get command_status command.
+Note: If a failure occurs in a processor on an MP blade or a controller, this command cannot be run even on
+an MP blade or a controller on which no failure occurs.
+CAUTION:
+This is a destructive operation. Verify the correct parity group ID before issuing this command. The user is
+responsible for backing up the data in the parity group, if necessary, before issuing this command.
+Syntax
+raidcom initialize parity_grp -parity_grp_id <gno-sgno> -operation <type>
+Options and parameters
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 424/620
+
+=== PAGE 425 ===
+-parity_grp_id <gno-sgno>
+Specifies the parity group ID of the drives to be formatted (gno:1-52, sgno:1-32). Example:
+3-1
+You can see the progress of the format by OPE_RATE of the raidcom get ldev command.
+-operation <type>
+Specifies "fmt" in <type> to format all areas in the drives of the specified parity group.
+Examples
+Formats all areas in the drives of parity group: 1-1:
+# raidcom initialize parity_grp -parity_grp_id 1-1 -operation fmt
+raidcom modify parity_grp
+Enables or disables accelerated compression of a parity group. This command also stops expansion of a
+parity group (stops DDP expansion) or resumes expansion of a parity group (resumes DDP expansion).
+This command is executed asynchronously with the command input. Check the completion of this process
+using the raidcom get command_status command.
+Note: If a failure occurs in a processor on an MP blade or a controller, this command cannot be run even on
+an MP blade or a controller on which no failure occurs.
+Syntax
+raidcom modify parity_grp -parity_grp_id <gno-sgno> 
+    { -accelerated_compression {enable|disable} | -copy_back {enable|disable} | -operat
+ion <type> -request_id auto}
+Options and parameters
+-parity_grp_id <gno-sgno>
+Specifies the parity group number (gno:1-52, sgno:1-32) (for example, 3-1).
+-accelerated_compression <enable|disable>
+Enables or disables accelerated compression of the specified parity group.
+enable or yes: Enables accelerated compression.
+disable or no: Disables accelerated compression.
+For this command, you can specify "y" as an alias of "yes" or "n" as an alias of "no".
+-copy_back {enable|disable}
+Enables or disables the copy back mode. This option is specified only for VSP One B20 series.
+enable: Enables copy back.
+disable: Disables copy back.
+The copy back mode is always enabled and cannot be changed for a DDP parity group.
+-operation <type> -request_id auto
+Supported storage systems:
+VSP One B20 series
+Specifies the operation. You can specify the following operations:
+suspend_extend: Stops expanding the parity group.
+resume_extend: Resumes expanding the parity group.
+-request_id is a request ID assigned for each time the command is run. For details, see Request ID
+function.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 425/620
+
+=== PAGE 426 ===
+Examples
+Enables accelerated compression of parity group: 1-1:
+# raidcom modify parity_grp -parity_grp_id 1-1 -accelerated_compression enable
+Enables copy back of parity group: 1-1:
+# raidcom modify parity_grp -parity_grp_id 1-1 -copy_back enable
+Stops expansion of parity group 1-1:
+# raidcom modify parity_grp -parity_grp_id 1-1 -operation suspend_extend
+-request_id auto
+Resumes expansion of parity group 1-1:
+# raidcom modify parity_grp -parity_grp_id 1-1 -operation resume_extend -
+request_id auto
+raidcom add path
+Adds and changes an external path connected to a volume on the external storage system to the existing
+path group. Only one path is operated in one operation. The order of priority for the path is allocated in
+accordance with the order of adding paths.
+This command is executed asynchronously with the command input. Check the completion of this process
+on the raidcom get command_status command.
+This command is rejected by EX_ENOOBJ in the following cases:
+The specified iSCSI port cannot be found.
+The iSCSI virtual port mode is enabled, but the specified iSCSI virtual port ID is not correct.
+To fix this error, specify the correct port and iSCSI virtual port ID.
+Note: If a failure occurs in a processor on an MP blade or a controller, this command cannot be run even on
+an MP blade or a controller on which no failure occurs.
+Note: If the local storage system port is a Fiber Channel Bidirectional port, it is recommended that you
+always execute the command by specifying the -safety_check enable option unless instructed by the
+Command Control Interface User and Reference Guide .
+If you do not specify the -safety_check enable option, the following problems might occur. For the details,
+see the Hitachi Universal Volume Manager User Guide.
+If you use a non-Hitachi external storage system:
+The I/O path from the external storage system to the local storage system that uses the route
+between the specified local storage system port and the external storage system port might be
+disconnected.
+If you use a Hitachi external storage system:
+The external or remote path connection that uses the route between the specified local storage
+system port and the external storage system port might be temporarily disconnected (the external or
+remote path will be reconnected immediately and no blockage occurs).
+Note: This command accesses the external volume group in the specified path group using the specified
+path and adds a path. If the specified path cannot access the external volume group, the command
+completes successfully without adding the path. If the specified path already exists for all external volume
+groups in the specified path group, the command ends with an error SSB=0x2E22,0x4300. The following
+procedure shows the internal processing for adding a path:
+1. Select one external volume group from the specified path group.
+2. Verify whether the selected external volume group can be accessed using the path specified by -port
+<port#> and -external_wwn <wwn strings>, or -port <port#>, -external_iscsi_name <external iscsi
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 426/620
+
+=== PAGE 427 ===
+name>, and -external_address <IP address>.
+3. If the external volume group can be accessed, add the path to the external volume group. If the
+external volume group cannot be accessed, skip the processing for adding the path.
+4. For different external volume groups in the path group, repeat the processing of steps 1 to 3.
+Syntax
+raidcom add path -path_grp <path group#> -port <port#> 
+   {-external_wwn <wwn strings> | -external_iscsi_name 
+   <external iscsi name> -external_address <IP address>
+   [-iscsi_virtual_port_id <iSCSI virtual port ID>]}[-safety_check enable]
+Options and parameters
+-path_grp <path group#>
+Specifies the external VOL path group number (0-63231).
+-port <port#>
+Specifies the Port number. Specifies the number of the port whose attribute is External. For example:
+CL1-A
+-external_wwn <wwn strings>
+Specifies the WWN (16-digit hexadecimal value) of the external storage system. The 17th digit and
+later are ignored. The value can be split in units of 4 bytes by "," (comma). For example:
+210000e08b0256f8
+210000e0,8b0256f8
+-external_iscsi_name <external iscsi name>
+Specifies the iSCSI name of the iSCSI target on the external storage system in an iqn format or an
+eui format.
+iqn format: iqn. and the subsequent maximum 219 characters.
+eui format: eui. and the subsequent 16 characters in hexadecimal notation.
+Note:
+You can specify the pseudo WWN of the iSCSI target to the -external_wwn option instead of
+specifying the iSCSI target by using the -external_iscsi_name option and the -external_address
+option. The pseudo WWN corresponds to the iSCSI name and IP address of the iSCSI target on the
+external storage system. By executing the raidcom get external_iscsi_name command, you can
+confirm the suitability between the pseudo WWN and the iSCSI name and IP address of the iSCSI
+target on the external storage system.
+-external_address <IP address>
+Specifies the IP address of the iSCSI target on the external storage system. An IPv4 address or an
+IPv6 address can be specified.
+Note that the following addresses cannot be specified when you specify the IPv4 address:
+Network address (for example: 192.168.10.0, 0.120.10.1)
+Broadcast address (for example: 255.255.255.255, 10.1.255.255)
+Loop back address (for example: 127.0.0.1)
+Note that the following addresses cannot be specified when you specify the IPv6 address:
+Unspecified address (for example: ::)
+Multicast address (for example: ff:1024:1215::01)
+Loop back address (for example: ::1)
+For details about how to specify an IP address, see Methods for specifying IP addresses.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 427/620
+
+=== PAGE 428 ===
+Note:
+You can specify the pseudo WWN of the iSCSI target to the -external_wwn option instead of
+specifying the iSCSI target by using the -external_iscsi_name option and the -external_address
+option. The pseudo WWN corresponds to the iSCSI name and IP address of the iSCSI target on the
+external storage system. By executing the raidcom get external_iscsi_name command, you can
+confirm the suitability between the pseudo WWN and the iSCSI name and IP address of the iSCSI
+target on the external storage system.
+[-iscsi_virtual_port_id <iSCSI virtual port ID>]
+Specifies the iSCSI virtual port ID when the specified port is iSCSI and the iSCSI virtual port mode is
+enabled. If this option is omitted, 0 is assumed.
+An error occurs if you specify this option in any of the following cases:
+The virtual port of the specified iSCSI virtual port ID is not found.
+The iSCSI virtual port mode is disabled.
+The device does not support the iSCSI virtual port mode.
+[-safety_check enable]
+Specify the Fiber Channel bidirectional port for the -port option. If you specify any other port, this
+option is ignored. When this option is specified, processing that might cause the disconnection
+between the Bidirectional port specified by the -port option and the Fiber Channel port of the external
+storage system specified by the -external_wwn option is suppressed. When processing is
+suppressed, the external path is not added.
+Examples
+Adding a path of External (ELUN) port CL1-A, external storage system port 50060e80,05fa0f36 to an
+external volume path group number: 1.
+# raidcom add path -path_grp 1 -port CL1-A -external_wwn 50060e80,05fa0f36 -safety_chec
+k enable
+Adding the path between the external storage system iSCSI target (iSCSI name: iqn.z2, IP address:
+158.214.135.100) and the iSCSI port: CL1-A of the local storage system to the external volume path group
+number: 1.
+# raidcom add path -path_grp 1 -port CL1-A -external_iscsi_name iqn.z2 -external_addres
+s 158.214.135.100
+Adding the path between the external storage system iSCSI target (iSCSI name: iqn.z2, IP address:
+158.214.135.100) and the iSCSI port: CL1-A, iSCSI virtual port ID: 2 of the local storage system to the
+external volume path group number: 1.
+# raidcom add path -path_grp 1 -port CL1-A -iscsi_virtual_port_id 2 -external_iscsi_nam
+e iqn.z2 -external_address 158.214.135.100
+raidcom delete path
+Deletes the external path or alternative path to a volume on the external storage system. Only one path is
+operated in one operation.
+This command is executed asynchronously with the command input. Check the completion of this process
+on the raidcom get command_status command.
+This command is rejected by EX_ENOOBJ in the following cases:
+The specified iSCSI port cannot be found.
+The iSCSI virtual port mode is enabled, but the specified iSCSI virtual port ID is not correct.
+To fix this error, specify the correct port and iSCSI virtual port ID.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 428/620
+
+=== PAGE 429 ===
+Note: If a failure occurs in a processor on an MP blade or a controller, this command cannot be run even on
+an MP blade or a controller on which no failure occurs.
+Syntax
+raidcom delete path -path_grp <path group#> -port <port#> 
+   {-external_wwn <wwn strings> | -external_iscsi_name 
+   <external iscsi name> -external_address <IP address>
+   [-iscsi_virtual_port_id <iSCSI virtual port ID>]}
+Options and parameters
+-path_grp <path group#>
+Specifies the external VOL path group number (0-63231).
+-port <port#>
+Specifies the Port number. Specifies the number of the port whose attribute is ELUN (External). For
+example:
+CL1-A
+-external_wwn <wwn strings>
+Specifies the WWN (16-digit hexadecimal value) of the external storage system. The 17th digit and
+later are ignored. The value can be split in units of 4 bytes by "," (comma). For example:
+210000e08b0256f8
+210000e0,8b0256f8
+-external_iscsi_name <external iscsi name>
+Specifies the iSCSI name of the iSCSI target on the external storage system in an iqn format or an
+eui format.
+iqn format: iqn. and the subsequent maximum 219 characters.
+eui format: eui. and the subsequent 16 characters in hexadecimal notation.
+Note:
+You can specify the pseudo WWN of the iSCSI target to the -external_wwn option instead of
+specifying the iSCSI target by using the -external_iscsi_name option and the -external_address
+option. The pseudo WWN corresponds to the iSCSI name and IP address of the iSCSI target on the
+external storage system. By executing the raidcom get external_iscsi_name command, you can
+confirm the suitability between the pseudo WWN and the iSCSI name and IP address of the iSCSI
+target on the external storage system.
+-external_address <IP address>
+Specifies the IP address of the iSCSI target on the external storage system. An IPv4 address or an
+IPv6 address can be specified.
+Note that the following addresses cannot be specified when you specify the IPv4 address:
+Network address (for example: 192.168.10.0, 0.120.10.1)
+Broadcast address (for example: 255.255.255.255, 10.1.255.255)
+Loop back address (for example: 127.0.0.1)
+Note that the following addresses cannot be specified when you specify the IPv6 address:
+Unspecified address (for example: ::)
+Multicast address (for example: ff:1024:1215::01)
+Loop back address (for example: ::1)
+For details about how to specify an IP address, see Methods for specifying IP addresses.
+Note:
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 429/620
+
+=== PAGE 430 ===
+You can specify the pseudo WWN of the iSCSI target to the -external_wwn option instead of
+specifying the iSCSI target by using the -external_iscsi_name option and the -external_address
+option. The pseudo WWN corresponds to the iSCSI name and IP address of the iSCSI target on the
+external storage system. By executing the raidcom get external_iscsi_name command, you can
+confirm the suitability between the pseudo WWN and the iSCSI name and IP address of the iSCSI
+target on the external storage system.
+[-iscsi_virtual_port_id <iSCSI virtual port ID>]
+Specifies the iSCSI virtual port ID when the specified port is iSCSI and the iSCSI virtual port mode is
+enabled. If this option is omitted, 0 is assumed.
+An error occurs if you specify this option in any of the following cases:
+The virtual port of the specified iSCSI virtual port ID is not found.
+The iSCSI virtual port mode is disabled.
+The device does not support the iSCSI virtual port mode.
+Examples
+Deleting a path of External (ELUN) port CL1-A, and external storage system port 50060e80,05fa0f36 from
+the external volume path group number: 1.
+# raidcom delete path -path_grp 1 -port CL1-A -external_wwn 50060e80,05fa0f36
+Deleting the path of the external storage system iSCSI target (iSCSI name: iqn.z2, IP address:
+158.214.135.100) and the iSCSI port: CL1-A of the local storage system from the external volume path group
+number: 1.
+# raidcom delete path -path_grp 1 -port CL1-A -external_iscsi_name iqn.z2 -external_add
+ress 158.214.135.100
+Deleting the path of the external storage system iSCSI target (iSCSI name: iqn.z2, IP address:
+158.214.135.100), the iSCSI port: CL1-A, iSCSI virtual port ID: 2 of the local storage system from the
+external volume path group number: 1.
+# raidcom delete path -path_grp 1 -port CL1-A -iscsi_virtual_port_id 2 -external_iscsi_
+name iqn.z2 -external_address 158.214.135.100
+raidcom disconnect path
+Blocks the usage of external paths to the volume on the external storage system. Only one path is operated
+in one operation.
+This command is executed asynchronously with the command input. Check the completion of this process
+on the raidcom get command_status command.
+This command is rejected by EX_ENOOBJ in the following cases:
+The specified iSCSI port cannot be found.
+The iSCSI virtual port mode is enabled, but the specified iSCSI virtual port ID is not correct.
+To fix this error, specify the correct port and iSCSI virtual port ID.
+Note: If a failure occurs in a processor on an MP blade or a controller, this command cannot be run even on
+an MP blade or a controller on which no failure occurs.
+Syntax
+raidcom disconnect path -path_grp <path group#> 
+   -port <port#> {-external_wwn <wwn strings> | 
+   -external_iscsi_name <external iscsi name> 
+   -external_address <IP address>
+    [-iscsi_virtual_port_id <iSCSI virtual port ID>]}
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 430/620
+
+=== PAGE 431 ===
+Options and parameters
+-path_grp <path group#>
+Specifies the external VOL path group number (0-63231).
+-port <port#>
+Specifies the port number. Specifies the number of the port whose attribute is ELUN (External). For
+example:
+CL1-A
+-external_wwn <wwn strings>
+Specifies the WWN (16-digit hexadecimal value) of the external storage system. The 17th digit and
+later are ignored. The value can be split in units of 4 bytes by "," (comma). For example:
+210000e08b0256f8
+210000e0,8b0256f8
+-external_iscsi_name <external iscsi name>
+Specifies the iSCSI name of the iSCSI target on the external storage system in an iqn format or an
+eui format.
+iqn format: iqn. and the subsequent maximum 219 characters.
+eui format: eui. and the subsequent 16 characters in hexadecimal notation.
+Note:
+You can specify the pseudo WWN of the iSCSI target to the -external_wwn option instead of
+specifying the iSCSI target by using the -external_iscsi_name option and the -external_address
+option. The pseudo WWN corresponds to the iSCSI name and IP address of the iSCSI target on the
+external storage system. By executing the raidcom get external_iscsi_name command, you can
+confirm the suitability between the pseudo WWN and the iSCSI name and IP address of the iSCSI
+target on the external storage system.
+-external_address <IP address>
+Specifies the IP address of the iSCSI target on the external storage system. An IPv4 address or an
+IPv6 address can be specified.
+Note that the following addresses cannot be specified when you specify the IPv4 address:
+Network address (for example: 192.168.10.0, 0.120.10.1)
+Broadcast address (for example: 255.255.255.255, 10.1.255.255)
+Loop back address (for example: 127.0.0.1)
+Note that the following addresses cannot be specified when you specify the IPv6 address:
+Unspecified address (for example: ::)
+Multicast address (for example: ff:1024:1215::01)
+Loop back address (for example: ::1)
+For details about how to specify an IP address, see Methods for specifying IP addresses.
+Note:
+You can specify the pseudo WWN of the iSCSI target to the -external_wwn option instead of
+specifying the iSCSI target by using the -external_iscsi_name option and the -external_address
+option. The pseudo WWN corresponds to the iSCSI name and IP address of the iSCSI target on the
+external storage system. By executing the raidcom get external_iscsi_name command, you can
+confirm the suitability between the pseudo WWN and the iSCSI name and IP address of the iSCSI
+target on the external storage system.
+[-iscsi_virtual_port_id <iSCSI virtual port ID>]
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 431/620
+
+=== PAGE 432 ===
+Specifies the iSCSI virtual port ID when the specified port is iSCSI and the iSCSI virtual port mode is
+enabled. If this option is omitted, 0 is assumed.
+An error occurs if you specify this option in any of the following cases:
+The virtual port of the specified iSCSI virtual port ID is not found.
+The iSCSI virtual port mode is disabled.
+The device does not support the iSCSI virtual port mode.
+Examples
+Blocks the usage of a path of the external volume path group number: 1, the External (ELUN) port CL1-A,
+and the external storage port 50060e80,05fa0f36.
+# raidcom disconnect path -path_grp 1 -port CL1-A -external_wwn 50060e80,05fa0f36
+Blocks the usage of the path between the external storage system iSCSI target (iSCSI name: iqn.z2, IP
+address: 158.214.135.100), and the iSCSI port: CL1-A of the local storage system, and the external volume
+path group number: 1.
+# raidcom disconnect path -path_grp 1 -port CL1-A -external_iscsi_name iqn.z2 -external
+_address 158.214.135.100
+Blocks the usage of the path for the external storage system iSCSI target (iSCSI name: iqn.z2, IP address:
+158.214.135.100), the iSCSI port: CL1-A, iSCSI virtual port ID: 2 of the local storage system, and the
+external volume path group number: 1.
+# raidcom disconnect path -path_grp 1 -port CL1-A -iscsi_virtual_port_id 2 -external_is
+csi_name iqn.z2 -external_address 158.214.135.100
+raidcom get path
+Displays the information about the external path connected to a volume on the external storage system.
+Syntax
+raidcom get path [-path_grp <path group#> | 
+   -external_grp_id <gno-sgno> | -ldev_id <ldev#>]  
+   [{-check_status | -check_status_not}  <string>... 
+   [-time <time>][-key <keyword>]]
+Options and parameters
+[-path_grp <path group#> ]
+Specifies the external VOL path group number (0-63231).
+When you specify this option, only the external path information in the specified path group is
+displayed.
+[-external_grp_id <gno-sgno>]
+Specifies the external volume group number (gno:1-16384, sgno: 1-4096). For example:
+52-11
+When you specify this option, only the external path information of the specified external volume
+group is displayed.
+[-ldev_id<ldev#>]
+Specifies the LDEV number (0-65279). For example:
+-ldev_id 200
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 432/620
+
+=== PAGE 433 ===
+When you specify this option, only the external path information to the external volume of the
+specified LDEV is displayed.
+[-check_status <string>... [-time <time>]]
+Check if the external volume group is in the same state as specified in <string>. If the option contains
+multiple states, the OR condition check is performed and verifies that the external volume is in one of
+the states contained in the option. You can check the state of the external volume group displayed at
+the beginning when executing the raidcom get path command without specifying the -check_status
+option.
+The following strings are specified in the <string>:
+NML: The external volume group is in the normal status.
+CHK: The external volume group is being checked.
+SYN: The cached data is being written to the volume on the external storage system.
+DSC: The connection to the volume on the external storage system is disconnected.
+BLK: The external path is blocked.
+UNK: The external volume group is in the unknown status.
+WAR: The status of the external volume group is at the warning level.
+If you specify the -time option, this command checks the status of the external volume group every
+three seconds until the end of the specified <time> (seconds).
+When this option is specified, the returned values are as follows:
+The external volume group is in one of the specified states: 0
+The external volume group is not in any of the specified states (without -time option): 1
+The external volume group is not in any of the specified states (when the specified <time>
+passed): EX_EWSTOT
+[-check_status_not <string> [-time <time>]]
+Check if the external volume group is not in the same state as specified in <string>. If the option
+contains multiple states, the NOR condition check is performed and verifies that the external volume
+is not in any of the states contained in the option. You can check the state of the external volume
+group displayed at the beginning when executing the raidcom get path command without specifying
+the -check_status_not option.
+The following strings are specified in the <string>.
+NML: The external volume group is in the normal status.
+CHK: The external volume group is being checked.
+SYN: The cached data is being written to the volume on the external storage system.
+DSC: The connection to the volume on the external storage system is disconnected.
+BLK: The external path is blocked.
+UNK: The external volume group is in the unknown status.
+WAR: The state of the external volume group is at the warning level.
+If you specify the -time option, this command checks the status of the external volume every three
+seconds until the end of the specified <time> (seconds).
+When this option is specified, the returned values are as follows:
+The external volume group is not in any of the specified states: 0
+The external volume group is in one of the specified states (without -time option): 1
+The external volume group is in one of the specified states (when the specified <time>
+passed): EX_EWSTOT
+[-key <keyword>]
+Displays the detailed information about a path. Specify opt as <keyword>.
+Example 1
+Displaying the external path (group) information
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 433/620
+
+=== PAGE 434 ===
+# raidcom get path
+PHG GROUP STS CM IF MP# PORT   WWN                 PR LUN PHS  Serial# PRODUCT_ID LB PM 
+DM QD TO(s) PBW(s) PDBM PDBT(%)
+1 1-1   NML E  D    2 CL1-A 50060e8005fa0f36     1 3 NML  60010 VSP N  M  E   8    15    
+10     D 90
+1 1-1   NML E  D    2 CL2-A 50060e8005fa0f38     2 3 NML  60010 VSP N  M  D   8    15    
+10     D 90
+5 2-1   NML E  D    0 CL3-B 50060e8006fc3222     1 0 NML  64562 VSP N  M  E   8    15    
+10     D 90
+5 2-1   NML E  D    0 CL5-A 50060e8006fc4150     - - UNK  64562 VSP N  M  E   8    15    
+10     D 90
+5 2-2   NML E  D    2 CL3-B 50060e8006fc3222     - - UNK  64562 VSP N  A  D   8    15    
+10     D 90
+5 2-2   NML E  D    2 CL5-A 50060e8006fc4150     1 0 NML  64562 VSP N  A  D   8    15    
+10     D 90
+Displaying the information of the external volume path group number: 1
+# raidcom get path -path_grp 1
+PHG GROUP STS CM IF MP# PORT   WWN                 PR LUN PHS  Serial# PRODUCT_ID LB PM 
+DM QD TO(s) PBW(s) PDBM PDBT(%)
+1 1-1    NML E  D    2 CL1-A  50060e8005fa0f36     1 3 NML  60010 VSP N  M  E   8    15     
+10    D 90
+1 1-1    NML E  D    2 CL2-A  50060e8005fa0f38     2 3 NML  60010 VSP N  M  D   8    15     
+10    D 90
+Displaying the information of the external volume path group number: 5
+# raidcom get path -path_grp 5
+PHG GROUP STS CM IF MP# PORT   WWN                 PR LUN PHS  Serial# PRODUCT_ID LB PM 
+DM QD TO(s) PBW(s) PDBM PDBT(%)
+5 1-1    NML E  D    0 CL3-B  50060e8006fc3222     1 0 NML  64562 VSP N  M  E   8    15     
+10     D 90
+5 1-1    NML E  D    0 CL5-A  50060e8006fc4150     - - UNK  64562 VSP N  M  E   8    15     
+10     D 90
+5 1-2    NML E  D    2 CL3-B  50060e8006fc3222     - - UNK  64562 VSP N  A  D   8    15     
+10     D 90
+5 1-2    NML E  D    2 CL5-A  50060e8006fc4150     1 0 NML  64562 VSP N  A  D   8    15     
+10     D 90
+Displays the detailed information about a path
+# raidcom get path -key opt -I15
+PHG GROUP STS CM IF MP# PORT   WWN                 PR LUN PHS  Serial# PRODUCT_ID LB PM 
+DM QD TO(s) PBW(s) PDBM PDBT(%)
+0 1-1   NML E  D    0 CL3-A  50060e8028005920     1 160  40   800089 VSP One B20 N  M  
+D   8    15     10     D 90
+0 1-1   NML E  D    0 CL4-A  50060e8028005930     2 160   1   800089 VSP One B20 N  M  
+D   8    15     10     D 90
+0 1-1   NML E  D    0 CL5-A  50060e8028005940     3 160   1   800089 VSP One B20 N  M  
+D   8    15     10     D 90
+0 1-1   NML E  D    0 CL6-A  50060e8028005950     4 160   1   800089 VSP One B20 N  M  
+D   8    15     10     D 90
+1 1-2   NML E  D    1 CL3-A  50060e8028005920     1 161  40   800089 VSP One B20 N  M  
+D   8    15     10     D 90
+Displays the detailed information about a path whose detailed status is 40
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 434/620
+
+=== PAGE 435 ===
+# raidcom get path -key opt | rmawk @L-eq:1 -o @11-eq:40
+PHG GROUP STS CM IF MP# PORT   WWN                 PR LUN PHS Serial# PRODUCT_ID LB PM 
+DM QD TO(s) PBW(s) PDBM PDBT(%)
+0 1-1 NML E D 0 CL3-A 50060e8028005920 1 160 40 800089 VSP One B20 N M D 8 15 10 D 90
+1 1-2 NML E D 1 CL3-A 50060e8028005920 1 161 40 800089 VSP One B20 N M D 8 15 10 D 90
+Description of each column in output example 1:
+PHG
+Displays the path group number for the external volume.
+GROUP
+Displays the external volume group number.
+STS
+Displays the following status of the external volume group.
+NML: The external volume group is in the normal status.
+CHK: The external volume group is being checked.
+SYN: The cached data is being written to the volume on the external storage system.
+DSC: The connection to the volume on the external storage system is disconnected.
+BLK: The external path is blocked.
+UNK: The external volume group is in the unknown status.
+WAR: The state of the external volume group is at the warning level.
+CM
+Displays the cache mode for external volume group.
+E: Write cache enabled.
+D: Write cache disabled.
+EM: NDM attribute and Write cache enabled.
+DM: NDM attribute and Write cache disabled.
+TM: NDM attribute and cache through mode.
+SM: NDM attribute and Write sync mode.
+IF
+Displays the cache inflow control for external volume group.
+E: Enable, D: Disable
+MP#
+Displays the MP blade ID for the external volume group.
+PORT
+Displays the port number on the local storage system.
+WWN
+Displays the target WWN of the port on the external storage system. When the external storage
+system is connected by iSCSI, this item displays the pseudo WWN of the external storage system.
+PR
+Displays the priority number in the external volume path group. If the external path status is UNK, a
+hyphen (-) is displayed.
+LUN
+Displays the LUN in the port on the external storage system side. If the external path status is UNK, a
+hyphen (-) is displayed.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 435/620
+
+=== PAGE 436 ===
+PHS
+Displays the following status of the external path if the -key opt option is not specified.
+NML: The external path is normal.
+CHK: The external path is temporarily blocked.
+BLK: The external path is blocked.
+DSC: The external path connection is down.
+UNK: The external path status is unknown or the external path is not defined.
+Displays the detailed status of the path in hexadecimal if the -key opt option is specified. For details
+about the meaning of the value, see the Hitachi Universal Volume Manager User Guide. A hyphen (-)
+is displayed if displaying the detailed status is not supported on the storage system.
+Serial#
+Displays the serial number of external storage system.
+PRODUCT_ID
+Displays the PRODUCT_ID of the external storage system.
+LB
+Displays the following I/O load balance mode for the external storage system.
+N: "normal round robin" mode.
+E: "extended round robin" mode.
+D: Executes with one path without load balance mode.
+If Single is used for the path mode or the load balance mode is not supported, a hyphen (-) is
+displayed.
+PM
+Displays the path mode for the external storage system.
+M: Multiple path mode
+S: Single path mode
+A: APLB mode
+AL: ALUA mode
+MA: Multiple path mode (changeable to ALUA mode)
+SA: Single path mode (changeable to ALUA mode)
+DM
+Displays whether the data direct mapping attribute is set to the external volume group.
+E: The data direct mapping attribute is set.
+D: The data direct mapping attribute is not set.
+QD
+(VSP 5000 series, VSP One B20 series, VSP E series, VSP G/F350, G/F370, G/F700, G/F900)
+Displays the number of read-write commands that can be issued (queued) at a time to the volume on
+the external storage system.
+- (hyphen): This information is invalid for this external path.
+For VSP G1x00 and VSP F1500, a hyphen (-) is always displayed.
+TO (s)
+(VSP One Block 85, VSP 5000 series, VSP One B20 series, VSP E series, VSP G/F350, G/F370,
+G/F700, G/F900) Displays the setting value of the I/O time over to the volume on the external storage
+system in seconds.
+- (hyphen): This information is invalid for this external path.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 436/620
+
+=== PAGE 437 ===
+For VSP G1x00 and VSP F1500, a hyphen (-) is always displayed.
+PBW (s)
+(VSP 5000 series, VSP One B20 series, VSP E series, VSP G/F350, G/F370, G/F700, G/F900)
+Displays the time in seconds after all external path connections in the external volume path group are
+disconnected until the external volume is blocked.
+- (hyphen): This information is invalid for this external path.
+For VSP G1x00 and VSP F1500, a hyphen (-) is always displayed.
+PDBM
+Displays whether the path delay block mode function is enabled or disabled if a response delay
+occurs.
+E: The path delay block mode function is enabled.
+D: The path delay block mode function is disabled.
+- (hyphen): This information is invalid for this external path.
+PDBT(%)
+When the path delay block mode function is available, displays a percentage (25 through 100%) of
+an I/O timeout value that is used to determine a response delay. A hyphen (-) is displayed if this
+information is invalid.
+Example 2
+Waiting until the status of the external volume group #1-1 changes to DSC.
+When the status has changed to DSC, the command ends with the return value 0. If the status does not
+change to DSC within 30 minutes, the command times out, and ends with the return value EX_EWSTOT.
+# raidcom get path -external_grp_id 1-1 -check_status DSC -time 1800
+Example 3
+Waiting until the status of the external volume group with LDEV #0x10 changes to DSC.
+When the status has changed to DSC, the command ends with the return value 0. If the status does not
+change to DSC within 30 minutes, the command times out, and ends with the return value EX_EWSTOT.
+# raidcom get path -ldev_id 0x10 -check_status DSC -time 1800
+Example 4
+Checking if the external volume group #1-1 is in DSC status.
+When the status is in DSC, the command ends with the return value 0. If the status is not in DSC, the
+command ends with the return value 1.
+# raidcom get path -external_grp_id 1-1 -check_status DSC
+Example 5
+Executing the raidcom disconnect external_grp command to the external volume group #1-1, and then
+waiting until the status of the external volume group #1-1 changes to DSC.
+# raidcom disconnect external_grp -external_grp_id 1-1
+# raidcom get path -external_grp_id 1-1 -check_status DSC -time 1800
+raidcom modify path
+Supported storage systems:
+VSP One B85
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 437/620
+
+=== PAGE 438 ===
+VSP 5000 series
+VSP One B20 series
+VSP E series
+VSP G130, G/F350, G/F370, G/F700, G/F900
+Changes the values set for the external path to the volume on the external storage system.
+Note: If a failure occurs in a processor on an MP blade or a controller, this command cannot be run even on
+an MP blade or a controller on which no failure occurs.
+If HIE or a logical path inside the storage is blocked, the operation cannot be performed.
+Syntax
+raidcom modify path -external_wwn <WWN strings> {-qdepth <Q depth>
+ | -timeout <timeout> | -path_blocked_watch <time(sec)>| -path_delay_block_mode {enable 
+| disable} | -path_delay_block_threshold <threshold %>}
+Options and parameters
+-external_wwn <WWN strings>1
+Specifies the WWN (16-digit hexadecimal value) of the external storage system. The value can be
+split in units of 4 bytes by a "," (comma).
+For example:
+210000e08b0256f8
+210000e0, 8b0256f8
+-qdepth <Q depth>
+Specifies the number of Read/Write commands that can be issued (queued) at a time for a volume
+on the external storage system. The same setting value is applied to all the external paths that use
+the WWN or iSCSI name of the specified external storage system.
+-timeout <timeout>
+Specifies a timeout value (5-240) in seconds for I/O to a volume on the external storage system.
+-path_blocked_watch <time(sec)>
+Specifies a time (5-180) (in seconds) from when all the external path connections in the external
+volume path group are disconnected until when the external volume group is blocked. The same
+setting value is applied to all the external paths that use the WWN or iSCSI name of the specified
+external storage system.
+-path_delay_block_mode {enable | disable}2
+Specifies whether the path delay block mode function is enabled or disabled. The default is disabled.
+enable: Enables the path delay block mode function.
+disable: Disables the path delay block mode function.
+If enable is specified, a threshold value (time) is set based on an I/O timeout value specified in the -
+timeout <timeout> option and a percentage specified in the -path_delay_block_threshold <threshold
+%> option. When the response time from the external storage system exceeds the threshold value
+(time), if the response delay occurs 100 times per hour, the external path that uses the WWN
+specified in the -external_wwn <wwn strings> option becomes blocked.
+For example:
+If the I/O timeout value of 15 seconds and the percentage of 90% are specified, the threshold value is
+set to 13.5 seconds (15 seconds × 0.9 = 13.5 seconds).
+-path_delay_block_threshold <threshold %>2
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 438/620
+
+=== PAGE 439 ===
+Specifies a percentage (25 through 100%) of the I/O timeout value specified in the -timeout
+<timeout> option. The default is 100%.
+This option works when the -path_delay_block_mode option is enabled.
+Note:
+1. When using iSCSI connections, specify the pseudo WWN of the iSCSI target to the -
+external_wwn option. The pseudo WWN corresponds to the iSCSI name and IP address of
+the iSCSI target on the external storage system. By executing the raidcom get
+external_iscsi_name command, you can confirm the suitability between the pseudo WWN
+and the iSCSI name and IP address of the iSCSI target on the external storage system.
+2. This function is supported by the following DKCMAIN firmware versions:
+VSP One Block 85: A0-05-2x or later
+VSP One B20 series: A3-05-42 or later
+VSP E series: 93-07-27 or later
+VSP 5000 series: 90-09-28 or later
+For VSP 5000 series, this function is available only for open systems. It does not work
+on the external path for which the emulation type for the mainframe system is set.
+Example
+Specifying 15 as the timeout value for I/O to a volume on the external storage system, for all the external
+paths that use the port 50060e80 or 05fa0f36 of the external storage subsystem.
+# raidcom modify path -external_wwn 50060e80,05fa0f36 
+-timeout 15
+raidcom get pav_ldev
+Supported storage systems:
+VSP One Block 85
+Displays the Parallel Access Volumes (PAV) information of the LDEV.
+If the microcode does not support this function, no information is displayed.
+Syntax
+raidcom get pav_ldev [-cu <cu#>] [-fx]
+Options and parameters
+[-cu <cu#> ]
+When referencing an LDEV of a specific CU number, specify the CU number in either decimal or
+hexadecimal format.
+If specifying the CU number in hexadecimal, prefix the CU number with 0x.
+Examples:
+-cu 128
+-cu 0x80
+[-fx]
+Displays a list of LDEVs with PAV information configured.
+Example 1
+Displaying the external path (group) information
+# raidcom get pav_ldev
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 439/620
+
+=== PAGE 440 ===
+CU# LDEV# PAV_ATTR C_BASE_VOL# S_BASE_VOL# L
+          fa 64001     BASE           -           -  Y
+          fa 64002    ALIAS       64001       64001  -
+          fa 64003    ALIAS       64001       64001  -
+          fb 64257     BASE           -           -  N
+          fb 64258    ALIAS       64257       64257  -
+          fb 64259    ALIAS       64257       64257  -
+Displays the PAV information of the LDEVs with CU number 0xfa.
+# raidcom get pav_ldev -cu 0xfa -fx
+CU# LDEV# PAV_ATTR C_BASE_VOL# S_BASE_VOL# L
+          fa 64001     BASE           -           -  Y
+          fa 64002    ALIAS       64001       64001  -
+          fa 64003    ALIAS       64001       64001  -
+Description of each item in the output examples:
+CU#
+Displays the CU number of the LDEV in hexadecimal format.
+LDEV#
+Displays the LDEV number.
+PAV_ATTR
+Indicates the PAV attribute of the LDEV#:
+BASE: Base device.
+ALIAS: Alias device.
+C_BASE_VOL#
+Displays the LDEV# of the base device currently assigned to the alias device in the storage system.
+For base devices, a hyphen (-) is displayed.
+S_BASE_VOL#
+Displays the LDEV# of the base device assigned to the alias device by the user.
+For base devices, a hyphen (-) is displayed.
+L
+Indicates whether the LDEV is included in the PAV license usage capacity:
+Y: The LDEV is included in the PAV license usage capacity.
+N: The LDEV is not included in the PAV license usage capacity.
+- (hyphen): This information is invalid.
+This information is valid only for base volumes.
+raidcom send ping
+Sends a ping from the specified port to the specified host, and then displays the result.
+Syntax
+raidcom send ping -port <port#> -address <IP address>
+   [-iscsi_virtual_port_id <iSCSI virtual port ID>]
+Options and parameters
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 440/620
+
+=== PAGE 441 ===
+-port <port#>
+Specifies the port number. For example:
+CL1-A
+-address <IP address>
+Specifies the IP address of the host that is the destination of the ping. You can specify IPv4 address
+or IPv6 address.
+For details about how to specify an IP address, see Methods for specifying IP addresses.
+[-iscsi_virtual_port_id <iSCSI virtual port ID>]
+Specifies the iSCSI virtual port ID when the specified port is iSCSI and the iSCSI virtual port mode is
+enabled. If this option is omitted, 0 is assumed.
+An error occurs if you specify this option in any of the following cases:
+The virtual port of the specified iSCSI virtual port ID is not found.
+The iSCSI virtual port mode is disabled.
+The device does not support the iSCSI virtual port mode.
+Returned values
+The raidcom send ping command sets one of the following returned values in exit(), which allows users to
+check the execution results using a user program or script.
+Normal termination
+0 One or more packets were received.
+1 A ping could not be sent, or a ping was sent, but no response packets have been received
+within the timeout period.
+Abnormal termination
+EX_XXX The operation terminated abnormally. For details, see the descriptions of the
+command error messages in the Command Control Interface User and Reference Guide.
+Examples
+To send a ping from the port: CL4-E to the host whose IP address is 10.213.60.111, and then display the
+result (Normal).
+# raidcom send ping -port CL4-E -address 10.213.60.111
+raidcom : 5 packets transmitted, 5 packets received.
+To send a ping from the port: CL4-E, iSCSI virtual port ID: 0 to the host whose IP address is 10.213.60.111,
+and then display the result (Normal).
+# raidcom send ping -port CL4-E -address 10.213.60.111 -iscsi_virtual_port_id 0
+raidcom : 5 packets transmitted, 5 packets received.
+To send a ping from the port: CL4-E to the host whose IP address is 10.213.60.111, and then display the
+result (No response from the host).
+# raidcom send ping -port CL4-E -address 10.213.60.111
+raidcom : 5 packets transmitted, 0 packets received.
+To send a ping from the port: CL4-E to the host whose IP address is 10.213.60.111, and then display the
+result (Fail to send a ping by an internal error etc).
+# raidcom send ping -port CL4-E -address 10.213.60.111
+raidcom : 0 packets transmitted.
+Description of output example:
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 441/620
+
+=== PAGE 442 ===
+N packets transmitted
+Number of packets sent to the host.
+N packets received
+Number of packets responded from the host normally.
+raidcom delete pool
+Deletes the specified Pool for Thin Image, Copy-on-Write Snapshot, Dynamic Provisioning, Dynamic
+Provisioning for Mainframe, Dynamic Tiering, Dynamic Tiering for Mainframe, active flash, or active flash for
+mainframe.
+When LDEVs or device groups are specified, LDEVs are deleted from the specified pools.
+If you want to delete an LDEV in a pool containing a DDP parity group, specify the parity group. The LDEV is
+deleted for each DDP parity group.
+This command is executed asynchronously with the command input. Check the completion of this process
+on the raidcom get command_status command.
+Note: If a failure occurs in a processor on an MP blade or a controller, this command cannot be run even on
+an MP blade or a controller on which no failure occurs.
+If HIE or a logical path inside the storage is blocked, the operation cannot be performed.
+Syntax
+raidcom delete pool -pool {<pool ID#> | <pool naming>}
+ [-ldev_id <ldev#> |-grp_opt <group option> -device_grp_name <device group name> 
+[<device name>]| -parity_grp_id <gno-sgno> -ddp_ldev -request_id auto | -delete_volume 
+{yes|no}]
+Options and parameters
+-pool {<pool ID#> | <pool naming>}
+Specifies the Pool ID (0-127) or pool name for Thin Image, Copy-on-Write Snapshot, Dynamic
+Provisioning, Dynamic Provisioning for Mainframe, Dynamic Tiering, Dynamic Tiering for Mainframe,
+active flash, or active flash for mainframe.
+When you specify only a number, it is recognized as a pool ID. Therefore, to specify a pool whose
+name is a number, use the pool ID instead of the pool name.
+-ldev_id <ldev#>
+Specifies the LDEV number (0 to 65279), for example:
+-ldev_id 200
+-grp_opt <group option>
+Specifies the device information extracted from the LDEV belonging to the device group. Specify
+"ldev" (fixed). The information of LDEV belonging to the device group is used.
+-device_grp_name <device group name> [<device name>]
+Specifies the name of device group (maximum 32 characters) to be operated.
+To operate an LDEV in the device group, specify the device name of the LDEV (maximum 32
+characters).
+If you specify the target LDEV by the device name, all devices whose names begin with the specified
+string are subject to the operation.
+If the device name is omitted, all the LDEVs belonging in the device group are operated.
+-parity_grp_id <gno-sgno> -ddp_ldev -request_id auto
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 442/620
+
+=== PAGE 443 ===
+Specifies the parity group number.
+Specify this option to delete an LDEV belonging to a DDP parity group from a pool. For example: 3-1
+-request_id is a request ID assigned each time the command is run. For details, see Request ID
+function.
+-delete_volume {yes|no}
+Supported storage systems:
+VSP One B85
+VSP 5000 series
+VSP One B20 series
+VSP E series
+VSP G130, G/F350, G/F370, G/F700, G/F900
+Specifies whether to delete the pool volume when deleting a pool.
+yes (recommended): The pool volume is deleted when a pool is deleted.
+no (default): The pool is deleted, but the pool volume is not deleted.
+The external volume is not deleted even if "yes" is specified. To delete it, first delete the pool using
+the raidcom delete pool command, and then execute the raidcom delete ldev command.
+For this command, you can specify "y" as an alias of "yes" or "n" as an alias of "no".
+Examples
+Deleting a pool of pool ID 5:
+# raidcom delete pool -pool 5
+Deleting a pool of pool name "my_aou_pool":
+# raidcom delete pool -pool my_aou_pool
+Deleting a pool volume when deleting a pool of pool name "my_aou_pool":
+# raidcom delete pool -pool my_aou_pool -delete_volume yes
+Deleting (Shrinking) a pool volume belonging to a DDP parity group: 3-1 from a pool of pool name
+"my_aou_pool":
+# raidcom delete pool -pool my_aou_pool -parity_grp_id 3-1 -ddp_ldev -request_id auto
+Note: "Aou" (allocation on use) refers to Dynamic Provisioning.
+raidcom get pool
+Displays pool information for Thin Image, Copy-on-Write Snapshot, Dynamic Provisioning, Dynamic
+Provisioning for Mainframe, Dynamic Tiering, active flash, Dynamic Tiering for Mainframe, and active flash
+for mainframe.
+Syntax
+raidcom get pool [[-pool {<pool ID#> | <pool naming>}]-key <keyword>] [-fx] [-pcap][-ti
+me_zone <time zone>]
+Options and parameters
+-pool {<pool ID#> | <pool naming>}
+Specifies a pool ID (0-127) or a pool name for Snapshot, Dynamic Provisioning, Dynamic
+Provisioning for Mainframe, or Dynamic Tiering.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 443/620
+
+=== PAGE 444 ===
+If you specify only numeric characters, they can be recognized as the pool ID. Therefore, if you want
+to specify a pool whose name contains only numeric characters, specify the pool ID instead of the
+pool name.
+This option can be specified only when the -key resource option is specified.
+[-key <keyword>]
+Specify this option to display the following information that can be specified for <keyword>:
+opt: Pool name.
+basic: Basic information about the pool.
+fmc: Information about parity groups that support accelerated compression.
+FMC stands for flash module compression (a drive in a parity group that supports accelerated
+compression).
+software_saving: Information about the amount of capacity saved by deduplication and
+compression.
+Supported storage systems:
+VSP One Block 85
+VSP 5000 series
+VSP G1x00 and VSP F1500
+VSP One B20 series
+VSP E series
+VSP G130, G/F350, G/F370, G/F700, G/F900
+If the microcode version does not support this option, nothing is displayed when this option is
+specified.
+If you use the capacity saving function, the saving ratio is calculated against the amount of
+metadata and garbage data generated internally in addition to user data.
+saving: Information about the amount of saved capacity.
+total_saving: Information about the amount of capacity saved by deduplication and
+compression, and accelerated compression of the parity group.
+Supported storage systems:
+VSP One Block 85
+VSP 5000 series
+VSP G1x00 and VSP F1500
+VSP One B20 series
+VSP E series
+VSP G130, G/F350, G/F370, G/F700, G/F900
+If the microcode version does not support this option, nothing is displayed when this option is
+specified.
+If you use the capacity saving function, the saving ratio is calculated against the
+amount of metadata and garbage data generated internally in addition to user data.
+This option is ignored when the microcode version does not support the option.
+resource: Information about the parity group configuring the pool or external volume group.
+When specifying this display keyword, specify the -pool option. Otherwise, the -pool option
+cannot be specified.
+Supported storage systems:
+VSP One Block 85
+VSP 5000 series
+VSP G1x00 and VSP F1500
+VSP One B20 series
+VSP E series
+VSP G130, G/F350, G/F370, G/F700, G/F900
+If the microcode version does not support this keyword, nothing is displayed when this
+keyword is specified.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 444/620
+
+=== PAGE 445 ===
+efficiency: Information about the data saving effect, snapshot effect, provisioning
+effect, and their total for the pool.
+Supported storage systems:
+VSP One Block 85
+VSP 5000 series
+VSP G1x00 and VSP F1500
+VSP One B20 series
+VSP E series
+VSP G130, G/F350, G/F370, G/F700, G/F900
+Information about the data saving effect, snapshot effect, provisioning effect, and their total
+for the pool.
+[-fx]
+Displays the LDEV number in hexadecimal.
+[-pcap]
+Supported storage systems:
+VSP One Block 85
+VSP 5000 series
+VSP G1x00 and VSP F1500
+VSP One B20 series
+VSP E series
+VSP G130, G/F350, G/F370, G/F700, G/F900
+Displays the information about the actual capacity. This option is valid only when the -key basic
+option is specified.
+For pools for which accelerated compression is enabled, and for pools to which pool volumes can be
+added automatically, specify this option to check the capacity information.
+The following GUI displays the actual capacity information as the capacity of the accelerated
+compression enabled pool. Specify this option to confirm the capacity equivalent to the capacity
+displayed in the GUI.
+Device Manager - Storage Navigator (VSP 5000 series, VSP E series, VSP G130, G/F350,
+G/F370, G/F700, G/F900)
+Storage Advisor Embedded or VSP One Block Administrator
+This option is ignored when the microcode version does not support the option.
+[-time_zone <time zone>]
+Supported storage systems:
+VSP One B85
+VSP 5000 series
+VSP One B20 series
+VSP E series
+VSP G130, G/F350, G/F370, G/F700, G/F900
+Specifies the time zone displayed in storage systems. If this option is omitted, the time in the time
+zone set for the storage system is displayed.
+This option is valid only when it is specified with the -key efficiency option.
+utc: Displays the time in Coordinated Universal Time (UTC).
+Example1
+Displaying pool information.
+# raidcom get pool
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 445/620
+
+=== PAGE 446 ===
+PID POLS U(%) SSCNT Available(MB) Capacity(MB) Seq# Num LDEV# H(%) FMT_CAP(MB)
+001 POLN 10   330   10000000      1000000000   62500 2   365  80  100
+002 POLF 95   9900  100000        1000000000   62500 3   370  70  100
+003 POLS 100  10000 100           1000000000   62500 1   375  70  100
+004 POLE 0    0     0             0            62500 0   0    80  100
+005 POLN 10   330   10000000      1000000000   62500 2   365  80  100
+Example 2
+Displaying pool name.
+# raidcom get pool -key opt
+PID POLS U(%) POOL_NAME Seq# Num LDEV# H(%) VCAP(%) TYPE PM
+PT AUTO_ADD_PLV
+001 POLN 10 my_aou_pool 62500 2 265 80 65500 OPEN S
+HDP E
+002 POLF 95 New_Pool_2 62500 3 270 70 65534 OPEN S
+HDP -
+003 POLS 100 my_ss_pool 62500 1 275 70 - OPEN N
+TI D
+004 POLN 0 New_Pool_4 62500 2 280 80 0 M/F N
+CW -
+005 POLE 0 New_Pool_5 62500 4 0 80 100 M/F S
+DM -
+Description of each column in output examples:
+PID
+Displays the pool ID.
+POLS
+Displays the status of the pool.
+POLN: "Pool Normal" (The pool is in the normal status.)
+POLF: "Pool Full" (The pool is in the overflow status exceeding the threshold.)
+POLS: "Pool Suspend" (The pool is in the overflow status exceeding the threshold and is
+blocked.)
+POLE: "Pool failure" (The pool is blocked in the failure status.) In this status, the pool
+information cannot be displayed.
+U(%)
+Displays the usage rate of the pool.
+SSCNT
+Displays the number of volumes in the pool.
+POOL_NAME
+Displays the pool name.
+Available (MB)
+Displays the capacity (megabytes) available to the volume data in the pool.
+Capacity (MB)
+Displays the total capacity (megabytes) of the pool.
+Seq#
+Displays the product serial number (Seq#).
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 446/620
+
+=== PAGE 447 ===
+Num
+Displays the number of LDEVs composing the pool.
+LDEV#
+Displays the first number of LDEV composing the pool. 65535(ffff) is displayed if the pool is being
+created.
+H(%)
+Displays threshold for the pool.
+VCAP(%)
+Displays the percentage of the subscription limit of V-VOL and Thin Image pair to the pool capacity. A
+hyphen (-) indicates unlimited. For VSP 5000 series, and VSP G130, G/F350, G/F370, G/F700,
+G/F900, a hyphen (-) indicating invalid is displayed.
+TYPE
+Displays the platform type of pools.
+Open: Shows that it is a Dynamic Provisioning pool.
+M/F: Shows that it is a Dynamic Provisioning for Mainframe pool.
+PM
+Displays the pool status.
+N: Normal status.
+S: Shrinking or rebalancing.
+NT: The pool for Thin Image is in the normal status.
+ST: (VSP G1x00 and VSP F1500, VSP Gx00 models, and VSP Fx00 models only) The pool
+for Thin Image is shrinking or rebalancing.
+PT
+Displays the pool type. Any one of the following types is displayed.
+HDP: Pool for Dynamic Provisioning
+HDT: Pool for Dynamic Tiering
+RT: Pool for active flash
+TI: Pool for Thin Image
+CW: Pool for Copy-on-Write Snapshot
+DM: Pool for Dynamic Provisioning that has the data direct mapping attribute
+FMT_CAP(MB)
+Displays the formatted pool capacity (megabytes). If there is no valid information for the pool, a
+hyphen (-) is displayed.
+AUTO_ADD_PLV
+Displays whether to automatically add pool volumes according to the compression ratio of a parity
+group for which accelerated compression is enabled.
+E: Pool volumes are added automatically according to the compression ratio of the
+accelerated compression enabled parity group.
+D: Pool volumes in the parity group for which accelerated compression is enabled are not
+added automatically.
+- (hyphen): This information is invalid for this pool.
+Example 3
+Displaying basic information about a pool
+# raidcom get pool -key basic
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 447/620
+
+=== PAGE 448 ===
+PID POLS U(%)  LCNT  SSCNT Available(MB) Capacity(MB) Snap_Used(MB) 
+TL_CAP(MB) BM TR_CAP(MB) RCNT   Seq# Num LDEV# W(%) H(%) STIP
+VCAP(%) TYPE PM  PT  POOL_NAME D_PM D_PM(%) EFFECTIVE(MB)
+000 POLN    0 11001  11001          46998        46998             0
+2432398 NB          0    0 300050   1     0   70   80  YES
+UNLIMITED OPEN  N HDP dp_ti_pool N - 46998
+001 POLN    0     -  11001          46998        46998             -
+-  -          -    - 300050   1     1    -   80    -
+- OPEN  N  TI tipool N - 46998
+Displaying basic information about a pool. The actual capacity is displayed.
+# raidcom get pool -key basic -pcap 
+PID POLS U(%) LCNT SSCNT Available(MB) Capacity(MB) Snap_Used(MB) 
+TL_CAP(MB) BM TR_CAP(MB) RCNT Seq# Num LDEV# W(%) H(%) STIP VCAP(%) 
+TYPE PM PT POOL_NAME D_PM D_PM(%) EFFECTIVE(MB) 
+000 POLN 0 11001 11001 46998 46998 - 
+2432398 NB 0 0 300050 1 0 70 80 YES - 
+OPEN N HDP dp_ti_pool N - 46998 
+001 POLN 0 - 11001 46998 46998 
+- - - - - 300050 1 1 - 80 
+- - OPEN N TI tipool N - 46998 
+Description of each column in output example 3:
+PID
+Displays the pool ID. Three digits padded with leading zeros.
+POLS
+Displays the status of the pool.
+POLN: "Pool Normal" (The pool is in the normal status.)
+POLF: "Pool Full" (The pool is in the overflow status exceeding the threshold.)
+POLS: "Pool Suspend" (The pool is in the overflow status exceeding the threshold and is
+blocked.)
+POLE: "Pool failure" (The pool is blocked in the failure status.) In this status, the pool
+information cannot be displayed.
+U(%)
+Displays the usage rate of the pool.
+Displays the actual usage rate of the pool when the -pcap option is specified.
+LCNT
+Displays the total number of Dynamic Provisioning virtual volumes mapped to the pool. A hyphen (-)
+is displayed if the information is not available for this pool.
+SSCNT
+Displays the total number of snapshot data items mapped to the pool. A hyphen (-) is displayed if the
+information is not available for this pool.
+Available(MB)
+Displays the available capacity (megabytes) for the volume data in the pool.
+Displays the actual capacity that can be used for volume data in the pool when the -pcap option is
+specified.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 448/620
+
+=== PAGE 449 ===
+Capacity(MB)
+Displays the total capacity (megabytes) of the pool. When the -pcap option is specified, displays the
+total actual capacity of the pool.
+Snap_Used(MB)
+Displays the capacity (megabytes) used for Thin Image data. If the used capacity is less than 1 MB,
+the value is rounded up. A hyphen (-) is displayed if the information is not available for this pool.
+Displays a hyphen (-) when the -pcap option is specified.
+TL_CAP(MB)
+Displays the total capacity (megabytes) of all Dynamic Provisioning virtual volumes and Thin Image
+pairs mapped to the pool. A hyphen (-) is displayed if the information is not available for this pool.
+BM
+Displays the I/O Blocking Mode of the pool.
+PF (Pool Full): If the pool is full, you cannot read from or write to the target DP-VOL. If the
+pool VOL is blocked, you can read from or write to the target DP-VOL.
+PB (Pool vol Blockade): If the pool VOL is blocked, you cannot read from or write to the target
+DP-VOL. If the pool is full, you can read from or write to the target DP-VOL.
+FB (Full or Blockade): If the pool is full or pool VOL is blocked, you cannot read from or write
+to the target DP-VOL.
+NB (No Blocking): If the pool is full or pool VOL is blocked, you can read from or write to the
+target DP-VOL.
+- (Not supported): The configuration does not support the I/O Blocking Mode.
+TR_CAP(MB)
+Displays the sum of the pool capacities (megabytes) reserved for the volumes for which Full
+Allocation or Proprietary Anchor is enabled. For a configuration that does not support Full Allocation,
+a hyphen (-) is displayed.
+RCNT
+Displays the number of volumes for which Full Allocation is enabled that are mapped to a pool. For a
+configuration that does not support Full Allocation, a hyphen (-) is displayed.
+Seq#
+Displays the serial number (Seq#).
+Num
+Displays the number of LDEVs belonging to the pool.
+LDEV#
+Displays the number of the first LDEV in the pool. "65535 (ffff)" is shown while the pool is being
+created.
+W(%)
+Displays the threshold value for WARNING set for the pool. A hyphen (-) is displayed if the
+information is not available for this pool.
+H(%)
+Displays the threshold value set for the pool as the high water mark.
+STIP
+Displays the setting for Thin Image pairs when the high water mark threshold is exceeded.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 449/620
+
+=== PAGE 450 ===
+YES: Thin Image pairs are suspended.
+NO: Thin Image pairs are not suspended.
+- (hyphen): The information is not available for this pool.
+VCAP(%)
+Displays the percentage of the subscription limit of V-VOL and Thin Image to the pool capacity. For
+VSP G130, G/F350, G/F370, G/F700, G/F900, a hyphen (-) indicating invalid is displayed.
+UNLIMITED: Unlimited.
+- (hyphen): The information is not available for this pool.
+TYPE
+Displays the platform type of the pool.
+OPEN: Pool for open systems
+M/F: Pool for mainframe systems
+PM
+Displays the pool status.
+N: Normal status.
+S: Shrinking or rebalancing.
+NT: The pool for Thin Image is in the normal status.
+ST: The pool for Thin Image is shrinking or rebalancing.
+PT
+Displays the pool type. One of the following types is displayed.
+HDP: Pool for Dynamic Provisioning
+HDT: Pool for Dynamic Tiering
+RT: Pool for active flash
+TI: Pool for Thin Image
+CW: Pool for Copy-on-Write Snapshot
+DM: Pool for Dynamic Provisioning that has the data direct mapping attribute
+POOL_NAME
+Displays the pool name.
+D_PM
+Processing status of the pool
+If multiple statuses coexist, the statuses are displayed separated by commas (,). A hyphen (-) is
+displayed if the DKCMAIN microcode version is not supported.
+N: Processing of the pool is not running.
+WS: The pool is waiting to shrink.
+S: The pool is shrinking.
+WRB: The pool is waiting to rebalance.
+RB: The pool is rebalancing.
+E: The pool is being expanded due to DDP expansion.
+PE: The pool expansion due to DDP expansion has been suspended.
+- (hyphen): The information is not available for this pool.
+D_PM(%)
+Percentage of progress of the processing status of the pool
+If multiple statuses coexist, the percentage of progress for each status is displayed separated by a
+comma (,). A hyphen (-) is displayed if the DKCMAIN microcode version is not supported or if the
+percentage of progress is not valid.
+EFFECTIVE(MB)
+Effective capacity of the pool
+A hyphen (-) is displayed if the DKCMAIN microcode version is not supported.
+Example 4
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 450/620
+
+=== PAGE 451 ===
+Displaying information about a accelerated compression-enabled parity group that configures a pool. This
+information is not displayed if the functionality to show this information is not supported.
+For details about the capacity saved by the capacity saving feature, see the Provisioning Guide for your
+storage system.
+# raidcom get pool -key fmc
+PID U(%) ACT_AV(MB) ACT_TP(MB) FR(%) FMC_LOG_USED(BLK) 
+FMC_ACT_USED(BLK) FMC_ACT_TP(BLK) FMC_PLV_USED(BLK) FMC_LOG_TP(BLK)
+001 90 10000000 100000000 0 0
+0 0 0 0
+002 99 10000 100000000 200 100000000
+100000000 51200000000 409608601600 409600000000
+004 90 10000000 100000000 150 100000000
+100000000 38400000000 307201720320 307200000000
+Description of each column in output example 4:
+PID
+Displays the pool ID.
+U(%)
+Displays the actual usage rate of the pool.
+ACT_AV(MB)
+Displays the available actual capacity (megabytes) of the volume mapped to this pool for Dynamic
+Provisioning, Dynamic Provisioning for Mainframe, and Dynamic Tiering.
+ACT_TP(MB)
+Displays the total actual capacity (megabytes) of the pool.
+FR(%)
+Displays the percentage of the logical capacity against the actual capacity of an accelerated
+compression-enabled parity group in the pool. 0 is displayed if the pool does not contain an
+accelerated compression-enabled parity group.
+FMC_LOG_USED(BLK)
+Displays the logically used capacity of an accelerated compression-enabled parity group in the pool,
+in the unit of 512 bytes. 0 is displayed if the pool does not contain an accelerated compression-
+enabled parity group.
+FMC_ACT_USED(BLK)
+Displays the actually used capacity of an accelerated compression-enabled parity group, in the unit
+of 512 bytes. 0 is displayed if the pool does not contain an accelerated compression-enabled parity
+group.
+FMC_ACT_TP(BLK)
+This is displayed for VSP One Block 85, VSP One B20 series, VSP E series, VSP G1x00, VSP
+F1500, and VSP G130, VSP G/F350, G/F370, G/F700, G/F900.
+Displays the total physical capacity of the pool volume that supports accelerated compression used
+in the pool. 0 is displayed if the pool does not contain a parity group that supports accelerated
+compression.
+FMC_PLV_USED(BLK)
+Displays the logically used page capacity of the pool volume that supports accelerated compression
+in the pool in the unit of 512 bytes. 0 is displayed if the pool does not contain a parity group that
+supports accelerated compression.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 451/620
+
+=== PAGE 452 ===
+FMC_LOG_TP(BLK)
+Displays the total logical capacity of the pool volume that supports accelerated compression used in
+the pool. 0 is displayed if the pool does not contain a parity group that supports accelerated
+compression.
+Example 5
+Displaying information about the reduced capacity of data in a pool.
+# raidcom get pool -key saving
+PID SE_SAVING(BLK) PL_SAVING(BLK) PL_PRE_USED(BLK) SES(%) DDP(%) CMP(%)
+PLS(%) Num LDEV#
+000 12582912 9437184 28311552 20 15 5 33 1
+0
+001 0 0 - - - -
+0    -
+Description of each column in output example 5:
+PID
+Displays the pool ID.
+SE_SAVING(BLK)
+Displays the capacity reduced by both capacity saving and accelerated compression of the parity
+group in number of blocks of the parity group.
+The saved capacity does not include the amount of zero data reduction, metadata, garbage data,
+metadata reduction, and garbage data reduction.
+This information is provided for compatibility. See the description of SE_SAVING(BLK) displayed by #
+raidcom get pool -key total_saving.
+PL_SAVING(BLK)
+Displays the capacity reduced by capacity saving in number of blocks.
+The saved capacity does not include the amount of zero data reduction, metadata, garbage data,
+metadata reduction, and garbage data reduction.
+This information is provided for compatibility. See the description of PL_SAVING(BLK) displayed by #
+raidcom get pool -key software_saving.
+PL_PRE_USED(BLK)
+Displays the capacity of data (prior to reduction) to be reduced by capacity saving in number of
+blocks.
+The capacity prior to reduction does not contain the amount of zero data.
+This information is provided for compatibility. See the description of PL_PRE_USED(BLK) displayed by
+# raidcom get pool -key software_saving.
+SES(%)
+Displays the percentage of capacity reduced by both capacity saving and accelerated compression
+against the capacity used by the virtual volume mapped to this pool before the reduction.
+The saved capacity does not include the amount of zero data reduction, metadata, garbage data,
+metadata reduction, and garbage data reduction.
+This information is provided for compatibility. See the description of SES(%) displayed by # raidcom
+get pool -key total_saving.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 452/620
+
+=== PAGE 453 ===
+DDP(%)
+Displays the percentage of capacity reduced by deduplication of capacity saving against the capacity
+used by the virtual volume mapped to this pool before the reduction.
+The saved capacity does not include the amount of metadata and garbage data.
+This information is provided for compatibility.
+CMP(%)
+Displays the percentage of capacity reduced by compression of capacity saving or the percentage of
+capacity of the parity group reduced by accelerated compression against the capacity used by the
+virtual volume mapped to this pool before the reduction.
+The saved capacity does not include the amount of metadata, garbage data, metadata reduction, and
+garbage data reduction.
+This information is provided for compatibility.
+Note: The capacity used by the virtual volume before reduction, which is the denominator for
+calculating SES(%), DDP(%), CMP(%), and PLS(%), does not include the capacity used by or
+reserved for the deduplication system data volume.
+PLS(%)
+Displays the percentage of capacity reduced by capacity saving against the amount before the
+reduction, which is calculated as follows:
+PL_SAVING(BLK) / PL_PRE_USED(BLK) × 100[%]
+The saved capacity does not include the amount of zero data reduction, metadata, and garbage data.
+This information is provided for compatibility. See the description of PLS(%) displayed by # raidcom
+get pool -key software_saving.
+Num
+Displays the number of deduplication system data volumes in the pool.
+LDEV#
+Displays the LDEV number of the deduplication system data volume in the pool. A hyphen (-) is
+displayed if the number of deduplication system data volumes is zero.
+If there is more than one deduplication system data volume, LDEV numbers are separated by a
+space.
+Example 6
+Displaying information about the capacity saving effect achieved by the capacity saving function and
+accelerated compression of a parity group.
+For details about the capacity saving effect achieved by the capacity saving feature and accelerated
+compression of a parity group, see the Provisioning Guide for your storage system.
+# raidcom get pool -key total_saving
+PID SE_SAVING(BLK) SES(%) DATAVOL_USED(BLK)
+000 12582912 20 56623104
+001 0 0 42467328
+Description of each column in output example:
+SE_SAVING(BLK): Displays the capacity saved by both capacity saving and accelerated
+compression of the parity group in blocks. The reduced amount is calculated as the difference
+between the amount of data before and after the capacity saving function is applied. The amount of
+data after capacity saving includes the amount of data (metadata and garbage data) that is
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 453/620
+
+=== PAGE 454 ===
+generated internally by using the capacity saving function. The reduced amount also includes the
+amount of data reduced by reclaiming zero data pages.
+A hyphen (-) indicating an invalid value might be displayed if the amount of used data volume before
+the reduction is smaller than the used pool capacity.
+SES(%): Displays the percentage of capacity saved by both capacity saving and accelerated
+compression of the parity group against the capacity used by the virtual volume mapped to this pool
+before the reduction, which is calculated as follows:
+SE_SAVING(BLK) / DATAVOL_USED(BLK) × 100[%]
+When the capacity saving function is used, the saving ratio is calculated against the amount of
+metadata and garbage data generated internally in addition to user data.
+A hyphen (-) indicating an invalid value might be displayed if the amount of used data volume before
+the reduction is smaller than the used pool capacity.
+DATAVOL_USED(BLK): Displays the capacity used by a virtual volume in blocks. The capacity used
+by the deduplication system data volume is not included.
+Example 7
+Displaying information about the capacity of data stored in a pool saved by the capacity saving function.
+For details about the capacity saved by the capacity saving feature, see the Provisioning Guide for your
+storage system.
+# raidcom get pool -key software_saving
+PID PLS(%) PL_SAVING(BLK) CMP(BLK) DDP(BLK) RECLAIM(BLK)
+SYSTEM(BLK) PL_PRE_USED(BLK) PRE_CMP_USED(BLK) PRE_DDP_USED(BLK)
+000 52 100931731456 0 64424509440 42949672960
+6442450944 193273528320 0 193273528320
+Description of each column in output example:
+PLS(%): Displays the percentage of capacity compressed by capacity saving against the amount of
+data before the compression, which is calculated as follows:
+PL_SAVING(BLK) / PL_PRE_USED(BLK) × 100[%]
+When the capacity saving function is used, the saving ratio is calculated against the amount of
+metadata and garbage data generated internally in addition to user data.
+A hyphen (-) indicating an invalid value might be displayed if the amount of used data volume before
+the reduction is smaller than the used pool capacity.
+PL_SAVING(BLK): Displays the capacity saved by capacity saving in blocks. The reduced amount is
+calculated as the difference between the amount of data before and after the capacity saving function
+is applied. The amount of data after capacity saving includes the amount of data (metadata and
+garbage data) that is generated internally by using the capacity saving function. The reduced amount
+also includes the amount of data reduced by reclaiming zero data pages.
+A hyphen (-) indicating an invalid value might be displayed if the amount of used data volume before
+the reduction is smaller than the used pool capacity.
+CMP(BLK): Displays the capacity compressed by capacity saving in blocks. The reduced amount is
+calculated as the difference between the amount of data before and after compression of the
+capacity saving function is applied. The amount of data after compression does not include the
+amount of data (metadata and garbage data) that is generated internally by using the capacity saving
+function.
+DDP(BLK): Displays the capacity saved by deduplication of capacity saving in blocks. The reduced
+amount is calculated as the difference between the amount of data before and after deduplication of
+the capacity saving function is applied. The amount of data after deduplication does not include the
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 454/620
+
+=== PAGE 455 ===
+amount of data (metadata and garbage data) that is generated internally by using the capacity saving
+function.
+RECLAIM(BLK): Displays the capacity saved by reclaiming the fixed data pattern using capacity
+saving in blocks. The reduced amount is calculated as the difference between the amount of data
+before and after fixed data pattern reclamation of the capacity saving function is applied. The amount
+of data after reclaiming the fixed data pattern does not include the amount of data (metadata and
+garbage data) that is generated internally by the capacity saving function.
+SYSTEM(BLK): Displays the amount of consumed system data (metadata and garbage data) for
+capacity saving in blocks.
+PL_PRE_USED(BLK): Displays the capacity of data (before reduction) to be reduced by capacity
+saving in blocks.
+PRE_CMP_USED(BLK): Displays the capacity of data (before compression) to be compressed by
+capacity saving in blocks.
+PRE_DDP_USED(BLK): Displays the capacity of data (before deduplication) to be deduplicated by
+capacity saving in blocks.
+Displaying information about the data saving effect, snapshot effect, provisioning effect, and the totals for the
+pool.
+For details about each effect, see the Provisioning Guide for your storage system.
+Supported storage systems:
+VSP One B85
+VSP 5000 series
+VSP One B20 series
+VSP E series
+VSP G130, G/F350, G/F370, G/F700, G/F900
+#raidcom get pool -key efficiency
+PID TOTAL_EFF_R TLS_R PLS_R PLS_CMP_R
+PLS_DDP_R PLS_RECLAIM_R FMD_SAVING_R FMD_CMP_R
+FMD_RECLAIM_R SNAPSHOT_EFF_R PROVISIONING_EFF(%)
+CALCULATION_START CALCULATION_END PLS_EXCNORED_R
+000 15.18 3.79 2.25 1.34
+1.64 1.09 2.22 2.18
+1.06 7.25 80 
+2015-05-15T10:05 2015-05-15T10:38 1.06
+001 9.78 1.67 1.44 1.21
+1.20 1.01 1.26 1.26
+1.00 5.85 40
+2015-05-15T10:05 2015-05-15T10:38 1.06
+Note: The following values are the maximum of each saving effect ratio available to display in HDvM - SN or
+CCI:
+HDvM - SN: 99999999999999.99
+CCI: 92233720368547758.07 (a hundredth value of hexadecimal 0x7FFFFFFFFFFFFFFF.)
+If no data is stored in the pool as shown in the following example, the saving effect ratio displays the
+maximum available value. If data is stored, the saving effect ratio calculated from the amount of actual data
+reduction is displayed. The following examples show the conditions where the maximum values are
+displayed:
+Example 1. Total Efficiency Ratio after the pool and DP-VOL creations, but before data writing.
+HDvM - SN: 99999999999999.99
+CCI: 92233720368547758.07
+Example 2. Snapshot Efficiency Ratio applied when the pool includes no Thin Image pairs, but only Thin
+Image Advanced pairs in the PAIR status or ones with no differential data.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 455/620
+
+=== PAGE 456 ===
+HDvM - SN: 99999999999999.99
+CCI: 92233720368547758.07
+TOTAL_EFF_R
+Displays the ratio for the total (excluding system data) of the data saving effect, snapshot effect, and
+provisioning effect.
+NC: Calculated information is not available.
+- (hyphen): The information is not available for this pool.
+TLS_R
+Displays the ratio of the data saving effect (excluding system data) achieved by the capacity saving
+feature and accelerated compression of the parity group.
+NC: Calculated information is not available.
+- (hyphen): The information is not available for this pool.
+PLS_R
+Displays the ratio of the data saving effect (excluding system data) of the capacity saving feature.
+NC: Calculated information is not available.
+- (hyphen): The information is not available for this pool.
+PLS_CMP_R
+Displays the ratio of the data saving effect (excluding system data) achieved by compression of the
+capacity saving feature.
+NC: Calculated information is not available.
+- (hyphen): The information is not available for this pool.
+PLS_DDP_R
+Displays the ratio of the data saving effect (excluding system data) achieved by deduplication of the
+capacity saving feature.
+NC: Calculated information is not available.
+- (hyphen): The information is not available for this pool.
+PLS_RECLAIM_R
+Displays the ratio of the saving effect (excluding system data) achieved by reclaiming the fixed data
+pattern using the capacity saving feature.
+NC: Calculated information is not available.
+- (hyphen): The information is not available for this pool.
+FMD_SAVING_R
+Displays the ratio of the data saving effect (excluding system data) achieved by accelerated
+compression of a parity group.
+NC: Calculated information is not available.
+- (hyphen): The information is not available for this pool.
+FMD_CMP_R
+Displays the ratio of the data saving effect (excluding system data) achieved by compression of
+accelerated compression for a parity group.
+NC: Calculated information is not available.
+- (hyphen): The information is not available for this pool.
+FMD_RECLAIM_R
+Displays the ratio of the data saving effect (excluding system data) achieved by reclaiming the fixed
+data pattern using accelerated compression of a parity group.
+NC: Calculate information is not available.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 456/620
+
+=== PAGE 457 ===
+- (hyphen): The information is not available for this pool.
+SNAPSHOT_EFF_R
+Displays the ratio of the snapshot effect (excluding system data).
+NC: Calculated information is not available.
+- (hyphen): The information is not available for this pool.
+PROVISIONING_EFF (%)
+Displays the percentage of the provisioning effect (excluding system data).
+NC: Calculated information is not available.
+- (hyphen): The information is not available for this pool.
+CALCULATION_START
+Displays the start date and time for calculating the data saving effect, snapshot effect, provisioning
+effect, and their total (excluding system data).
+NC: Calculated information is not available.
+- (hyphen): The information is not available for this pool.
+CALCULATION_END
+Displays the end date and time for calculating the data saving effect, snapshot effect, provisioning
+effect, and their total (excluding system data).
+NC: Calculated information is not available.
+- (hyphen): The information is not available for this pool.
+PLS_EXCNORED_R
+Displays the ratio of the data saving effect excluding the capacity of data on which compression and
+deduplication cannot be performed from PLS_R.
+NC: Calculated information is not available.
+- (hyphen): The information is not available for this pool.
+Displaying information about the parity group configuring the pool and the external volume group.
+# raidcom get pool -pool 0 -key resource
+PID T GROUP AV_CAP(GB) TOTAL_CAP(GB) R_LVL R_TYPE TNO V E AUTO_ADD_PLV
+000 R 5-2 300 300 RAID1 2D+2D 1 D D -
+000 E 1-1 300 300 - - 2 D - -
+Description of each column in output example:
+T: Displays the type of the volume group.
+R: Parity group
+E: External volume group
+P: DDP
+Group: Displays the parity group number or the external volume group number.
+AV_CAP(GB): Displays the remaining available capacity (physically available area) (gigabytes) of the
+parity group or the external volume group. A value less than 1 GB is rounded down and 0 is
+displayed.
+TOTAL_CAP(GB): Displays the total capacity (gigabytes) that can be used by the parity group or
+external volume group.
+R_LVL: Displays the RAID level of the parity group or external volume group. A hyphen is displayed
+for external volume groups.
+R_TYPE: Displays the RAID type of the parity group or external volume group. A hyphen is displayed
+for external volume groups.
+TNO: Displays the number of the tier to which the parity group or external volume group belongs. The
+tier number is displayed only for Dynamic Tiering pools. A hyphen (-) is displayed for other pools.
+V: Displays whether capacity virtualization of the parity group is enabled or disabled.
+E: Capacity virtualization is enabled.
+D: Capacity virtualization is disabled.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 457/620
+
+=== PAGE 458 ===
+E: Displays whether encryption is enabled or disabled.
+E: Encryption is enabled.
+D: Encryption is disabled.
+- (hyphen): Displaying encryption status is not supported.
+AUTO_ADD_PLV: Displays whether to automatically add pool volumes for which accelerated
+compression is enabled according to the compression ratio of a parity group for which accelerated
+compression is enabled.
+E: Automatically adds pool volumes for which accelerated compression is enabled according
+to the compression ratio of a parity group for which accelerated compression is enabled.
+D: Pool volumes for which accelerated compression is enabled are not added automatically.
+- (hyphen): This information is invalid for this parity group. If accelerated compression is
+disabled for the parity group, a - (hyphen) is displayed.
+raidcom initialize pool
+This command initializes deduplication system data volumes and volumes that contain deduplicated data.
+This command is processed asynchronously with the command input. Use the raidcom get command_status
+command to check if the raidcom initialize pool command completes.
+Note: If a failure occurs in a processor on an MP blade or a controller, this command cannot be run even on
+an MP blade or a controller on which no failure occurs.
+Syntax
+raidcom initialize pool -pool {<pool ID#> | <pool naming>} -operation <type>
+Options and parameters
+-pool {<pool ID#> | <pool naming>}
+Specifies the pool ID (0 to 127) or pool name.
+-operation <type>
+Supported storage systems:
+VSP G1x00 and VSP F1500
+VSP G/F350, G/F370, G/F700, G/F900
+Specifies the operation to perform. Specify the following:
+initialize_deduplication: Initializes the deduplication system data volume specified by the -pool option
+and the volumes that contain deduplicated data.
+-operation initialize_deduplication
+Supported storage systems:
+VSP G200, G400, G600, G800, and VSP F400, F600, F800
+Initializes the deduplication system data volume specified by the -pool option and the volumes that
+contain deduplicated data.
+Examples
+Initializing the deduplication system data volume and the volumes that contain deduplicated data in the pool
+with pool ID: 1.
+#raidcom initialize pool -pool 1 -operation initialize_deduplication
+raidcom modify pool
+Sets the options of a pool for Thin Image, Copy-on-Write Snapshot, Dynamic Provisioning, Dynamic
+Provisioning for Mainframe, Dynamic Tiering, active flash, Dynamic Tiering for Mainframe, or active flash for
+mainframe. This option also changes the setting of the data direct mapping attribute of the pool for Dynamic
+Provisioning.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 458/620
+
+=== PAGE 459 ===
+When the -status or -deduplication option is specified, the operation is executed asynchronously with the
+command input. Check the completion of this process by using the raidcom get command_status command.
+Note: If a failure occurs in a processor on an MP blade or a controller, this command cannot be run even on
+an MP blade or a controller on which no failure occurs.
+Syntax
+raidcom modify pool -pool {<pool ID#> | <pool naming>} 
+   {-status {nml|stop_shrinking} | -user_threshold <threshold_1> 
+   [<threshold_2>] | -tier <Tier number> [<ratio>]
+   [-tier_buffer_rate <%>] | -subscription <%> | 
+   -pool_attribute <pool_attribute> | -monitor_mode <Monitor mode> | 
+   -blocking_mode <IO blocking mode> | -data_direct_mapping {enable|disable}
+   | -deduplication yes -ldev_id <ldev#>… [-ssids <ssid> …] |
+   -deduplication no | -suspend_tipair {yes | no} |
+   -delete dsd_volumes} | -auto_add_poolvol enable 
+   [-password <One Time Password>] | -auto_add_poolvol disable [-password 
+   <One Time Password>] 
+Options and parameters
+-pool {<pool ID#> | <pool naming>}
+Specifies the Pool ID (0-127) or pool name for Thin Image, Copy-on-Write Snapshot, Dynamic
+Provisioning, Dynamic Provisioning for Mainframe, Dynamic Tiering, active flash, Dynamic Tiering for
+Mainframe, or active flash for mainframe.
+When only a number is specified, it is recognized as a pool ID. Therefore, to specify a pool whose
+name is a number, use the pool ID instead of the pool name.
+-status <status>
+Supported storage systems:
+VSP G200, G400, G600, G800 and VSP F400, F600, F800
+Specifies the status of the pool. To restore the pool status, specify "nml".
+-status {nml|stop_shrinking}
+Supported storage systems:
+VSP One B85
+VSP 5000 series
+VSP One B20 series
+VSP E series
+VSP G130, G/F350, G/F370, G/F700, G/F900
+Specifies the status of the pool:
+nml: Pool status is restored.
+stop_shrinking: Stops shrinking the pool.
+-user_threshold <threshold_1> [<threshold_2>]
+Sets a user-defined threshold.
+For Dynamic Provisioning, Dynamic Provisioning for Mainframe, Dynamic Tiering, active
+flash, Dynamic Tiering for Mainframe, and active flash for mainframe, you may specify two
+user-defined thresholds, and their valid ranges are 1-100%, respectively. If you specify
+<threshold_1> and <threshold_2>:
+the value of <threshold_1> is set as the threshold for WARNING specified to a pool.
+the value of <threshold_2> is set as the threshold for High water mark specified to a pool.
+If you specify only <threshold_1>, your specified value and the system default value (80%)
+are applied.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 459/620
+
+=== PAGE 460 ===
+The setting in which you specify only <threshold_1> is supported to maintain backward
+compatibility with microcode before 70-02-0x-xx/xx. Once you specify two user-defined
+thresholds, you must continue to specify two user-defined thresholds thereafter.
+The valid range for Thin Image or Copy-on-Write Snapshot is 20-95%. You may specify only
+<threshold_1>. Even if you specify the value for <threshold_2>, the value is ignored.
+-tier <Tier number> [<ratio>]
+Supported storage systems:
+VSP 5000 series
+VSP G1x00 and VSP F1500
+VSP E series
+VSP G130, G/F350, G/F370, G/F700, G/F900
+VSP G200, G400, G600, G800 and VSP F400, F600, F800
+Specifies the pool information for Dynamic Tiering, active flash, Dynamic Tiering for Mainframe, or
+active flash for mainframe. This is specified when changing the free space percentage for a new
+allocation by each tier. When this option is specified, pool attribute changes into manual relocation.
+<Tier number>:Tier number (1-3)
+<ratio>: Free space percentage for new allocation(0-50) [%]
+[-tier_buffer_rate <%>]
+Supported storage systems:
+VSP 5000 series
+VSP G1x00 and VSP F1500
+VSP E series
+VSP G130, G/F350, G/F370, G/F700, G/F900
+VSP G200, G400, G600, G800 and VSP F400, F600, F800
+Specifies the pool information for Dynamic Tiering, active flash, Dynamic Tiering for Mainframe, or
+active flash for mainframe. Specifies the amount of reallocation buffer (2-40) for each tier in percent
+(%).
+-subscription <%>
+You can specify this option for VSP 5000 series, VSP G1x00, and VSP F1500, VSP One B20 series,
+VSP E series. However, for VSP 5000 series, VSP One B20 series, or VSP E series , an error occurs
+if a value other than 65535 (unlimited) is specified for the following pools:
+The pool that contains virtual volumes for which capacity saving feature, deduplication and
+compression are enabled.
+The pool that contains pool volumes that belongs to a parity group for which accelerated
+compression is enabled.
+For VSP G130, G/F350, G/F370, G/F700, G/F900, an error occurs if you specify this option.
+Sets the percentage (0-65535) of the subscription limit of V-VOL and Thin Image pair to the pool
+capacity.
+0 to 65534: Specified percentage
+65535: Unlimited
+-pool_attribute <pool_attribute>
+Supported storage systems:
+VSP 5000 series
+VSP G1x00 and VSP F1500
+VSP E series
+VSP G130, G/F350, G/F370, G/F700, G/F900
+VSP G200, G400, G600, G800 and VSP F400, F600, F800
+Specifies when changing the pool from Dynamic Provisioning/Dynamic Provisioning for Mainframe to
+Dynamic Tiering/Dynamic Tiering for Mainframe, or from Dynamic Tiering/Dynamic Tiering for
+Mainframe to Dynamic Provisioning/Dynamic Provisioning for Mainframe.
+Specifies the following value depend on the type of pool desired to be changed.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 460/620
+
+=== PAGE 461 ===
+dt_manual: Changes the pool from Dynamic Provisioning/Dynamic Provisioning for
+Mainframe to Dynamic Tiering/Dynamic Tiering for Mainframe. It is changed to manual
+relocation.
+dp: Changes the pool from Dynamic Tiering/Dynamic Tiering for Mainframe to Dynamic
+Provisioning/Dynamic Provisioning for Mainframe.
+-monitor_mode <monitor mode>
+Supported storage systems:
+VSP 5000 series
+VSP G1x00 and VSP F1500
+VSP E series
+VSP G130, G/F350, G/F370, G/F700, G/F900
+VSP G200, G400, G600, G800 and VSP F400, F600, F800
+Specifies the monitoring mode for a Dynamic Tiering/Dynamic Tiering for Mainframe pool. Or
+specifies the availability of active flash.
+period: Performs monitoring periodically.
+continuous: Performs monitoring continuously.
+realtime_tiering: Enables active flash.
+non_realtime_tiering: Disables active flash.
+-blocking_mode <IO blocking mode>
+Sets the I/O activity (availability for read/write access) when the pool for Dynamic Provisioning,
+Dynamic Tiering, or active flash is full and when the pool for Dynamic Provisioning, Dynamic Tiering,
+or active flash is blocked. This option is ignored when the microcode version does not support the
+option.
+Note: If the microcode version does not support this option, "-" is displayed in the BM column when
+you execute the raidcom get dp_pool command.
+pool_full: If the pool is full, read/write access for the target DP-VOL is disabled. If the pool is
+blocked, read/write access for the target DP-VOL is enabled.
+pool_vol_blockade: If the pool-VOL is blocked, read/write access for the target DP-VOL is
+disabled. If the pool-VOL is full, read/write access for the target DP-VOL is enabled.
+full_or_blockade: If the pool is full or blocked, read/write access for the target DP-VOL is
+disabled.
+no_blocking: If the pool is full and/or blocked, read/write access for the target DP-VOL is
+enabled.
+-data_direct_mapping {enable| disable}
+For VSP One Block 85, VSP 5000 series, VSP G1x00, VSP F1500, VSP One B20 series, VSP E
+series, VSP G130, G/F350, G/F370, G/F700, G/F900, VSP G200, G400, G600, G800 and VSP F400,
+F600, F800: Changes the setting of the data direct mapping attribute of the pool for Dynamic
+Provisioning.
+enable or yes: Changes a pool for Dynamic Provisioning to a pool for Dynamic Provisioning
+that has the data direct mapping attribute.
+disable or no: Changes a pool for Dynamic Provisioning that has the data direct mapping
+attribute to a pool for Dynamic Provisioning.
+For this command, you can specify "y" as an alias of "yes" or "n" as an alias of "no".
+-deduplication yes -ldev_id <ldev#> … [-ssids <ssid> …]
+Enables deduplication of the pool. When this option is specified, a deduplication system data volume
+that has an LDEV number (0 to 65279) specified for “-ldev_id <ldev#> …” is created.
+For VSP 5000 series, VSP One B20 series, VSP E series, VSP G/F350, G/F370, G/F700, G/F900,
+an error occurs if you specify this option.
+If you want to assign an SSID to the deduplication system data volume to be created, specify “-ssids
+<ssid> …” in hexadecimal. SSIDs specified by “-ssids <ssid> …” are assigned to deduplication
+system data volumes specified for “-ldev_id <ldev#> …” in the order they were specified. If you omit
+this option, or specify auto for <ssid>, SSIDs are assigned automatically to the corresponding
+deduplication system data volumes.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 461/620
+
+=== PAGE 462 ===
+If you specify multiple LDEVs, an error occurs because the current microcode does not support this
+function. If this happens, deduplication of the pool is not enabled.
+-deduplication no
+Disables deduplication of the pool. When this option is specified, a deduplication system data volume
+in this pool is deleted.
+For VSP 5000 series, VSP One B20 series, VSP E series, VSP G/F350, G/F370, G/F700, G/F900,
+an error occurs if you specify this option.
+[-suspend_tipair {yes | no} ]
+Specifies or cancels the setting for suspending Thin Image pairs when the high water mark threshold
+is exceeded.
+yes: Suspends Thin Image pairs.
+no: Cancels the setting of suspending Thin Image pairs.
+For this command, you can specify "y" as an alias of "yes" or "n" as an alias of "no".
+-delete dsd_volumes
+Supported storage systems:
+VSP One B85
+VSP 5000 series
+VSP One B20 series
+VSP E series
+VSP G130, G/F350, G/F370, G/F700, G/F900
+Deletes the deduplication system data volume.
+-auto_add_poolvol enable [-password <One Time Password>]
+If you want to specify this option for the following storage systems, contact customer support:
+VSP One Block 85
+VSP 5000 series
+VSP One B20 series
+VSP E series
+VSP G130, G/F350, G/F370, G/F700, G/F900
+For VSP G1x00 and VSP F1500, "-password" does not need to be specified.
+Automatically adds pool volumes for which accelerated compression of the parity group is enabled
+according to the compression ratio of the parity group for which accelerated compression is enabled.
+-auto_add_poolvol disable [-password <One Time Password>]
+If you want to specify this option for the following storage systems, contact customer support:
+VSP One Block 85
+VSP 5000 series
+VSP One B20 series
+VSP E series
+VSP G130, G/F350, G/F370, G/F700, G/F900
+For VSP G1x00 and VSP F1500, "-password" does not need to be specified.
+Pool volumes for which accelerated compression of the parity group is enabled are not added
+automatically.
+Examples
+Restoring the status of a pool ID: 6.
+# raidcom modify pool -pool 6 -status nml
+Restoring the status of a pool name: my_ss_pool.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 462/620
+
+=== PAGE 463 ===
+# raidcom modify pool -pool my_ss_pool -status nml
+Changing the user-defined thresholds of the pool ID:6 of the pool for Dynamic Provisioning, Dynamic
+Provisioning for Mainframe, Dynamic Tiering, active flash, Dynamic Tiering for Mainframe, or active flash for
+mainframe, WARNING to 70% and High water mark to 80%.
+# raidcom modify pool -pool 6 -user_threshold 70 80
+Changing the user-defined threshold of the pool ID: 6 of the pool for Thin Image or Copy-on-Write Snapshot
+to 80%.
+# raidcom modify pool -pool 6 -user_threshold 80
+Changing the free space percentage for a new allocation to the tier number 1 of the pool ID:6 for Dynamic
+Tiering, active flash, Dynamic Tiering for Mainframe, or active flash for mainframe to 30%.
+# raidcom modify pool -pool 6 -tier 1 30
+Changing the amount of reallocation buffer to the tier number 1 of the pool ID:6 for Dynamic Tiering, active
+flash, Dynamic Tiering for Mainframe, or active flash for mainframe to 20%.
+# raidcom modify pool -pool 6 -tier 1 -tier_buffer_rate 20
+Changing a Dynamic Provisioning/Dynamic Provisioning for Mainframe pool of the pool ID:6 to a Dynamic
+Tiering/Dynamic Tiering for Mainframe pool.
+# raidcom modify pool -pool 6 -pool_attribute dt_manual
+Changing a Dynamic Tiering/Dynamic Tiering for Mainframe pool of the pool ID:6 to a Dynamic
+Provisioning/Dynamic Provisioning for Mainframe pool.
+# raidcom modify pool -pool 6 -pool_attribute dp
+Changing the automatic relocation of the pool (Pool name: my_pool) for Dynamic Provisioning to manual
+relocation.
+# raidcom modify pool -pool my_pool -pool_attribute dt_manual
+Changing the monitoring mode of Dynamic Tiering/Dynamic Tiering for Mainframe pool of the pool ID: 6 to
+continuous.
+# raidcom modify pool -pool 6 -monitor_mode continuous
+When the pool is full, changing read/write of Dynamic Provisioning pool ID: 6 to rejected.
+# raidcom modify pool -pool 6 -blocking_mode pool_full
+Enabling active flash of Dynamic Tiering pool ID: 6.
+# raidcom modify pool -pool 6 -monitor_mode realtime_tiering
+Changing a pool (pool ID: 6) for Dynamic Provisioning to a pool for Dynamic Provisioning that has the data
+direct mapping attribute.
+# raidcom modify pool -pool 6 -data_direct_mapping enable
+Enabling deduplication of the pool (pool ID: 6) for Dynamic Provisioning to create a deduplication system
+data volume of LDEV: 400. For VSP One Block 85, VSP 5000 series, VSP One B20 series, VSP E series,
+VSP G/F350, G/F370, G/F700, G/F900, an error occurs.
+# raidcom modify pool -pool 6 -deduplication yes -ldev_id 400
+Enabling deduplication of the pool (pool ID: 6) for Dynamic Provisioning to create a deduplication system
+data volume of LDEV: 400, and assigning SSID: 0x0004 to the deduplication system data volume. For VSP
+One Block 85, VSP 5000 series, VSP One B20 series, VSP E series, VSP G/F350, G/F370, G/F700,
+G/F900, an error occurs.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 463/620
+
+=== PAGE 464 ===
+# raidcom modify pool -pool 6 -deduplication yes -ldev_id 400 -ssids 0x0004
+Disabling deduplication of the pool (pool ID: 6) for Dynamic Provisioning to delete a deduplication system
+data volume. For VSP 5000 series, VSP One B20 series, VSP E series, VSP G/F350, G/F370, G/F700,
+G/F900, an error occurs.
+# raidcom modify pool -pool 6 -deduplication no
+Deleting the deduplication system data volume of the pool (pool ID: 6) for Dynamic Provisioning.
+# raidcom modify pool -pool 6 -delete dsd_volumes
+Suspending Thin Image pairs when the high water mark threshold of the pool (pool ID: 6) for Dynamic
+Provisioning is exceeded.
+# raidcom modify pool -pool 6 -suspend_tipair yes
+Canceling the setting for suspending Thin Image pairs when the high water mark threshold of the pool (pool
+ID: 6) for Dynamic Provisioning is exceeded.
+# raidcom modify pool -pool 6 -suspend_tipair no
+Disabling the setting for automatically adding pool volumes for which accelerated compression is enabled in
+the pool (pool ID: 6).
+# raidcom modify pool -pool 6 -auto_add_poolvol disable -password
+<One Time Password>
+Disabling the setting for automatically adding pool volumes for which accelerated compression is enabled in
+the pool (pool ID: 6).
+# raidcom modify pool -pool 6 -auto_add_poolvol disable
+Enabling the setting for automatically adding pool volumes for which accelerated compression is enabled in
+the pool (pool ID: 6).
+# raidcom modify pool -pool 6 -auto_add_poolvol enable -password <One Time Password>
+Enabling the setting for automatically adding pool volumes for which accelerated compression is enabled in
+the pool (pool ID: 6).
+# raidcom modify pool -pool 6 -auto_add_poolvol enable
+raidcom monitor pool
+Supported storage systems:
+VSP 5000 series
+VSP G1x00 and VSP F1500
+VSP One B20 series
+VSP E series
+VSP G130, G/F350, G/F370, G/F700, G/F900
+VSP G200, G400, G600, G800 and VSP F400, F600, F800
+Sets the start or stop of performance monitoring of a pool for Dynamic Tiering, Dynamic Tiering for
+Mainframe, active flash, or active flash for mainframe.
+Note: If a failure occurs in a processor on an MP blade or a controller, this command cannot be run even on
+an MP blade or a controller on which no failure occurs.
+Syntax
+raidcom monitor pool -pool {<pool ID#> | <pool naming>} 
+     -operation <type>
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 464/620
+
+=== PAGE 465 ===
+Options and parameters
+-pool {<pool ID#> | <pool naming>}
+Specifies the pool ID (0-127) or pool name of a pool for Dynamic Tiering, Dynamic Tiering for
+Mainframe, active flash, or active flash for mainframe.
+When specifying just a number, it is recognized as a pool ID. Therefore, when you specify a pool that
+the pool name is only a number, operate by specifying pool ID instead of specifying pool name.
+-operation <type>
+Instructs the operation of performance monitoring.
+The operational types that can be specified are shown below.
+start: Start the performance monitoring.
+stop: Stop the performance monitoring.
+Examples
+Starting the performance monitoring of a pool for Dynamic Tiering, Dynamic Tiering for Mainframe, active
+flash, or active flash for mainframe with Pool ID: 20.
+# raidcom monitor pool -pool 20 -operation start
+Starting the performance monitoring of a pool for Dynamic Tiering, Dynamic Tiering for Mainframe, active
+flash, or active flash for mainframe with Pool Name: my_tier_pool.
+# raidcom monitor pool -pool my_tier_pool -operation start 
+Stopping the performance monitoring of a pool for Dynamic Tiering, Dynamic Tiering for Mainframe, active
+flash, or active flash for mainframe with Pool ID: 20.
+# raidcom monitor pool -pool 20 -operation stop
+Stopping the performance monitoring of a pool for Dynamic Tiering, Dynamic Tiering for Mainframe, active
+flash, or active flash for mainframe with Pool Name: my_tier_pool.
+# raidcom monitor pool -pool my_tier_pool -operation stop
+raidcom reallocate pool
+Supported storage systems:
+VSP 5000 series
+VSP G1x00 and VSP F1500
+VSP One B20 series
+VSP E series
+VSP G130, G/F350, G/F370, G/F700, G/F900
+VSP G200, G400, G600, G800 and VSP F400, F600, F800
+Sets the start or stop of tier relocation of a pool for Dynamic Tiering, Dynamic Tiering for Mainframe, active
+flash, or active flash for mainframe.
+Note: If a failure occurs in a processor on an MP blade or a controller, this command cannot be run even on
+an MP blade or a controller on which no failure occurs.
+Syntax
+raidcom reallocate pool -pool {<pool ID#> | <pool naming>} 
+     -operation <type>
+Options and parameters
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 465/620
+
+=== PAGE 466 ===
+-pool {<pool ID#> | <pool naming>}
+Specifies the pool ID (0-127) or pool name of a Dynamic Tiering, Dynamic Tiering for Mainframe,
+active flash, or active flash for mainframe pool.
+When only a number is specified, it is recognized as a pool ID. Therefore, when you specify a pool
+whose name is only a number, use the pool ID instead of the pool name.
+-operation <type>
+Relocation operation instruction:
+start: Start the tier relocation.
+stop: Stop the tier relocation.
+Examples
+Starting the tier relocation of a pool for Dynamic Tiering, Dynamic Tiering for Mainframe, active flash, or
+active flash for mainframe with Pool: 20.
+# raidcom reallocate pool -pool 20 -operation start
+Starting the tier relocation of a pool for Dynamic Tiering, Dynamic Tiering for Mainframe, active flash, or
+active flash for mainframe with Pool Name: my_tier_pool.
+# raidcom reallocate pool -pool my_tier_pool -operation start
+Stopping the relocation of a pool for Dynamic Tiering, Dynamic Tiering for Mainframe, active flash, or active
+flash for mainframe with Pool: 20.
+# raidcom reallocate pool -pool 20 -operation stop
+Stopping the relocation of a pool for Dynamic Tiering, Dynamic Tiering for Mainframe, active flash, or active
+flash for mainframe with Pool Name: my_tier_pool.
+# raidcom reallocate pool -pool my_tier_pool -operation stop
+raidcom rename pool
+Changes the pool name of a pool for Thin Image, Copy-on-Write Snapshot, Dynamic Provisioning, Dynamic
+Provisioning for Mainframe, Dynamic Tiering, Dynamic Tiering for Mainframe, active flash, or active flash for
+mainframe.
+Note: If a failure occurs in a processor on an MP blade or a controller, this command cannot be run even on
+an MP blade or a controller on which no failure occurs.
+Syntax
+raidcom rename pool -pool_id <pool ID#> -pool_name <pool naming>
+Options and parameters
+-pool_id <pool ID#>
+Specifies a pool ID (0-127).
+If a -pool_id option is non-numeric, the specified value is recognized as a pool name to identify the
+pool ID.
+-pool_name <pool naming>
+Specifies a new pool name. You can specify up to 32 characters.
+The -pool_name option cannot be specified by configuring only in numeric because numeric values
+are preferentially identified as a pool ID. Specifies a pool ID with the '-pool_id<pool ID#>' option.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 466/620
+
+=== PAGE 467 ===
+Examples
+Changing the pool name of the pool (ID: 1) to my_pool.
+# raidcom rename pool -pool_id 1 -pool_name my_pool
+raidcom get port
+Displays port information.
+This queries the setting information on all ports.
+Syntax
+raidcom get port 　 [-key detail]
+raidcom get port [-port <port> [-key <keyword> [-iscsi_virtual_port_id 
+<iSCSI Virtual Port ID>]]]
+raidcom get port 　 -port <port> [-key <keyword> [-virtual_port_id <Virtual Port ID>]]
+Options and parameters
+[-port <port>]
+Specifies the port number (for example, CL1-A). The port type you specify must be FIBRE, FCoE, or
+iSCSI. If you specify a port for which LUN security is enabled, the following items are displayed:
+If the target port type is FIBRE or FCoE: LOGIN_WWN
+If the target port type is iSCSI: LOGIN_ISCSI_NAME
+[-key <keyword>]
+Specifies one of the following values:
+opt: Displays the detailed information of FIBRE, FCoE, or iSCSI. To specify this option, you
+must specify the -port <port> option at the same time.
+login_host_nqn: Specifying this option for a port whose operation mode is NVMe mode
+displays the login status of the host NQN that is logged in to an NVM subsystem port set on
+the target port. To specify this option, you must specify the -port <port> option at the same
+time.
+login_mf_host: Specifying this option displays the login status of the host when the type of the
+specified port is FICON. To specify this option, you must specify the -port <port> option at the
+same time. This option displays the information only about 32-Gbps FICON® ports
+(4Mx32(Mfibre) and 4Mx32E(MfibreE)). The information about the other ports is not
+displayed.
+To check the type of the channel board or channel adaptor (CHB), use the following methods:
+For VSP One B20 series and VSP One Block 85: From the maintenance utility, select
+the Hardware menu, then select All Chassis or DKC-X window and then select CHBs.
+For storage systems other than VSP One B20 series and VSP One Block 85: See the
+Port Condition window in HDvM - SN. For details about how to display this window
+and its contents, see the System Administrator Guide.
+detail: Displays a column showing the additional information. To specify this option, you must
+not specify the -port <port> option at the same time.
+[-iscsi_virtual_port_id <iSCSI Virtual Port ID>]
+Displays detailed information when the specified port is iSCSI and the iSCSI virtual port mode is
+enabled. If this option is omitted, information about the virtual port ID: 0 is displayed.
+An error occurs if you specify this option in any of the following cases:
+The virtual port of the specified iSCSI virtual port ID is not found.
+The iSCSI virtual port mode is disabled.
+The device does not support the iSCSI virtual port mode.
+[-virtual_port_id <Virtual Port ID>]
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 467/620
+
+=== PAGE 468 ===
+Displays the detailed information by specifying this option when the virtual port mode of the specified
+port is enabled. If the specified virtual port mode is enabled and this option is omitted, the information
+about the virtual port number: 0 is displayed.
+An error occurs if you specify this option when any of the following conditions are met:
+The specified virtual port does not exist.
+The virtual port mode is disabled.
+The storage system does not support the virtual port mode.
+Example 1
+Displaying port information.
+For a mainframe port (FICON®), "-" is displayed for the values from SPD to SSW. If the transfer speed is
+displayed, SPD displays the setting value of the transfer speed for the FICON® port.
+For a port used for Hitachi NAS (HNASS or HNASU), "-" is displayed for the values from ATTR to SSW and
+for WWN.
+# raidcom get port
+PORT  TYPE ATTR SPD LPID FAB CONN SSW SL Serial# WWN      PHY_PORT
+CL1-A FIBRE TAR AUT  EF  N   FCAL  N   0 64568  50060e8006fc3800 -
+CL1-B FIBRE TAR AUT  EF  N   FCAL  N   0 64568  50060e8006fc3801 -
+CL1-C FICON TAR  -   -   -   -     -   0 64568  50060e8006fc3802 -
+CL1-D FICON TAR  -   -   -   -     -   0 64568  50060e8006fc3803 -
+CL2-A FIBRE TAR AUT  D9  N   FCAL  N   0 64568  50060e8006fc3810 -
+CL2-B FIBRE TAR AUT  D3  N   FCAL  Y   0 64568  50060e8006fc3811 -
+CL2-C FICON TAR  -   -   -   -     -   0 64568  50060e8006fc3812 -
+CL2-D FICON TAR  -   -   -   -     -   0 64568  50060e8006fc3813 -
+CL3-A FIBRE MCU AUT  E8  N   FCAL  N   0 64568  50060e8006fc3820 -
+CL3-B FIBRE TAR AUT  E0  N   FCAL  Y   0 64568  50060e8006fc3821 -
+CL3-J ISCSI TAR AUT  00  N   UNKN  N   0 64015  -                -
+CL4-A HNASS -   -    -   -   -     -   0 64568  -                -
+CL4-B HNASU -   -    -   -   -     -   0 64568  -                -
+Description of each column in output example:
+PORT
+Displays the port numbers.
+TYPE
+Displays the following port type: FIBRE, SCSI, ISCSI, NVME_TCP, ENAS, FICON®, FCoE, HNASS,
+HNASU.
+HNASS means the port is for the system LU of Hitachi NAS.
+HNASU means the port is for a user LU of Hitachi NAS.
+ATTR
+Displays the following attribute setting on a port. One of the following items is displayed. If the port is
+a bidirectional port, the following four attributes are all displayed for each port. If you specify raidcom
+modify port-port_attibute TAR for the bidirectional port in VSP One Block 85 and VSP 5000 series,
+only the attribute TAR is displayed. When the raidcom modify port-port attribute ALL is specified, the
+following attributes are displayed.
+TAR: Fibre target port (target port)
+MCU: MCU initiator port (initiator port)
+RCU: RCU target port (RCU target port)
+ELUN: External initiator port (External port)
+Note: If the port type is mainframe (TYPE is FICON), the displayed port attribute settings indicate the
+following:
+TAR: HTP port (Hyper Transfer Processor port or MFT port (Mainframe Target port))
+MCU: FNP port (FICON Native Channel Processor port or MFT port (Mainframe Target port))
+SPD
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 468/620
+
+=== PAGE 469 ===
+Displays the transfer rate setting on a port. One of the following values is displayed: AUT(AUTO), 1G,
+2G, 4G, 8G, 10G…
+LPID
+Displays the ALPA (Arbitrated Loop Physical Address) setting value on a port.
+FAB
+Displays the fabric mode setting on a port as Y(YES) or N(NO).
+CONN
+Displays the following topology setting on a port: FCAL/PtoP/UNKN/-. If the port does not support the
+topology setting, UNKN or a hyphen is displayed.
+SSW
+Displays the LUN security setting on a port as Y (enabled) or N (disabled).
+SL
+Displays the SLPR number to which the port belongs.
+Serial#
+Product serial number (Serial#).
+WWN
+Displays the external WWN.
+PHY_PORT
+Displays the port number of the physical port in a resource ID takeover configuration.
+Example 2
+Displaying the additional port information
+raidcom get port -key detail
+PORT   TYPE  ATTR   SPD  LPID  FAB  CONN  SSW   SL   Serial#  WWN               PHY_POR
+T PORT_MODE RSGID SECURITY
+CL1-A  FIBRE TAR    AUT    EF  N    FCAL  N     0    64568    50060e8006fc3800  -        
+SCSI      0    -
+CL1-B  FIBRE TAR    AUT    EF  N    FCAL  N     0    64568    50060e8006fc3801  -        
+NVME      0    -
+CL1-C  FICON TAR    -       -  -    -     -     0    64568    50060e8006fc3802  -        
+-         0    -
+CL1-D  FICON TAR    -       -  -    -     -     0    64568    50060e8006fc3803  -        
+-         0    ENFORCED
+CL2-A  FIBRE TAR    AUT    D9  N    FCAL  N     0    64568    50060e8006fc3810  -        
+SCSI      0    -
+CL2-B  FIBRE TAR    AUT    D3  N    FCAL  Y     0    64568    50060e8006fc3811  -        
+SCSI      0    -
+CL2-C  FICON TAR    -       -  -    -     -     0    64568    50060e8006fc3812  -        
+-         0    -
+CL2-D  FICON TAR    -       -  -    -     -     0    64568    50060e8006fc3813  -        
+-         0    -
+CL3-A  FIBRE MCU    AUT    E8  N    FCAL  N     0    64568    50060e8006fc3820  -        
+SCSI      1    -
+CL3-B  FIBRE TAR    AUT    E0  N    FCAL  Y     0    64568    50060e8006fc3821  -        
+SCSI      1    -
+CL3-J  ISCSI TAR    10G    00  N    UNKN  N     0    64015    -                 -        
+-         1    -
+CL4-A  HNASS -      -       -  -    -     -     0    64568    -                 -        
+-         1    -
+CL4-B  HNASU -      -       -  -    -     -     0    64568    -                 -        
+-         1    -
+Description of each column in output example:
+PORT_MODE
+Operation mode of the port. Displays one of the following:
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 469/620
+
+=== PAGE 470 ===
+SCSI: SCSI mode
+ISCSI: iSCSI mode
+NVME: NVMe mode
+NVME_TCP: NVMe/TCP mode
+– (hyphen): The information is not available for this port.
+RSGID
+Displays the resource group ID.
+SECURITY
+Displays the endpoint security encryption setting for mainframe ports.
+ENFORCED: Endpoint security encryption is enabled. The connection cannot be established
+if endpoint security encryption is not supported on the host.
+ENABLED: Endpoint security encryption is enabled. The connection can be established even
+if endpoint security encryption is not supported on the host.
+DISABLED: Endpoint security encryption is disabled.
+– (hyphen): The information is not available for this port.
+Example 3
+Displaying the information of the port CL4-E (in case the TYPE is FIBRE or FCoE)
+# raidcom get port -port CL4-E
+PORT  LOGIN_WWN        Serial# -
+CL4-E 210000e08b0256f8 63528   OLA_NODE0_CTL_0
+CL4-E 210000e08b039c15 63528   OLA_NODE1_CTL_0
+Description of each column in output example:
+PORT
+Displays the port numbers.
+LOGIN_WWN
+Displays the WWN of the host adapter login to this port.
+The WWN nickname specified in Performance Manager, or the SPM name specified in Server
+Priority Manager is displayed.
+The WWN nickname specified with the raidcom set hba_wwn command is not displayed.
+Note: Only the currently connected WWN is displayed unlike the display on Device Manager -
+Storage Navigator.
+Serial#
+Product serial number (Serial#).
+Example 4
+Displaying the information of the port CL4-E (in case of TYPE is ISCSI)
+# raidcom get port -port CL4-E 
+PORT   LOGIN_IQN   Serial#   -
+CL4-E  iqn.z1…     63528     OLA_NODE0_CTL_0
+CL4-E  iqn.z2…     63528     OLA_NODE1_CTL_0
+Description of each column in output example:
+PORT
+Displays the port numbers.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 470/620
+
+=== PAGE 471 ===
+LOGIN_IQN
+Displays the iSCSI name for the host adapter log-in to this port that is currently being connected.
+CCI displays only the iSCSI name of the port that is currently being connected, differently from
+Device Manager - Storage Navigator.
+Serial#
+Product serial number.
+The serial number for VSP One Block 85 is displayed with a "9" at the beginning ("912345" =
+serial number 12345).
+The serial number for VSP 5000 series is displayed with a "5" at the beginning ("512345" =
+serial number 12345).
+The serial number for VSP G1x00 and VSP F1500 is displayed with a "3" at the beginning
+("312345" = serial number 12345).
+Example 5
+Example for getting information on FCoE option:
+# raidcom get port -port CL4-E -key opt
+PORT  ENMA              VLAN_ID FPMA              VPS  VP_I FCF_I
+CL4-E e3:00:00:e0:8b:02 0x03fe  e2:00:00:e0:8b:02 DWN  0x00 0x0000
+Description of each column in output example:
+PORT
+Displays the port number.
+ENMA
+Displays Enode MAC address setting to this port.
+VLAN_ID
+Displays the VLAN identifier. This value is displayed even if Tag VLAN is disabled.
+FPMA
+Displays FP MAC address setting to this port.
+VPS
+Displays the virtual port status.
+DWN: the Link status is in Link Down.
+LOT: the Link status is in Link Up and Log-Out.
+LIN: the Link status is in Link Up and Log-In.
+VP_I
+Displays the virtual port index (zero is currently displayed).
+FCF_I
+Displays the FCoE index (zero is currently displayed).
+Example 6
+Displaying the example of iSCSI.
+# raidcom get port -port CL4-E -key opt
+PORT : CL4-E
+TCP_OPT : IPV6_E : SACK_E : DACK_E : INS_E : VTAG_E
+TCP_MTU : 1500
+WSZ : 64KB
+KA_TIMER : 30
+TCP_PORT : 3260
+IPV4_ADDR : 158.214.135.100
+IPV4_SMSK : 255.255.255.255
+IPV4_GWAD : 158.214.135.101
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 471/620
+
+=== PAGE 472 ===
+IPV6_ADDR_INF : STS : AM : fe80::209:6bff:febe:3c17
+IPV6_GADR_INF : STS : AM : fe80::209:6bff:febe:3c17
+IPV6_GWAD_INF : STS : fe80::209:6bff:febe:3c17 : fe80::209:6bff:febe:3c17
+ISNS_PORT : 3260
+ISNS_ADDR : 158.214.135.101
+VLAN_ID : 0001
+ISCSI_VP_MODE : E
+ISCSI_VP_ID : 0 1 15
+IPV6_GADR2_INF : STS : AM : fe80::209:6bff:febe:3c18
+MAC_ADDR : e3:00:00:e0:8b:02
+LINK_STATUS : UP
+LINK_SPEED(Gbps) : 10
+Description of each column in output example:
+PORT
+Displays the port numbers.
+TCP_OPT
+Displays whether each option for iSCSI communication (IPv6 mode, Selective ACK mode, delayed
+ACK mode, iSNS mode, and Tag VLAN) is enabled or disabled. The meanings of the displayed
+values are as follows:
+IPV6_E: IPv6 mode is enabled.
+IPV6_D: IPv6 mode is disabled.
+SACK_E: Selective ACK mode is enabled.
+SACK_D: Selective ACK mode is disabled.
+DACK_E: Delayed ACK mode is enabled.
+DACK_D: Delayed ACK mode is disabled.
+INS_E: iSNS service is enabled.
+INS_D: iSNS service is disabled.
+VTAG_E: Tag VLAN is enabled.
+VTAG_D: Tag VLAN is disabled.
+TCP_MTU
+Displays the MTU value for iSCSI communication.
+WSZ
+Displays the window size for iSCSI communication.
+KA_TIMER
+Displays the Keep Alive Timer value for iSCSI communication.
+TCP_PORT
+Displays the TCP port number for iSCSI communication.
+IPV4_ADDR
+Displays IPv4 address.
+IPV4_SMSK
+Displays IPv4 subnet mask.
+IPV4_GWAD
+Displays IPv4 address of the gateway to use for iSCSI communication.
+IPV6_ADDR_INF
+Displays the status of IPv6 link local address, and the value of address acquiring mode and address.
+If the address information is available to display, the address is displayed even if IPv6 mode is
+disabled. The details of STS and AM in the displayed example are described in the table below.
+Item in the
+displayed
+example
+Meanings of the item Displayed
+value
+Meanings of
+the value
+STS Status INV Invalid
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 472/620
+
+=== PAGE 473 ===
+Item in the
+displayed
+example
+Meanings of the item Displayed
+value
+Meanings of
+the value
+If IPv6 mode is disabled, the displayed status
+depends on the status that IPv6 mode is enabled.
+This note can be ignored if IPv6 mode is disabled.
+VAL Valid
+ACQ acquiring
+DUP duplicated
+AM address acquiring mode AM Automatic
+acquiring
+MM Manual
+acquiring
+IPV6_GADR_INF
+Displays the status of IPv6 Global address, and the value of address acquiring mode and address. If
+the address information is available to display, the address is displayed even if IPv6 mode is
+disabled. The details of STS and AM in the displayed example are described in the table below.
+Item in the
+displayed
+example
+Meanings of the item Displayed
+value
+Meanings of
+the value
+STS Status
+If IPv6 mode is disabled, the displayed status
+depends on the status that IPv6 mode is enabled.
+This note can be ignored if IPv6 mode is disabled.
+INV Invalid
+VAL Valid
+ACQ acquiring
+DUP duplicated
+AM address acquiring mode AM Automatic
+acquiring
+MM Manual
+acquiring
+IPV6_GWAD_INF
+Displays the IPv6 Global address of the gateway to use for the iSCSI communication. If the address
+information is available to display, the address is displayed even if IPv6 mode is disabled. The values
+of address are displayed in order of address and current address. The details of STS in the displayed
+example are described in the table below.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 473/620
+
+=== PAGE 474 ===
+Item in the
+displayed
+example
+Meanings of the item Displayed
+value
+Meanings of
+the value
+STS Status
+If IPv6 mode is disabled, the displayed status
+depends on the status that IPv6 mode is enabled.
+This note can be ignored if IPv6 mode is disabled.
+INV Invalid
+VAL Valid
+ACQ acquiring
+DUP duplicated
+ISNS_PORT
+Displays the TCP port number of iSNS server. If iSNS is invalid, this item is not displayed.
+ISNS_ADDR
+Displays the address of iSNS server. If iSNS is invalid, this item is not displayed.
+VLAN_ID
+Displays VLAN ID in decimal. If VLAN ID is not set, a hyphen (-) is displayed. This value is displayed
+even if Tag VLAN is disabled.
+ISCSI_VP_MODE
+Displays the iSCSI virtual port mode status.
+E: Enabled
+D: Disabled
+When the iSCSI virtual port mode is not supported, a hyphen (-) is displayed.
+ISCSI_VP_ID
+Lists the iSCSI virtual port IDs defined for the specified ports in decimal. When the iSCSI virtual port
+mode is disabled, this item is not displayed.
+IPV6_GADR2_INF
+Displays the IPv6 Global address2 status, and the value of address acquiring mode and address.
+Enabled for the virtual port of which physical port or iSCSI virtual port ID is 0. When the iSCSI virtual
+port ID is from 1 to 15, "- : - : -" is displayed. The details of STS and AM in the displayed example are
+described in the following table.
+Item in the
+displayed
+example
+Meanings of the item Displayed
+value
+Meanings of
+the value
+STS Status
+If IPv6 mode is disabled, the displayed status
+depends on the status that IPv6 mode is enabled.
+This note can be ignored if IPv6 mode is disabled.
+INV Invalid
+VAL Valid
+ACQ Acquiring
+DUP Duplicated
+AM Address acquiring mode AM Automatic
+acquiring
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 474/620
+
+=== PAGE 475 ===
+Item in the
+displayed
+example
+Meanings of the item Displayed
+value
+Meanings of
+the value
+MM Manual
+acquiring
+MAC_ADDR
+Displays the MAC address of the port. When the MAC address output function is not supported, a
+hyphen (-) is displayed.
+LINK_STATUS
+Displays the link status of the port. One the following status is displayed:
+UP: The port is link up status.
+DOWN: The port is not link up status.
+- (hyphen): The display of the link status is not supported.
+LINK_SPEED(Gbps)
+Displays the current transfer speed of the port in Gbps. If the display of the current transfer speed is
+not supported or the port link is not up, a hyphen (-) is displayed.
+Example 7
+Example of detailed information when the port is iSCSI and the iSCSI virtual port mode is enabled.
+# raidcom get port -port CL4-E -key opt -iscsi_virtual_port_id 15
+PORT : CL4-E
+ISCSI_VP_ID : 15
+TCP_OPT : IPV6_E : SACK_E : DACK_E : INS_E : VTAG_E
+TCP_MTU : 1500
+WSZ : 64KB
+KA_TIMER : 30
+TCP_PORT : 3260
+IPV4_ADDR : 158.214.135.100
+IPV4_SMSK : 255.255.255.255
+IPV4_GWAD : 158.214.135.101
+IPV6_ADDR_INF : STS : AM : fe80::209:6bff:febe:3c17
+IPV6_GADR_INF : STS : AM : fe80::209:6bff:febe:3c17
+IPV6_GWAD_INF : STS : fe80::209:6bff:febe:3c17 : fe80::209:6bff:febe:3c17
+ISNS_PORT : 3260
+ISNS_ADDR : 158.214.135.101
+VLAN_ID : 0001
+IPV6_GADR2_INF : - : - : -
+Description of each column in output example:
+PORT
+Displays the port numbers.
+ISCSI_VP_ID
+Displays the iSCSI virtual port ID.
+TCP_OPT
+Displays whether each option for iSCSI communication (IPv6 mode, Selective ACK mode, delayed
+ACK mode, iSNS mode, and Tag VLAN) is enabled or disabled. The meanings of the displayed
+values are as follows:
+IPV6_E: IPv6 mode is enabled.
+IPV6_D: IPv6 mode is disabled.
+SACK_E: Selective ACK mode is enabled.
+SACK_D: Selective ACK mode is disabled.
+DACK_E: Delayed ACK mode is enabled.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 475/620
+
+=== PAGE 476 ===
+DACK_D: Delayed ACK mode is disabled.
+INS_E: iSNS service is enabled.
+INS_D: iSNS service is disabled.
+VTAG_E: Tag VLAN is enabled.
+VTAG_D: Tag VLAN is disabled.
+TCP_MTU
+Displays the MTU value for iSCSI communication.
+WSZ
+Displays the window size for iSCSI communication.
+KA_TIMER
+Displays the Keep Alive Timer value for iSCSI communication.
+TCP_PORT
+Displays the TCP port number for iSCSI communication.
+IPV4_ADDR
+Displays IPv4 address.
+IPV4_SMSK
+Displays IPv4 subnet mask.
+IPV4_GWAD:
+Displays IPv4 address of the gateway to use for iSCSI communication.
+IPV6_ADDR_INF
+Displays the status of IPv6 link local address, and the value of address acquiring mode and address.
+If the address information is available to display, the address is displayed even if IPv6 mode is
+disabled. The details of STS and AM in the displayed example are described in the table below.
+Item in the displayed
+example
+Meanings of the item Displayed value Meanings of the
+value
+STS Status* INV Invalid
+VAL Valid
+ACQ Acquiring
+DUP Duplicated
+AM Address acquiring
+mode
+AM Automatic acquiring
+MM Manual acquiring
+* If IPv6 mode is disabled, the displayed status depends on the status that IPv6 mode is enabled.
+This note can be ignored if IPv6 mode is disabled.
+IPV6_GADR_INF
+Displays the status of IPv6 Global address, and the value of address acquiring mode and address. If
+the address information is available to display, the address is displayed even if IPv6 mode is
+disabled. The details of STS and AM in the displayed example are described in the following table.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 476/620
+
+=== PAGE 477 ===
+Item in the displayed
+example
+Meanings of the item Displayed value Meanings of the
+value
+STS Status* INV Invalid
+VAL Valid
+ACQ Acquiring
+DUP Duplicated
+AM Address acquiring
+mode
+AM Automatic acquiring
+MM Manual acquiring
+* If IPv6 mode is disabled, the displayed status depends on the status that IPv6 mode is enabled.
+This note can be ignored if IPv6 mode is disabled.
+IPV6_GWAD_INF
+Displays the IPv6 Global address of the gateway to use for the iSCSI communication. If the address
+information is available to display, the address is displayed even if IPv6 mode is disabled. The values
+of address are displayed in order of address and current address. The details of STS in the displayed
+example are described in the following table.
+Item in the displayed
+example
+Meanings of the item Displayed value Meanings of the
+value
+STS Status* INV Invalid
+VAL Valid
+ACQ Acquiring
+DUP Duplicated
+* If IPv6 mode is disabled, the displayed status depends on the status that IPv6 mode is enabled.
+This note can be ignored if IPv6 mode is disabled.
+ISNS_PORT
+Displays the TCP port number of the iSNS server. If iSNS is disabled, this item is not displayed.
+ISNS_ADDR
+Displays the address of the iSNS server. If iSNS is invalid, this item is not displayed.
+VLAN_ID
+Displays the VLAN ID in decimal. If the VLAN ID is not set, a hyphen (-) is displayed. This value is
+displayed even if Tag VLAN is disabled.
+IPV6_GADR2_INF
+Displays the IPv6 Global address2 status, and the value of address acquiring mode and address.
+Enabled for the virtual port of which physical port or iSCSI virtual port ID is 0. When the iSCSI virtual
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 477/620
+
+=== PAGE 478 ===
+port ID is from 1 to 15, "- : - : -" is displayed. The details of STS and AM in the displayed example are
+described in the following table.
+Item in the displayed
+example
+Meanings of the item Displayed value Meanings of the
+value
+STS Status* INV Invalid
+VAL Valid
+ACQ Acquiring
+DUP Duplicated
+AM Address acquiring
+mode
+AM Automatic acquiring
+MM Manual acquiring
+* If IPv6 mode is disabled, the displayed status depends on the status that IPv6 mode is enabled.
+This note can be ignored if IPv6 mode is disabled.
+Example 8
+Displaying the detailed NVMe/TCP information.
+# raidcom get port -port CL4-E -key opt
+PORT : CL4-E
+TCP_OPT : IPV6_E : SACK_E : DACK_E : INS_E : VTAG_E
+TCP_MTU : 1500
+WSZ : 64KB
+TCP_PORT_IO_CONTROLLER : 4420
+TCP_PORT_DISCOVERY_CONTROLLER : 8009
+IPV4_ADDR : 158.214.135.100
+IPV4_SMSK : 255.255.255.255
+IPV4_GWAD : 158.214.135.101
+IPV6_ADDR_INF : STS : AM : fe80::209:6bff:febe:3c17
+IPV6_GADR_INF : STS : AM : fe80::209:6bff:febe:3c17
+IPV6_GWAD_INF : STS : fe80::209:6bff:febe:3c17 : fe80::209:6bff:febe:3c17
+VLAN_ID : 0001
+VP_MODE : E
+VP_ID : 0 1 15
+IPV6_GADR2_INF : STS : AM : fe80::209:6bff:febe:3c18
+MAC_ADDR : e3:00:00:e0:8b:02
+LINK_STATUS : UP
+LINK_SPEED(Gbps) : 10
+Description of each column in output example:
+PORT
+Displays the port numbers.
+TCP_OPT
+Displays whether each option (IPv6 mode, Selective ACK mode, Delayed ACK mode, iSNS mode, or
+Tag VLAN) is enabled or disabled during NVMe/TCP communications. The following list shows what
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 478/620
+
+=== PAGE 479 ===
+the displayed values stand for:
+IPV6_E: IPv6 mode is enabled.
+IPV6_D: IPv6 mode is disabled.
+SACK_E: Selective ACK mode is enabled.
+SACK_D: Selective ACK mode is disabled.
+DACK_E: Delayed ACK mode is enabled.
+DACK_D: Delayed ACK mode is disabled.
+INS_E: iSNS service is enabled.
+INS_D: iSNS service is disabled.
+VTAG_E: Tag VLAN is enabled.
+VTAG_D: Tag VLAN is disabled.
+TCP_MTU
+Displays the MTU value during NVMe/TCP communications.
+WSZ
+Displays the window size value during NVMe/TCP communications.
+TCP_PORT_IO_CONTROLLER
+Displays the TCP port number for the storage access service during NVMe/TCP communications.
+TCP_PORT_DISCOVERY_CONTROLLER
+Displays the TCP port number for the discovery service during NVMe/TCP communications.
+IPV4_ADDR
+Displays the IPv4 address.
+IPV4_SMSK
+Displays the IPv4 subnet mask.
+IPV4_GWAD
+Displays the IPv4 address of the gateway used for NVMe/TCP communications.
+IPV6_ADDR_INF
+Displays the status of IPv6 link local address, the address acquiring mode, and the address values.
+The following table describes the details of STS and AM in the displayed example.
+Item in the displayed
+example
+Meaning of the item Displayed value Meaning of the value
+STS Status INV Invalid
+VAL Valid
+ACQ Acquiring
+DUP Duplicated
+AM Address acquiring
+mode
+AM Automatic acquiring
+MM Manual acquiring
+IPV6_GADR_INF
+Displays the status of IPv6 Global address, the address acquiring mode, and the address values.
+The following table describes the details of STS and AM in the displayed example.
+Item in the displayed
+example
+Meaning of the item Displayed value Meaning of the value
+STS Status INV Invalid
+VAL Valid
+ACQ Acquiring
+DUP Duplicated
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 479/620
+
+=== PAGE 480 ===
+Item in the displayed
+example
+Meaning of the item Displayed value Meaning of the value
+AM Address acquiring
+mode
+AM Automatic acquiring
+MM Manual acquiring
+IPV6_GWAD_INF
+Displays the IPv6 Global address values of the gateway used for NVMe/TCP communications. The
+address values are displayed in order of address and current address. The following table describes
+the details of STS in the displayed example.
+Item in the displayed
+example
+Meaning of the item Displayed value Meaning of the value
+STS Status INV Invalid
+VAL Valid
+ACQ Acquiring
+DUP Duplicated
+VLAN_ID
+Displays the VLAN ID in decimal. If the VLAN ID is not set, a hyphen (-) is displayed.
+VP_MODE
+Displays the NVMe/TCP virtual port mode status:
+E: Enabled
+D: Disabled
+If the NVMe/TCP virtual port mode is not supported, a hyphen (-) is displayed.
+VP_ID
+Displays the NVMe/TCP virtual port ID.
+IPV6_GADR2_INF
+Displays the IPv6 Global address2 status, the address acquiring mode, and the address values. This
+item is available for the virtual port whose physical port ID or the NVMe/TCP virtual port ID is 0. If the
+NVMe/TCP virtual port ID is 1 through 15, "- : - : -" is displayed. The following table describes the
+details of STS and AM in the displayed example.
+Item in the displayed
+example
+Meaning of the item Displayed value Meaning of the value
+STS Status INV Invalid
+VAL Valid
+ACQ Acquiring
+DUP Duplicated
+AM Address acquiring
+mode
+AM Automatic acquiring
+MM Manual acquiring
+MAC_ADDR
+Displays the MAC address of the port. If the MAC address output function is not supported, a hyphen
+(-) is displayed.
+LINK_STATUS
+Displays the link status of the port. One of the following statuses is displayed:
+UP: The port is link up status.
+DOWN: The port is not link up status.
+- (hyphen): The display of the link status is not supported.
+LINK_SPEED(Gbps)
+Displays the current transfer speed of the port in Gbps. If the display of the current transfer speed is
+not supported or the port link is not up, a hyphen (-) is displayed.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 480/620
+
+=== PAGE 481 ===
+Example 9
+Displaying the detailed information when NVMe/TCP and the NVMe/TCP virtual port mode are enabled.
+# raidcom get port -port CL4-E -key opt -virtual_port_id 15
+PORT : CL4-E
+ISCSI_VP_ID : 15
+TCP_OPT : IPV6_E : SACK_E : DACK_E : INS_E : VTAG_E
+TCP_MTU : 1500
+WSZ : 64KB
+TCP_PORT_IO_CONTROLLER : 4420
+TCP_PORT_DISCOVERY_CONTROLLER : 8009
+IPV4_ADDR : 158.214.135.100
+IPV4_SMSK : 255.255.255.255
+IPV4_GWAD : 158.214.135.101
+IPV6_ADDR_INF : STS : AM : fe80::209:6bff:febe:3c17
+IPV6_GADR_INF : STS : AM : fe80::209:6bff:febe:3c17
+IPV6_GWAD_INF : STS : fe80::209:6bff:febe:3c17 : fe80::209:6bff:febe:3c17
+VLAN_ID : 0001
+IPV6_GADR2_INF : - : - : -
+ 
+Description of each column in output example:
+PORT
+Displays the port number.
+ISCSI_VP_ID
+Displays the iSCSI virtual port ID.
+TCP_OPT
+Displays whether each option (IPv6 mode, Selective ACK mode, Delayed ACK mode, iSNS mode, or
+Tag VLAN) is enabled or disabled during NVMe/TCP communications. The following list shows what
+the displayed values stand for.
+IPV6_E: IPv6 mode is enabled.
+IPV6_D: IPv6 mode is disabled.
+SACK_E: Selective ACK mode is enabled.
+SACK_D: Selective ACK mode is disabled.
+DACK_E: Delayed ACK mode is enabled.
+DACK_D: Delayed ACK mode is disabled.
+INS_E: iSNS service is enabled.
+INS_D: iSNS service is disabled.
+VTAG_E: Tag VLAN is enabled.
+VTAG_D: Tag VLAN is disabled.
+TCP_MTU
+Displays the MTU value during NVMe/TCP communications.
+WSZ
+Displays the window size value during NVMe/TCP communications.
+TCP_PORT_IO_CONTROLLER
+Displays the TCP port number for the storage access service during NVMe/TCP communications.
+TCP_PORT_DISCOVERY_CONTROLLER
+Displays the TCP port number for the discovery service during NVMe/TCP communications.
+IPV4_ADDR
+Displays the IPv4 address.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 481/620
+
+=== PAGE 482 ===
+IPV4_SMSK
+Displays the IPv4 subnet mask.
+IPV4_GWAD
+Displays the IPv4 address of the gateway used for NVMe/TCP communications.
+IPV6_ADDR_INF
+Displays the status of IPv6 link local address, the address acquiring mode, and the address values.
+The following table describes the details of STS and AM in the displayed example.
+Item in the displayed
+example
+Meaning of the item Displayed value Meaning of the value
+STS Status INV Invalid
+VAL Valid
+ACQ Acquiring
+DUP Duplicated
+AM Address acquiring
+mode
+AM Automatic acquiring
+MM Manual acquiring
+IPV6_GADR_INF
+Displays the status of IPv6 Global address, the address acquiring mode, and the address values.
+The following table describes the details of STS and AM in the displayed example.
+Item in the displayed
+example
+Meaning of the item Displayed value Meaning of the value
+STS Status INV Invalid
+VAL Valid
+ACQ Acquiring
+DUP Duplicated
+AM Address acquiring
+mode
+AM Automatic acquiring
+MM Manual acquiring
+IPV6_GWAD_INF
+Displays the IPv6 Global address values of the gateway used for NVMe/TCP communications. The
+address values are displayed in order of address and current address. The following table describes
+the details of STS in the displayed example.
+Item in the displayed
+example
+Meaning of the item Displayed value Meaning of the value
+STS Status INV Invalid
+VAL Valid
+ACQ Acquiring
+DUP Duplicated
+VLAN_ID
+Displays the VLAN ID in decimal. If the VLAN ID is not set, a hyphen (-) is displayed.
+IPV6_GADR2_INF
+Displays the IPv6 Global address2 status, the address acquiring mode, and the address values. This
+item is available for the virtual port whose physical port ID or the NVMe/TCP virtual port ID is 0. If the
+NVMe/TCP virtual port ID is 1 through 15, "- : - : -" is displayed. The following table describes the
+details of STS and AM in the displayed example.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 482/620
+
+=== PAGE 483 ===
+Item in the displayed
+example
+Meaning of the item Displayed value Meaning of the value
+STS Status INV Invalid
+VAL Valid
+ACQ Acquiring
+DUP Duplicated
+AM Address acquiring
+mode
+AM Automatic acquiring
+MM Manual acquiring
+Example 10
+Displaying the example of FIBRE.
+# raidcom get port -port CL4-E -key opt
+PORT   S  LKNSPD  CURADR  T
+CL4-E  U      16  821A00  D
+Description of each column in output example:
+PORT
+Displays the port numbers.
+S
+Displays the link status of the port.
+U: The port is link up status.
+D: The port is not link up status.
+- (hyphen): The display of the link status is not supported. The display of LNKSPD and CURADR
+are also not supported.
+The item is not displayed for vVSP G1x00 or VSP F1500.
+LNKSPD
+Displays the current transfer speed of the port in Gbps. If the display of the current transfer speed is
+not supported or the port link is not up, a hyphen (-) is displayed.
+CURADR
+Displays the current port address of the port in hexadecimal number. If any of the following conditions
+are met, a hyphen (-) is displayed:
+The display of the current port address is not supported.
+The port is not linked up.
+The port address is not determined for reasons such as the inability to perform protocol login
+or the login process not being completed.
+T
+Displays the setting of the T10 PI mode of the port.
+E: T10 PI mode is enabled.
+D: T10 PI mode is disabled.
+- (hyphen): T10 PI is not supported.
+Example 11
+Displaying detailed information about FICON ports.
+# raidcom get port -port CL4-E -key opt
+PORT   TYPE    S LNKSPD SPD_UNIT
+CL4-E  FICON U     16 GB/s
+Description of each column in output example:
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 483/620
+
+=== PAGE 484 ===
+PORT
+Displays the port number.
+TYPE
+Displays the port type. For this command, the value is FICON.
+S
+Displays the link status of the port.
+U: The port link is up.
+D: The port link is down.
+– (hyphen): Link status display is not supported. When this value is displayed, the LNKSPD
+field is also not supported.
+LNKSPD
+Displays the current transfer speed of the port in Gbps.
+If the display of the current transfer speed is not supported or the port link is not up, a hyphen (-) is
+displayed.
+SPD_UNIT
+Displays the unit of LNKSPD (transfer speed setting).
+If TYPE is FICON: Gbps
+If LNKSPD is - (hyphen): - (hyphen)
+Example 12
+Displaying the login status of the host NQN that is logged in to the port CL4-E.
+# raidcom get port -port CL4-E -key login_host_nqn
+PORT LOGIN_STATUS HOST_NQN
+CL4-E LOGIN
+nqn.2014-08.org.nvmexpress:uuid:24ffc04c-74ed-413d-9261-0a40bfb4585f
+CL4-E LOGOUT
+nqn.2014-08.org.nvmexpress:uuid:24ffc04c-74ed-413d-9261-0a40bfb4584f
+Description of each column in output example:
+HOST_NQN
+Displays Host NQN.
+Example 13
+Displaying the login status of the host that is logged in to the port CL4-E.
+# raidcom get port -port CL4-E -key login_mf_host
+PORT 　 LOGIN_TYPE               　 HOST_TYPE 　 MODEL 　 SERIAL_NUMBER      TAG
+CL4-E 　 DISABLED_UNAVAILABLE 　 002964      N63  　　 8400000009EDF7   807E
+Description of each column in output example:
+LOGIN_TYPE
+Displays the login type of the connected host.
+ENCRYPTED: Indicates that the host is logged in with authentication and encryption, and
+endpoint security encryption is enabled on the mainframe port.
+AUTHENTICATED: Indicates that the host is logged in with authentication and without
+encryption, and endpoint security encryption is enabled on the mainframe port.
+DISABLED_AVAILABLE: Indicates that the host is logged in without authentication and
+without encryption but endpoint security encryption is enabled on the mainframe port.
+DISABLED_UNAVAILABLE: Indicates that the host is logged in with endpoint security
+encryption disabled on the mainframe port or on the host.
+HOST_TYPE
+Displays the type of the connected host.
+MODEL
+Displays the model name of the connected host.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 484/620
+
+=== PAGE 485 ===
+SERIAL_NUMBER
+Displays the serial number of the connected host.
+TAG
+Displays the tag of the connected host.
+raidcom modify port
+Sets the attribute of the specified port.
+When you set a port attribute by options other than a -port_attribute option, the port type of the specified port
+must be one of the following:
+FIBRE
+FCoE
+iSCSI
+NVMe/TCP
+FICON®
+If these conditions are not satisfied, this command is rejected with EX_ENOOBJ.
+When using an FCoE package, specify Port speed: 10G, Port topology: f_port. In this case, the port attribute
+cannot be changed.
+When you set the T10 PI mode or specify the -request_id option, this command is executed asynchronously
+with the command input. Check the completion of this process using the raidcom get command_status
+command.
+There is a limit to the number of asynchronous commands that can be accepted simultaneously. For details,
+see Maximum number of asynchronous commands.
+If the port type is FICON®, you can change the following settings for 32-Gbps FICON® ports:
+4Mx32E(MfibreE) port: The port speed and the endpoint security encryption setting can be changed.
+4Mx32(Mfibre) port: Only the port speed can be changed.
+To check the type of the channel board or channel adaptor (CHB), use the following methods:
+For VSP One B20 series and VSP One Block 85: From the maintenance utility, select Hardware
+menu, then select All Chassis or DKC-X window and then select CHBs.
+For storage systems other than VSP One B20 series and VSP One Block 85: See the Port Condition
+window in HDvM - SN. For details about how to display this window and its contents, see the System
+Administrator Guide.
+The syntax is separated as follows. If you execute a command that includes options in syntax 3 with options
+in syntax 2, and syntaxes 4 through 9, an error occurs.
+Syntax
+Syntax 1
+raidcom modify port -port <port#>{[-port_speed <value>]
+   [-loop_id <value>][-topology <topology>][-security_switch 
+   {y | n}] | -port_attribute <port attribute> | -t10pi {enable|disable}
+    | -iscsi_virtual_port_mode {enable|disable}| -port_mode {scsi | nvme} -request_id a
+uto |
+-delete_login_host_nqn}
+Syntax 2 (Available for iSCSI packages or NVMe/TCP packages)
+raidcom modify port -port <port#> [-mtu <value>]
+   [-vlan_tagging_mode {enable|disable}] [-add_vlan_id <value>]
+   [-delete_vlan_id <value>] [-modify_vlan_id <new value>]
+   [-ipv4_address <address>] [-ipv4_subnetmask <subnet mask>]
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 485/620
+
+=== PAGE 486 ===
+   [-ipv4_gateway_address <address>] [-ipv6_mode {enable|disable}]
+   [-ipv6_local_address {auto|<address>}] 
+   [-ipv6_global_address {auto|<address>}]
+   [-ipv6_gateway_address <address>] [-tcp_port <value>]
+   [-tcp_port_io_controller <value>] [-tcp_port_discovery_controller <value>]
+   [-selective_ack_mode {enable|disable}] 
+   [-delayed_ack_mode {enable|disable}]
+   [-window_size <size>] [-keep_alive_timer <value>]
+   [-ipv6_global_address2 <address>]
+Syntax 3 (Available only for iSCSI packages)
+raidcom modify port -port <port#> [-isns_mode {enable|disable}]
+   [-isns_server_address <IPv4 address|IPv6 address>]
+   [-isns_port <iSNS TCP Port number>]
+Syntax 4 (Available only for iSCSI packages)
+raidcom modify port -port <port> -add_iscsi_virtual_port <value>
+   -ipv6_mode {enable|disable} [-mtu <value>] 
+   [-vlan_tagging_mode {enable|disable}] [-add_vlan_id <value>] 
+   [-ipv4_address <address>] [-ipv4_subnetmask <subnet mask>]
+   [-ipv4_gateway_address <address>] 
+   [-ipv6_local_address {auto|<address>}] 
+   [-ipv6_global_address {auto|<address>}]
+   [-ipv6_gateway_address <address>] [-tcp_port <value>]
+   [-selective_ack_mode {enable|disable}] 
+   [-delayed_ack_mode {enable|disable}]
+   [-window_size <size>] [-keep_alive_timer <value>]
+Syntax 5 (Available only for iSCSI packages)
+raidcom modify port -port <port> -modify_iscsi_virtual_port <value>
+   [-mtu <value>] [-vlan_tagging_mode {enable|disable}]
+   [-add_vlan_id <value>] [-delete_vlan_id <value>]
+   [-modify_vlan_id <new value>]
+   [-ipv4_address <address>] [-ipv4_subnetmask <subnet mask>]
+   [-ipv4_gateway_address <address>] [-ipv6_mode {enable|disable}]
+   [-ipv6_local_address {auto|<address>}] [-ipv6_global_address {auto|<address>}]
+   [-ipv6_gateway_address <address>] [-tcp_port <value>]
+   [-selective_ack_mode {enable|disable}] [-delayed_ack_mode {enable|disable}]
+   [-window_size <size>] [-keep_alive_timer <value>]
+   [-ipv6_global_address2 <address>]
+Syntax 6 (Available only for iSCSI packages)
+raidcom modify port -port <port> -delete_iscsi_virtual_port <value>
+Syntax 7 (Available for iSCSI packages or NVMe/TCP packages)
+raidcom modify port -port <port> -add_virtual_port <value>
+-ipv6_mode {enable|disable}[-mtu <value>] [-vlan_tagging_mode {enable|disable}]
+[-add_vlan_id <value>]
+[-ipv4_address <address>] [-ipv4_subnetmask <subnet mask>]
+[-ipv4_gateway_address <address>]
+[-ipv6_local_address {auto|<address>}]
+[-ipv6_global_address {auto|<address>}]
+[-ipv6_gateway_address <address>] [-tcp_port <value>]
+[-tcp_port_io_controller <value>] [-tcp_port_discovery_controller <value>]
+[-selective_ack_mode {enable|disable}]
+[-delayed_ack_mode {enable|disable}]
+[-window_size <size>] [-keep_alive_timer <value>]
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 486/620
+
+=== PAGE 487 ===
+Syntax 8 (Available for iSCSI packages or NVMe/TCP packages)
+raidcom modify port -port <port> -modify_virtual_port <value>
+[-mtu <value>] [-vlan_tagging_mode {enable|disable}]
+[-add_vlan_id <value>] [-delete_vlan_id <value>]
+[-modify_vlan_id <new value>]
+[-ipv4_address <address>] [-ipv4_subnetmask <subnet mask>]
+[-ipv4_gateway_address <address>] [-ipv6_mode {enable|disable}]
+[-ipv6_local_address {auto|<address>}]
+[-ipv6_global_address {auto|<address>}]
+[-ipv6_gateway_address <address>] [-tcp_port <value>]
+[-tcp_port_io_controller <value>] [-tcp_port_discovery_controller <value>]
+[-selective_ack_mode {enable|disable}]
+[-delayed_ack_mode {enable|disable}]
+[-window_size <size>] [-keep_alive_timer <value>]
+[-ipv6_global_address2 <address>]
+Syntax 9 (Available for iSCSI packages or NVMe/TCP packages)
+raidcom modify port -port <port> -delete_virtual_port <value>
+Syntax 10
+raidcom modify port -port <port> {-port_speed <value> | -endpoint_security {enforce|ena
+ble|disable} [-forcible] -request_id auto}
+Options and parameters
+-port <port#>
+Specifies the port number. For example:
+CL1-A
+[-port_speed <value> ]
+Specifies the port speed (0, 1, 2, 4, 8, 10, 16, 25, 32, 64, 100) as follows.
+0: AUTO
+1: 1G
+2: 2G
+4: 4G
+8: 8G
+10: 10G
+16: 16G
+25: 25G
+32: 32G
+64: 64G
+100: 100G
+The specifiable values differ depending on the type of the channel adapter or channel board.
+If the target port is either of the following, the value you specify using this option is ignored even if
+you specify a valid value.
+For VSP 5000 series, the port type is ISCSI.
+For VSP One B20 series, VSP E series, VSP G130, G/F350, G/F370, G/F700, G/F900, VSP
+G200, G400, G600, G800 and VSP F400, F600, F800, the type of the channel board or
+channel adapter for the target port is 10iSCSI2o(CHB) (10G iSCSI(Optic)) respectively.
+If the port type is ISCSI, AUTO can only be set for ports on channel boards or channel adapters
+whose type is 10iSCSI2c(CHB) (10G iSCSI(Copper)). For more information about the available port
+speeds, see the Provisioning Guide.
+To check the type of the channel board or channel adaptor (CHB), use the following methods:
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 487/620
+
+=== PAGE 488 ===
+For VSP One B20 series and VSP One Block 85: From the maintenance utility, select the
+Hardware menu, then select All Chassis or DKC-X window and then select CHBs.
+For storage systems other than VSP One B20 series and VSP One Block 85: See the Port
+Condition window in HDvM - SN. For details about how to display this window and its
+contents, see the System Administrator Guide.
+[-loop_id <value> ]
+Specifies the Loop ID (0x01-0xEF) of the Port.
+If the port type is ISCSI, the value you specify using this option is ignored even if you specify a valid
+value.
+[-topology <topology> ]
+Specifies the topology of the Port as follows:
+fl_port: fabric on and fcal
+f_port: fabric on and PtoP
+nl_port: fabric off and fcal
+n_port: fabric off and PtoP
+When you change the topology setting of a port, delete the remote path and external path defined for
+that port beforehand. If an LU path is defined for the port, make sure in advance that the host is not
+performing I/O processing and the state is not the host reserve (mounted).
+If the port type is ISCSI, the value you specify using this option is ignored even if you specify a valid
+value.
+[-security _switch {y | n} ]
+Specifies whether to enable LUN security as follows:
+y or yes: LUN security is enabled.
+n or no: LUN security is disabled.
+-port_attribute <port attribute>
+Specifies the Port attribute as follows:
+TAR: Fibre target port (target port)
+MCU: MCU initiator port (initiator port)
+RCU: RCU target port (RCU target port)
+ELUN: External initiator port (External port)
+ALL: Resets (removes the TAR attribute from) a bidirectional port.
+If the port is a bidirectional port of VSP One Block 85 or VSP 5000 series, the storage system detects
+the appropriate attribute of the port, and then operates the port with the detected attribute. If TAR is
+specified as the attribute value for the bidirectional port, the port attribute is changed to TAR (Target),
+and the storage system treats the port as a target port. By specifying ALL as the attribute value for
+the port specified in the TAR attribute, the user can restore the operation with the appropriate port
+attribute.
+If the port is a bidirectional port of VSP One B20 series, VSP E series, VSP G130, G/F350, G/F370,
+G/F700, G/F900, VSP G200, G400, G600, G800, or VSP F400, F600, F800, you cannot change the
+attribute value. The storage system detects the appropriate attribute of the port, and then operates
+the port with the detected attribute.
+If the package type of VSP One B20 series, VSP E series, VSP G130, G/F350, G/F370, G/F700,
+G/F900, VSP G200, G400, G600, G800, or VSP F400, F600, F800 is iSCSI, you cannot set the port
+attribute.
+If this port attribute is changed from Target or RCU Target to Initiator or External, the host group
+belonging to this port belongs to meta_resource.
+-t10pi {enable|disable}
+Specifies the T10 PI mode as follows:
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 488/620
+
+=== PAGE 489 ===
+enable: T10 PI mode is enable
+disable: T10 PI mode is disable
+When you change the T10 PI mode, the T10 PI mode of the ports which share the settings with the
+port are also changed. The user who executes the command must have authority of the specified
+port and the ports which share the settings with the port. Details about the ports which share the
+settings with the specified port, see the Provisioning Guide for the storage system.
+-iscsi_virtual_port_mode {enable|disable}
+Specifies the iSCSI virtual port mode as follows:
+enable: iSCSI virtual port mode is enabled
+disable: iSCSI virtual port mode is disabled
+The setting of the iSCSI virtual port mode is shared among all ports on the channel adapter (CHA) or
+channel board (CHB) to which ports specified for -port <port> belong.
+When you change the iSCSI virtual port mode, the iSCSI virtual port mode of the ports that share the
+settings with the port is also changed. The user who executes the command must have authority of
+the specified port and the ports that share the settings with the port. For details about the ports that
+share the settings with the specified port, see the Provisioning Guide.
+If you specify this option when the device does not support the iSCSI virtual port, an error occurs.
+For this command, you can specify "e" as an alias of "enable" or "d" as an alias of "disable".
+-port_mode {scsi | nvme} -request_id auto
+Changes the operation mode of the port.
+scsi: SCSI mode
+nvme: NVMe mode
+<request#> is a request ID assigned each time the command is run. For more information, see
+Request ID function.
+-delete_login_host_nqn
+Deletes the host NQN login information.
+However, the login information about the host NQN of a host logged in to an NVM subsystem port or
+a discovery controller (which is an NVMe controller for discovering an NVM subsystem and whose
+NQN is fixed as nqn.2014-08.org.nvmexpress.discovery) on the specified port is not deleted.
+To check the login status, verify if the connection between the host and the NVM subsystem or the
+NVMe controller is established by using the command that the host provides.
+For details about how to verify the connection between the host and the NVM subsystem or the
+NVMe controller, see the procedure for verifying the subsystem NQN for the NVMe controller to
+which the host recognizes the connection in the Provisioning Guide.
+[-mtu <value>]
+Specifies the MTU value (1500/4500/9000) used during iSCSI communication. When you omit the
+specification, the MTU value is not changed.
+Note:
+If this option is specified, the communications through the port are interrupted.
+When you set the attribute value related to iSCSI, the communications through the specified port are
+interrupted, and an I/O error is reported to the SCSI command which is being executed. Therefore, if
+the attribute value related to iSCSI is set more than once continuously, troubles on I/O, for example
+the decreasing I/O throughput, and the failure in reading and writing, might occur. We recommend
+that you set the attribute value for iSCSI only when the I/O from the hosts does not exist.
+[-vlan_tagging_mode {enable|disable}]
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 489/620
+
+=== PAGE 490 ===
+Specifies the availability of Tag VLAN. When you omit the specification, the settings for the
+availability of Tag VLAN is not changed.
+enable: enable Tag VLAN
+disable: disable Tag VLAN
+For this command, you can specify "e" as an alias of "enable" or "d" as an alias of "disable".
+Note:
+If this option is specified, the communications through the port are interrupted.
+When you set the attribute value related to iSCSI, the communications through the specified port are
+interrupted, and an I/O error is reported to the SCSI command which is being executed. Therefore, if
+the attribute value related to iSCSI is set more than once continuously, troubles on I/O, for example
+the decreasing I/O throughput, and the failure in reading and writing, might occur. We recommend
+that you set the attribute value for iSCSI only when the I/O from the hosts does not exist.
+[-add_vlan_id <value>]
+Specifies the adding VLAN ID (1-4094). When you omit the specification, the VLAN ID is not added.
+Note:
+If this option is specified, the communications through the port are interrupted.
+When you set the attribute value related to iSCSI, the communications through the specified port are
+interrupted, and an I/O error is reported to the SCSI command which is being executed. Therefore, if
+the attribute value related to iSCSI is set more than once continuously, troubles on I/O, for example
+the decreasing I/O throughput, and the failure in reading and writing, might occur. We recommend
+that you set the attribute value for iSCSI only when the I/O from the hosts does not exist.
+This value can be set even if Tag VLAN is disabled. The setting is used when Tag VLAN is enabled.
+If you specify a virtual port, Tag VLAN is enabled.
+[-delete_vlan_id <value>]
+Specifies the deleting VLAN ID (1-4094). Also, Tag VLAN is disabled. When you omit the
+specification, the VLAN ID is not deleted.
+Note:
+If this option is specified, the communications through the port are interrupted.
+When you set the attribute value related to iSCSI, the communications through the specified port are
+interrupted, and an I/O error is reported to the SCSI command which is being executed. Therefore, if
+the attribute value related to iSCSI is set more than once continuously, troubles on I/O, for example
+the decreasing I/O throughput, and the failure in reading and writing, might occur. We recommend
+that you set the attribute value for iSCSI only when the I/O from the hosts does not exist.
+The VLAN ID can be deleted even if Tag VLAN is disabled. If the VLAN ID is deleted, to enable Tag
+VLAN, make sure to add VLAN ID when Tag VLAN is enabled.
+[-modify_vlan_id <new value>]
+Specifies the VLAN ID (1 to 4094). The VLAN ID is changed to the specified ID. When you omit this
+specification, the VLAN ID is not changed.
+Note:
+If this option is specified, the communications through the port are interrupted.
+When you set the attribute value related to iSCSI, the communications through the specified port are
+interrupted, and an I/O error is reported to the SCSI command which is being executed. Therefore, if
+the attribute value related to iSCSI is set more than once continuously, troubles on I/O, for example
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 490/620
+
+=== PAGE 491 ===
+the decreasing I/O throughput, and the failure in reading and writing, might occur. We recommend
+that you set the attribute value for iSCSI only when the I/O from the hosts does not exist.
+This value can be set even if Tag VLAN is disabled. The setting is used when Tag VLAN is enabled.
+If you specify this option for a port or virtual port for which VLAN ID is not set, an error occurs.
+[-ipv4_address <address>]
+Specifies the IPv4 address. When you omit the specification, the IPv4 address is not changed.
+This option is required if you specify both -add_iscsi_virtual_port and -ipv6_mode disable.
+You cannot specify following IPv4 addresses:
+Network address (For example 192.168.10.0 or 0.120.10.1)
+Broadcast address (For example 255.255.255.255 or 10.1.255.255)
+Loopback address (For example 127.0.0.1)
+For details about how to specify an IP address, see Methods for specifying IP addresses.
+Note:
+If this option is specified, the communications through the port are interrupted.
+When you set the attribute value related to iSCSI, the communications through the specified port are
+interrupted, and an I/O error is reported to the SCSI command which is being executed. Therefore, if
+the attribute value related to iSCSI is set more than once continuously, troubles on I/O, for example
+the decreasing I/O throughput, and the failure in reading and writing, might occur. We recommend
+that you set the attribute value for iSCSI only when the I/O from the hosts does not exist.
+[-ipv4_subnetmask <subnet mask>]
+Specifies the IPv4 subnet mask. When you omit the specification, the IPv4 subnet mask is not
+changed.
+This option is required if you specify both -add_iscsi_virtual_port and -ipv6_mode disable.
+Note:
+If this option is specified, the communications through the port are interrupted.
+When you set the attribute value related to iSCSI, the communications through the specified port are
+interrupted, and an I/O error is reported to the SCSI command which is being executed. Therefore, if
+the attribute value related to iSCSI is set more than once continuously, troubles on I/O, for example
+the decreasing I/O throughput, and the failure in reading and writing, might occur. We recommend
+that you set the attribute value for iSCSI only when the I/O from the hosts does not exist.
+[-ipv4_gateway_address <address>]
+Specifies the IPv4 default gateway address. When you omit the specification, the IPv4 default
+gateway address is not changed.
+Note:
+If this option is specified, the communications through the port are interrupted.
+When you set the attribute value related to iSCSI, the communications through the specified port are
+interrupted, and an I/O error is reported to the SCSI command which is being executed. Therefore, if
+the attribute value related to iSCSI is set more than once continuously, troubles on I/O, for example
+the decreasing I/O throughput, and the failure in reading and writing, might occur. We recommend
+that you set the attribute value for iSCSI only when the I/O from the hosts does not exist.
+[-ipv6_mode {enable|disable}]
+Specifies the availability of IPv6 mode. When you omit the specification, the settings for the
+availability of IPv6 mode is not changed.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 491/620
+
+=== PAGE 492 ===
+enable: enable IPv6 mode
+disable: disable IPv6 mode
+Note:
+If this option is specified, the communications through the port are interrupted.
+When you set the attribute value related to iSCSI, the communications through the specified port are
+interrupted, and an I/O error is reported to the SCSI command which is being executed. Therefore, if
+the attribute value related to iSCSI is set more than once continuously, troubles on I/O, for example
+the decreasing I/O throughput, and the failure in reading and writing, might occur. We recommend
+that you set the attribute value for iSCSI only when the I/O from the hosts does not exist.
+This option is required if you specify -add_iscsi_virtual_port. The operation modes for iSCSI virtual
+ports are as follows:
+enable: IPv6 address is enabled.
+disable: IPv4 address is enabled. In this case, specify both -ipv4_address <address> and -
+ipv4_subnetmask <subnet mask>.
+For this command, you can specify "e" as an alias of "enable" or "d" as an alias of "disable".
+[-ipv6_local_address {auto|<address>}]
+Specifies the IPv6 link local address. When you omit the specification, the IPv6 link local address is
+not changed.
+When you specify "auto", the address is set automatically. When you set the address manually, enter
+the IPv6 address for <address>.
+You cannot specify following IPv6 addresses:
+Not set (For example ::)
+Multicast address (For example ff00:1024:1215::01)
+Loopback address (For example ::1)
+Note:
+If this option is specified, the communications through the port are interrupted.
+When you set the attribute value related to iSCSI, the communications through the specified port are
+interrupted, and an I/O error is reported to the SCSI command which is being executed. Therefore, if
+the attribute value related to iSCSI is set more than once continuously, troubles on I/O, for example
+the decreasing I/O throughput, and the failure in reading and writing, might occur. We recommend
+that you set the attribute value for iSCSI only when the I/O from the hosts does not exist.
+This setting can be configured even if IPv6 mode is disabled. The configured value is used when
+IPv6 mode is enabled.
+[-ipv6_global_address {auto|<address>}]
+Specifies the IPv6 global address. When you omit the specification, the IPv6 global address is not
+changed.
+When you specify "auto", the address is set automatically. When you set the address manually, enter
+the IPv6 address for <address>.
+You cannot specify following IPv6 addresses:
+Multicast address (For example ff00:1024:1215::01)
+Loopback address (For example ::1)
+If you use Router Advertisement (RA) to automatically set the default gateway of the 25-Gbps iSCSI
+channel board, do not specify this option.
+Note:
+If this option is specified, the communications through the port are interrupted.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 492/620
+
+=== PAGE 493 ===
+When you set the attribute value related to iSCSI, the communications through the specified port are
+interrupted, and an I/O error is reported to the SCSI command which is being executed. Therefore, if
+the attribute value related to iSCSI is set more than once continuously, troubles on I/O, for example
+the decreasing I/O throughput, and the failure in reading and writing, might occur. We recommend
+that you set the attribute value for iSCSI only when the I/O from the hosts does not exist.
+This setting can be configured even if IPv6 mode is disabled. The configured value is used when
+IPv6 mode is enabled.
+[-ipv6_gateway_address <address>]
+Specifies the IPv6 gateway address. When you omit the specification, the IPv6 gateway address is
+not changed.
+You cannot specify following IPv6 addresses:
+Multicast address (For example ff00:1024:1215::01)
+Loopback address (For example ::1)
+If you use Router Advertisement (RA) to automatically set the default gateway of the 25-Gbps iSCSI
+channel board, do not specify this option.
+Note:
+If this option is specified, the communications through the port are interrupted.
+When you set the attribute value related to iSCSI, the communications through the specified port are
+interrupted, and an I/O error is reported to the SCSI command which is being executed. Therefore, if
+the attribute value related to iSCSI is set more than once continuously, troubles on I/O, for example
+the decreasing I/O throughput, and the failure in reading and writing, might occur. We recommend
+that you set the attribute value for iSCSI only when the I/O from the hosts does not exist.
+This setting can be configured even if IPv6 mode is disabled. The configured value is used when
+IPv6 mode is enabled.
+[-tcp_port <value>]
+Specifies the TCP port number (1 - 65535) during iSCSI communication. When you omit the
+specification, the TCP port number is not changed.
+Note:
+If this option is specified, the communications through the port are interrupted.
+When you set the attribute value related to iSCSI, the communications through the specified port are
+interrupted, and an I/O error is reported to the SCSI command which is being executed. Therefore, if
+the attribute value related to iSCSI is set more than once continuously, troubles on I/O, for example
+the decreasing I/O throughput, and the failure in reading and writing, might occur. We recommend
+that you set the attribute value for iSCSI only when the I/O from the hosts does not exist.
+[-tcp_port_io_controller <value>]
+Specifies the TCP port number (1 through 65535) for the storage access service during NVMe/TCP
+communications. When you omit the specification, the TCP port number is not changed. For more
+information about a TCP port number that cannot be specified, see the System Administrator Guide.
+[-tcp_port_discovery_controller <value>]
+Specifies the TCP port number (1 through 65535) for the discovery service during NVMe/TCP
+communications. When you omit the specification, the TCP port number is not changed. For more
+information about a TCP port number that cannot be specified, see the System Administrator Guide.
+[-selective_ack_mode {enable|disable}]
+Specifies the availability of selective ACK. When you omit the specification, the settings of the
+selective ACK is not changed.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 493/620
+
+=== PAGE 494 ===
+enable: enable selective ACK
+disable: disable selective ACK
+Note:
+If this option is specified, the communications through the port are interrupted.
+When you set the attribute value related to iSCSI, the communications through the specified port are
+interrupted, and an I/O error is reported to the SCSI command which is being executed. Therefore, if
+the attribute value related to iSCSI is set more than once continuously, troubles on I/O, for example
+the decreasing I/O throughput, and the failure in reading and writing, might occur. We recommend
+that you set the attribute value for iSCSI only when the I/O from the hosts does not exist.
+If the type of the channel board or channel adapter is 25iSCSI2o(CHB) (25G iSCSI(Optic)), Ethernet
+25Gbps Channel Board, or Ethernet 100Gbps Channel Board, you cannot disable this option.
+To check the type of the channel board or channel adaptor (CHB), use the following methods:
+For VSP One B20 series and VSP One Block 85: From the maintenance utility, select the
+Hardware menu, then select All Chassis or DKC-X window and then select CHBs.
+For storage systems other than VSP One B20 series and VSP One Block 85: See the Port
+Condition window in HDvM - SN. For details about how to display this window and its
+contents, see the System Administrator Guide.
+[-delayed_ack_mode {enable|disable}]
+Specifies the availability of delayed ACK. When you omit the specification, the settings of the delayed
+ACK is not changed.
+enable: enable delayed ACK
+disable: disable delayed ACK
+For this command, you can specify "e" as an alias of "enable" or "d" as an alias of "disable".
+Note:
+If this option is specified, the communications through the port are interrupted.
+When you set the attribute value related to iSCSI, the communications through the specified port are
+interrupted, and an I/O error is reported to the SCSI command which is being executed. Therefore, if
+the attribute value related to iSCSI is set more than once continuously, troubles on I/O, for example
+the decreasing I/O throughput, and the failure in reading and writing, might occur. We recommend
+that you set the attribute value for iSCSI only when the I/O from the hosts does not exist.
+[-window_size <size>]
+Specifies the size of window. You can specify 64KB, 128KB, 256KB, 512KB, 1024KB, or 2048KB.
+The specifiable unit is m or M for mega byte, and k or K for kilo byte. When you omit the unit, Block
+(512 byte) is used. For example:
+When you specify 1,024KB:
+-window_size 1M, -window_size 1m, -window_size 1024K, -window_size 1024k, o
+r -window_size 2048 
+When you specify 256KB:
+-window_size 256K, -window_size 256k, -window_size 512
+Note:
+If this option is specified, the communications through the port are interrupted.
+When you set the attribute value related to iSCSI, the communications through the specified port are
+interrupted, and an I/O error is reported to the SCSI command which is being executed. Therefore, if
+the attribute value related to iSCSI is set more than once continuously, troubles on I/O, for example
+the decreasing I/O throughput, and the failure in reading and writing, might occur. We recommend
+that you set the attribute value for iSCSI only when the I/O from the hosts does not exist.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 494/620
+
+=== PAGE 495 ===
+[-keep_alive_timer <value>]
+Specifies the value of the Keep Alive Timer (30 - 64800 seconds) during iSCSI communication.
+When you omit the specification, the value of the Keep Alive Timer is not changed.
+[-ipv6_global_address2 <address>]
+Specifies the IPv6 global address2. You can specify this option for virtual ports for which the physical
+port ID or iSCSI virtual port ID is 0. If a value from 1 to 15 is specified as the iSCSI virtual port ID, an
+error occurs. When you omit this option, the IPv6 global address2 is not changed.
+If you specify the IPv6 address automatically, specify auto for -ipv6_global_address. An EX_INVARG
+error occurs if you specify auto again when it is already specified.
+If you want to specify IPv6 global address2 manually, you must also specify the IPv6 global address
+manually. When the IPv6 global address is already set manually, you do not need to change it. Type
+the IPv6 address for <address>.
+The following IPv6 addresses cannot be set:
+Multicast Address (Example: ff00:1024:1215::01)
+Loopback Address (Example: ::1)
+If you set this option when IPv6 mode is disabled, the setting is ignored.
+If IPv6 has changed from enabled to disabled, the setting of this option is initialized.
+[-isns_mode {enable|disable}]
+Specifies the availability of iSNS service.
+enable: enable iSNS service
+disable: disable iSNS service
+When you omit the specification, the settings of the iSNS service is not changed.
+For this command, you can specify "e" as an alias of "enable" or "d" as an alias of "disable".
+[-isns_server_address <IPv4 address|IPv6 address>]
+Specifies the IP address of the iSNS server. You can specify both IPv4 and IPv6 address.
+You cannot specify following IPv4 addresses:
+Broadcast address (For example 255.255.255.255 or 10.1.255.255)
+Loopback address (For example 127.0.0.1)
+You cannot specify following IPv6 addresses:
+Not set (For example ::)
+Multicast address (For example ff00:1024:1215::01)
+Loopback address (For example ::1)
+When you omit the specification, the IP address of the iSNS server is not changed.
+For details about how to specify an IP address, see Methods for specifying IP addresses.
+[-isns_port <iSNS TCP Port number>]
+Specifies the value of the TCP port in the iSNS server (1 - 65535).
+When you omit the specification, the value of the TCP port in the iSNS server is not changed.
+-add_iscsi_virtual_port <value>
+Adds the virtual port to the port for which iSCSI virtual port mode is enabled. Specify the iSCSI virtual
+port ID (1 to 15) for <value>. Either IPv4 or IPv6 must be set. When you specify IPv4, select disable
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 495/620
+

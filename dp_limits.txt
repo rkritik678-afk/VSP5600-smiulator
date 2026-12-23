@@ -1,0 +1,478 @@
+=== PAGE 206 ===
+Before you use active flash, the Dynamic Provisioning, and Dynamic Tiering software must be installed on the
+storage system. For this, you will need to purchase the Storage Virtualization Operating System (SVOS)
+license and the Dynamic Tiering and active flash license. You will need the Dynamic Tiering and active flash
+licenses for the total capacity of the pool with the tier function enabled.
+If the DP-VOLs of Dynamic Provisioning or Dynamic Tiering are used for the primary volumes and secondary
+volumes of ShadowImage, TrueCopy, Universal Replicator, Volume Migration, global-active device, or Thin
+Image, you will need the ShadowImage, TrueCopy, Universal Replicator, Volume Migration, global-active
+device, and Thin Image licenses for the total pool capacity in use.
+If you expand a Dynamic Provisioning pool that contains Thin Image pairs and snapshot data, the licensed
+capacity for both Dynamic Provisioning and Thin Image is required.
+If you exceed the licensed capacity, you will be able to use the additional unlicensed capacity for 30 days. For
+more information about temporary license capacity, see the System Administrator Guide.
+Pool specifications and requirements
+A pool is a set of volumes reserved for storing Dynamic Provisioning write data.
+Items Requirements
+Pool capacity Calculate pool capacity using this formula:
+Capacity of the pool (MB) = total-number-of-pages * 42 - 
+4200.
+4200 in the formula is the management area size of the pool-VOL with
+System Area.
+Total number of pages = Σ(floor(floor(pool-VOL number of 
+blocks / 512) / 168)) for each pool-VOL.
+floor( ): Truncates the value calculated from the formula in parentheses
+after the decimal point (that is, round down to nearest whole number).
+However, the capacity of a pool is 3.9 GB to 4.0 GB, and the upper limit
+of total capacity of all pools is 16.6 PB on each storage system if
+shared memory is installed.
+Because pools are limited to 1024 pool-VOLs, and pool-VOLs (LDEVs)
+are limited to 2.99TiB when created on internal storage (4 TiB when
+external), pools made from internal pool-VOLs are limited to 2.99PiB.
+If you operate a pool without monitoring the free space, then ensure
+that the total DP-VOLs capacity remains smaller than the pool capacity.
+Maximum number of pool-VOLs From 1 to 1,024 volumes (per pool).
+A volume can be registered as a pool-VOL to one pool only.
+Maximum number of pools Up to a total of 128 pools per storage system. The 128 pools include
+these pool types:
+Dynamic Provisioning (including Dynamic Tiering)
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 206/779
+
+=== PAGE 207 ===
+Items Requirements
+Dynamic Provisioning for Mainframe (including Dynamic Tiering
+for Mainframe)
+Thin Image
+Pool IDs (0 to 127) are assigned as pool identifiers. The maximum
+number is 29 pools if a pool containing a DP-VOL with deduplication
+and compression enabled or a DRS-VOL is included.
+Increasing capacity You can increase pool capacity dynamically. Best practice is to add
+pool-VOLs to increase capacity by one or more parity groups.
+Reducing capacity You can reduce pool capacity by removing pool-VOLs.
+Deleting You can delete pools that are not associated with any DP-VOLs or with
+any Thin Image pairs or Thin Image snapshot data.
+Subscription limit 0 through 65534 (%).
+You can set the subscription limit to Unlimited by leaving this field
+blank. Set the subscription limit to Unlimited only when you create the
+pool in either of these conditions:
+The pool contains virtual volumes (V-VOLs) with accelerated
+compression enabled.
+The pool contains parity groups with accelerated compression
+enabled.
+Thresholds
+Warning Threshold: You can set the value between 1% and
+100%, in 1% increments. The default is 70%.
+Depletion Threshold: You can set the value between the
+Warning Threshold and 100%, in 1% increments. The default is
+80%.
+If the pool used-capacity is equal to or greater than the warning
+threshold or the depletion threshold, a service information message
+(SIM) is issued by the storage system.
+Thresholds cannot be defined for a pool with data direct mapping
+enabled.
+Data allocation unit 42 MB
+The 42-MB page corresponds to a 42-MB continuous area of the DP-
+VOL. Pages are allocated for the pool volumes only when data has
+been written to the area of the DP-VOL.
+Tier
+(Dynamic Tiering and active flash)
+Defined based on the media type (see Drive type for a Dynamic Tiering
+tier, below). Maximum 3 tiers.
+Maximum capacity of each tier
+(Dynamic Tiering and active flash)
+4.0 PB (Total capacity of the tiers must be within 4.0 PB
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 207/779
+
+=== PAGE 208 ===
+Pool auto expansion: specifications and requirements
+This table lists the specifications and requirements for pools for which the pool auto expansion function (also
+called the automatically adding pool volumes function) is enabled.
+Item Requirement
+Target pool A pool comprised of pool volumes assigned to accelerated
+compression-enabled parity groups.
+In addition, if no SSID is allocated to the CU of the LDEV ID to be
+added, an SSID is automatically assigned in descending order.
+Pool volumes to be added The system adds LDEVs that are created in a physical area and
+extended area of an accelerated compression-enabled parity group.
+LDEV IDs are automatically assigned in a descending order in a
+resource group to which the initial pool volumes belong.
+In addition, if no SSID is allocated to the CU of the LDEV ID to be
+added, an SSID is automatically assigned in descending order.
+Capacity of pool volume to be
+added
+The smallest of one of these capacities is added:
+2.99 TB
+Free space
+Timing for adding pool volumes The system automatically adds pool volumes if the accelerated
+compression-enabled parity group meets this condition:
+Logical-free-space < Physical-free-space + 2.99 TB
+Pool capacity monitoring The system monitors pools every 10 seconds.
+Related reference
+Pool specifications and requirements
+Pool-VOL requirements
+Pool-VOLs make up a DP pool.
+Item Requirements
+Volume type Logical volume (LDEV)
+While pool-VOLs can coexist with other volumes in the same parity
+group, for best performance:
+Pool-VOLs for a pool should not share a parity group with other
+volumes.
+Pool-VOLs should not be located on concatenated parity groups.
+Pool-VOLs cannot be used for any other purpose. For instance, you
+cannot specify these volumes as pool-VOLs:
+Volumes used by ShadowImage, Volume Migration, TrueCopy,
+global-active device, or Universal Replicator
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 208/779
+
+=== PAGE 209 ===
+Item Requirements
+Volumes already registered in Thin Image, Dynamic
+Provisioning, or Dynamic Tiering pools
+Volumes used as Thin Image P-VOLs or S-VOLs
+Volumes reserved by Data Retention Utility
+Data Retention Utility volumes with a protect, read-only, or S-
+VOL disable attribute
+LDEVs whose status is other than Normal, Correction Access, or
+Copying
+Command devices
+Quorum disks used by global-active device
+This volume cannot be specified as a pool-VOL for Dynamic Tiering:
+An external volume with the data direct mapping attribute
+enabled.
+If the following conditions are met, pool-VOLs can be LDEVs created
+from the parity group with accelerated compression enabled:
+All LDEVs created from one parity group must be applied to one
+pool.
+The subscription limit of the pool must be Unlimited.
+RAID level for a Dynamic
+Provisioning pool
+You can use one of these RAID levels:
+RAID 1 (2D+2D, or concatenated 2 of 2D+2D)
+RAID 5 (3D+1P, 4D+1P, 6D+1P, 7D+1P, concatenated 2 of
+7D+1P, or concatenated 4 of 7D+1P)
+RAID 6 (6D+2P, 12D+2P, or 14D+2P)
+Pool-VOLs of RAID 5, RAID 6, RAID 1, and external volumes can
+coexist in the same pool. For pool-VOLs in the same pool:
+It is best practice to use RAID 6 for pool-VOLs, especially for a
+pool where the recovery time of a pool failure due to a drive
+failure is not acceptable.
+Pool-VOLs of different drive types with different RAID levels can
+coexist in the same pool. It is best practice to set one RAID level
+for pool-VOLs. If you register pool-VOLs with multiple RAID
+levels to the same pool, the I/O performance depends on the
+RAID levels of pool-VOLs to be registered. In that case, note the
+I/O performance of the drives.
+RAID level for a Dynamic Tiering
+pool
+You can use one of these RAID levels:
+RAID 1 (2D+2D, or concatenated 2 of 2D+2D)
+RAID 5 (3D+1P, 4D+1P, 6D+1P, 7D+1P, concatenated 2 of
+7D+1P, or concatenated 4 of 7D+1P)
+RAID 6 (6D+2P, 12D+2P, or 14D+2P)
+Pool-VOLs of RAID 5, RAID 6, RAID 1, and external volumes can
+coexist in the same pool. For pool-VOLs in the same pool:
+It is best practice to use RAID 6 for pool-VOLs, especially for a
+pool where the recovery time of a pool failure due to a drive
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 209/779
+
+=== PAGE 210 ===
+Item Requirements
+failure is not acceptable.
+Pool-VOLs of different drive types with different RAID levels can
+coexist in the same pool. Set one RAID level for pool-VOLs. If
+you register pool-VOLs with multiple RAID levels to the same
+pool, the I/O performance depends on the RAID levels of pool-
+VOLs to be registered. In that case, note the I/O performance of
+the drives.
+Because the speed of RAID 6 is slower than other RAID levels,
+tiers that use other RAID levels should not be placed under a tier
+that uses RAID 6.
+Data drive type for a Dynamic
+Provisioning pool
+All drive types can coexist in the same pool with the following
+considerations. If you want to create a DRS-VOL, a pool must only be
+configured with SSD, FMD, or DC2.
+Caution:
+Pools should be built from pool-VOLs of the same capacity, type,
+and RAID level. If multiple pool-VOLs with different drive types
+are registered in the same pool, the I/O performance depends
+on the drive type of the pool-VOL to which the page is assigned.
+Therefore, if different drive types are registered in the same
+pool, ensure that the required I/O performance is not degraded
+by using less desirable drive types.
+If multiple data drives coexist in the same pool, avoid using data
+drives that are different capacities.
+Data drive type for a Dynamic
+Tiering or active flash pool
+Dynamic Tiering supports all drive types.
+If active flash is used, SSD and FMD drives must be installed in
+advance.
+If an LDEV created on an SCM drive is used as a pool-VOL, the LDEV
+can be combined with an LDEV whose drive type is SSD/NVMe or SSD,
+FMD/NVMe.
+An LDEV created on an SCM drive cannot be added to an active flash
+pool.
+If multiple data drives coexist in the same pool, it is best practice not to
+use data drives that are the same types and different capacity sizes.
+Volume capacity Internal volume: From 8 GB to 2.9 TB
+External volume: From 8 GB to 4 TB
+External volume with the data direct mapping attribute: From 8 GB to
+256 TB
+LDEV format The LDEV format operation can be performed on pool-VOLs only when
+all of these conditions are satisfied:
+There are no DP-VOLs defined for the pool, or all DP-VOLs
+defined for the pool are blocked.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 210/779
+
+=== PAGE 211 ===
+Item Requirements
+The pool does not contain any Thin Image pairs or snapshot
+data.
+Path definition You cannot specify a volume with a path definition as a pool-VOL.
+Related reference
+About pool-VOLs
+Interoperability of DP-VOLs and pool-VOLs
+DP-VOL requirements
+Items Requirements
+Volume type DP-VOL (V-VOL)
+The LDEV number is handled in the same way as for normal volumes.
+Emulation type
+OPEN-V
+Maximum number of DP-VOLs Up to 63,232 per pool. Any number of available DP-VOLs can be
+associated with a pool.
+For a pool with data direct mapping enabled: up to 1,023 per
+pool
+For a pool with Deduplication enabled, 32,579 is the maximum
+number of DP-VOLs whose Capacity Saving is set to
+Compression or Deduplication and Compression.
+For a pool with Deduplication disabled, 32,639 is the maximum
+number of DP-VOLs whose Capacity Saving is set to
+Compression.
+For a pool with Deduplication enabled, 21,719 is the maximum
+number of DRS-VOLs whose Capacity Saving is set to
+Compression or Deduplication and Compression.
+For a pool with Deduplication disabled, 21,759 is the maximum
+number of DRS-VOLs whose Capacity Saving is set to
+Compression.
+Up to 63,232 volumes per system.
+For a pool with data direct mapping enabled: up to 1,023 per
+pool
+For a pool with deduplication enabled, 32,579 is the maximum
+number of DP-VOLs whose Capacity Saving is set to
+Compression or Deduplication and Compression.
+For a pool with deduplication disabled, 32,639 is the maximum
+number of DP-VOLs whose Capacity Saving is set to
+Compression.
+For a pool with Deduplication enabled, 21,719 is the maximum
+number of DRS-VOLs whose Capacity Saving is set to
+Compression or Deduplication and Compression.
+For a pool with Deduplication disabled, 21,759 is the maximum
+number of DRS-VOLs whose Capacity Saving is set to
+Compression.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 211/779
+
+=== PAGE 212 ===
+Items Requirements
+If external volumes and V-VOLs are used, the total number of external
+volumes and V-VOLs must be 63,232 or fewer.
+Volume capacity
+The volume capacity range per volume is from 46.87 MB to 256 TB. For
+DP-VOLs with data direct mapping enabled, the capacity range is from
+8 GB to 256 TB.
+TB: 0.01 to 256 (For DP-VOLs with data direct mapping
+enabled, the capacity range is from 0.01 TB to 256 TB)
+GB: 0.04 to 262,144 (For DP-VOLs with data direct mapping
+enabled, the capacity range is from 8 GB to 262,144 GB.)
+MB: 46.87 to 268,435,456 (For DP-VOLs with data direct
+mapping enabled, the capacity range is from 8,192 MB to
+268,435,456 MB.)
+Blocks: 96,000 to 549,755,813,888 (For DP-VOLs with data
+direct mapping enabled, the capacity range is from 16,777,216
+blocks to 549,755,813,888 blocks.)
+Total maximum volume capacity of 16.6 PB per storage system.
+Path definition Available
+LDEV format
+Available. Quick Format is not available.
+System option mode (SOM) 867 ON: When you format an LDEV on a
+DP-VOL, the capacity mapped to the DP-VOL is released to the pool as
+free space.
+When you format a DP-VOL, the storage system releases the allocated
+page area in the DP-VOL. The quick format operation cannot be
+performed. If the LDEV format is applied to V-VOLs that are enabled for
+full allocation, the used capacity of the pool is not changed before the
+LDEV format is applied.
+Caution:
+For a DP-VOL with deduplication and compression enabled, a
+deduplication system data volume whose capacity saving status is
+Failed cannot be formatted.
+Related concepts
+About DP-VOLs
+Related tasks
+Creating DP-VOLs
+Related reference
+Interoperability of DP-VOLs and pool-VOLs
+Deduplication system data volume specifications and requirements
+This table lists the requirements for the deduplication system data volume (fingerprint).
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 212/779
+
+=== PAGE 213 ===
+Item Description
+Volume type DP-VOL (V-VOL).
+When DP-VOLs using deduplication and compression are created, the
+deduplication system data volumes are automatically created.
+Emulation type OPEN-V
+Number per pool
+24 deduplication system data volumes (fingerprint) are associated with
+a pool.
+DRD-VOLs and deduplication system data volumes that belong to the
+same pool must belong to the same CLPR.
+Volume capacity
+1.7 TB
+Cache management devices
+1 deduplication system data volume (fingerprint) uses 1 cache
+management device.
+Path definition Cannot be defined.
+LDEV format Cannot be performed.
+This table lists the requirements for the deduplication system data volume (data store).
+Item Description
+Volume type DP-VOL (V-VOL). When DP-VOLs using deduplication and
+compression are created, the deduplication system data volumes (data
+store) are automatically created.
+Emulation type OPEN-V
+Number per pool
+24 deduplication system data volumes (data store) are associated with
+a pool.
+Volume capacity
+From 5.98TB to 42.7 TB
+The DSD-VOL capacity has no impact on the DP-VOL capacity
+available to the host, which is described in the previous table.
+The subsequent table describes the maximum capacity of deduplication
+system data volumes (data store) for a pool and a storage system.
+The capacity size when the volumes are initially created is the same
+with the total capacity of pool volumes in a pool. When the pool
+operation starts, the total capacity of the 4 deduplication system data
+volumes (data store) automatically expands to the same size of the total
+pool volumes capacity. However, you can also manually expand
+capacities of these volumes.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 213/779
+
+=== PAGE 214 ===
+Item Description
+Cache management devices
+Number of cache management devices that are used for 1 deduplication
+system data volume is from 4 to 30.
+Path definition Cannot be defined.
+LDEV format Can be performed for LDEVs that are initialized of the duplicated data in
+a pool.
+This table lists the maximum capacity of deduplication system data volumes (data store) for a pool and a
+storage system.
+Added shared
+memories
+Maximum capacity of deduplication system data
+volumes (data store) for a pool (PB)
+Maximum capacity of
+deduplication system
+data volumes (data
+store) for a pool (PB)
+Base Smaller capacity of the following:
+1.0
+Total capacity of pool volumes in a pool
+1.1
+Extension 1 Smaller capacity of the following:
+1.0
+Total capacity of pool volumes in a pool
+2.0125
+Extension 2 Smaller capacity of the following:
+1.0
+Total capacity of pool volumes in a pool
+3.125
+Extension 3 Smaller capacity of the following:
+1.0
+Total capacity of pool volumes in a pool
+4.15
+Related tasks
+Initializing all deduplication-enabled DP-VOLs in a pool
+Pool capacity consumed by metadata
+When you use capacity saving, these capacities are consumed for the pool capacity:
+Used capacity of the pool consumed by user data
+Used capacity of the pool consumed by garbage data
+Used capacity of the pool consumed by metadata
+Metadata for the compression function: When the compression function is enabled, 2% of the total used
+capacity of the compression-enabled DP-VOLs is consumed as the metadata for the compression function.
+The capacity of the metadata for the compression function is added to the used capacity of the pool. To view
+the used capacity of the pool, see Pool Capacity (Used/Total) in the Pools window. To view the system data
+capacity for a pool, see System Data in the Pools window. The system data capacity indicates the total
+capacity of meta data and garbage data.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 214/779
+
+=== PAGE 215 ===
+Metadata for the deduplication function: When the deduplication function is enabled, 3% of the total used
+capacity of the deduplication-enabled DP-VOLs is consumed as the metadata for the deduplication function. To
+view the capacity of the metadata for the deduplication function, see the capacity of the deduplication system
+data volumes (finger print). The capacity of the metadata of the deduplication function is added to the used
+capacity of the pool. To view the used capacity of the pool, see Pool Capacity (Used/Total) in the Pools window.
+To view the system data capacity for a pool, see System Data in the Pools window. The system data capacity
+indicates the total capacity of meta data and garbage data.
+Verification of the capacity saving effect with HDvM - SN or Command Control Interface
+You can verify the capacity saving effect for each pool. The first table lists items that indicate the saving effects
+in pools. The second table lists items that indicate the saving effects in the entire storage system. If the pool is
+used in a Thin Image Advanced pair, the capacity saving effects include an S-VOL and snapshot data of the
+Thin Image Advanced pair with capacity saving enabled.
+Item in the Pools window Command item Description
+Category or Item Item Command Item
+Pool Used raidcom get pool
+-key basic
+(Not Available) Pool used capacity. As
+for CCI, a free capacity
+(ACT_AV(MB)) is
+displayed.
+Used (%) U(%) Pool used capacity rate
+Data Volumes
+Used Capacity
+(None) raidcom get pool
+-key total_saving
+DATAVOL_USED(BLK) Total used capacity of
+DP-VOLs
+Saving Effect
+(Capacity saving
+affected by the
+capacity saving
+function and the
+accelerated
+compression
+function.)
+Saving Ratio SES(%) Ratio of the pool used
+capacity (#1) against the
+total used capacity of
+DP-VOLs (#3).
+Saving SE_SAVING(BLK) Saved capacity (= the
+total used capacity of
+DP-VOLs (#3) - the pool
+used capacity (#1))
+Software Saving
+(Saving affected
+by the capacity
+saving function)
+Saving Ratio raidcom get pool
+-key
+software_saving
+PLS(%) The saved ratio with the
+capacity saving function.
+Compression
+Ratio
+(Not Available) The saved ratio with the
+compression function.
+As for CCI, a data
+capacity before
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 215/779
+

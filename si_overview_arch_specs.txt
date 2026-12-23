@@ -1,0 +1,1990 @@
+=== PAGE 1 ===
+ShadowImage User Guide
+9.8.6
+SVOS
+MK-98RD9021-16
+Last updated: 2023-10-30
+Generated from docs.hitachivantara.com
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 1/182
+
+=== PAGE 2 ===
+Overview of ShadowImage
+Hitachi ShadowImage® (SI) uses local mirroring technology that your site can use to create and maintain full copies of
+data volumes within a storage system.
+Using SI volume copies (for example: backups, secondary host applications, data mining, testing) allows you to continue
+working without stopping host application input/output (I/O) in the production volume.
+How ShadowImage works
+A pair is created when you:
+Select a volume that you want to duplicate. This becomes the primary volume (P-VOL).
+Identify another volume to contain the copy. This becomes the secondary volume (S-VOL).
+Associate the P-VOL and S-VOLs.
+Perform the initial copy.
+During the initial copy, the P-VOL remains available for read/write. After the copy is completed, subsequent write
+operations to the P-VOL are regularly duplicated to the S-VOL.
+The P-VOL and S-VOLs remain paired until they are split. The P-VOL for a split pair continues to be updated but data in
+the S-VOL remains as it was at the time of the split. The S-VOL contains a mirror image of the original volume at that point
+in time.
+S-VOL data is consistent and usable. It is available for read/write access by secondary host applications.
+Changes to the P-VOLs and S-VOLs are managed by differential bitmaps.
+You can pair the volumes again by resynchronizing the update data from P-VOL to S-VOL, or from S-VOL to P-
+VOL.
+Note: In Device Manager - Storage Navigator (HDvM - SN), the source volume is called P-VOL and the destination volume
+is called S-VOL.
+Hardware and software components
+A typical configuration consists of a storage system, a host connected to the storage system, the SI software, a primary or
+source volume (P-VOL), and secondary or target volumes (S-VOLs), and interface tools for operating SI.
+The following image shows a typical configuration.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 2/182
+
+=== PAGE 3 ===
+Interface tools
+Interface tools used to operate ShadowImage include the following:
+HDvM - SN graphical user interface (GUI)
+Command Control Interface (CCI)
+If a logical volume assigned as a namespace on the NVM subsystem with the NVMe-oF connection is specified as
+a P-VOL or an S-VOL of the SI pair, CCI must be used. The pair operations cannot be performed from HDvM - SN.
+Device Manager - Storage Navigator
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 3/182
+
+=== PAGE 4 ===
+Use HDvM - SN to perform the following tasks:
+Install the SI license key, which enables it.
+Configure the storage system.
+Perform the initial and update copy operations.
+Monitor, maintain, and troubleshoot the storage system.
+HDvM - SN communicates with the storage system over defined TCP/IP connections. HDvM - SN is LAN-attached to the
+storage system.
+For more information about using HDvM - SN, see the System Administrator Guide.
+Command Control Interface
+CCI is a tool that uses the command line interface to perform operations that are necessary to use storage systems. You
+can either run pair commands directly from a host, or you can script CCI commands to have pair operations performed
+automatically.
+For more information about using CCI, see the Command Control Interface User and Reference Guide.
+Consistency groups
+Use a consistency group (CTG) to perform tasks on the SI pairs in the group at the same time, including CTG pair-split
+tasks. Using a CTG to perform tasks ensures the consistency of the pair status for all pairs in the group.
+Related reference
+Supported ShadowImage consistency group actions and options
+Volume pairs
+A volume pair consists of a P-VOL and one to three layer-1 (L1) pair S-VOLs.
+Because S-VOLs are updated asynchronously, the P-VOL and S-VOLs might not be identical except immediately after a
+split. If a pair is split, any further updates to the P-VOL will not be reflected in the S-VOL.
+Splitting or deleting a pair allows the host access to the S-VOL.
+Related concepts
+Creating ShadowImage pairs
+Splitting ShadowImage pairs
+Resynchronizing ShadowImage pairs
+Deleting ShadowImage pairs
+Cascaded pairs
+Cascaded pairs are volume pairs created in the first and second layer. A pair made up of an L1 S-VOL and a layer-2 (L2)
+S-VOL is an L2 pair. You can pair each SI L1 S-VOL with two L2 S-VOLs. You can pair nine L1 and L2 S-VOLs with a P-
+VOL.
+The following image shows the structure of cascaded pairs.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 4/182
+
+=== PAGE 5 ===
+In cascaded pairs, the P-VOL for an L1 pair is a root volume and the S-VOL is a node volume. The P-VOL for an L2 pair is
+the S-VOL of an L1 pair, a node volume, and the S-VOL is a leaf volume.
+Initial and update copy operations
+Creating a pair causes the storage system to start the initial copy. During the initial copy, the P-VOL remains available for
+read and write operations from the host. After the initial copy, the storage system periodically copies the differential data in
+the P-VOL to the S-VOL. Subsequent write operations to the P-VOL are regularly duplicated to the S-VOL. The data in the
+P-VOL is copied to the S-VOL.
+Initial copy workflow
+Initial copy is performed when you create a copy pair. Data on the P-VOL is copied to the S-VOL for the initial copy using
+the following workflow.
+The storage system goes through the following workflow to create an initial copy:
+1. The S-VOLs are not paired. You create the copy pair.
+Note: The storage system accepts read/write for unpaired volumes.
+2. The initial copy is in progress (COPY(PD)/COPY status). The storage system copies the P-VOL data to the S-VOL.
+3. The initial copy is complete and the volumes are paired (PAIR status).
+Note: Data consistency is not ensured for SI pairs in PAIR status.
+A P-VOL continues receiving updates from the host during the initial copy.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 5/182
+
+=== PAGE 6 ===
+Related concepts
+Creating ShadowImage pairs
+Update copy workflow
+Update copy is performed to asynchronously copy new data (differential data) from the P-VOL of a copy volume to the S-
+VOL.
+The storage system goes through the following process to create an update copy:
+1. The storage system marks I/O to the P-VOL in PAIR status as differential data and stores the location of the data in
+bitmaps for transfer to the S-VOL.
+2. After there are write I/O operations to a P-VOL, the storage system starts the update copy operation.
+Note: The timing of the update copy operation is based on the amount of differential data that accumulates and the
+elapsed time since the previous update.
+The following image shows the update copy operation.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 6/182
+
+=== PAGE 7 ===
+Updated data is copied asynchronously. Therefore, even when the initial copy completes and the pair status changes to
+PAIR, data in the P-VOL and in the S-VOL might not be the same. If you want data in the P-VOL and in the S-VOL to
+match at a certain date and time, you must split the pair.
+Note: Data in the P-VOL and in the S-VOL might not be the same if the host did not write data to the P-VOL during copy
+operation. To ensure matching data in the P-VOL and the S-VOL, you must split the pair to change its status to PSUS.
+Related concepts
+Splitting ShadowImage pairs
+Data backup and recovery differences between ShadowImage and Thin Image
+The following table lists and describes the differences between data backup and recovery for ShadowImage (SI) and Thin
+Image (HTI).
+Item ShadowImage Thin Image
+P-VOL physical failures such as hard
+disks
+P-VOL data can be recovered using
+the S-VOL.
+P-VOL data cannot be guaranteed.
+P-VOL logical failures such as data
+update errors or viruses
+P-VOL data can be recovered using
+the S-VOL.
+P-VOL data can be recovered using
+the S-VOL.
+Capacity required for backup More capacity is required for backup
+because all data in the P-VOL is
+retained.
+Less capacity is required for backups
+because only differential data of the P-
+VOL is retained.1
+Impact on P-VOL performance when
+accessing backed up data
+P-VOL performance is not affected
+because the P-VOL and the S-VOL
+can be disconnected.
+P-VOL performance is affected
+because data in the P-VOL is shared.2
+S-VOL or pool physical failures If a physical failure occurs in an S-
+VOL, data in the S-VOL cannot be
+guaranteed.
+If a physical failure occurs in a pool3,
+data in all S-VOLs that use the pool
+cannot be guaranteed.
+Notes:
+1. For snapshot pairs. When a cloned pair is created, all data in the P-VOL is retained and more capacity is required
+for backup.
+2. For snapshot pairs. When a cloned pair is created, the P-VOL and the S-VOL can be separated and the P-VOL
+performance is not affected.
+3. When a pool is full (the depletion threshold is exceeded in a pool for which the capacity for TI pairs is limited),
+data in all S-VOLs using the pool cannot be guaranteed.
+Recommended usage
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 7/182
+
+=== PAGE 8 ===
+To maintain backed up data for long periods, save it on magnetic tapes or other media. For temporary backups use HTI or
+SI. When backing up data to magnetic tapes use SI. To reduce the capacity necessary for backups use HTI, but note that
+this affects P-VOL performance.
+Use SI to minimize the impact from P-VOL physical failures. If you need four or more generations of backups, use both SI
+and HTI as shown in the following figure.
+Use HTI to minimize P-VOL logical failures.
+ShadowImage system requirements and
+planning
+Before getting started with SI storage systems, review the system requirements and planning tasks.
+System requirements
+The following table describes requirements for SI.
+Item Requirement
+SI license capacity The installed license capacity must be greater than or equal to the combined size of all P-
+VOLs and S-VOLs.
+For more information about license capacity requirements, see ShadowImage licensed
+capacity requirements.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 8/182
+
+=== PAGE 9 ===
+Item Requirement
+License key Must be installed.
+RAID level RAID 1, RAID 5, RAID 6
+HDvM - SN Required
+CCI Required if you are running commands through an in-band Fibre Channel connection.
+Otherwise, CCI is not required.
+For more information about CCI and running commands through an in-band Fibre Channel
+connection, see the Command Control Interface User and Reference Guide.
+Pair volumes The pair volumes.
+Values:
+Number of P-VOLs per S-VOL: 1
+Number of S-VOLs per P-VOL:
+L1 pairs: 1 to 3
+L2 pairs: 1 or 2
+For more information about cascading pairs, see Cascaded pairs.
+Volume Capacity: The P-VOL and S-VOL must be the same size in blocks.
+If the capacity is displayed in GB or TB, a small difference between P-VOL and S-
+VOL capacity might not be displayed. To view the capacity in blocks in HDvM - SN,
+select Options > Capacity Unit > block in the Logical Devices window.
+The maximum size of the P-VOLs is the maximum size of the volumes that can be
+created in a storage system. The maximum size of the S-VOLs is also the maximum
+size of the volumes that can be created in a storage system. However, the total size
+of the P-VOLs and the S-VOLs cannot exceed the maximum size of the volumes
+that can be created in a storage system. For details, see the Provisioning Guide for
+your system.
+Supported volume types:
+Internal volumes
+External volumes
+Note: Universal Volume Manager license is required.
+Custom-sized volumes (VSP 5000 series)
+Note: VLL is required. Pair volumes must have the same capacity and
+emulation type.
+Mirror Unit number (MU number):
+Values:
+L1 pairs: 0, 1, or 2
+L2 pairs: 1 or 2
+You can share volumes with other software applications (see Sharing
+ShadowImage volumes).
+You cannot use the following volumes as pair volumes:
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 9/182
+
+=== PAGE 10 ===
+Item Requirement
+UR journal volumes
+Virtual volumes except Dynamic Provisioning (HDP) volumes
+Pool volumes
+Volumes that belong to parity groups for which accelerated compression is
+enabled
+Deduplication system data volume
+The value of the T10 PI attribute must be the same for the P-VOL and S-VOL.
+LU paths or namespaces on the NVM subsystem with an NVM subsystem port
+added for NVMe must be defined on both the P-VOL and S-VOL before SI paired
+volumes are created. In addition, while the P-VOL and S-VOL are used as paired
+volumes, at least one LU path or namespaces on the NVM subsystem with an NVM
+subsystem port added for NVMe must be defined on both the P-VOL and S-VOL.
+Maximum number of pairs Pairs per storage system (if you pair one S-VOL per P-VOL):
+VSP 5000 series: 32,768
+VSP E990, VSP E1090: 32,768
+VSP E790: 24,576
+VSP E590: 16,384
+Note: The maximum is dependent on the amount of installed shared memory.
+For more information about installed shared memory, see Maximum number of tables
+based on installed shared memory.
+For more information about the number of pairs your VSP 5000 series configuration
+supports, see Workflow for determining the maximum number of ShadowImage pairs.
+Consistency groups Maximum per storage system: 2,048 (including SI, SIz, Thin Image, and Thin Image
+Advanced)
+Maximum for SI and SIz: 128
+Note: You cannot place SI, SIz, Thin Image, and Thin Image Advanced pairs in the same
+CTG.
+Maximum SI pairs per CTG:
+VSP 5000 series: 8,192
+VSP E series: 8,192
+CTG IDs are numbers between 0 and 7FF. CTG IDs 00 to 7F (or 0 to 127) are used for SI,
+SIz, Thin Image, and Thin Image Advanced. CTG IDs 80 to 7FF (or 128 to 2,047) are used
+for Thin Image and Thin Image Advanced only.
+ShadowImage licensed capacity requirements
+The capacity of P-VOLs and S-VOLs must be less than or equal to the installed license capacity. Volume capacity is
+counted only once, even if you use the volume more than once. You do not need to multiply the capacity by the number of
+times a volume is used (For example, a P-VOL used as the source volume for three pairs is counted only once).
+For a normal volume, the total volume capacity is counted, but for a DP-VOL (a virtual volume used in Dynamic
+Provisioning, Dynamic Tiering, or active flash), the pool capacity being used by the volume is counted. For the volume with
+the capacity saving enabled, the licensed capacity is the data capacity before saving. The pair with the available licensed
+capacity exceeded cannot be created.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 10/182
+
+=== PAGE 11 ===
+After you start performing pair tasks, monitor your capacity requirements to keep the used capacity within the capacity of
+the installed license.
+You can continue using ShadowImage volumes in pairs for 30 days after licensed capacity is exceeded, regardless of
+whether a normal volume or a DP-VOL is used. After 30 days, the only allowed operation is pair deletion. The problem of
+exceeding the licensed capacity can be resolved by reducing the capacity to less than or equal to the licensed capacity.
+However, the warning message will remain displayed. The warning message is updated once a day, therefore when the
+problem is resolved, the warning message will automatically disappear within 24 hours.
+For more information about licenses, see the System Administrator Guide.
+Workflow for determining the maximum number of ShadowImage pairs
+Complete the following steps to determine the maximum number of SI pairs that you can create in your storage system:
+1. Determine the number of differential and pair tables your storage system needs to create SI pairs:
+Calculate the number of tables for volumes.
+Query the number of differential tables required to create SI pairs.
+Note: These calculations assume that you are only using SI in the system.
+2. Determine the maximum number of SI pairs that you can create on your storage system.
+Related reference
+Differential tables and pair tables
+Maximum number of tables based on installed shared memory
+Differential tables and pair tables
+Differential tables and pair tables are required to create SI pairs. Differential tables are tables that manage the differential
+bitmaps, and pair tables are tables that contain the information needed to manage SI pairs. Create enough tables to
+handle the SI pairs you plan to create.
+The storage system uses a single pair table for up to 36 differential tables.
+Software applications that use tables
+The following software applications use differential tables:
+ShadowImage for Mainframe (VSP 5000 series)
+Volume Migration
+The following software applications use pair tables:
+ShadowImage for Mainframe (VSP 5000 series)
+Volume Migration (using migration plans)
+Maximum number of tables based on installed shared memory
+The following tables show the number of differential tables and pair tables.
+Table and volume limits (VSP 5000 series)
+Differential table limit Pair table limit System volume limit
+419,200 32,768 65,536
+The maximum number of SI pairs you can create is half the number of system volumes in the table if the P-VOLs and S-
+VOLs are in a one-to-one relationship.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 11/182
+
+=== PAGE 12 ===
+For example, if the maximum amount of system volumes you can create is 65,536, then you can only create 32,768 SI
+pairs. If there are more S-VOLs than P-VOLs, then the number of allowed SI pairs decreases.
+For VSP E series, the maximum number of differential tables and pair tables in a storage system depends on the amount
+of installed shared memory. Ensure that you have sufficient shared memory to handle the number of pairs you plan to
+create.
+The following tables show the number of differential tables and pair tables according to the amount of installed shared
+memory.
+Table and volume limits (VSP E series)
+Shared memory Differential table
+limit
+Pair table limit
+Base (no additional shared
+memory)
+419,200
+VSP E590, VSP E790, VSP E990, VSP E1090:
+32,768
+Extension 1 419,200
+VSP E590, VSP E790, VSP E990, VSP E1090:
+32,768
+Extension 2 419,200
+VSP E790,VSP E990, VSP E1090: 32,768
+VSP E590: N/A
+Extension 3 419,200
+VSP E990, VSP E1090: 32,768
+VSP E590, VSP E790: N/A
+Extension 4 419,200
+VSP E1090: 32,768
+VSP E590, VSP E790, VSP E990: N/A
+Calculating the number of tables for each pair
+You can calculate the number of differential tables and pair tables that you will need for each pair.
+Note: If a DP-VOL exceeds 4 TB, differential tables are placed in the hierarchy memory instead of the shared memory, and
+differential tables in the shared memory are not used. Therefore, it is not necessary to calculate the number of differential
+tables for DP-VOLs over 4 TB.
+1. Use the following formula:
+Total number of the differential tables per pair = 
+(volume capacity KB / 256) ÷ 20,448*
+* The number of slots that a differential table can manage.
+2. Round up the total number to the nearest whole number.
+For example, if the capacity of the divided volume is 3,019,898,880 KB, the calculation is as follows:
+(3,019,898,880 / 256) / 20,448 = 576.9014...
+Round up 576.9014 to the nearest whole number, 577.
+3. Use the following formula for calculating total number of the pair tables per pair:
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 12/182
+
+=== PAGE 13 ===
+Total number of the pair tables per pair = 
+Total number of the differential tables per pair ÷ 36*
+* The number of differential tables used for each pair table.
+577 ÷ 36 = 16.0277...
+Round up 16.0277 to the nearest whole number and it will become 17.
+Therefore, total number of the pair tables per pair is 17 in this example.
+One or more pair tables can be used for each pair. However, the pair tables assigned to a pair cannot be used by a
+different pair until the pair is deleted.
+Calculating the number of SI pairs
+After you determine the necessary number of differential and pair tables, determine whether the planned number of pairs
+can be created.
+The number of differential and pair tables for a pair depends on the volume capacity.
+1. Calculate how many differential tables are required for the planned number of pairs:
+number-of-differential-tables-per-pair × planned-number-of-pairs
+2. Calculate how many pair tables are required for the planned number of pairs:
+number-of-pair-tables-per-pair × planned-number-of-pairs
+3. Verify that the storage system has enough differential tables and pair tables available.
+The number of differential tables calculated in step 1 must not exceed the number of available differential
+tables
+The number of pair tables calculated in step 2 must not exceed the number of available pair tables
+Note:
+When creating ShadowImage pairs with multiple volumes that have different capacities, apply the total
+numbers of differential tables calculated for each volume.
+When creating ShadowImage pairs with multiple volumes that have different capacities, apply the total
+numbers of pair tables calculated for each volume.
+The number of available differential tables and pair tables depends on the amount of installed shared
+memory.
+Example
+if you plan to create 20 pairs in a storage system that has 57,600 differential tables, use the following calculation:
+577 × 20 = 11,570, which is ≤ 57,600
+If the capacity of the volume is 3,019,898,880 KB, you will need 577 differential tables and 17 pair tables.
+Apply these numbers to the following formula:
+577 × 20 = 11,570 ≤ 57,600
+and
+17 × 20 = 340 ≤ 8,192
+Therefore, you can create 20 pairs.
+Quick Split and Steady Split performance planning
+The following dependencies affect the performance of pairs that are in the process of Quick Split (PSUS(SP)/PSUS status)
+or Steady Split (COPY(SP)/COPY status):
+Whether system option mode (SOM) 459 is ON.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 13/182
+
+=== PAGE 14 ===
+Whether the S-VOL is an external or internal volume.
+If the S-VOL is a DP-VOL.
+The following table lists the affects of these conditions.
+SOM 459 S-VOL* PSUS(SP)/PSUS or COPY(SP)/COPY status
+OFF Internal volume Differential data is copied to the cache in the storage system. The pair
+is in the process of Quick Split (PSUS(SP)/PSUS status).
+External volume
+ON Internal volume
+External volume Differential data is copied to the cache in the storage system, and
+destaging to the external storage system has completed. The pair is
+split (PSUS status).
+* If the S-VOL is a DP-VOL, this column indicates whether the top pool volume allocated to the S-VOL is internal or
+external.
+Performance planning for ShadowImage
+Performing pair tasks, such as creating, splitting, and resynchronizing SI pairs, can affect host server I/O performance on
+the storage system.
+Consider the following items for performance planning:
+Host server I/O performance and number of SI pairs.
+Compare the importance of host server I/O performance with the number of SI pairs and the copy pace.
+Assigning multiple S-VOLs to a P-VOL uses more system resources and lowers the potential performance.
+Load sharing on parity groups.
+S-VOLs and P-VOLs should be assigned to different parity groups in case of failure. Make sure that enough
+parity groups are used to provision the P-VOLs and S-VOLs and provide the performance capability
+desired.
+P-VOLs and S-VOLs should be distributed across the appropriate parity groups. If you plan to have multiple
+copies of the same P-VOLs, consider placing the S-VOLs in different combinations of parity groups.
+SI can create high levels of internal activity in your storage system. Ensure the configuration is appropriate
+for the internal and host workload. Items that can help are additional parity groups, cache adapters, cache,
+BEDs, and MPUs.
+Limit the number of volumes performing initial copy operations provisioned in the same parity group.
+If you need to perform copy operations for multiple pairs in the same parity group, perform the operation for
+a pair at a time.
+When the system load is high, add a parity group, cache, channel board (CHB), and disk board (DKB).
+Allocate an S-VOL to the newly installed parity group.
+If you plan to simultaneously use multiple software applications, make sure that your storage system is configured
+for optimal performance, such as sufficient cache. Concurrent use affects the performance and operation of the
+other software applications.
+If use AIX® host servers, for best performance, place the P-VOLs on one AIX® host server and the paired S-VOLs
+on another.
+Using a single AIX® host server for the P-VOLs and S-VOLs changes the P-VOL and S-VOLs to the same Port
+VLAN ID when you create or resynchronize the SI pairs. If the Port VLAN IDs of the P-VOLs and S-VOLs are the
+same and you reboot the host server, the volumes can be misidentified. For example, the S-VOL can be identified
+as the P-VOL.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 14/182
+
+=== PAGE 15 ===
+Quick Restore. You can maximize performance when you restore pairs using Quick Restore (see Workflow for
+maximizing Quick Restore performance).
+For more information about the guidelines for maximizing host server I/O performance while performing pair operations,
+see Optimizing host server I/O performance.
+Optimizing host server I/O performance
+Creating, splitting, and resynchronizing SI pairs can affect host server I/O performance. You can take the following actions
+to minimize the impact of pair operations on host server I/O performance:
+When you are creating pairs:
+Create the pairs when the I/O load is relatively light.
+Limit the number of pairs that you create at the same time.
+When you are creating, splitting, or resynchronizing pairs, select a slower copy pace. You can enable the local
+replica option for copy pace, or you can select a specific copy pace while performing the task. In HDvM - SN, select
+Slower. In CCI, use the paircreate -c command, and set 1 or 2 as the copy pace.
+Related tasks
+Setting the local replica options
+Workflow for maximizing Quick Restore performance
+Complete the following steps to maximize performance when restoring pairs with Quick Restore:
+1. Use the same RAID level and drive type for the P-VOL and S-VOL.
+2. If the P-VOL and S-VOLs are in different cache partitions, place them into the same cache partition.
+3. Restore the pairs using Quick Restore.
+4. Resume the original RAID levels if they were changed by a reverse resynchronization action.
+Related tasks
+Setting the RAID level
+Related reference
+Reverse resynchronization
+Sharing ShadowImage volumes
+Before sharing SI volumes with other Hitachi software application volumes, review the associated requirements,
+restrictions, and guidelines.
+Sharing volumes and Data Retention Utility access attributes
+You can share volumes on which you set Data Retention Utility access attributes.
+Access attributes and supported ShadowImage tasks
+You can create SI pairs using volumes on which you set Data Retention Utility access attributes.
+Note: Performing SI tasks does not change Data Retention Utility access attributes.
+The volume access attributes that you have specified for the SI pair determines the SI pair tasks that you can perform. The
+pair tasks you can perform are vary, depending on whether you set Data Retention Utility access attributes using HDvM -
+SN or CCI.
+The following table lists the volume access attributes specified for the SI pair and the pair tasks that you can perform when
+using HDvM - SN to set access attributes.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 15/182
+
+=== PAGE 16 ===
+Volume access attributes specified for the SI
+pair
+SI pair tasks
+P-VOL S-VOL Create, Split, Resync
+(Normal Copy)
+Resync (Reverse
+Copy)
+Suspend,
+Delete
+Read/Write Read/Write YES YES YES
+Read Only, Protect, S-VOL
+Disable
+Read/Write YES NO YES
+Read/Write, Read Only,
+Protect, S-VOL Disable
+Read Only, Protect, S-
+VOL Disable
+NO NO YES
+The following table lists the volume access attributes specified for the SI pair and the pair tasks that you can perform when
+using CCI to set access attributes.
+Volume access attributes specified for the SI
+pair
+SI pair tasks
+P-VOL S-VOL Create, Split, Resync
+(Normal Copy)
+Resync (Reverse
+Copy)
+Suspend,
+Delete
+Read/Write, Read Only,
+Protect
+Read/Write, Read
+Only, Protect
+YES YES YES
+S-VOL Disable Read/Write, Read
+Only, Protect
+YES NO YES
+Read/Write, Read Only,
+Protect, S-VOL Disable
+S-VOL Disable NO NO YES
+Access attribute setting for existing pair volumes
+A pair's status determines the access attributes you can set for existing P-VOLs or S-VOLs. Depending on the SI pair
+status, you might not be able to set access attributes for SI P-VOLs and S-VOLs for Data Retention Utility. Access attribute
+settings also depend on whether you set Data Retention Utility access attributes when using HDvM - SN or CCI.
+The following table lists which attributes you can set depending on the pair status when using HDvM - SN to set access
+attributes.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 16/182
+
+=== PAGE 17 ===
+Volume specified by SI Attribute setting
+Pair status Volume Read/Write Read Only, Protect, or S-VOL Disable
+COPY(PD)/COPY P-VOL YES YES
+S-VOL YES NO
+PAIR P-VOL YES YES
+S-VOL YES NO
+COPY(SP)/COPY P-VOL YES YES
+S-VOL YES NO
+PSUS(SP)/PSUS P-VOL or S-VOL YES YES
+PSUS P-VOL or S-VOL YES YES
+SMPL(PD) P-VOL or S-VOL YES YES
+COPY(RS)/COPY P-VOL YES YES
+S-VOL YES NO
+COPY(RS-R)/RCPY P-VOL or S-VOL YES NO
+PSUE P-VOL or S-VOL YES YES
+The following table lists which attributes you can set depending on the pair status when using CCI to set access attributes.
+Volume specified by SI Attribute setting
+Pair status Volume Read/Write, Read Only, or Protect S-VOL Disable
+COPY(PD)/COPY P-VOL YES YES
+S-VOL YES NO
+PAIR P-VOL YES YES
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 17/182
+
+=== PAGE 18 ===
+Volume specified by SI Attribute setting
+Pair status Volume Read/Write, Read Only, or Protect S-VOL Disable
+S-VOL YES NO
+COPY(SP)/COPY P-VOL YES YES
+S-VOL YES NO
+PSUS(SP)/PSUS P-VOL or S-VOL YES YES
+PSUS P-VOL or S-VOL YES YES
+SMPL(PD) P-VOL or S-VOL YES YES
+COPY(RS)/COPY P-VOL YES YES
+S-VOL YES NO
+COPY(RS-R)/RCPY P-VOL or S-VOL YES NO
+PSUE P-VOL or S-VOL YES YES
+Sharing volumes with Dynamic Provisioning
+Volumes created using Dynamic Provisioning can be used as SI P-VOLs or S-VOLs.
+If you are using HDP volumes as SI P-VOLs or S-VOLs, the capacity of the HDP pool allocated to the volume is added to
+the SI licensed capacity. A volume with capacity saving enabled can be used as a P-VOL or S-VOL.
+The term Dynamic Provisioning in this manual includes Dynamic Provisioning, Dynamic Tiering, or active flash.
+Restrictions
+The following restrictions apply:
+(VSP 5000 series) Data compressed or deduplicated by the capacity saving function is copied to a volume after
+compression and deduplication are released. The capacity saving function is not performed immediately for copied
+data. Before creating or resynchronizing a ShadowImage pair, make sure that the available capacity in the copy
+destination volume is greater than the used capacity in the copy origination volume before capacity saving. For
+details, see the Provisioning Guide for your storage system.
+If you create SI pairs using a volume for which the capacity saving function is used, compressed or deduplicated
+data is copied. Because of this, copy or I/O performance may be degraded.
+When the capacity saving function is used, management information is stored in a pool. As a result, there may be
+difference between a P-VOL and an S-VOL in the number of used pages or licensed capacity.
+Because the S-VOL uses the same pool capacity as the P-VOL, best practice is to avoid the following volume
+combinations:
+Using only the S-VOL as a Dynamic Provisioning volume (DP-VOL).
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 18/182
+
+=== PAGE 19 ===
+Using the P-VOL as a DP-VOL with the Data Direct Mapping attribute, and using the S-VOL as a normal
+DP-VOL.
+You cannot perform a Quick Restore if only the P-VOL or only the S-VOL is a DP-VOL or the capacity saving of the
+P-VOL or S-VOL is enabled. For Quick Restore, you must use DP-VOLs for both the P-VOL and S-VOL.
+The deduplication system data volume cannot be used as a P-VOL or S-VOL.
+You can use a maximum size Dynamic Provisioning volume as an SI P-VOL or S-VOL. For information about the
+maximum size for Dynamic Provisioning volumes, see the Provisioning Guide for your storage system.
+You must use the block specification for SI volumes shared with DP-VOLs. You cannot use TB, GB, or MB. For
+example, 4 TB = 8,589,934,592 blocks.
+When you create an SI pair using a DP-VOL greater than 4,194,304 MB (8,589,934,592 blocks), the differential
+data is managed in a pool associated with the SI pair volume. In this case, the required pool capacity for managing
+the differential data varies depending on the product configuration, with a maximum of four pages for every
+4,123,168,604,160 bytes.
+(VSP 5000 series) If you downgrade to a microcode version that does not support pair creation with a DP-VOL
+greater than 4,194,304 MB, release the differential data (pages) managed in a pool.
+For details about whether zero pages can be reclaimed when you specify SI P-VOLs or SI S-VOLs on Device
+Manager - Storage Navigator or Command Control Interface, see the Provisioning Guide for your storage system.
+If you perform an SI paircreate or pairresync operation while zero pages are being reclaimed (including operations
+by WriteSame or Unmap, or by rebalancing the usage level), it results in zero-page reclamation interruption.
+If you create an SI pair during WriteSame or Unmap command processing, the pair creation may fail. In this case,
+create the pair again after the WriteSame or Unmap command processing finishes.
+If the WriteSame or Unmap command was issued to the SI P-VOL or S-VOL, zero pages are not reclaimed by the
+command.
+Zero pages are not reclaimed for the SI P-VOL or S-VOL even if you rebalance the usage level.
+SI pair creation may be rejected if the Unmap command operation is in progress with system option mode 905 ON.
+Wait a while, and then retry. If the operation still fails, set system option mode 905 to OFF and retry.
+(VSP E series) If the copy origination page of an SI pair is not allocated, but the copy destination page is already
+allocated, zero data is copied to the copy destination. In this case, zero data pages are not reclaimed. If you want
+to reclaim zero data pages, split the SI pair to change its status to PSUS, and then reclaim zero data pages of the
+applicable volume.
+Sharing volumes with global-active device
+The following table lists the volumes that can be shared between global-active device (GAD) and ShadowImage.
+GAD volume
+(CCI command)
+ShadowImage volume
+P-VOL S-VOL
+GAD P-VOL YES
+YES*
+GAD S-VOL YES
+YES*
+GAD S-VOL Reserve attribute
+volume
+NO NO
+GAD quorum disk volume NO NO
+* SI S-VOL is supported by the following storage systems:
+VSP 5000 series: 90-05-01-xx/xx or later
+VSP E series: 93-06-81-xx/xx or later
+VSP G/F350, G/F370, G/F700, G/F900: 88-08-08-xx/xx or later
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 19/182
+
+=== PAGE 20 ===
+The following tables list the relationship between GAD pair statuses and ShadowImage tasks when sharing GAD pair
+volumes and ShadowImage pair volumes.
+Note:
+If a pair that cannot be split is in a consistency group (CTG), pairs in the CTG are suspended (PSUE status) when
+executing a CTG pair split function for ShadowImage.
+To split a ShadowImage pair that links with a GAD pair and obtain a backup, stop I/O for the target backup volume,
+and then split the ShadowImage pair.
+ShadowImage tasks when sharing GAD P-VOL and ShadowImage P-VOL
+ShadowImage task
+(CCI command)
+GAD pair status and I/O mode
+COPY PAIR PSUS PSUE
+Mirror
+(RL)
+Mirror
+(RL)
+Local Block Local Block
+Create a pair
+(paircreate)
+YES YES YES YES YES YES
+Create and split a pair
+(paircreate -split)
+YES YES YES YES YES YES
+Split a pair
+(pairsplit)
+YES YES YES YES YES YES
+Resynchronize a pair
+(pairresync)
+YES YES YES YES YES YES
+Reverse Copy a pair
+(pairresync -restore)
+NO NO YES NO YES NO
+Quick restore a pair
+(pairresync -restore)
+NO NO YES* NO YES* NO
+Suspend a pair task
+(pairsplit -E)
+YES YES YES YES YES YES
+Delete a pair
+(pairsplit -S)
+YES YES YES YES YES YES
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 20/182
+
+=== PAGE 21 ===
+ShadowImage task
+(CCI command)
+GAD pair status and I/O mode
+COPY PAIR PSUS PSUE
+Mirror
+(RL)
+Mirror
+(RL)
+Local Block Local Block
+*This task cannot be performed if the migration source volume of Hitachi Volume Migration is contained in the same
+volume.
+ShadowImage tasks when sharing GAD S-VOL and ShadowImage P-VOL
+ShadowImage task
+(CCI command)
+GAD pair status and I/O mode
+COPY PAIR SSUS PSUE SSWS
+Block Mirror
+(RL)
+Block Block Local
+Create a pair
+(paircreate)
+YES YES YES YES YES
+Create and split a pair
+(paircreate -split)
+NO YES YES YES YES
+Split a pair
+(pairsplit)
+NO YES YES YES YES
+Resynchronize a pair
+(pairresync)
+NO YES YES YES YES
+Reverse Copy a pair
+(pairresync -restore)
+NO NO NO NO YES
+Quick restore a pair
+(pairresync -restore)
+NO NO NO NO YES*
+Suspend a pair task
+(pairsplit -E)
+YES YES YES YES YES
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 21/182
+
+=== PAGE 22 ===
+ShadowImage task
+(CCI command)
+GAD pair status and I/O mode
+COPY PAIR SSUS PSUE SSWS
+Block Mirror
+(RL)
+Block Block Local
+Delete a pair
+(pairsplit -S)
+YES YES YES YES YES
+*This task cannot be performed if the migration source volume of Hitachi Volume Migration is contained in the same
+volume.
+(VSP 5000 series) ShadowImage tasks when sharing GAD P-VOL and ShadowImage S-
+VOL
+ShadowImage task
+(CCI command)
+GAD pair status and I/O mode
+COPY PAIR PSUS PSUE
+Mirror(RL) Mirror(RL) Local Block Local Block
+Create a pair
+(paircreate)
+NO NO YES NO YES NO
+Create and split a pair (paircreate -split) NO NO YES NO YES NO
+Split a pair
+(pairsplit)
+NO NO YES NO YES NO
+Resynchronize a pair (pairresync) NO NO YES NO YES NO
+Reverse Copy a pair (pairresync -restore) NO NO YES NO YES NO
+Quick restore a pair (pairresync -restore) NO NO NO NO NO NO
+Suspend a pair task
+(pairsplit -E)
+YES YES YES YES YES YES
+Delete a pair
+(pairsplit -S)
+YES YES YES YES YES YES
+(VSP 5000 series) ShadowImage tasks when sharing GAD S-VOL and ShadowImage S-
+VOL
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 22/182
+
+=== PAGE 23 ===
+ShadowImage task
+(CCI command)
+GAD pair status and I/O mode
+COPY PAIR SSUS PSUE SSWS
+Block Mirror(RL) Block Block Local
+Create a pair
+(paircreate)
+NO NO NO NO YES
+Create and split a pair (paircreate -split) NO NO NO NO YES
+Split a pair
+(pairsplit)
+NO NO NO NO YES
+Resynchronize a pair (pairresync) NO
+NO
+NO NO YES
+Reverse Copy a pair (pairresync -restore) NO NO NO NO YES
+Quick restore a pair (pairresync -restore) NO NO NO NO NO
+Suspend a pair task
+(pairsplit -E)
+YES YES YES YES YES
+Delete a pair
+(pairsplit -S)
+YES YES YES YES YES
+Sharing volumes with LUN Manager
+LUN Manager tasks do not affect SI tasks. You can assign volumes that are under secure ports or that are assigned to
+World Wide Name (WWN) groups and/or LUN groups to SI pairs. You can also use volumes that are assigned to SI pairs in
+LUN Manager tasks, such as assignment to WWN groups and/or LUN groups.
+A host cannot access SI S-VOLs except when you split the pair.
+Sharing volumes with Resource Partition Manager
+You can share SI P-VOLs and S-VOLs with Resource Partition Manager by specifying them in a Resource Partition
+Manager resource group.
+For more information about Resource Partition Manager, see the System Administrator Guide for your storage system.
+Before you begin
+The resource group must be assigned to a user group for which you have privileges.
+Sharing volumes with Thin Image
+You can share SI volumes with HTI volumes. You can assign shared pairs to CTGs, but not to the same CTG. For the node
+or leaf volume of a Thin Image pair, see the S-VOL description in the following table.
+The following table describes how you can share HTI volumes.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 23/182
+
+=== PAGE 24 ===
+HTI volume SI volume
+P-VOL S-
+VOL
+P-VOL (RCPY status)
+NO NO
+P-VOL (all statuses except RCPY)1 YES YES2
+S-VOL NO NO
+HTI pool volume NO NO
+Notes:
+1. SI cannot use a Thin Image P-VOL in RCPY status.
+For more information about sharing volumes, see the following tables.
+2. You must create the SI pair before you create the HTI pair.
+SI pair tasks that you can perform are limited according to the Thin Image pair status. The following topics show the
+supported SI tasks.
+Pair tasks with Thin Image primary volume shared with ShadowImage primary volume
+The following table lists the pair tasks that you can perform when you share the SI P-VOL with the Thin Image P-VOL.
+SI task
+(CCI command)
+Thin Image pair status
+COPY PAIR,
+PFUL
+PSUS,
+PFUS
+SMPL(PD) RCPY PSUE
+Create a pair (paircreate) YES YES YES YES NO YES
+Create and split a pair (paircreate -
+split)
+YES YES YES YES NO YES
+Split a pair (pairsplit) YES YES YES YES NO YES
+Resynchronize a pair (pairresync) YES YES YES YES NO YES
+Reverse Copy a pair (pairresync -
+restore)
+YES YES* YES YES NO YES
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 24/182
+
+=== PAGE 25 ===
+SI task
+(CCI command)
+Thin Image pair status
+COPY PAIR,
+PFUL
+PSUS,
+PFUS
+SMPL(PD) RCPY PSUE
+Quick Restore a pair (pairresync -
+restore)
+NO NO NO NO NO NO
+Suspend a pair task (pairsplit -E) YES YES YES YES YES YES
+Delete a pair (pairsplit -S) YES YES YES YES YES YES
+Notes:
+*The snapshot data must be consistent with P-VOL data and ready to use in the SI task.
+After issuing the pairsplit command for a Thin Image pair for which a consistency group is configured, verify that the
+status of all pairs in the Thin Image consistency group is PSUS or unpaired, and then execute the SI task. If you do not,
+the Thin Image snapshot data and P-VOL data when the storage system accepted the pairsplit command will not be
+consistent. For details about Thin Image pair status and operations, see the Hitachi Thin Image User Guide.
+For more information about ensuring the snapshot data is consistent with P-VOL data, see Ensuring snapshot data is
+consistent with P-VOL data.
+Pair tasks with Thin Image primary volume shared with ShadowImage secondary volume
+The following table lists the pair tasks that are supported when you share the SI S-VOL with the Thin Image P-VOL.
+SI task
+(CCI command)
+Thin Image pair status
+COPY PAIR,
+PFUL
+PSUS,
+PFUS
+SMPL(PD) RCPY PSUE
+Create a pair (paircreate) NO NO NO NO NO NO
+Create and split a pair (paircreate -
+split)
+NO NO NO NO NO NO
+Split a pair (pairsplit) YES YES1 YES YES NO YES
+Resynchronize a pair (pairresync) YES YES1 YES YES NO YES
+Reverse Copy a pair (pairresync -
+restore)
+YES YES1 YES YES NO YES
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 25/182
+
+=== PAGE 26 ===
+SI task
+(CCI command)
+Thin Image pair status
+COPY PAIR,
+PFUL
+PSUS,
+PFUS
+SMPL(PD) RCPY PSUE
+Quick Restore a pair2 (pairresync -
+restore)
+NO NO NO NO NO NO
+Suspend a pair task (pairsplit -E) YES YES YES YES NO YES
+Delete a pair (pairsplit -S) YES YES YES YES YES YES
+Notes:
+1. The snapshot data must be consistent with P-VOL data and ready to use in the SI task.
+After issuing the pairsplit command for a Thin Image pair for which a consistency group is configured, verify that
+the status of all pairs in the Thin Image consistency group is PSUS or unpaired, and then execute the SI task. If
+you do not, the Thin Image snapshot data and P-VOL data when the storage system accepted the pairsplit
+command will not be consistent. For details about Thin Image pair status and operations, see the Hitachi Thin
+Image User Guide.
+For more information about ensuring the snapshot data is consistent with P-VOL data, see Ensuring snapshot
+data is consistent with P-VOL data.
+2. When the host accesses the Thin Image S-VOL, the Thin Image P-VOL data might be used to return a reply. For
+this reason, you cannot Quick Restore to exchange the SI P-VOL and S-VOL (which is the Thin Image P-VOL).
+Sharing volumes with Thin Image Advanced
+You should understand the relationship between Thin Image Advanced pair statuses and ShadowImage operations when
+the P-VOL of a Thin Image Advanced pair is shared as the P-VOL or an S-VOL of a ShadowImage pair.
+Pair tasks with Thin Image Advanced primary volume shared with ShadowImage primary
+volume
+SI task (CCI
+command)
+Thin Image Advanced pair task
+COPY(PD) PAIR PSUS(SP) COPY(SP) PSUS COPY(RS) COPY(RS-
+R)
+SMPL(PD) PSUE
+Create a pair
+(paircreate)
+YES YES YES YES YES YES NO YES YES
+Create and
+split a pair
+(paircreate -
+split)
+YES YES YES YES YES YES NO YES YES
+Split a pair
+(pairsplit)
+YES YES YES YES YES YES NO YES YES
+Resynchronize
+a pair
+(pairresync)
+YES YES YES YES YES YES NO YES YES
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 26/182
+
+=== PAGE 27 ===
+SI task (CCI
+command)
+Thin Image Advanced pair task
+COPY(PD) PAIR PSUS(SP) COPY(SP) PSUS COPY(RS) COPY(RS-
+R)
+SMPL(PD) PSUE
+Reverse Copy
+a pair
+(pairresync -
+restore)
+YES YES* NO YES YES YES NO YES YES
+Quick Restore
+a pair
+(pairrespync -
+restore)
+NO NO NO NO NO NO NO NO NO
+Suspend a
+pair (pairsplit -
+E)
+YES YES YES YES YES YES YES YES YES
+Delete a pair
+(pairsplit -S)
+YES YES YES YES YES YES YES YES YES
+*After issuing the raidcom modify snapshot -snapshot_data split command for a Thin Image Advanced pair for which a
+consistency group is configured, verify that the status of all pairs in the Thin Image Advanced consistency group is PSUS
+or unpaired, and then execute the SI task. If you do not, the Thin Image Advanced snapshot data and P-VOL data when
+the VSP 5000 series storage system accepted the raidcom modify snapshot -snapshot_data split command will not be
+consistent. For details about Thin Image Advanced pair status and operations, see the Hitachi Thin Image Advanced
+User Guide.
+Pair tasks with Thin Image Advanced primary volume shared with ShadowImage secondary
+volume
+SI task (CCI
+command)
+Thin Image Advanced pair task
+COPY(PD) PAIR PSUS(SP) COPY(SP) PSUS COPY(RS) COPY(RS-
+R)
+SMPL(PD) PSUE
+Create a pair1
+(paircreate)
+NO NO NO NO NO NO NO NO NO
+Create and
+split a pair
+(paircreate -
+split)
+NO NO NO NO NO NO NO NO NO
+Split a pair
+(pairsplit)
+YES YES2 NO YES YES YES NO YES YES
+Resynchronize
+a pair
+(pairresync)
+YES YES2 NO YES YES YES NO YES YES
+Reverse Copy
+a pair
+(pairresync -
+restore)
+YES YES2 NO YES YES YES NO YES YES
+Quick Restore
+a pair3
+(pairrespync -
+restore)
+NO NO NO NO NO NO NO NO NO
+Suspend a
+pair (pairsplit -
+YES YES YES YES YES YES NO YES YES
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 27/182
+
+=== PAGE 28 ===
+SI task (CCI
+command)
+Thin Image Advanced pair task
+COPY(PD) PAIR PSUS(SP) COPY(SP) PSUS COPY(RS) COPY(RS-
+R)
+SMPL(PD) PSUE
+E)
+Delete a pair
+(pairsplit -S)
+YES YES YES YES YES YES YES YES YES
+Notes:
+1. When you use an S-VOL of an SI pair as the P-VOL of a Thin Image Advanced pair, you must create the SI pair
+first and then create the Thin Image Advanced pair.
+2. After issuing the raidcom modify snapshot -snapshot_data split command for a Thin Image Advanced pair for
+which a consistency group is configured, verify that the status of all pairs in the Thin Image Advanced consistency
+group is PSUS or unpaired, and then execute the SI task. If you do not, the Thin Image Advanced snapshot data
+and P-VOL data when the VSP 5000 series storage system accepted the raidcom modify snapshot -
+snapshot_data split command will not be consistent. For details about Thin Image Advanced pair status and
+operations, see the Hitachi Thin Image Advanced User Guide
+3. When the host accesses the Thin Image Advanced S-VOL, the Thin Image Advanced P-VOL data might be used
+to return a reply. For this reason, you cannot Quick Restore to exchange the SI P-VOL and S-VOL (which is the
+Thin Image Advanced P-VOL).
+Sharing volumes with TrueCopy
+You can share SI P-VOLs and S-VOLs with TC P-VOLs and S-VOLs. However, you cannot share SI S-VOLs with TC S-
+VOLs.
+The write operation on the TC P-VOL takes more time when you share an SI P-VOL with a TC S-VOL.
+For more information about splitting pairs, see Pair splitting methods.
+Restrictions
+The following restrictions apply:
+When you share an SI P-VOL with a TC S-VOL, if you split the SI pair during write I/Os to the TC P-VOL, only part
+of write I/Os might be written to the SI S-VOL. To keep data consistency in the SI S-VOL, stop I/Os to the TC P-
+VOL first, and then split the SI pair.
+You can use SI cascaded pairs as TC pairs. TC does not distinguish between node and leaf volumes in cascaded
+pairs. Both are considered S-VOLs.
+For more information about cascaded pairs, see Cascaded pairs.
+If you plan to Quick Restore the SI pair, you must first suspend the TC pair.
+You can perform a CTG pair-split on SI pairs that share volumes with TC S-VOLs.
+For more information about CTG pair-split for shared volumes, see Using consistency group pair-split with shared
+volumes
+If you want to use the SI S-VOL as the TI P-VOL, create the SI pair first, and then create the TI pair.
+For more information about sharing SI and TC volumes, see the Hitachi TrueCopy® User Guide.
+The following table describes ShadowImage operations when SI P-VOLs are shared with TC P-VOLs or S-VOLs.
+TC
+pair
+status
+ShadowImage operation
+Create
+pairs
+Split
+pairs
+Suspend copy
+operation
+Release
+pairs
+Resync pairs
+Normal
+copy
+Quick
+resync
+Reverse
+copy
+Quick
+restore
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 28/182
+
+=== PAGE 29 ===
+COPY YES YES YES YES YES YES NO NO
+PAIR YES YES YES YES YES YES NO NO
+PSUS YES YES YES YES YES YES YES YES
+PSUE YES YES YES YES YES YES YES YES
+The following table describes ShadowImage operations when SI S-VOLs are shared with TC P-VOLs.
+TC
+pair
+status
+ShadowImage operation
+Create
+pairs
+Split
+pairs
+Suspend copy
+operation
+Release
+pairs
+Resync pairs
+Normal
+copy Quick
+resync
+Reverse
+copy
+Quick
+restore
+COPY NO NO YES YES NO NO NO NO
+PAIR NO NO YES YES NO NO NO NO
+PSUS NO YES YES YES YES YES YES YES
+PSUE NO YES YES YES YES YES YES YES
+Sharing volumes with Universal Replicator
+You can share SI P-VOLs with UR P-VOLs and S-VOLs.
+You can use SI cascaded pairs as UR pairs. In cascaded pairs, UR does not distinguish between node and leaf
+volumes. Both are considered as S-VOLs.
+For more information about cascaded pairs, see Cascaded pairs.
+(VSP 5000 series) When you share the SI P-VOL with a UR S-VOL, if you split the SI pair during write I/Os to the
+UR P-VOL, only part of write I/Os might be written to the SI S-VOL. To keep data consistency in the SI S-VOL, use
+consistency group pair-split to split the SI pair.
+If you plan to Quick Restore the SI pair, you must first suspend the UR pair.
+For more information about Quick Restore, see Reverse resynchronization.
+You can perform a CTG pair-split on SI pairs that share volumes with UR S-VOLs.
+For more information about using CTG pair-split on pairs with shared volumes, see Using consistency group pair-
+split with shared volumes.
+For more information about sharing SI and UR volumes, see the related appendix in the Hitachi Universal Replicator User
+Guide.
+The following table describes ShadowImage operations when SI P-VOLs are shared with UR P-VOLs or S-VOLs.
+UR
+pair
+status
+ShadowImage operation
+Create
+pairs
+Split
+pairs
+Suspend copy
+operation
+Release
+pairs
+Resync pairs
+Normal
+copy
+Quick
+resync
+Reverse
+copy
+Quick
+restore
+COPY YES YES YES YES YES YES NO NO
+PAIR YES YES YES YES YES YES NO NO
+PSUS YES YES YES YES YES YES YES YES
+PSUE YES YES YES YES YES YES YES YES
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 29/182
+
+=== PAGE 30 ===
+Suspending YES YES YES YES YES YES NO NO
+Deleting YES YES YES YES YES YES NO NO
+The following table describes ShadowImage operations when SI S-VOLs are shared with UR P-VOLs.
+UR
+pair
+status
+ShadowImage operation
+Create
+pairs
+Split
+pairs
+Suspend copy
+operation
+Release
+pairs
+Resync pairs
+Normal
+copy Quick
+resync
+Reverse
+copy
+Quick
+restore
+COPY NO NO YES YES NO NO NO NO
+PAIR NO NO YES YES NO NO NO NO
+PSUS NO YES YES YES YES YES YES YES
+PSUE NO YES YES YES YES YES YES YES
+Suspending NO NO YES YES NO NO NO NO
+Deleting NO NO YES YES NO NO NO NO
+Sharing volumes with UR in 3DC configurations with three UR sites
+You can share SI P-VOLs and S-VOLs with UR P-VOLs and S-VOLs that are in 3DC configurations with three UR sites.
+The following figures show examples of sharing SI and UR volumes in the following configurations:
+3DC multi-target configuration
+3DC multi-target configuration using delta resync
+3DC cascade configuration
+3DC cascade configuration using delta resync
+(1) When a UR P-VOL is shared with an SI P-VOL in a 3DC multi-target configuration
+(2) When a UR P-VOL is shared with an SI S-VOL in a 3DC multi-target configuration
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 30/182
+
+=== PAGE 31 ===
+(3) When a UR S-VOL is shared with an SI P-VOL in a 3DC multi-target configuration
+(4) When a UR P-VOL is shared with an SI P-VOL on the primary storage system in a 3DC
+cascade configuration
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 31/182
+
+=== PAGE 32 ===
+(5) When a UR P-VOL is shared with an SI S-VOL on the primary storage system in a 3DC
+cascade configuration
+(6) When a UR S-VOL is shared with an SI P-VOL on the intermediate storage system in a
+3DC cascade configuration
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 32/182
+
+=== PAGE 33 ===
+(7) When a UR S-VOL is shared with an SI P-VOL on the secondary storage system in a
+3DC cascade configuration
+(8) When each UR volume is shared with an SI P-VOL in a 3DC multi-target configuration
+using delta resync
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 33/182
+
+=== PAGE 34 ===
+(9) When a UR P-VOL is shared with an SI S-VOL, and a UR S-VOL is shared with an SI P-
+VOL in a 3DC multi-target configuration using delta resync
+(10) When each UR volume is shared with an SI P-VOL in a 3DC cascade configuration
+using delta resync
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 34/182
+
+=== PAGE 35 ===
+(11) When a UR P-VOL is shared with an SI S-VOL, and a UR S-VOL is shared with an SI
+P-VOL in a 3DC cascade configuration using delta resync
+ShadowImage operations in a 3DC multi-target configuration
+You can perform ShadowImage operations on Universal Replicator volumes that are used in a 3DC multi-target
+configuration.
+The following tables specify whether SI operations can be performed when UR volumes are shared with SI volumes in a
+3DC multi-target configuration.
+Table. 3DC multi-target: Sharing a UR P-VOL with an SI P-VOL
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 35/182
+
+=== PAGE 36 ===
+UR pair
+status (P-
+VOL: x)
+UR pair
+status (P-
+VOL: y)
+ShadowImage operation
+Create
+pair
+Split pair Suspend
+copy
+Release
+pair
+Resync pair
+Normal
+copy
+Quick
+resync
+Reverse Quick
+restore
+PAIR PAIR YES YES YES YES YES YES NO NO
+COPY YES YES YES YES YES YES NO NO
+PSUS/
+PSUE
+YES YES YES YES YES YES NO NO
+COPY COPY YES YES YES YES YES YES NO NO
+PSUS/
+PSUE
+YES YES YES YES YES YES NO NO
+PSUS/
+PSUE
+PSUS/
+PSUE
+YES YES YES YES YES YES YES NO
+Table. 3DC multi-target: Sharing a UR P-VOL with an SI S-VOL
+UR pair
+status (P-
+VOL: x)
+UR pair
+status (P-
+VOL: y)
+ShadowImage operation
+Create
+pair
+Split pair Suspend
+copy
+Release
+pair
+Resync pair
+Normal
+copy
+Quick
+resync
+Reverse Quick
+restore
+PAIR PAIR NO NO YES YES NO NO NO NO
+COPY NO NO YES YES NO NO NO NO
+PSUS/
+PSUE
+NO NO YES YES NO NO NO NO
+COPY COPY NO NO YES YES NO NO NO NO
+PSUS/
+PSUE
+NO NO YES YES NO NO NO NO
+PSUS/
+PSUE
+PSUS/
+PSUE
+NO YES YES YES YES YES YES NO
+Table. 3DC multi-target: Sharing a UR S-VOL with an SI P-VOL
+UR pair
+status (S-
+VOL)
+ShadowImage operation
+Create pair Split pair Suspend
+copy
+Release
+pair
+Resync pair
+Normal
+copy
+Quick
+resync
+Reverse Quick
+restore
+PAIR YES YES YES YES YES YES NO NO
+COPY YES YES YES YES YES YES NO NO
+PSUS/
+PSUE
+YES YES YES YES YES YES YES NO
+ShadowImage operations in a 3DC multi-target configuration using delta
+resync
+You can perform ShadowImage operations on Universal Replicator volumes that are used in a 3DC multi-target delta
+resync configuration.
+The following table specifies whether SI operations can be performed when a UR S-VOL and a UR S-VOL for delta resync
+are shared with SI P-VOLs in a 3DC multi-target delta resync configuration.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 36/182
+
+=== PAGE 37 ===
+Table. 3DC multi-target delta resync: Sharing a UR S-VOL and a UR S-VOL for delta resync with SI P-VOLs
+UR pair
+status (S-
+VOL)
+UR delta
+resync
+pair
+status
+ShadowImage operation
+Create
+pair
+Split pair Suspend
+copy
+Release
+pair
+Resync pair
+Normal
+copy
+Quick
+resync
+Reverse Quick
+restore
+PAIR HOLD/
+HLDE
+YES YES YES YES YES YES NO NO
+COPY HOLD/
+HLDE
+YES YES YES YES YES YES NO NO
+PSUS/
+PSUE
+HOLD/
+HLDE
+YES YES YES YES YES YES NO NO
+ShadowImage operations in a 3DC cascade configuration
+You can perform ShadowImage operations when ShadowImage and Universal Replicator are used in a 3DC cascade
+configuration.
+The following tables specify whether SI operations can be performed when UR volumes are shared with SI volumes in a
+3DC cascade configuration.
+Table. 3DC cascade: Sharing a UR P-VOL with an SI P-VOL on the primary storage system
+UR pair
+status (P-
+VOL)
+ShadowImage operation
+Create pair Split pair Suspend
+copy
+Release
+pair
+Resync pair
+Normal
+copy
+Quick
+resync
+Reverse Quick
+restore
+PAIR YES YES YES YES YES YES NO NO
+COPY YES YES YES YES YES YES NO NO
+PSUS/
+PSUE
+YES YES YES YES YES YES YES NO
+Table. 3DC cascade: Sharing a UR P-VOL with an SI S-VOL on the primary storage system
+UR pair
+status (P-
+VOL)
+ShadowImage operation
+Create pair Split pair Suspend
+copy
+Release
+pair
+Resync pair
+Normal
+copy
+Quick
+resync
+Reverse Quick
+restore
+PAIR NO NO YES YES NO NO NO NO
+COPY NO NO YES YES NO NO NO NO
+PSUS/
+PSUE
+NO YES YES YES YES YES YES NO
+Table. 3DC cascade: Sharing a UR S-VOL or P-VOL with an SI S-VOL on the intermediate storage system
+UR pair
+status (S-
+VOL)
+UR pair
+status (P-
+VOL)
+ShadowImage operation
+Create
+pair
+Split pair Suspend
+copy
+Release
+pair
+Resync pair
+Normal
+copy
+Quick
+resync
+Reverse Quick
+restore
+PAIR PAIR YES YES YES YES YES YES NO NO
+COPY YES YES YES YES YES YES NO NO
+PSUS/
+PSUE
+YES YES YES YES YES YES NO NO
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 37/182
+
+=== PAGE 38 ===
+UR pair
+status (S-
+VOL)
+UR pair
+status (P-
+VOL)
+ShadowImage operation
+Create
+pair
+Split pair Suspend
+copy
+Release
+pair
+Resync pair
+Normal
+copy
+Quick
+resync
+Reverse Quick
+restore
+COPY COPY YES YES YES YES YES YES NO NO
+PSUS/
+PSUE
+YES YES YES YES YES YES NO NO
+PSUS/
+PSUE
+PSUS/
+PSUE
+YES YES YES YES YES YES YES NO
+Table. 3DC cascade: Sharing a UR S-VOL with an SI P-VOL on the secondary storage system
+UR pair
+status (S-
+VOL)
+ShadowImage operation
+Create pair Split pair Suspend
+copy
+Release
+pair
+Resync pair
+Normal
+copy
+Quick
+resync
+Reverse Quick
+restore
+PAIR YES YES YES YES YES YES NO NO
+COPY YES YES YES YES YES YES NO NO
+PSUS/
+PSUE
+YES YES YES YES YES YES YES NO
+ShadowImage operations in a 3DC cascade configuration using delta resync
+You can perform ShadowImage operations on Universal Replicator volumes that are used in a 3DC cascade configuration
+with delta resync.
+The following tables specify whether SI operations can be performed when UR volumes are shared with SI volumes in a
+3DC cascade delta resync configuration.
+Table. 3DC cascade delta resync: Sharing a UR P-VOL on the primary system and a UR S-VOL for delta resync with SI P-
+VOLs
+UR pair
+status (P-
+VOL)
+UR delta
+resync
+pair
+status
+ShadowImage operation
+Create
+pair
+Split pair Suspend
+copy
+Release
+pair
+Resync pair
+Normal
+copy
+Quick
+resync
+Reverse Quick
+restore
+PAIR HOLD/
+HLDE
+YES YES YES YES YES YES NO NO
+COPY HOLD/
+HLDE
+YES YES YES YES YES YES NO NO
+PSUS/
+PSUE
+HOLD/
+HLDE
+YES YES YES YES YES YES NO NO
+Table. 3DC cascade delta resync: Sharing a UR P-VOL on the primary system and a UR S-VOL for delta resync with SI S-
+VOLs
+UR pair
+status (P-
+VOL)
+UR delta
+resync
+pair
+status
+ShadowImage operation
+Create
+pair
+Split pair Suspend
+copy
+Release
+pair
+Resync pair
+Normal
+copy
+Quick
+resync
+Reverse Quick
+restore
+PAIR HOLD/
+HLDE
+NO NO NO YES NO NO NO NO
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 38/182
+
+=== PAGE 39 ===
+UR pair
+status (P-
+VOL)
+UR delta
+resync
+pair
+status
+ShadowImage operation
+Create
+pair
+Split pair Suspend
+copy
+Release
+pair
+Resync pair
+Normal
+copy
+Quick
+resync
+Reverse Quick
+restore
+COPY HOLD/
+HLDE
+NO NO NO YES NO NO NO NO
+PSUS/
+PSUE
+HOLD/
+HLDE
+NO NO NO YES NO NO NO NO
+Table. 3DC cascade delta resync: Sharing a UR S-VOL on the secondary system and a UR S-VOL for delta resync with SI
+P-VOLs
+UR pair
+status (S-
+VOL)
+UR delta
+resync
+pair
+status
+ShadowImage operation
+Create
+pair
+Split pair Suspend
+copy
+Release
+pair
+Resync pair
+Normal
+copy
+Quick
+resync
+Reverse Quick
+restore
+PAIR HOLD/
+HLDE
+YES YES YES YES YES YES NO NO
+COPY HOLD/
+HLDE
+YES YES YES YES YES YES NO NO
+PSUS/
+PSUE
+HOLD/
+HLDE
+YES YES YES YES YES YES NO NO
+Sharing volumes with TrueCopy and Universal Replicator
+Example of a pair shared by UR S-VOL and TC P-VOL
+The following figures provide configuration examples when ShadowImage, TrueCopy, and Universal Replicator are used.
+Example of a pair shared by TC S-VOL and UR P-VOL
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 39/182
+
+=== PAGE 40 ===
+For the above configurations, you cannot perform Quick Restore for SI pairs.
+The following image illustrates a 3DC multi-target configuration with the following pairs:
+Universal Replicator pair
+Universal Replicator delta resync pair
+ShadowImage pair
+TrueCopy pair
+For details about 3DC multi-target configurations, see the Hitachi Universal Replicator User Guide.
+Example of combining an SI pair, TC pair, and UR pair in the 3DC multi-target configuration
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 40/182
+
+=== PAGE 41 ===
+The following tables describe ShadowImage operations according to the status of TC pairs and UR delta resync pairs in
+the storage system of the TC secondary site.
+Table. ShadowImage operations in the TC secondary storage system
+TC Pair
+Status
+UR delta
+resync
+pair
+status
+ShadowImage operation
+Create
+pairs
+Split
+pairs
+Suspend
+copy
+operation
+Release
+pairs
+Resync pairs
+Normal
+copy
+Quick
+resync
+Reverse
+copy
+Quick
+restore
+PAIR HOLD YES YES YES YES YES YES NO NO
+COPY YES YES YES YES YES YES NO NO
+PSUS/PSUE YES YES YES YES YES YES YES NO
+PAIR HLDE YES YES YES YES YES YES NO NO
+COPY YES YES YES YES YES YES NO NO
+PSUS/PSUE YES YES YES YES YES YES YES NO
+Table. ShadowImage operations in the UR secondary storage system
+UR Pair
+Status
+UR delta
+resync
+pair
+status
+ShadowImage operation
+Create
+pairs
+Split
+pairs
+Suspend
+copy
+operation
+Release
+pairs
+Resync pairs
+Normal
+copy
+Quick
+resync
+Reverse
+copy
+Quick
+restore
+PAIR HOLD YES YES YES YES YES YES NO NO
+COPY YES YES YES YES YES YES NO NO
+PSUS/PSUE YES YES YES YES YES YES YES NO
+The following table describes ShadowImage operations according to the status of TC and UR pairs in the storage system
+of the TC or UR local site.
+The following table applies when there is no UR delta resync pair.
+Table. ShadowImage operations in the TC or UR primary storage system
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 41/182
+
+=== PAGE 42 ===
+TC pair
+status
+UR pair
+status
+ShadowImage operation
+Create
+pairs
+Split
+pairs
+Suspend
+copy
+Release
+pairs
+Resync pairs
+Normal
+copy
+Quick
+resync
+Reverse
+copy
+Quick
+restore
+PAIR PAIR YES YES YES YES YES YES NO NO
+COPY YES YES YES YES YES YES NO NO
+PSUS/
+PSUE
+YES YES YES YES YES YES NO NO
+COPY PAIR YES YES YES YES YES YES NO NO
+COPY YES YES YES YES YES YES NO NO
+PSUS/
+PSUE
+YES YES YES YES YES YES NO NO
+PSUS/
+PSUE
+PAIR YES YES YES YES YES YES NO NO
+COPY YES YES YES YES YES YES NO NO
+PSUS/
+PSUE
+YES YES YES YES YES YES YES NO
+Sharing volumes with Universal Volume Manager
+You can create SI pairs using Universal Volume Manager external volumes.
+For more information about Universal Volume Manager external volumes, see the Hitachi Universal Volume Manager User
+Guide.
+Access to the external volumes used for SI pairs, only from or through the local storage system. Do not access, for
+example, from a host connected with the external storage system, or by using a copy functionality on the external storage
+system.
+Sharing volumes with Hitachi Volume Migration
+You can migrate the following types of SI pair volumes as Volume Migration source volumes:
+L1 P-VOL with up to two S-VOLs.
+L2 P-VOL with at least one S-VOL.
+To assign another type of SI pair volume as a Volume Migration source volume, you must delete the SI pair first.
+SI pair volumes cannot be migrated as Volume Migration target volumes.
+Volume Migration volumes cannot be used in SI pair tasks; you must release a volume in Volume Migration before you can
+use it as an SI volume.
+Configuring your ShadowImage environment
+Before you start creating pairs, you must prepare the volumes that will be the P-VOLs and S-VOLs and set the local replica
+options on your storage system.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 42/182
+
+=== PAGE 43 ===
+Workflow for setting up ShadowImage
+Before you start creating the copy pairs, use the following procedure to set up your SI environment. You must have the
+Storage Administrator (Local Copy) role to perform SI operations.
+1. Prepare the volumes for SI operations (see Preparing volumes for ShadowImage).
+2. Review the local replica options (see Local replica options).
+If necessary, change the settings as needed for your environment (see Setting the local replica options).
+Preparing volumes for ShadowImage
+You must set up and prepare the P-VOLs and S-VOLs for SI pairing before creating SI pairs. The volumes you use must
+meet the requirements for pair volumes.
+The following table provides example volumes to guide you in preparing volumes for SI pairing.
+CU Port GID: LUN Pair Volume
+Type
+Associated L1
+S-VOLs
+Associated L1
+P-VOLs
+Associated L2
+S-VOLs
+Associated L2
+P-VOL
+0 1A 0:00 L1 P-VOL 1B-0:00, 2A-
+0:00, 2B-0:00
+N/A N/A N/A
+0 1A 0:01 L1 P-VOL 1B-0:01, 2A-
+0:01, 2B-0:01
+N/A N/A N/A
+0 1B 0:00 L1 S-VOL
+L2 P-VOL
+N/A 1A-0:00 3A-0:00, 3A-
+0:01
+N/A
+0 1B 0:01 L1 S-VOL
+L2 P-VOL
+N/A 1A-0:00 3B-0:00, 3B-
+0:01
+N/A
+0 2A 0:00 L1 S-VOL
+L2 P-VOL
+N/A 1A-0:00 4A-0:00, 3B-
+0:01
+N/A
+0 2A 0:01 L1 S-VOL
+L2 P-VOL
+N/A 1A-0:00 4B-0:00, 3B-
+0:01
+N/A
+0 3A 0:00 L2 S-VOL N/A N/A N/A 1B-0:00
+0 3A 0:01 L2 S-VOL N/A N/A N/A 1B-0:00
+Options for ShadowImage
+ShadowImage has the following two options:
+System option modes
+For information about system option modes, see the System Administrator Guide. Contact customer support if you
+want to ask for settings.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 43/182
+
+=== PAGE 44 ===
+Local replica options
+You can set local replica options by using HDvM - SN or CCI. For details, see Local replica options.
+Local replica options
+The local replica options provide additional settings to enable you to tailor your local replication environment to your
+specific operating requirements. The local replica options include the Copy Threshold option that your service
+representative can set and the options that you can set.
+Copy Threshold option
+The Copy Threshold option temporarily stops copy operations when the workload of the storage system is high to prevent
+degradation of host I/O performance. When this option is enabled, the following copy operations are stopped:
+ShadowImage
+Thin Image
+Volume Migration
+ShadowImage for Mainframe
+Compatible FlashCopy® V2
+When you want to enable and disable the Copy Threshold option, contact your service representative.
+Other local replica options
+The following table lists and describes the local replica options that you can set by using Device Manager - Storage
+Navigator or CCI.
+Note the following when you use the Quick/Steady Split Multiplexing, Reverse Copy Multiplexing, and Normal Resync
+Multiplexing options:
+The increase in copy volume increases the amount of data to be written to the target volume.
+If the parity group performance is less than the pair split or resync performance, the amount of data waiting to be
+written to cache memory (write pending ratio) may increase until it exceeds 60%, and the copy processing might be
+placed in the wait state. In such a case, consider the copy order to reduce the number of pairs for which copy
+processing is executed concurrently for volumes provisioned by the same parity group.
+If the number of volumes to be resynchronized or split increases, the maximum number of jobs for pair split or
+resynchronization that can execute concurrently for a pair decreases. In this case, when you split or resynchronize
+many pairs concurrently with this option set, the pair split or resynchronization performance might not be changed.
+The maximum number of copy operations that can be run concurrently is 126 (including the number for
+ShadowImage/ShadowImage for Mainframe). This number includes initial copying, resynchronization, update
+copying, and differential data copying. When copy operations other than pair split and resynchronization are
+running concurrently, if you set this option, the pair split or resynchronization performance might not be changed.
+The maximum number of pairs that can be copied concurrently in the background is 504. If the number of pairs
+being copied reaches 504, the next pair to be copied waits until one of the copy processing finishes.
+The Quick/Steady Split Multiplexing option is enabled for Steady Split and Quick Split.
+Reverse Copy Multiplexing is enabled for Reverse Copy.
+Normal Resync Multiplexing is enabled for Normal Resync.
+If the Increase Background Copy Performance (ShadowImage/ShadowImage for Mainframe) option is enabled, the
+amount of copy data increases over the entire storage system while the pair is in the PAIR status. Therefore, you
+can decrease the amount of differential data when the pair-split operation starts. However, the MP operating ratio
+and write pending rate increase because the amount of copy data increases in the storage system. Understand the
+trade-offs when you use this option.
+Tip: Difference between the Host I/O Performance option and the Copy Pace Ext. options:
+The Host I/O Performance option reduces the impact on host I/O by lowering the copy activity when pairs are in
+COPY(PD)/COPY, PAIR, COPY(SP)/COPY, PSUS(SP)/PSUS, COPY(RS)/COPY or COPY(RS-R)/RCPY status.
+The Copy Pace Ext. options reduce the impact on host I/O by lowering the copy activity when pairs are in the PAIR
+status.
+These options can be set concurrently. If you set both options, you can benefit from both.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 44/182
+
+=== PAGE 45 ===
+No.
+Default
+Option Description
+1
+OFF
+Swap & Freeze Saves ShadowImage data as-is immediately
+after Quick Restore. Used with the Quick
+Restore, inhibits the update copy operation after
+Quick Restore, and the paired S-VOL in PAIR
+status is not updated and remains unchanged.
+2
+OFF
+Host I/O Performance Gives weight to host I/O responses rather than
+the copy time of a volume. This option controls SI
+copy operations and improves host I/O
+responses. This option suppresses copy
+operations at any time regardless of workload.
+Caution: The Host I/O Performance option
+suppresses copy processing and prolongs the
+copy time. Also, if there is an SIz pair, host I/O
+responses might not be improved. In this case,
+enable this option for both SI and SIz.
+9 to 13
+OFF
+HOST I/O priority mode 1 to 5 Makes the copy processing for SI pairs fail for
+the host I/O that causes copy processing for SI
+pairs so that the host I/O is prioritized. This
+function is performed if the write pending rate
+does not decrease and the host I/O does not
+finish within the time period specified by the
+option. After the copy processing fails, all data is
+copied as the resynchronization. See Time until
+the copy processing fails.
+20
+21
+22
+OFF
+Copy Pace Ext. Slower1
+Copy Pace Ext. Slower2
+Copy Pace Ext. None
+Reducing the copy volume in the PAIR status
+curbs the influence to the I/O performance of the
+host server. This option is available to all SI pairs
+in the PAIR status. The I/O performance of the
+host server is improved most effectively with
+Copy Pace Ext. None, followed by Copy Pace
+Ext. Slower2, and Copy Pace Ext. Slower1. Copy
+Pace Ext. None takes precedence over Copy
+Pace Ext. Slower2, and Copy Pace Ext. Slower2
+takes precedence over Copy Pace Ext. Slower1.
+This function is enabled only when the pair status
+is PAIR. If the pair status is COPY(PD)/COPY,
+COPY(SP)/COPY, PSUS(SP)/PSUS,
+COPY(RS)/COPY and COPY(RS-R)/RCPY, this
+function cannot reduce the impact on the host
+server's I/O performance.
+Note: When the Copy Pace Ext. None option is
+set, copy operation is not performed for the pair
+in the PAIR status and the synchronization rate
+during split operation might become lower. In this
+case, the PSUS(SP)/PSUS and
+COPY(SP)/COPY status during split operation
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 45/182
+

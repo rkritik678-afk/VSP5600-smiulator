@@ -1,0 +1,3163 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Hitachi VSP 5600 Configuration Manager REST API",
+    "version": "1.55.0"
+  },
+  "paths": {
+    "/ConfigurationManager/v1/objects/storages/{storageDeviceId}/sessions": {
+      "post": {
+        "summary": "Create REST API Session (Full Path)",
+        "operationId": "create_session_ConfigurationManager_v1_objects_storages__storageDeviceId__sessions_post",
+        "parameters": [
+          {
+            "name": "storageDeviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Storagedeviceid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionAuthRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionAuthResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/objects/storages/{storageDeviceId}/sessions": {
+      "post": {
+        "summary": "Create REST API Session",
+        "operationId": "create_session_v1_objects_storages__storageDeviceId__sessions_post",
+        "parameters": [
+          {
+            "name": "storageDeviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Storagedeviceid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionAuthRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionAuthResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/objects/storages/{storageDeviceId}/sessions/{sessionId}": {
+      "delete": {
+        "summary": "Discard REST API Session",
+        "operationId": "delete_session_v1_objects_storages__storageDeviceId__sessions__sessionId__delete",
+        "parameters": [
+          {
+            "name": "storageDeviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Storagedeviceid"
+            }
+          },
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sessionid"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ConfigurationManager/v1/objects/storages/{storageDeviceId}/jobs/{jobId}": {
+      "get": {
+        "summary": "Get Asynchronous Job Status (Full Path)",
+        "operationId": "get_job_status_ConfigurationManager_v1_objects_storages__storageDeviceId__jobs__jobId__get",
+        "parameters": [
+          {
+            "name": "storageDeviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Storagedeviceid"
+            }
+          },
+          {
+            "name": "jobId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Jobid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/objects/storages/{storageDeviceId}/jobs/{jobId}": {
+      "get": {
+        "summary": "Get Asynchronous Job Status",
+        "operationId": "get_job_status_v1_objects_storages__storageDeviceId__jobs__jobId__get",
+        "parameters": [
+          {
+            "name": "storageDeviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Storagedeviceid"
+            }
+          },
+          {
+            "name": "jobId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Jobid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/objects/storages/{storageDeviceId}/local-copypairs": {
+      "get": {
+        "summary": "Get Local Copy Pairs List",
+        "operationId": "get_local_copypairs_v1_objects_storages__storageDeviceId__local_copypairs_get",
+        "parameters": [
+          {
+            "name": "storageDeviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Storagedeviceid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LocalCopyPairResponse"
+                  },
+                  "title": "Response Get Local Copypairs V1 Objects Storages  Storagedeviceid  Local Copypairs Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create Local Copy Pair (ShadowImage)",
+        "operationId": "create_local_copypair_v1_objects_storages__storageDeviceId__local_copypairs_post",
+        "parameters": [
+          {
+            "name": "storageDeviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Storagedeviceid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLocalCopyPairRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/objects/storages/{storageDeviceId}/local-copypairs/{pairId}": {
+      "get": {
+        "summary": "Get Local Copy Pair Details",
+        "operationId": "get_local_copypair_detail_v1_objects_storages__storageDeviceId__local_copypairs__pairId__get",
+        "parameters": [
+          {
+            "name": "storageDeviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Storagedeviceid"
+            }
+          },
+          {
+            "name": "pairId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pairid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalCopyPairResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete Local Copy Pair",
+        "operationId": "delete_local_copypair_v1_objects_storages__storageDeviceId__local_copypairs__pairId__delete",
+        "parameters": [
+          {
+            "name": "storageDeviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Storagedeviceid"
+            }
+          },
+          {
+            "name": "pairId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pairid"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/objects/storages/{storageDeviceId}/local-copypairs/{pairId}/actions/split/invoke": {
+      "post": {
+        "summary": "Split Local Copy Pair",
+        "operationId": "split_local_copypair_v1_objects_storages__storageDeviceId__local_copypairs__pairId__actions_split_invoke_post",
+        "parameters": [
+          {
+            "name": "storageDeviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Storagedeviceid"
+            }
+          },
+          {
+            "name": "pairId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pairid"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/objects/storages/{storageDeviceId}/local-copypairs/{pairId}/actions/resync/invoke": {
+      "post": {
+        "summary": "Resync Local Copy Pair",
+        "operationId": "resync_local_copypair_v1_objects_storages__storageDeviceId__local_copypairs__pairId__actions_resync_invoke_post",
+        "parameters": [
+          {
+            "name": "storageDeviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Storagedeviceid"
+            }
+          },
+          {
+            "name": "pairId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pairid"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/objects/storages/{storageDeviceId}/local-copypairs/{pairId}/actions/restore/invoke": {
+      "post": {
+        "summary": "Restore Local Copy Pair",
+        "operationId": "restore_local_copypair_v1_objects_storages__storageDeviceId__local_copypairs__pairId__actions_restore_invoke_post",
+        "parameters": [
+          {
+            "name": "storageDeviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Storagedeviceid"
+            }
+          },
+          {
+            "name": "pairId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pairid"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/objects/storages/{storageDeviceId}/local-copypairs/{pairId}/actions/swap/invoke": {
+      "post": {
+        "summary": "Swap Local Copy Pair Roles",
+        "operationId": "swap_local_copypair_v1_objects_storages__storageDeviceId__local_copypairs__pairId__actions_swap_invoke_post",
+        "parameters": [
+          {
+            "name": "storageDeviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Storagedeviceid"
+            }
+          },
+          {
+            "name": "pairId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pairid"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/objects/storages/{storageDeviceId}/local-copygroups": {
+      "get": {
+        "summary": "Get Local Copy Groups",
+        "operationId": "get_local_copygroups_v1_objects_storages__storageDeviceId__local_copygroups_get",
+        "parameters": [
+          {
+            "name": "storageDeviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Storagedeviceid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LocalCopyGroupResponse"
+                  },
+                  "title": "Response Get Local Copygroups V1 Objects Storages  Storagedeviceid  Local Copygroups Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create Local Copy Group",
+        "operationId": "create_local_copygroup_v1_objects_storages__storageDeviceId__local_copygroups_post",
+        "parameters": [
+          {
+            "name": "storageDeviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Storagedeviceid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLocalCopyGroupRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/objects/storages/{storageDeviceId}/local-copygroups/{groupId}": {
+      "delete": {
+        "summary": "Delete Local Copy Group",
+        "operationId": "delete_local_copygroup_v1_objects_storages__storageDeviceId__local_copygroups__groupId__delete",
+        "parameters": [
+          {
+            "name": "storageDeviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Storagedeviceid"
+            }
+          },
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Groupid"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/objects/storages/{storageDeviceId}/local-copygroups/{groupId}/actions/split/invoke": {
+      "post": {
+        "summary": "Split Local Copy Group",
+        "operationId": "split_local_copygroup_v1_objects_storages__storageDeviceId__local_copygroups__groupId__actions_split_invoke_post",
+        "parameters": [
+          {
+            "name": "storageDeviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Storagedeviceid"
+            }
+          },
+          {
+            "name": "groupId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Groupid"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/objects/storages/{storageDeviceId}/snapshots": {
+      "post": {
+        "summary": "Create Snapshot (Thin Image)",
+        "operationId": "create_snapshot_v1_objects_storages__storageDeviceId__snapshots_post",
+        "parameters": [
+          {
+            "name": "storageDeviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Storagedeviceid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSnapshotRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "Get Snapshots List",
+        "operationId": "get_snapshots_v1_objects_storages__storageDeviceId__snapshots_get",
+        "parameters": [
+          {
+            "name": "storageDeviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Storagedeviceid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SnapshotResponse"
+                  },
+                  "title": "Response Get Snapshots V1 Objects Storages  Storagedeviceid  Snapshots Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/objects/storages/{storageDeviceId}/snapshots/{snapId}": {
+      "get": {
+        "summary": "Get Snapshot Details",
+        "operationId": "get_snapshot_detail_v1_objects_storages__storageDeviceId__snapshots__snapId__get",
+        "parameters": [
+          {
+            "name": "storageDeviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Storagedeviceid"
+            }
+          },
+          {
+            "name": "snapId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Snapid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SnapshotResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete Snapshot",
+        "operationId": "delete_snapshot_v1_objects_storages__storageDeviceId__snapshots__snapId__delete",
+        "parameters": [
+          {
+            "name": "storageDeviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Storagedeviceid"
+            }
+          },
+          {
+            "name": "snapId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Snapid"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/objects/storages/{storageDeviceId}/snapshots/{snapId}/actions/split/invoke": {
+      "post": {
+        "summary": "Split Snapshot",
+        "operationId": "split_snapshot_v1_objects_storages__storageDeviceId__snapshots__snapId__actions_split_invoke_post",
+        "parameters": [
+          {
+            "name": "storageDeviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Storagedeviceid"
+            }
+          },
+          {
+            "name": "snapId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Snapid"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/objects/storages/{storageDeviceId}/snapshots/{snapId}/actions/restore/invoke": {
+      "post": {
+        "summary": "Restore Snapshot",
+        "operationId": "restore_snapshot_v1_objects_storages__storageDeviceId__snapshots__snapId__actions_restore_invoke_post",
+        "parameters": [
+          {
+            "name": "storageDeviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Storagedeviceid"
+            }
+          },
+          {
+            "name": "snapId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Snapid"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/objects/storages/{storageDeviceId}/snapshots/{snapId}/actions/resync/invoke": {
+      "post": {
+        "summary": "Resync Snapshot",
+        "operationId": "resync_snapshot_v1_objects_storages__storageDeviceId__snapshots__snapId__actions_resync_invoke_post",
+        "parameters": [
+          {
+            "name": "storageDeviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Storagedeviceid"
+            }
+          },
+          {
+            "name": "snapId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Snapid"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/objects/storages/{storageDeviceId}/snapshots/{snapId}/actions/assign-svol/invoke": {
+      "post": {
+        "summary": "Assign S-VOL to Snapshot",
+        "operationId": "assign_svol_snapshot_v1_objects_storages__storageDeviceId__snapshots__snapId__actions_assign_svol_invoke_post",
+        "parameters": [
+          {
+            "name": "storageDeviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Storagedeviceid"
+            }
+          },
+          {
+            "name": "snapId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Snapid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignSvolRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/objects/storages/{storageDeviceId}/snapshots/{snapId}/actions/unassign-svol/invoke": {
+      "post": {
+        "summary": "Unassign S-VOL from Snapshot",
+        "operationId": "unassign_svol_snapshot_v1_objects_storages__storageDeviceId__snapshots__snapId__actions_unassign_svol_invoke_post",
+        "parameters": [
+          {
+            "name": "storageDeviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Storagedeviceid"
+            }
+          },
+          {
+            "name": "snapId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Snapid"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/objects/storages/{storageDeviceId}/remote-mirror-copypairs": {
+      "post": {
+        "summary": "Create Remote Mirror Copy Pair (TC / UR / GAD)",
+        "operationId": "create_remote_mirror_copypair_v1_objects_storages__storageDeviceId__remote_mirror_copypairs_post",
+        "parameters": [
+          {
+            "name": "storageDeviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Storagedeviceid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRemoteMirrorCopyPairRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "Get Remote Mirror Copy Pairs List",
+        "operationId": "get_remote_mirror_copypairs_v1_objects_storages__storageDeviceId__remote_mirror_copypairs_get",
+        "parameters": [
+          {
+            "name": "storageDeviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Storagedeviceid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RemoteMirrorCopyPairResponse"
+                  },
+                  "title": "Response Get Remote Mirror Copypairs V1 Objects Storages  Storagedeviceid  Remote Mirror Copypairs Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/objects/storages/{storageDeviceId}/remote-mirror-copypairs/{pairId}": {
+      "get": {
+        "summary": "Get Remote Mirror Copy Pair Details",
+        "operationId": "get_remote_mirror_copypair_detail_v1_objects_storages__storageDeviceId__remote_mirror_copypairs__pairId__get",
+        "parameters": [
+          {
+            "name": "storageDeviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Storagedeviceid"
+            }
+          },
+          {
+            "name": "pairId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pairid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemoteMirrorCopyPairResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete Remote Mirror Copy Pair",
+        "operationId": "delete_remote_mirror_copypair_v1_objects_storages__storageDeviceId__remote_mirror_copypairs__pairId__delete",
+        "parameters": [
+          {
+            "name": "storageDeviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Storagedeviceid"
+            }
+          },
+          {
+            "name": "pairId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pairid"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/objects/storages/{storageDeviceId}/remote-mirror-copypairs/{pairId}/actions/split/invoke": {
+      "post": {
+        "summary": "Split Remote Mirror Copy Pair",
+        "operationId": "split_remote_mirror_copypair_v1_objects_storages__storageDeviceId__remote_mirror_copypairs__pairId__actions_split_invoke_post",
+        "parameters": [
+          {
+            "name": "storageDeviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Storagedeviceid"
+            }
+          },
+          {
+            "name": "pairId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pairid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/SplitRemoteCopyPairRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Req"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/objects/storages/{storageDeviceId}/remote-mirror-copypairs/{pairId}/actions/resync/invoke": {
+      "post": {
+        "summary": "Resync Remote Mirror Copy Pair",
+        "operationId": "resync_remote_mirror_copypair_v1_objects_storages__storageDeviceId__remote_mirror_copypairs__pairId__actions_resync_invoke_post",
+        "parameters": [
+          {
+            "name": "storageDeviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Storagedeviceid"
+            }
+          },
+          {
+            "name": "pairId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pairid"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/objects/storages/{storageDeviceId}/remote-mirror-copypairs/{pairId}/actions/takeover/invoke": {
+      "post": {
+        "summary": "Takeover Remote Mirror Copy Pair",
+        "operationId": "takeover_remote_mirror_copypair_v1_objects_storages__storageDeviceId__remote_mirror_copypairs__pairId__actions_takeover_invoke_post",
+        "parameters": [
+          {
+            "name": "storageDeviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Storagedeviceid"
+            }
+          },
+          {
+            "name": "pairId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Pairid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/TakeoverRemoteCopyPairRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Req"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/objects/storages/{storageDeviceId}/journals": {
+      "post": {
+        "summary": "Create UR Journal",
+        "operationId": "create_journal_v1_objects_storages__storageDeviceId__journals_post",
+        "parameters": [
+          {
+            "name": "storageDeviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Storagedeviceid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateJournalRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "Get Journals List",
+        "operationId": "get_journals_v1_objects_storages__storageDeviceId__journals_get",
+        "parameters": [
+          {
+            "name": "storageDeviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Storagedeviceid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/JournalResponse"
+                  },
+                  "title": "Response Get Journals V1 Objects Storages  Storagedeviceid  Journals Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/objects/storages/{storageDeviceId}/journals/{journalId}": {
+      "get": {
+        "summary": "Get Journal Details",
+        "operationId": "get_journal_detail_v1_objects_storages__storageDeviceId__journals__journalId__get",
+        "parameters": [
+          {
+            "name": "storageDeviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Storagedeviceid"
+            }
+          },
+          {
+            "name": "journalId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Journalid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JournalResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "summary": "Modify Journal Settings",
+        "operationId": "modify_journal_v1_objects_storages__storageDeviceId__journals__journalId__patch",
+        "parameters": [
+          {
+            "name": "storageDeviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Storagedeviceid"
+            }
+          },
+          {
+            "name": "journalId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Journalid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModifyJournalRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete Journal",
+        "operationId": "delete_journal_v1_objects_storages__storageDeviceId__journals__journalId__delete",
+        "parameters": [
+          {
+            "name": "storageDeviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Storagedeviceid"
+            }
+          },
+          {
+            "name": "journalId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Journalid"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/objects/storages/{storageDeviceId}/remote-storages": {
+      "post": {
+        "summary": "Add Remote Storage Connection",
+        "operationId": "create_remote_storage_v1_objects_storages__storageDeviceId__remote_storages_post",
+        "parameters": [
+          {
+            "name": "storageDeviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Storagedeviceid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRemoteStorageRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/objects/storages/{storageDeviceId}/quorums": {
+      "post": {
+        "summary": "Create Quorum Disk (GAD)",
+        "operationId": "create_quorum_v1_objects_storages__storageDeviceId__quorums_post",
+        "parameters": [
+          {
+            "name": "storageDeviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Storagedeviceid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateQuorumRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "Get Quorums List",
+        "operationId": "get_quorums_v1_objects_storages__storageDeviceId__quorums_get",
+        "parameters": [
+          {
+            "name": "storageDeviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Storagedeviceid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/QuorumResponse"
+                  },
+                  "title": "Response Get Quorums V1 Objects Storages  Storagedeviceid  Quorums Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/objects/storages/{storageDeviceId}/quorums/{quorumId}": {
+      "get": {
+        "summary": "Get Quorum Details",
+        "operationId": "get_quorum_detail_v1_objects_storages__storageDeviceId__quorums__quorumId__get",
+        "parameters": [
+          {
+            "name": "storageDeviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Storagedeviceid"
+            }
+          },
+          {
+            "name": "quorumId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Quorumid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuorumResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete Quorum Disk",
+        "operationId": "delete_quorum_v1_objects_storages__storageDeviceId__quorums__quorumId__delete",
+        "parameters": [
+          {
+            "name": "storageDeviceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Storagedeviceid"
+            }
+          },
+          {
+            "name": "quorumId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Quorumid"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AdvanceClockRequest": {
+        "properties": {
+          "seconds": {
+            "type": "number",
+            "title": "Seconds",
+            "description": "Seconds to advance deterministic simulation clock"
+          }
+        },
+        "type": "object",
+        "required": [
+          "seconds"
+        ],
+        "title": "AdvanceClockRequest"
+      },
+      "AdvanceClockResponse": {
+        "properties": {
+          "current_time": {
+            "type": "number",
+            "title": "Current Time"
+          },
+          "step_count": {
+            "type": "integer",
+            "title": "Step Count"
+          },
+          "executed_tasks_count": {
+            "type": "integer",
+            "title": "Executed Tasks Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "current_time",
+          "step_count",
+          "executed_tasks_count"
+        ],
+        "title": "AdvanceClockResponse"
+      },
+      "AssignSvolRequest": {
+        "properties": {
+          "svolLdevId": {
+            "type": "integer",
+            "title": "Svolldevid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "svolLdevId"
+        ],
+        "title": "AssignSvolRequest"
+      },
+      "CreateJournalRequest": {
+        "properties": {
+          "journalId": {
+            "type": "integer",
+            "title": "Journalid",
+            "description": "Journal ID (0..255)"
+          },
+          "inflowControl": {
+            "type": "boolean",
+            "title": "Inflowcontrol",
+            "description": "Inflow control enable",
+            "default": false
+          },
+          "dataOverflowWatch": {
+            "type": "integer",
+            "title": "Dataoverflowwatch",
+            "description": "Data overflow watch timer (0..600s)",
+            "default": 60
+          },
+          "journalVolumeLdevIds": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Journalvolumeldevids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "journalId"
+        ],
+        "title": "CreateJournalRequest"
+      },
+      "CreateLocalCopyGroupRequest": {
+        "properties": {
+          "copyGroupName": {
+            "type": "string",
+            "title": "Copygroupname"
+          },
+          "consistencyGroupId": {
+            "type": "integer",
+            "title": "Consistencygroupid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "copyGroupName",
+          "consistencyGroupId"
+        ],
+        "title": "CreateLocalCopyGroupRequest"
+      },
+      "CreateLocalCopyPairRequest": {
+        "properties": {
+          "pvolLdevId": {
+            "type": "integer",
+            "title": "Pvolldevid",
+            "description": "Primary volume LDEV ID"
+          },
+          "svolLdevId": {
+            "type": "integer",
+            "title": "Svolldevid",
+            "description": "Secondary volume LDEV ID"
+          },
+          "muNumber": {
+            "type": "integer",
+            "title": "Munumber",
+            "description": "Mirror Unit number (0..2 for L1)",
+            "default": 0
+          },
+          "copyPace": {
+            "type": "integer",
+            "title": "Copypace",
+            "description": "Copy pace (1..15)",
+            "default": 3
+          },
+          "splitImmediately": {
+            "type": "boolean",
+            "title": "Splitimmediately",
+            "description": "Split immediately on creation",
+            "default": false
+          },
+          "splitType": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Splittype",
+            "description": "Split type: steady or quick",
+            "default": "steady"
+          },
+          "consistencyGroupId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consistencygroupid",
+            "description": "Consistency group ID (0..127)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pvolLdevId",
+          "svolLdevId"
+        ],
+        "title": "CreateLocalCopyPairRequest"
+      },
+      "CreateQuorumRequest": {
+        "properties": {
+          "quorumId": {
+            "type": "integer",
+            "title": "Quorumid",
+            "description": "Quorum Disk ID (0..31)"
+          },
+          "externalLdevId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Externalldevid",
+            "description": "External storage LDEV ID"
+          },
+          "timeoutSeconds": {
+            "type": "integer",
+            "title": "Timeoutseconds",
+            "description": "Response guaranteed timeout (2..45s)",
+            "default": 10
+          }
+        },
+        "type": "object",
+        "required": [
+          "quorumId"
+        ],
+        "title": "CreateQuorumRequest"
+      },
+      "CreateRemoteMirrorCopyPairRequest": {
+        "properties": {
+          "copyType": {
+            "type": "string",
+            "title": "Copytype",
+            "description": "TC, UR, or GAD"
+          },
+          "pvolLdevId": {
+            "type": "integer",
+            "title": "Pvolldevid",
+            "description": "Primary volume local LDEV ID"
+          },
+          "remoteStorageDeviceId": {
+            "type": "string",
+            "title": "Remotestoragedeviceid",
+            "description": "Remote array storage device ID (serial)"
+          },
+          "svolLdevId": {
+            "type": "integer",
+            "title": "Svolldevid",
+            "description": "Secondary volume remote LDEV ID"
+          },
+          "fenceLevel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fencelevel",
+            "description": "Fence level: never, status, data",
+            "default": "data"
+          },
+          "copyPace": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Copypace",
+            "description": "Copy pace",
+            "default": 3
+          },
+          "journalId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Journalid",
+            "description": "Journal ID for UR"
+          },
+          "mirrorId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mirrorid",
+            "description": "Mirror ID for UR",
+            "default": 0
+          },
+          "quorumId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quorumid",
+            "description": "Quorum Disk ID for GAD"
+          },
+          "consistencyGroupId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consistencygroupid",
+            "description": "Consistency group ID"
+          }
+        },
+        "type": "object",
+        "required": [
+          "copyType",
+          "pvolLdevId",
+          "remoteStorageDeviceId",
+          "svolLdevId"
+        ],
+        "title": "CreateRemoteMirrorCopyPairRequest"
+      },
+      "CreateRemoteStorageRequest": {
+        "properties": {
+          "remoteStorageDeviceId": {
+            "type": "string",
+            "title": "Remotestoragedeviceid"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model",
+            "default": "VSP 5600"
+          },
+          "pathGroupId": {
+            "type": "integer",
+            "title": "Pathgroupid",
+            "default": 1
+          }
+        },
+        "type": "object",
+        "required": [
+          "remoteStorageDeviceId"
+        ],
+        "title": "CreateRemoteStorageRequest"
+      },
+      "CreateSnapshotRequest": {
+        "properties": {
+          "pvolLdevId": {
+            "type": "integer",
+            "title": "Pvolldevid",
+            "description": "Primary volume LDEV ID"
+          },
+          "svolLdevId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Svolldevid",
+            "description": "Secondary volume V-VOL LDEV ID"
+          },
+          "poolId": {
+            "type": "integer",
+            "title": "Poolid",
+            "description": "Snapshot/DP Pool ID"
+          },
+          "snapshotId": {
+            "type": "integer",
+            "title": "Snapshotid",
+            "description": "Snapshot ID (0..1023)",
+            "default": 0
+          },
+          "snapshotGroupName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshotgroupname",
+            "description": "Snapshot group name"
+          },
+          "autoSplit": {
+            "type": "boolean",
+            "title": "Autosplit",
+            "description": "Auto split snapshot",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "pvolLdevId",
+          "poolId"
+        ],
+        "title": "CreateSnapshotRequest"
+      },
+      "CreateSnapshotSimRequest": {
+        "properties": {
+          "snapshotId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshotid",
+            "description": "Deterministic snapshot ID"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description",
+            "description": "Snapshot description",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "title": "CreateSnapshotSimRequest"
+      },
+      "CreateTrainingSessionRequest": {
+        "properties": {
+          "scenarioId": {
+            "type": "string",
+            "title": "Scenarioid",
+            "description": "Scenario ID (e.g. SCN-HW-001)"
+          },
+          "traineeId": {
+            "type": "string",
+            "title": "Traineeid",
+            "description": "Trainee identifier"
+          }
+        },
+        "type": "object",
+        "required": [
+          "scenarioId",
+          "traineeId"
+        ],
+        "title": "CreateTrainingSessionRequest"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "InjectFaultRequest": {
+        "properties": {
+          "faultType": {
+            "type": "string",
+            "title": "Faulttype",
+            "description": "Fault type name (e.g. DRIVE_FAILURE, PORT_FAILURE)"
+          },
+          "targetType": {
+            "type": "string",
+            "title": "Targettype",
+            "description": "Target component type (DRIVE, PORT, POOL, etc.)"
+          },
+          "targetId": {
+            "type": "string",
+            "title": "Targetid",
+            "description": "Target component identifier"
+          },
+          "severity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Severity",
+            "description": "Fault severity (INFO, WARNING, CRITICAL)",
+            "default": "CRITICAL"
+          },
+          "expectedObservableEffects": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expectedobservableeffects"
+          }
+        },
+        "type": "object",
+        "required": [
+          "faultType",
+          "targetType",
+          "targetId"
+        ],
+        "title": "InjectFaultRequest"
+      },
+      "JobResponse": {
+        "properties": {
+          "jobId": {
+            "type": "integer",
+            "title": "Jobid"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "affectedResources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Affectedresources"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "jobId",
+          "status"
+        ],
+        "title": "JobResponse"
+      },
+      "JournalResponse": {
+        "properties": {
+          "journalId": {
+            "type": "integer",
+            "title": "Journalid"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "inflowControl": {
+            "type": "boolean",
+            "title": "Inflowcontrol"
+          },
+          "dataOverflowWatch": {
+            "type": "integer",
+            "title": "Dataoverflowwatch"
+          },
+          "journalVolumeCount": {
+            "type": "integer",
+            "title": "Journalvolumecount",
+            "default": 0
+          },
+          "utilizationRate": {
+            "type": "integer",
+            "title": "Utilizationrate",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "journalId",
+          "status",
+          "inflowControl",
+          "dataOverflowWatch"
+        ],
+        "title": "JournalResponse"
+      },
+      "LocalCopyGroupResponse": {
+        "properties": {
+          "copyGroupId": {
+            "type": "string",
+            "title": "Copygroupid"
+          },
+          "copyGroupName": {
+            "type": "string",
+            "title": "Copygroupname"
+          },
+          "consistencyGroupId": {
+            "type": "integer",
+            "title": "Consistencygroupid"
+          },
+          "pairCount": {
+            "type": "integer",
+            "title": "Paircount",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "copyGroupId",
+          "copyGroupName",
+          "consistencyGroupId"
+        ],
+        "title": "LocalCopyGroupResponse"
+      },
+      "LocalCopyPairResponse": {
+        "properties": {
+          "localCopyPairId": {
+            "type": "string",
+            "title": "Localcopypairid"
+          },
+          "pvolLdevId": {
+            "type": "integer",
+            "title": "Pvolldevid"
+          },
+          "svolLdevId": {
+            "type": "integer",
+            "title": "Svolldevid"
+          },
+          "muNumber": {
+            "type": "integer",
+            "title": "Munumber"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "copyOperation": {
+            "type": "string",
+            "title": "Copyoperation"
+          },
+          "syncRate": {
+            "type": "integer",
+            "title": "Syncrate"
+          },
+          "consistencyGroupId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consistencygroupid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "localCopyPairId",
+          "pvolLdevId",
+          "svolLdevId",
+          "muNumber",
+          "status",
+          "copyOperation",
+          "syncRate"
+        ],
+        "title": "LocalCopyPairResponse"
+      },
+      "ModifyJournalRequest": {
+        "properties": {
+          "inflowControl": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inflowcontrol"
+          },
+          "dataOverflowWatch": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dataoverflowwatch"
+          }
+        },
+        "type": "object",
+        "title": "ModifyJournalRequest"
+      },
+      "QuorumResponse": {
+        "properties": {
+          "quorumId": {
+            "type": "integer",
+            "title": "Quorumid"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "timeoutSeconds": {
+            "type": "integer",
+            "title": "Timeoutseconds"
+          },
+          "externalLdevId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Externalldevid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "quorumId",
+          "status",
+          "timeoutSeconds"
+        ],
+        "title": "QuorumResponse"
+      },
+      "RecordSessionActionRequest": {
+        "properties": {
+          "interface": {
+            "type": "string",
+            "title": "Interface",
+            "description": "CCI, REST, etc."
+          },
+          "operation": {
+            "type": "string",
+            "title": "Operation",
+            "description": "Executed operation name"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details"
+          }
+        },
+        "type": "object",
+        "required": [
+          "interface",
+          "operation"
+        ],
+        "title": "RecordSessionActionRequest"
+      },
+      "RecoverFaultRequest": {
+        "properties": {
+          "recoveryType": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recoverytype",
+            "description": "OPERATOR, COMMAND, AUTOMATIC, SIMULATOR_ONLY",
+            "default": "OPERATOR"
+          }
+        },
+        "type": "object",
+        "title": "RecoverFaultRequest"
+      },
+      "RemoteMirrorCopyPairResponse": {
+        "properties": {
+          "remoteMirrorCopyPairId": {
+            "type": "string",
+            "title": "Remotemirrorcopypairid"
+          },
+          "copyType": {
+            "type": "string",
+            "title": "Copytype"
+          },
+          "pvolLdevId": {
+            "type": "integer",
+            "title": "Pvolldevid"
+          },
+          "remoteStorageDeviceId": {
+            "type": "string",
+            "title": "Remotestoragedeviceid"
+          },
+          "svolLdevId": {
+            "type": "integer",
+            "title": "Svolldevid"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "syncRate": {
+            "type": "integer",
+            "title": "Syncrate"
+          },
+          "fenceLevel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fencelevel"
+          },
+          "journalId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Journalid"
+          },
+          "quorumId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quorumid"
+          },
+          "ioMode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Iomode"
+          }
+        },
+        "type": "object",
+        "required": [
+          "remoteMirrorCopyPairId",
+          "copyType",
+          "pvolLdevId",
+          "remoteStorageDeviceId",
+          "svolLdevId",
+          "status",
+          "syncRate"
+        ],
+        "title": "RemoteMirrorCopyPairResponse"
+      },
+      "ReplayRequest": {
+        "properties": {
+          "records": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Records",
+            "description": "List of recorded operations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "records"
+        ],
+        "title": "ReplayRequest"
+      },
+      "RestoreSnapshotSimRequest": {
+        "properties": {
+          "snapshotData": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Snapshotdata",
+            "description": "Full serialized snapshot structure"
+          }
+        },
+        "type": "object",
+        "required": [
+          "snapshotData"
+        ],
+        "title": "RestoreSnapshotSimRequest"
+      },
+      "ScheduleFaultRequest": {
+        "properties": {
+          "faultType": {
+            "type": "string",
+            "title": "Faulttype"
+          },
+          "targetType": {
+            "type": "string",
+            "title": "Targettype"
+          },
+          "targetId": {
+            "type": "string",
+            "title": "Targetid"
+          },
+          "triggerTime": {
+            "type": "integer",
+            "title": "Triggertime",
+            "description": "Simulation time in seconds when fault triggers"
+          },
+          "severity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Severity",
+            "default": "CRITICAL"
+          },
+          "expectedObservableEffects": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expectedobservableeffects"
+          }
+        },
+        "type": "object",
+        "required": [
+          "faultType",
+          "targetType",
+          "targetId",
+          "triggerTime"
+        ],
+        "title": "ScheduleFaultRequest"
+      },
+      "SessionAuthRequest": {
+        "properties": {
+          "userId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Userid"
+          },
+          "password": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "title": "SessionAuthRequest"
+      },
+      "SessionAuthResponse": {
+        "properties": {
+          "sessionId": {
+            "type": "integer",
+            "title": "Sessionid"
+          },
+          "token": {
+            "type": "string",
+            "title": "Token"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sessionId",
+          "token"
+        ],
+        "title": "SessionAuthResponse"
+      },
+      "SnapshotResponse": {
+        "properties": {
+          "snapshotId": {
+            "type": "integer",
+            "title": "Snapshotid"
+          },
+          "pvolLdevId": {
+            "type": "integer",
+            "title": "Pvolldevid"
+          },
+          "svolLdevId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Svolldevid"
+          },
+          "poolId": {
+            "type": "integer",
+            "title": "Poolid"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "snapshotGroupName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshotgroupname"
+          }
+        },
+        "type": "object",
+        "required": [
+          "snapshotId",
+          "pvolLdevId",
+          "poolId",
+          "status"
+        ],
+        "title": "SnapshotResponse"
+      },
+      "SplitRemoteCopyPairRequest": {
+        "properties": {
+          "secondaryVolumeWrite": {
+            "type": "boolean",
+            "title": "Secondaryvolumewrite",
+            "description": "Enable secondary volume write access",
+            "default": false
+          },
+          "splitMode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Splitmode",
+            "description": "Flush or purge for UR",
+            "default": "flush"
+          }
+        },
+        "type": "object",
+        "title": "SplitRemoteCopyPairRequest"
+      },
+      "TakeoverRemoteCopyPairRequest": {
+        "properties": {
+          "swap": {
+            "type": "boolean",
+            "title": "Swap",
+            "description": "Swap replication direction",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "TakeoverRemoteCopyPairRequest"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

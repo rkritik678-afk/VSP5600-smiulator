@@ -1,0 +1,1 @@
+"""ShadowImage tests package."""

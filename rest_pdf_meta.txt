@@ -1,0 +1,592 @@
+--- Page 1 ---
+Virtual Storage Platform Block Storage REST API Reference
+A3-05-4x, A0-05-4x
+Virtual Storage Platform One Block
+MK-26VSP1B027-04
+Last updated: 2026-09-29
+Generated from docs.hitachivantara.com
+10/7/26, 9:29 AM Virtual Storage Platform Block Storage REST API Reference
+file:///C:/Users/Ritik/Downloads/Virtual Storage Platform Block Storage REST API Reference.mht 1/1090--- Page 2 ---
+Introduction
+The following describes how to use the Web API, which follows the principles of Representational State Transfer (REST), for getting information or changing the configuration
+of the following storage systems: Hitachi Virtual Storage Platform One Block (SVOS 10.5.4), Hitachi Virtual Storage Platform 5000 series (SVOS RF 9.8.7), Hitachi Virtual
+Storage Platform E series (SVOS RF 9.8.7), Hitachi Virtual Storage Platform F350, F370, F700, F900 all-flash arrays and Hitachi Virtual Storage Platform G130, G350, G370,
+G700, G900 (SVOS RF 9.6).
+For Simple API
+VSP One B85: firmware A0-05-43 or later
+VSP One B20 series: firmware A3-05-42 or later
+For Detailed API
+VSP One B85: firmware A0-05-43 or later
+VSP One B20 series: firmware A3-05-42 or later
+VSP 5000 series: firmware 90-09-32 or later
+VSP E series: firmware 93-07-31 or later
+G130, G/F350, G/F370, G/F700, G/F900: firmware 88-08-21 or later
+New in this release
+Added support for APIs to operate on multiple resources in a single request.
+Added functions to manage snapshot operations by schedule.
+Added support for an API to obtain performance information.
+The virtual information of volumes can now be obtained, added, and deleted in VSP One B20 series.
+The ALUA mode setting of volumes can now be modified in VSP One B20 series.
+Overview of the REST API
+The following describes the system configuration for using the REST API, how to specify resources, the format of requests and responses, and descriptions of each object.
+System configuration of the REST API
+This section explains the basic system configuration for using the REST API. The following shows the basic system configuration of the REST API.
+Storage system
+By using the REST API, you can get information from the storage system or change the configuration of the storage system. The REST API can perform operations on the
+following storage systems:
+Simple API
+VSP One B85
+VSP One B20 series
+The Simple API is designed for basic storage provisioning tasks and incorporates a modern architecture to ensure high-speed execution. Configuration parameters are
+minimized to reduce complexity, enabling rapid system provisioning through a streamlined process.
+Detailed API
+VSP One B85
+VSP One B20 series
+VSP 5000 series
+VSP E series
+VSP F350, F370, F700, F900
+VSP G350, G370, G700, G900
+The Detailed API provides advanced configuration capabilities for storage provisioning. It offers extensive options for advanced configuration settings in a mixed block storage
+environment. While the configuration process involves more steps compared to the Simple API, the Detailed API delivers greater operational flexibility and control.
+SVP (Service Processor)
+10/7/26, 9:29 AM Virtual Storage Platform Block Storage REST API Reference
+file:///C:/Users/Ritik/Downloads/Virtual Storage Platform Block Storage REST API Reference.mht 2/1090--- Page 3 ---
+This is a computer that has basic functions for managing storage systems. You can manage a storage system via an external device that communicates with the SVP in the
+case of a VSP 5000 series storage system.
+GUM (Gateway for Unified Management)
+This is a computer that has basic functions for managing storage systems. You can manage a storage system via an external device that communicates with the GUM in the
+case of a VSP E series, VSP G350, G370, G700, G900, VSP F350, F370, F700, F900 storage system.
+GUM exists in each controller, CTL1 and CTL2.
+ESM (Embedded Storage Manager)
+This is a computer that has basic functions for managing storage systems. You can manage a storage system via an external device that communicates with the ESM in the
+case of a VSP One B85, VSP One B20 series storage system.
+Although an ESM exists on controllers CTL01 and CTL02 for a VSP One B20 series storage system and on AMC-0 and AMC-1 (AMC: Array Management Controller) for a
+VSP One B85 storage system, respectively, the ESM communicates with REST API clients by using an IP address (service IP) that represents these controllers.
+REST API server
+This is a component that acts as a server to receive REST API requests from REST API clients, issue orders to the storage system, and then return the execution results to
+the REST API clients.
+The REST API server is installed on the storage system's ESM in the case of a VSP One B85, VSP One B20 series storage system, on the storage system's SVP in the case
+of a VSP 5000 series storage system, and on the storage system's GUM in the case of a VSP E series, VSP G350, G370, G700, G900, VSP F350, F370, F700, F900 storage
+system.
+Note: In the case of a VSP One B20 series storage system, one of the REST API servers on the ESM of CTL01 or of CTL02 is operating, and in the case of a VSP One B85
+storage system, one of the REST API servers on the ESM of AMC-0 and AMC-1 is operating. If a failure occurs on the ESM that is operating, the communication destination is
+switched to the REST API server on the other ESM and information is inherited between the REST API servers, thereby allowing you to continue to perform operations.
+However, when information is inherited between the REST API servers, the request body of the job information might be truncated or some of the error objects (such as the
+message, cause, or solution) in the job information might be missing.
+In addition, if the following conditions are met, the information of the registered remote storage system is also inherited:
+A mutual registration operation was performed for the remote storage system.
+After the communication destination is switched, communication to the remote storage system is normal.
+Note: In the case of VSP E series, VSP G350, G370, G700, G900, VSP F350, F370, F700, F900 storage systems, the REST API servers that are allocated on the GUM of
+CTL1 and CTL2 operate independently. Therefore, when a failure occurs in one GUM, the REST API server on the other GUM can be used to run the operation. However, the
+following information is not inherited by the REST API servers:
+Job information
+Remote storage system information
+If necessary, register information about the remote storage systems to the other REST API server.
+REST API clients
+The REST API clients issue requests to the REST API server. The term "REST API client" refers to software or scripts that use the REST API.
+In the case of VSP E series, VSP G350, G370, G700, G900, VSP F350, F370, F700, F900 storage systems, you can use the REST API to run API requests other than those
+described in this manual, such as API requests that get information in a simple format and API requests that return responses at a high speed. For details about these API
+requests, see the Hitachi Storage Advisor Embedded Guide.
+Note: The REST API server links internally with the CCI of the SVP/GUM/ESM. The maximum number of CCI instances used by the REST API server is 1000, in the range
+from 1048 to 2047. If you use the CCI of the SVP/GUM/ESM for a purpose other than the REST API, use an instance number that is not in the range from 1048 to 2047.
+Notes on managing VSP One B85, VSP One B20 series
+If you are managing VSP One B85, VSP One B20 series storage systems, note the following.
+Notes when performing maintenance work on storage systems
+If an API request is run during controller or AMC maintenance, or when a controller or AMC failure has occurred, the API request might fail, and one of the following
+error messages might be output: KART40047-E, KART30102-E, KART30096-E, KART30011-E, KART00007-E, KART20022-E or KART30000-E.
+If an error occurs, wait until the maintenance work is complete, and then run the API request again.
+If you execute an API request while maintenance work is being performed on the storage system, the API request might fail with the HTTP status code 503 or with the
+KART40047-E message.
+Check with maintenance staff to see whether maintenance work is being performed. If maintenance work is being performed, wait until the maintenance work is
+complete, and then execute the API request again.
+REST API operations when the ESM is switched
+If a failure occurs on the ESM that is operating, the communication destination is switched to the REST API server on the other ESM, thereby allowing you to continue to
+perform operations. The following describes the REST API operation during the ESM switch.
+1. If a failure occurs on the ESM that is operating
+The REST API server does not respond, or the HTTP status code (504) or other code is returned.
+2. While the ESM is being switched
+The REST API server does not respond, or the HTTP status code (504) or other code is returned.
+3. While the REST API server is starting on the switch-destination ESM
+The REST API server does not respond, or the HTTP status code (500) or other code is returned.
+4. While the REST API database is being restored on the switch-destination ESM
+If you run an API request that involves submitting a job, the HTTP status code (500) or other code is returned.
+If you run an API request that gets job information, Unknown might be returned for the job state (State).
+10/7/26, 9:29 AM Virtual Storage Platform Block Storage REST API Reference
+file:///C:/Users/Ritik/Downloads/Virtual Storage Platform Block Storage REST API Reference.mht 3/1090--- Page 4 ---
+5. When restoration of the REST API database is complete on the switch-destination ESM, the ESM switch is complete.
+Notes on managing VSP 5000 series storage systems
+If you are managing VSP 5000 series storage systems, note the following.
+Notes when performing maintenance work on storage systems
+If an API request is run during controller maintenance or when a controller failure has occurred, the API request might fail, and one of the following error messages
+might be output: KART40047-E, KART30102-E, KART30096-E, KART30011-E, KART00007-E or KART20022-E.
+If an error occurs, wait until the maintenance work is complete, and then run the API request again.
+If you execute an API request while maintenance work is being performed on the storage system, the API request might fail with the HTTP status code 503 or with the
+KART40047-E message.
+Check with maintenance staff to see whether maintenance work is being performed. If maintenance work is being performed, wait until the maintenance work is
+complete, and then execute the API request again.
+Backing up and restoring storage system settings files
+You can use Hitachi Device Manager - Storage Navigator to back up a REST API database file as the settings file of a VSP 5000 series storage system. You can restore the
+backed up files by using Storage Navigator.
+When the REST API is used to perform the following operations, a good practice is to back up the storage system settings files to back up the REST API database.
+Registering or deleting remote storage system information
+For details about backing up storage system settings files, see the System Administrator Guide.
+Note: When you use Storage Navigator to back up or restore the settings files, the REST API services automatically stop. If you attempt to use Storage Navigator to back up
+or restore the settings files when the REST API services cannot be stopped, the operation will fail. For this reason, do not back up or restore the settings files of a storage
+system if the REST API is performing an operation or has locked a resource.
+Requirements for SSL communications
+This section describes how to set up SSL communication for the REST API.
+SSL communication between the REST API clients and the REST API server
+With the REST API, you can use SSL communication between the REST API clients and the REST API server.
+For SSL communications between REST API clients and the REST API server, the server certificate for HTTPS installed in the SVP/GUM/ESM is used. By default, this server
+certificate is a self-signed certificate. For this reason, a communication error might occur depending on the client program. To resolve this issue, do one of the following:
+Change the certificate of the storage system to a server certificate trusted by a certificate authority, such as VeriSign.
+For details on how to obtain a certificate signed by a certificate authority and how to update the certificate on the SVP/GUM/ESM, see the System Administrator Guide.
+Correct the client programs to avoid errors.
+The approach taken to correct client programs to avoid errors varies by programming language.
+For example, if the Requests library is used with Python, verification of the server certificate can be omitted if verify=False is specified when a request is issued.
+You can use the following protocol versions and encryption methods (cipher suites) for communication between the REST API clients and the REST API server.
+For VSP One B85, VSP One B20 series storage systems:
+For details on the TLS versions and encryption methods (cipher suites) that can be used, and notes on changing TLS settings, see the System Administrator Guide.
+For VSP 5000 series storage systems:
+The TLS versions and encryption methods (cipher suites) that can be used vary depending on the SVP communication settings.
+For details on how to configure SVP communication settings, see the System Administrator Guide.
+For VSP E series, VSP G350, G370, G700, G900, VSP F350, F370, F700, F900 storage systems:
+The following table shows the TLS versions and encryption methods (cipher suites) that can be used.
+TLS Version Encryption Method (Cipher Suite)
+TLS 1.2 TLS_RSA_WITH_AES_128_CBC_SHA256 (0x00, 0x3C)
+TLS 1.2 TLS_RSA_WITH_AES_256_CBC_SHA256 (0x00, 0x3D)
+TLS 1.2 TLS_RSA_WITH_AES_128_GCM_SHA256 (0x00, 0x9C)
+TLS 1.2 TLS_RSA_WITH_AES_256_GCM_SHA384 (0x00, 0x9D)
+TLS 1.2 TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256 (0xC0, 0x2F)
+TLS 1.2 TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (0xC0, 0x30)
+SSL communication between the REST API servers
+In a remote copy operation, SSL communication is performed between the REST API server on the local storage system side and the REST API server on the remote storage
+system side.
+When the local storage system is VSP One B85, VSP One B20 series, in SSL communication between the REST API servers, the server certificate for HTTPS installed
+(uploaded) in SVP/GUM/ESM on the remote storage system side is verified by the REST API on the local storage system side. For this reason, if no certificate that meets the
+requirements has been uploaded, when you perform a remote copy (TrueCopy, Universal Replicator, global-active device) operation, SSL communication between the REST
+API servers will fail due to server certificate verification. Before performing a remote copy operation, make sure to take the following steps:
+Uploading the server certificate file to the remote storage system
+10/7/26, 9:29 AM Virtual Storage Platform Block Storage REST API Reference
+file:///C:/Users/Ritik/Downloads/Virtual Storage Platform Block Storage REST API Reference.mht 4/1090--- Page 5 ---
+Use the maintenance utility or Hitachi Device Manager - Storage Navigator to upload a server certificate that meets the certificate verification items to SVP/GUM/ESM on the
+remote storage system side.
+For details on server certificate requirements, see the local storage system manual System Administrator Guide. For details on how to upload a server certificate, see the
+System Administrator Guide.
+Uploading the root certificate file to the local storage system
+Use the REST API to upload the root certificate of the server certificate, which has been uploaded to SVP/GUM/ESM on the remote storage system side, to the local storage
+system side.
+For details on how to upload a root certificate, see "Uploading the certificate files (for external server verification)".
+The server certificate requirements used for SSL communication between the REST API servers might increase or decrease depending on the version of the REST API on the
+local storage system side. In addition, the root certificate uploaded to the REST API on the local storage system side is inherited even after a firmware update. However, to
+prevent communication between the REST API servers from failing immediately after a firmware update, the REST API operates according to the server certificate
+requirements of the previous firmware version until a new root certificate is uploaded from the REST API.
+Enabling the certificate verification function
+The certificate verification function is enabled the first time you upload the root certificate by using the API request described in "Uploading the certificate files (for external
+server verification)". Once enabled, the certificate verification function cannot be disabled. If you use multiple communication destination servers, uploading the root certificate
+of any one of those servers enables the certificate verification function for all communication destination servers. If the destination server cannot be verified, communication
+will fail.
+What to do if communications fail due to SSL security settings
+If communications fail due to SSL communication security settings (such as server certificate verification, TLS version and cipher suite mismatch), the remote copy operation
+will fail with the KART40390-E or KART40098-E error. If the KART40390-E error occurs, make sure that the server certificate requirements are met. If the KART40098-E error
+occurs, in addition to checking the network environment, also check whether the server certificate meets the requirements and whether the TLS settings (such as the TLS
+version and cipher suites) are compatible between the local storage system and the remote storage system.
+Notes when downgrading the firmware version
+When downgrading the firmware from A3-04-01-XX or a later version to a version earlier than A3-04-01-XX, you need to delete all root certificates that have been uploaded to
+the local storage system side.
+Even if you downgrade the firmware version, the certificate verification function that was enabled once will not be disabled. If you downgraded the firmware from A3-04-01-XX
+or a later version to a version earlier than A3-04-01-XX, and then want to update the firmware to A3-04-01-XX or a later version, you will need to upload the root certificate
+again.
+Specifying the resource to be managed
+In REST API, domains are separated for each type of operation. The URL format differs for each domain. The domains used in REST API and the URL format are as follows:
+Objects domain:
+A domain for defining operations on each object subject to REST API operations, such as operations on storage system resources (for example, LDEVs or pools). Specify the
+URL in the following format:
+protocol://host-name:port-number/ConfigurationManager/simple/version/objects
+protocol://host-name:port-number/ConfigurationManager/version/objects
+Services domain:
+A domain for defining the services provided by the REST API server. Services indicate batch operations for multiple objects, or operations for using or changing the
+configuration of the REST API server, such as locking or unlocking a resource group. Specify the URL in the following format:
+protocol://host-name:port-number/ConfigurationManager/version/services
+Configuration domain:
+A domain for defining settings related to the REST API server, for example, collecting REST API version information. Specify the URL in the following format:
+protocol://host-name:port-number/ConfigurationManager/simple/configuration
+protocol://host-name:port-number/ConfigurationManager/configuration
+Base URL:
+protocol://host-name:port-number/ConfigurationManager
+For the protocol, specify https or http. Specify a valid protocol in the storage system settings. We recommend using https for security.
+Host name: Specify the IP address of the GUM/ESM (service IP)/SVP or a host name that can be resolved.
+Port number: Specify the port number to be used for communications with the REST API server. The default port number is 443 for SSL communications, and 80 for
+non-SSL communications. The port number can be omitted if the default port number is used for communications.
+Version: Specify the version of the REST API. Currently, only v1 can be specified.
+Tip: For the Detailed API, you can also specify the URL in the same format used for the Configuration Manager REST API. Specify the URL in the following format:
+For the objects domain
+protocol://host-name:port-number/ConfigurationManager/version/objects/storages/storage-device-ID
+For the services domain
+protocol://host-name:port-number/ConfigurationManager/version/storage-device-ID/services
+For the storage device ID, specify a 12-digit value consisting of the fixed value designated for the model of the storage system and the storage system's 6-digit serial number.
+If the serial number is less than six digits, pad it with leading zeros. The fixed value designated for the storage system model is as follows.
+Storage system Fixed value
+VSP One B85 A00000 #1
+VSP One B24, VSP One B26, VSP One B28 A34000
+10/7/26, 9:29 AM Virtual Storage Platform Block Storage REST API Reference
+file:///C:/Users/Ritik/Downloads/Virtual Storage Platform Block Storage REST API Reference.mht 5/1090--- Page 6 ---
+Storage system Fixed value
+VSP 5100, 5500, 5100H, 5500H, VSP 5200, 5600, 5200H, 5600H 900000 #1
+VSP E590, VSP E790, VSP E590H, VSP E790H 934000
+VSP E990 936000
+VSP E1090, VSP E1090H 938000
+VSP F370, F700, F900, VSP G370, G700, G900 886000
+VSP F350, VSP G350 882000
+VSP G130 #2 880000
+#1: These storage systems have serial numbers that are less than 6 digits. Pad the storage device ID with zeros, added after this designated value and before the serial
+number, to bring the total number of digits for the storage device ID up to 12.
+#2: This model is available only in select markets. Contact your local sales representative for availability.
+The following is an example of the Simple API URL:
+//192.0.2.100/ConfigurationManager/simple/v1/objects/volumes
+The following is an example of the Detailed API URL:
+//192.0.2.100/ConfigurationManager/v1/objects/ldevs
+Specifying an object ID
+An object ID is an ID that is used to uniquely identify a resource. An object ID is used when specifying a specific resource in a URL.
+You can use the following two methods to specify an object ID:
+(Recommended) Run the GET operation to obtain the object ID from the execution result.
+Example: When specifying the object ID of an LDEV
+If the object type is ldevs, because the object ID of the LDEV is unique in the storage system, use the object ID obtained by running the GET operation without
+changing the ID.
+If the object ID of the LDEV is 100, specify:
+ldevs/100
+Generate an object ID by using the character string that connects multiple attribute values with commas.
+Example: When specifying the object ID of a host group:
+If the object type is host-groups, the object ID can be generated by connecting, with a comma, the attribute value of the port and the attribute of the host group that
+belongs to the port.
+If the attribute value representing the port is CL1-A, and the attribute value representing the host group which belongs to the port is 200, specify as follows:
+host-groups/CL1-A,200
+To generate an object ID by connecting multiple attribute values with commas, the attribute value must be encoded in accordance with the RFC3986 on the REST API client.
+After all attribute values are encoded, specify the character string that connects multiple attribute values with commas to be the object ID. Typical symbols which need
+encoding are shown below.
+Pre-Encode Post-Encode
+! (exclamation mark) %21
+# (number sign) %23
+$ (dollar sign) %24
+% (percent) %25
+& (ampersand) %26
+' (single quotation mark) %27
+( (left parenthesis) %28
+) (right parenthesis) %29
+* (asterisk) %2A
++ (plus sign) %2B
+, (comma) %2C
+: (colon) %3A
+; (semicolon) %3B
+= (equal sign) %3D
+? (question mark) %3F
+@ (at sign) %40
+[ (left square bracket) %5B
+] (right square bracket) %5D
+Here is an example of specifying the object ID of the ShadowImage pair from the following attribute values:
+"copyGroupName": "localCopyGroup1" 
+"pvolDeviceGroupName": "localCopyGroup1P_" 
+"svolDeviceGroupName": "localCopyGroup1S_" 
+"copyPairName": "pair_1P,1S"
+In this example, the comma in copyPairName is encoded to %2C, and then the values are connected with commas. The resulting object ID is as follows.
+localCopyGroup1,localCopyGroup1P_,localCopyGroup1S_,pair_1P%2C1S
+Note:
+10/7/26, 9:29 AM Virtual Storage Platform Block Storage REST API Reference
+file:///C:/Users/Ritik/Downloads/Virtual Storage Platform Block Storage REST API Reference.mht 6/1090--- Page 7 ---
+If the object ID is obtained by performing the GET operation, the REST API server returns an encoded value. To use the object ID obtained by performing the GET
+operation in a request of another operation, use the object ID without decoding it.
+If you want to create a new object or change an attribute, we recommend that you do not specify values that contain the reserved characters
+Supported HTTP methods
+HTTP defines methods, which are operations that can be performed on resources.
+The Simple API supports the following HTTP methods.
+HTTP
+method Description Processing method
+GET
+This method gets object information. Alternatively, this method gets a list of objects.
+For example, this method can obtain a list of pools.
+When information about multiple objects is obtained, the information is not sorted by object ID (id), such as the pool ID or
+volume ID. For this reason, filter the information to obtain by specifying query parameters. Alternatively, if you know the
+object IDs of the objects for which you want to get information, run the API request for obtaining information about specific
+objects.
+Synchronous
+POST
+This method performs operations such as creating, adding, or expanding objects.
+For example, this method can create volumes.
+Asynchronous
+However, the following APIs are
+performed in synchronous
+processing:
+Changing the nicknames of multiple
+volumes
+Changing the ALUA mode settings of
+multiple volumes
+Creating a volume policy
+Deleting a volume policy
+Creating a snapshot schedule
+PATCH
+This method partially changes the attributes or the state of an object.
+For example, this method can change the pool threshold.
+Asynchronous
+However, the following APIs are
+performed in synchronous
+processing:
+Changing the nickname of an
+external volume
+Changing pool setting
+Changing port settings
+Changing the volume settings
+(volume nickname or ALUA mode
+settings).
+DELETE
+This method deletes objects.
+For example, this method can delete volumes.
+Asynchronous
+However, the following APIs are
+performed in synchronous
+processing:
+Deleting status information about an
+API function that performs
+asynchronous processing
+The methods that can be used vary depending on the objects. For details, see the descriptions for each API function.
+The Detailed API supports the following HTTP methods.
+HTTP
+method Description Processing method
+GET
+This method gets object information. Alternatively, this method
+gets a list of objects.
+For example, this method can obtain a list of pools.
+Synchronous
+POST This method creates new objects.
+For example, this method can create pools.
+This method can perform specific actions to objects.
+For example, this method can expand pools.
+Asynchronous
+However, the following APIs are performed in synchronous processing:
+Generating sessions
+Uploading the files required to set the transfer destination of audit log files or alert notifications
+Getting information about an iSCSI target of a port on an external storage system
+Performing a login test on an iSCSI target of an external storage system that is registered to a
+port on the local storage system
+10/7/26, 9:29 AM Virtual Storage Platform Block Storage REST API Reference
+file:///C:/Users/Ritik/Downloads/Virtual Storage Platform Block Storage REST API Reference.mht 7/1090--- Page 8 ---
+HTTP
+method Description Processing method
+Backing up encryption keys on the REST API client
+Uploading the certificate files (for external server verification)
+Stop Shrinking a Pool
+PATCH
+This method changes the attributes or the state of an object.
+For example, this method can change the pool threshold.
+Asynchronous
+However, the following API is performed in synchronous processing:
+Setting the system date and time of a storage system
+DELETE
+This method deletes objects.
+For example, this method can delete pools.
+Asynchronous
+However, the following APIs are performed in synchronous processing:
+Discarding sessions
+Deleting a certificate file (for external server verification)
+The following explains the processing method for the Simple API (synchronous processing and asynchronous processing):
+Synchronous processing The processing results are returned as the response.
+Asynchronous processing The object information and the HTTP status code (202), indicating that the processing has been accepted, are returned as the response.
+Note:
+A maximum of 16 requests can be executed at the same time.
+If the total number of resources being processed by asynchronous APIs exceeds 2,000 across the entire storage system, the API may return an error. APIs that
+perform batch operations on multiple resources are more likely to reach this limit, so pay attention to the number of resources you specify. If an error occurs, wait for a
+while and then retry.
+The following explains the processing method for the Detailed API (synchronous processing and asynchronous processing):
+For synchronous processing, the processing results are returned in the response.
+For asynchronous processing, the operation on the resource is registered as a job. In addition, the job information and the HTTP status code 202, which indicates that
+the processing has been accepted, are returned in the response. Subsequently, the registered job runs asynchronously. If registration of a job fails, the HTTP status
+code 500 is returned.
+Tip:
+If you specify Completed for the Response-Job-Status in the request header (even for asynchronous processing operations), a response will be returned only after the
+job is complete.
+For pair operations, you can use Job-Mode-Wait-Configuration-Change in the request header to specify the time when the job status changes to Completed. If you
+specify NoWait in the request header, the job status will change to Completed without waiting for data copying to finish.
+User authentication
+User authentication is required to operate the storage system. To run any REST API request, you must specify the Authorization header to perform user authentication.
+In the REST API, session-based user authentication is performed. A session is always generated first when a REST API client accesses the REST API server and starts an
+operation. In the request that generates a session, the user ID and password are used for authentication to access the storage system. After a session is created, specify
+session information for the Authorization header to perform authentication based on the session information.
+Note:
+For REST API user authentication, use a user account registered in the storage system, or use a user account managed by the external authentication servers or
+approved external servers that are connected to the storage system. User accounts of other products, such as Hitachi Command Suite products, and user accounts
+managed by an external authentication servers or an approved external servers that are connected to other products cannot be used for REST API user authentication.
+To perform REST API user authentication when the storage system and the other products, such as a Hitachi Command Suite products, are connected to the same
+external authentication server or approved external server, create a user account other than the one used by the other products. In such cases, create a user account
+that meets the following conditions:
+If you are creating a user account for external authentication, do not register this account in the Hitachi Command Suite products.
+If you are creating a user account for approved external authentication, do not register the approved external group in the Hitachi Command Suite products.
+Selecting the appropriate user authentication method
+When using the REST API, use different authorization methods appropriately, as shown below.
+For session generation: Authorization is based on the user ID and password.
+For operations other than the above: Authorization is based on the session.
+The following provides an overview of authentication based on the operation of the REST API.
+10/7/26, 9:29 AM Virtual Storage Platform Block Storage REST API Reference
+file:///C:/Users/Ritik/Downloads/Virtual Storage Platform Block Storage REST API Reference.mht 8/1090--- Page 9 ---
+Authentication by user ID and password
+When you create a session, specify authentication information in the following format in the Authorization header:
+Authorization: Basic authentication-information
+authentication-information
+Specify a base64-encoded character string in which the user ID and password are concatenated with a colon (:). Use the user ID and password of a user account that can
+perform operations on storage system resources.
+When using the REST API, you can use the following characters for the user ID and password.
+Item Number of characters Specifiable characters
+User ID 1 to 256 characters (for the VSP One B85). 1 to
+63 characters (for other systems)
+You can use the following characters: Alphanumeric characters. The following symbols: ! # $ % & ' * + -
+. / = ? @ ^ _ \ {
+Password 6 to 63 characters You can use the following characters: Alphanumeric characters. ASCII symbols which can be keyed in (except
+space): ! " # $ % & ' ( ) * + , - . / : ; < = > ? @ [ \ ] ^ _ \ {
+Note: For storage systems where a password policy can be set, the number of characters and strings that can be used follow the set policy. For details, see the section
+explaining password policies in the System Administrator Guide.
+The following is an example of the Authorization header where the user ID is sample-user, and the password is sample-password:
+Authorization: Basic c2FtcGxlLXVzZXI6c2FtcGxlLXBhc3N3b3Jk
+Authentication by sessions Specify the token for the session in the following format in the Authorization header:
+Authorization: Session token
+"Session" is case sensitive for Simple API.
+Token
+A token is authentication information that is returned after a session is created. This information is used to determine whether the request was issued from an authorized user.
+Example of the Authorization header:
+Authorization: Session 550e8400-e29b-41d4-a716-446655440000
+Session management
+In the REST API, a session is used to identify multiple requests as a series of operations to be performed by the same client. For example, if a user wants to use the same
+account to run two client programs in parallel, the user must generate a session for each client program. On the REST API server, each program is identified based on session
+information. In addition, when the REST API is used to exclusively lock the resources to be operated, the REST API controls the locks on a session basis.
+A session is always generated when a REST API client accesses the REST API server and starts an operation on a storage system. After a session is generated, a session ID
+and token are returned to the client. In subsequent operations, specify the token for the Authorization header of each request, as authentication information. To terminate
+operations from a REST API client, discard sessions to prevent sessions that are no longer required from remaining on the server.
+Generating a session
+A REST API session is created when the user runs the API that generates a session. A user can generate multiple sessions. The maximum number of sessions that can be
+used is 64 per storage system.
+After the session is generated, the following information is returned to the client as a response:
+Session ID: ID used for identifying a session on the REST API server. A session ID is used to check whether the session is valid or to discard the session. The user
+who created the session, or a user who belongs to the Administrator user group (built-in user group) can view the session ID.
+Token: Information that is used to identify the source that issues requests as a specific user. A token is used to decide whether the request is issued during the same
+session. Only the user who created the session can view the token.
+Running an API request by using a session
+To use a session to run an API request, specify a token for the Authorization header of the request as authorization credentials. The requests for which the same token is
+specified are handled as the operation during the same session. The following is an example of specifying the Authorization header with a token specified.
+Authorization : Session d7b673af189048468c5af9bcf3bbbb6f
+If a session goes unused for a certain period of time, it is automatically discarded (session timeout). The time that elapses until a session timeout is the time that has elapsed
+since the session was generated or the execution result of the request for which the session was specified was returned. The wait time during synchronous processing and the
+wait time for the response of an asynchronous processing API request are not included in that time. If a request that uses that session is issued during the time that elapses
+until a session timeout, the time is reset. The time until a session timeout is 300 seconds (5 minutes) by default. However, you can specify the time until a session timeout
+when a session is generated.
+To prevent the session for an operation that is in progress from being discarded by a timeout, periodically issue a request that uses the session.
+Tip: If the information (such as the role and resource group) about the user who generated the session is changed while the session is being used, the changes are applied to
+the operation even while the session is being used. If the password of the user who generated the session is changed, the session might be discarded.
+10/7/26, 9:29 AM Virtual Storage Platform Block Storage REST API Reference
+file:///C:/Users/Ritik/Downloads/Virtual Storage Platform Block Storage REST API Reference.mht 9/1090--- Page 10 ---
+Note: For VSP One B85, VSP One B20 series, when a failure occurs on an ESM that is operating, the communication destination is switched to the other ESM. At this time,
+the session used until that time becomes unavailable.
+Discarding a session If you no longer need to manage sessions after finishing a series of operations, discard the sessions. Sessions can be discarded only by the user who
+generated the sessions, or a user who belongs to the Administrator user group (built-in user group).
+If you have locked the resources by specifying a session, the resources will be unlocked when the session is discarded.
+Request headers
+This section describes the request headers supported by the REST API.
+Header Category Description Specifiable value
+Accept Optional Specifies the media type of the response.
+*/* (json)
+Default value: */* (json)
+Accept-Language Optional Specifies the language of the messages received by the client.
+Specify this header for Simple API.
+Specify ja to set the language to Japanese. If any language
+other than Japanese is specified, or if this header is omitted, the
+language is set to English (en).
+Content-Type Optional
+Specifies the media type of the request body.
+If a request body is specified, the Content-Type header is
+specifiable. If a request body is not specified, this header is
+ignored even if specified.
+application/json
+Default value: application/json
+Content-Length Optional
+Specifies the size of the request body.
+You can specify the Content-Length header when specifying a
+request body. This header is automatically assigned depending
+on the specifications of the client software.
+Specify the header, in bytes.
+Default value: None
+Authorization Required
+Specifies the authorization method and authorization credentials.
+You do not need to specify this header for the API function that
+gets version information or for the API function that gets a list of
+storage systems.
+When using the REST API, use different authorization methods
+appropriately, as shown below.
+For session generation: Authorization is based on the user ID
+and password.
+For operations other than the above: Authorization is based on
+the session.
+Specify the header in one of the following formats. Specify the
+appropriate authentication method depending on the API.
+Authentication based on the user ID and password.
+Basic authorization-credentials.
+For the authorization credentials, specify the user ID and
+password in a character string encoded by using Base64. Use
+the user ID and password of a user account that can perform
+operations on storage system resources.
+Authorization based on the session.
+Session token.
+"Session" is case sensitive for Simple API.
+Specify a token that was obtained when the session was
+generated.
+Default value: None
+Remote-
+Authorization
+Required (for the
+API for the object
+types on the right)
+Specifies the authorization credentials to be used when
+accessing the remote storage system. This header is used in the
+API for the following object types:
+remote-mirror-copygroups
+remote-mirror-copypairs
+remote-storages
+Specify the header in the following format:
+Session token
+Specify the token for the session that was generated in the
+remote storage system.#
+Default value: None
+Response-Max-
+Wait Optional
+Specifies the maximum wait time until a response is returned
+when an API request for asynchronous processing is issued. A
+response is returned when the specified time elapses after the
+REST API server accepted the API request.
+If the processing finishes before the maximum wait time elapses,
+a response is returned at the time of completion.
+Factors such as network status and load of the REST API server
+can delay acceptance of a response, so the wait time might be
+longer than the specified maximum time. Take these factors into
+account when specifying the maximum wait time.
+Integers between 0 and 1800
+Unit: Seconds
+Default value: None
+Response-Job-
+Status Optional
+Specifies the status of the job that is expected to return a
+response when an API request for asynchronous processing is
+issued. A response is returned when the job transits to the
+specified status or when the processing stops due to an error.
+Specify the header in one of the following formats:
+job-status;
+or job-status; Job-State=state-of-the-job
+Default value: None
+Job-Mode-Wait-
+Configuration-
+Change
+Optional Specifies when the job status is to be changed to Completed
+when an API request for asynchronous processing is issued in
+pair operations.
+Use this header for the API functions that meet the following
+conditions.
+Specify either of the following values:
+Wait: Wait for data copying to finish, and then change the job
+status to Completed.
+NoWait: Change the job status to Completed without waiting for
+10/7/26, 9:29 AM Virtual Storage Platform Block Storage REST API Reference
+file:///C:/Users/Ritik/Downloads/Virtual Storage Platform Block Storage REST API Reference.mht 10/1090

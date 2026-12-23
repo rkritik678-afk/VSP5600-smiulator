@@ -1,0 +1,650 @@
+[1] GET base-URL/configuration/version
+    Title: 1] Introduction
+    Permission: No role is required.
+    API Type: Simple API (VSP One B only)
+
+[2] UNKNOWN UNKNOWN
+    Title: Changing setting information for server management
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[3] UNKNOWN UNKNOWN
+    Title: 3] simple/storage
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[4] UNKNOWN UNKNOWN
+    Title: 4] simple/drives
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[5] UNKNOWN UNKNOWN
+    Title: Getting information about a specific drive
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[6] UNKNOWN UNKNOWN
+    Title: 6] simple/pools
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[7] UNKNOWN UNKNOWN
+    Title: Creating a pool
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[8] UNKNOWN UNKNOWN
+    Title: Getting information about a specific pool
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[9] UNKNOWN UNKNOWN
+    Title: Deleting a pool
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[10] UNKNOWN UNKNOWN
+    Title: Changing pool settings
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[11] UNKNOWN UNKNOWN
+    Title: Expanding the capacity of a pool
+    Permission: None
+    API Type: Simple API (VSP One B only)
+
+[12] UNKNOWN UNKNOWN
+    Title: 12] simple/all-types-of-pools
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[13] UNKNOWN UNKNOWN
+    Title: Getting information about a specific pool (all-types)
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[14] UNKNOWN UNKNOWN
+    Title: 14] simple/volumes
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[15] UNKNOWN UNKNOWN
+    Title: Creating a volume
+    Permission: None
+    API Type: Simple API (VSP One B only)
+
+[16] UNKNOWN UNKNOWN
+    Title: Clear virtual information of volumes
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[17] UNKNOWN UNKNOWN
+    Title: Deleting multiple volumes
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[18] UNKNOWN UNKNOWN
+    Title: Changing the ALUA mode settings of multiple volumes
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[19] UNKNOWN UNKNOWN
+    Title: Changing the nicknames of multiple volumes
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[20] UNKNOWN UNKNOWN
+    Title: Changing the capacity saving settings of multiple volumes
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[21] UNKNOWN UNKNOWN
+    Title: Getting information about a specific volume
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[22] UNKNOWN UNKNOWN
+    Title: Deleting a volume
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[23] UNKNOWN UNKNOWN
+    Title: Changing the volume settings
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[24] UNKNOWN UNKNOWN
+    Title: Expanding the capacity of a volume
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[25] UNKNOWN UNKNOWN
+    Title: Getting information about the QoS settings of a specific volume
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[26] UNKNOWN UNKNOWN
+    Title: Changing the QoS settings of a volume
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[27] UNKNOWN UNKNOWN
+    Title: 27] simple/volume-server-connections
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[28] UNKNOWN UNKNOWN
+    Title: Attaching a volume to a server
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[29] UNKNOWN UNKNOWN
+    Title: Detaching multiple volumes from servers
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[30] UNKNOWN UNKNOWN
+    Title: Getting information about the connection between a volume and a specific server
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[31] UNKNOWN UNKNOWN
+    Title: Detaching a volume from a specific server
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[32] UNKNOWN UNKNOWN
+    Title: 32] simple/volume-policies
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[33] UNKNOWN UNKNOWN
+    Title: Creating a volume policy
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[34] UNKNOWN UNKNOWN
+    Title: Getting information about a specific volume policy
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[35] UNKNOWN UNKNOWN
+    Title: Deleting a volume policy
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[36] UNKNOWN UNKNOWN
+    Title: 36] simple/snapshots
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[37] UNKNOWN UNKNOWN
+    Title: Creating a snapshot
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[38] UNKNOWN UNKNOWN
+    Title: Getting information about a specific snapshot
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[39] UNKNOWN UNKNOWN
+    Title: Deleting a snapshot
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[40] UNKNOWN UNKNOWN
+    Title: Mapping a snapshot
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[41] UNKNOWN UNKNOWN
+    Title: Restoring a snapshot
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[42] UNKNOWN UNKNOWN
+    Title: 42] simple/snapshot-groups
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[43] UNKNOWN UNKNOWN
+    Title: Getting information about a specific snapshot group
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[44] UNKNOWN UNKNOWN
+    Title: Deleting a snapshot group
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[45] UNKNOWN UNKNOWN
+    Title: 45] simple/snapshot-schedules
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[46] UNKNOWN UNKNOWN
+    Title: Creating a snapshot schedule
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[47] UNKNOWN UNKNOWN
+    Title: Getting information about a specific snapshot schedule
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[48] UNKNOWN UNKNOWN
+    Title: 48] simple/snapshot-schedule-logs
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[49] UNKNOWN UNKNOWN
+    Title: 49] simple/servers
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[50] UNKNOWN UNKNOWN
+    Title: Registering a server
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[51] UNKNOWN UNKNOWN
+    Title: Adding information about the WWNs of HBAs (iSCSI names) to multiple servers
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[52] UNKNOWN UNKNOWN
+    Title: Registering multiple servers
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[53] UNKNOWN UNKNOWN
+    Title: Adding multiple path information to servers
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[54] UNKNOWN UNKNOWN
+    Title: Deleting multiple path information from servers
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[55] UNKNOWN UNKNOWN
+    Title: Getting information about a specific server
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[56] UNKNOWN UNKNOWN
+    Title: Deleting a server
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[57] UNKNOWN UNKNOWN
+    Title: Changing server settings
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[58] UNKNOWN UNKNOWN
+    Title: Getting information about the WWN of an HBA (iSCSI name)
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[59] UNKNOWN UNKNOWN
+    Title: Adding information about the WWN of an HBA (iSCSI name)
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[60] UNKNOWN UNKNOWN
+    Title: Getting information about the WWN of an HBA (iSCSI name) of a specific server
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[61] UNKNOWN UNKNOWN
+    Title: Deleting information about the WWN of an HBA (iSCSI name) from a server
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[62] UNKNOWN UNKNOWN
+    Title: Getting a list of server path information
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[63] UNKNOWN UNKNOWN
+    Title: Adding path information to a server
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[64] UNKNOWN UNKNOWN
+    Title: Getting information about the paths between a server and a specific port
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[65] UNKNOWN UNKNOWN
+    Title: Deleting path information from a server
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[66] UNKNOWN UNKNOWN
+    Title: Getting information about iSCSI targets
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[67] UNKNOWN UNKNOWN
+    Title: Getting information about a specific iSCSI target
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[68] UNKNOWN UNKNOWN
+    Title: Changing the settings of an iSCSI target
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[69] UNKNOWN UNKNOWN
+    Title: Adding host groups (iSCSI target) to a server
+    Permission: None
+    API Type: Simple API (VSP One B only)
+
+[70] UNKNOWN UNKNOWN
+    Title: Synchronizing a host group name (iSCSI target name) with a server nickname
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[71] UNKNOWN UNKNOWN
+    Title: 71] simple/ports
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[72] UNKNOWN UNKNOWN
+    Title: Getting information about a specific port
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[73] UNKNOWN UNKNOWN
+    Title: Changing port settings
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[74] UNKNOWN UNKNOWN
+    Title: 74] simple/qos-groups
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[75] UNKNOWN UNKNOWN
+    Title: Creating a QoS group
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[76] UNKNOWN UNKNOWN
+    Title: Getting information for a specific QoS group
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[77] UNKNOWN UNKNOWN
+    Title: Changing QoS settings for a QoS group
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[78] UNKNOWN UNKNOWN
+    Title: Deleting a QoS group
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[79] UNKNOWN UNKNOWN
+    Title: Adding volumes to a QoS group
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[80] UNKNOWN UNKNOWN
+    Title: Deleting volumes from a QoS group
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[81] UNKNOWN UNKNOWN
+    Title: 81] simple/parity-groups
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[82] UNKNOWN UNKNOWN
+    Title: Getting information about a specific parity groups
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[83] UNKNOWN UNKNOWN
+    Title: 83] simple/external-volumes
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[84] UNKNOWN UNKNOWN
+    Title: Creating an external volume
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[85] UNKNOWN UNKNOWN
+    Title: Getting information about a specific external volume
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[86] UNKNOWN UNKNOWN
+    Title: Changing the nickname of an external volume
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[87] UNKNOWN UNKNOWN
+    Title: 87] simple/external-path-groups
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[88] UNKNOWN UNKNOWN
+    Title: Getting information about a specific external path group
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[89] UNKNOWN UNKNOWN
+    Title: 89] simple/external-parity-groups
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[90] UNKNOWN UNKNOWN
+    Title: Getting information about a specific external volume group
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[91] UNKNOWN UNKNOWN
+    Title: 91] simple/quorum-disks
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[92] UNKNOWN UNKNOWN
+    Title: Registering information about a quorum disk
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[93] UNKNOWN UNKNOWN
+    Title: Getting information about a specific quorum disk
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[94] UNKNOWN UNKNOWN
+    Title: Deleting information about a quorum disk
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[95] UNKNOWN UNKNOWN
+    Title: 95] simple/command-status
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[96] UNKNOWN UNKNOWN
+    Title: Deleting status information about an API function that performs asynchronous processing
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[97] UNKNOWN UNKNOWN
+    Title: Getting status information about multiple API functions that perform asynchronous processing
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[98] UNKNOWN UNKNOWN
+    Title: 98] simple/performances
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[99] UNKNOWN UNKNOWN
+    Title: 99] simple/health-status
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[100] UNKNOWN UNKNOWN
+    Title: 100] simple/all-types-of-volume-ids
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[101] UNKNOWN UNKNOWN
+    Title: Getting information about a specific volume ID (all-types)
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[102] UNKNOWN UNKNOWN
+    Title: 102] simple/all-types-of-volumes
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[103] UNKNOWN UNKNOWN
+    Title: Getting information about volumes of all types
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[104] UNKNOWN UNKNOWN
+    Title: 104] detail/version
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[105] UNKNOWN UNKNOWN
+    Title: 105] detail/storages
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[106] UNKNOWN UNKNOWN
+    Title: Getting information about a specific storage system
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[107] UNKNOWN UNKNOWN
+    Title: 107] detail/actions
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[108] UNKNOWN UNKNOWN
+    Title: 108] detail/alert-email-settings
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[109] UNKNOWN UNKNOWN
+    Title: Specifying settings for alert notification emails
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[110] UNKNOWN UNKNOWN
+    Title: Adding a destination address for alert notification emails
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[111] UNKNOWN UNKNOWN
+    Title: Deleting a destination address for alert notification emails
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[112] UNKNOWN UNKNOWN
+    Title: Sending a test alert notification email
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[113] UNKNOWN UNKNOWN
+    Title: 113] detail/alert-syslog-settings
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[114] UNKNOWN UNKNOWN
+    Title: Specifying the transfer destinations of alert notifications
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[115] UNKNOWN UNKNOWN
+    Title: Sending test messages to the transfer destinations of alert notifications
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[116] UNKNOWN UNKNOWN
+    Title: 116] detail/alerts
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[117] UNKNOWN UNKNOWN
+    Title: 117] detail/auditlog-syslog-servers
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[118] UNKNOWN UNKNOWN
+    Title: Specifying the transfer destinations of audit log files
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[119] UNKNOWN UNKNOWN
+    Title: Sending test messages to the transfer destinations of audit log files
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[120] UNKNOWN UNKNOWN
+    Title: 120] detail/channel-boards
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[121] UNKNOWN UNKNOWN
+    Title: 121] detail/chap-users
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[122] UNKNOWN UNKNOWN
+    Title: Setting the CHAP user name for the iSCSI target
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[123] UNKNOWN UNKNOWN
+    Title: Deleting the CHAP user from the iSCSI target
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[124] UNKNOWN UNKNOWN
+    Title: Getting information about a specific CHAP user
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[125] UNKNOWN UNKNOWN
+    Title: Setting a secret for the CHAP user
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[126] UNKNOWN UNKNOWN
+    Title: 126] detail/clprs
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[127] UNKNOWN UNKNOWN
+    Title: Creating a CLPR
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[128] UNKNOWN UNKNOWN
+    Title: Deleting a CLPR
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[129] UNKNOWN UNKNOWN
+    Title: Getting information about a specific CLPR
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+
+[130] UNKNOWN UNKNOWN
+    Title: Changing the settings of a CLPR
+    Permission: None
+    API Type: Detailed API (Applies to VSP 5000)
+

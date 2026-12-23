@@ -1,0 +1,1465 @@
+--- PAGE 6 ---
+The reserve journal volume is used for restoring a disk in a pool or pool volume to which the journal
+volume belongs. For details, see Restoring a pair by adding a reserve journal volume.
+For information on planning journal volumes, see Sizing journal volumes.
+Journals
+Journals enable you to manage data consistency between multiple P-VOLs and S-VOLs. A journal is a group of
+one or more data volumes and the related journal volume. Like consistency groups, you can use journals to
+create multiple pairs and to split, resynchronize, and release multiple pairs. Journals are required on the
+primary and secondary storage systems.
+Each data volume and its associated journal volume reside in the same journal.
+The master journal contains master journal volumes and is associated with the P-VOL.
+The restore journal contains restore journal volumes and is associated with the S-VOL
+Each pair relationship between journals is called a mirror. A mirror ID identifies a pair relationship between
+journals. When the pair is created, it is assigned a mirror ID.
+Mirror
+The relationship of a master journal and a restore journal is called a mirror.
+A mirror is in Active status when it contains only pairs in COPY status (those not synchronized, with initial copy
+operation in progress) and pairs in PAIR status (those synchronized, with initial copy operation completed).
+Usually pairs are in PAIR status and thus mirrors are in Active status.
+The mirror status changes when an operation is executed to a mirror. Be sure to check the mirror status to
+confirm that the operation is completed. The following are a few examples of the mirror statuses. For a
+complete list of mirror statuses, see Device Manager - Storage Navigator mirror status definitions.
+Initial Data volumes are not registered in the mirror, or deleting the mirror is completed.
+Active The mirror has only pairs that are in COPY or PAIR status.
+Stopped An operation for splitting or deleting the mirror is finished.
+The mirror status can be checked only by HDvM - SN or CCI.
+Tip: Universal Replicator assumes that pair operations are performed in units of mirrors. Be sure to perform
+pair split and resync operations for each mirror. Requests to perform a split or resync operation for each pair
+might be rejected.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 6/477
+
+
+--- PAGE 7 ---
+Split mirror operations
+When you split a mirror, all the pairs in the mirror are split and copy operations of data from the master journal
+to the restore journal stops. To split a mirror, you must place the mirror in Active status. When mirror splitting is
+completed, the mirror status becomes Stopped.
+Updated data is not reflected to the S-VOL while the pair is split, but only later when the pair is resynchronized.
+To resynchronize all the pairs in the mirror, resynchronize the mirror itself.
+You can select whether or not to enable the S-VOL write option when you split a mirror. If the Secondary
+Volume Write option is enabled, the host can write the data to the S-VOL while the pair is split. You split a
+mirror by selecting Secondary Volume Write in HDvM - SN or by the pairsplit -rw command of CCI.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 7/477
+
+
+--- PAGE 8 ---
+You can also split a mirror after synchronizing the P-VOL and S-VOL. In that case, select Flush in Split Mode.
+This allows you to reflect the updated data to the S-VOL when the pair is split. When the secondary storage
+system accepts the pair split, all the journal data that has been held for the pair is written to the S-VOL. If no
+journal data (update data) comes to the pair for a fixed period of time, the pair status changes to PSUS. When
+all pairs in the journal are placed in the PSUS status, volume copying is complete, and the mirror status
+becomes Stopped.
+Tip: To create a complete copy of the data volumes in the mirror, you need to stop I/O operations from the host.
+Creating an instantaneous copy on demand and a copy created in such a way are called point-in-time copy.
+Resync mirror operations
+When you resynchronize a mirror, data copying from the P-VOL to S-VOL in all pairs in the mirror restarts. To
+resynchronize a mirror, make sure that the mirror status is Stopped.
+Note: You should resynchronize mirrors while I/O load is low. This is especially important when different types
+of pairs are intermixed in the same consistency group. Performing a mirror resync operation on a consistency
+group with different pair types during high I/O load might result in a pair resync failure and pair suspension
+(PSUE status).
+Delete mirror operations
+When you delete a mirror, all the pairs in the mirror are deleted, and data copying from the master journal to
+the restore journal stops.
+Specify one of the following modes when deleting a mirror.
+Normal: The mirror is deleted only when the primary storage system can change the mirror status to
+Initial.
+In CCI, this operation can be executed by the pairsplit -r command.
+Force: The mirror is forcibly deleted even when the primary storage system cannot communicate with
+the secondary storage system.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 8/477
+
+
+--- PAGE 9 ---
+If the mirror status does not change to Initial after 5 or more minutes from when you start an operation to delete
+a mirror in Force mode, restart the delete operation in Force mode to ensure all pairs in the mirror are deleted.
+After each delete operation in Force mode, wait at least five minutes before you create pairs in the same
+journal. Otherwise the paircreate operation might fail.
+Data path
+The physical transmission link between the primary and secondary storage systems is called the data path.
+Universal Replicator commands and data are transmitted through the Fibre Channel or iSCSI data path and
+switches. The data path is the cabling that connects the primary and secondary storage systems. Universal
+Replicator requires paths in both directions. More specifically, it requires paths with Initiator ports in the primary
+storage system connected to RCU Target ports in the secondary storage system, and paths with Initiator Ports
+in the secondary storage system connected to RCU Target ports in the primary storage system.
+Note: The data path via the NVMe-oF interface is not supported.
+To establish iSCSI connections between the storage systems, make sure to use ports on the 10-Gbps iSCSI
+channel board. The 25-Gbps iSCSI channel board cannot be used for iSCSI connections between the storage
+systems.
+One data path connection in each direction is required. It is recommended that you use two or more
+independent connections to provide hardware redundancy. A maximum of eight paths in each direction can be
+used.
+For details, see Planning the data path.
+Consistency groups and journals
+A consistency group is a group of pairs set in primary storage systems and secondary storage systems. By
+specifying a CTG ID with a BCM or CCI command, you can perform the same operation on all pairs belonging
+to the CTG in a batch while keeping data consistency.
+A master journal is a group of volumes associated with primary storage system. A restore journal is a group of
+volumes associated with the secondary storage system. If you set each journal as a consistency group and
+specify a CTG ID, you can use BCM or CCI commands to operate master journal volumes in a master journal,
+or restore journal volumes in a restore journal in a batch. That is, you can operate volumes for each
+consistency group while retaining the data update order between the P-VOL and the S-VOL.
+Journals are used in Universal Replicator to guarantee data consistency across multiple pairs. Consistency
+groups are used in other replication software for the same purpose. The same CTG IDs can be used for
+Universal Replicator and BCM or CCI. Therefore, when you use BCM or CCI, you can perform UR pair tasks
+using CTG IDs. For Universal Replicator, consistency group IDs specified by BCM or CCI are assigned to
+journal IDs. If you use Universal Replicator, it is recommended that you specify the same number for a CTG ID
+and a journal ID. The journal group number can be different in the primary and secondary storage systems.
+The number of consistency groups that can be created depends on the storage system model. Following is the
+maximum number of consistency groups that can be created for P-VOL's consistency group and S-VOL's
+consistency group combined. The numbers in parenthesis indicate the range of CTG IDs.
+VSP E590, VSP E790: 128 (0 to 127)
+VSP E990, VSP E1090: 256 (0 to 255)
+VSP G350, VSP G370, VSP G700, VSP F350, VSP F370, VSP F700: 128 (0 to 127)
+VSP G900, VSP F900: 256 (0 to 255)
+VSP 5000 series: 256 (0 to 255)
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 9/477
+
+
+--- PAGE 10 ---
+CAUTION:
+Use the same CTG ID for the P-VOL and S-VOL to be paired.
+Do not register a journal to multiple CCI CTGs. If you do, time stamps are issued from multiple CCIs,
+and data consistency in a consistency group cannot be guaranteed.
+Related reference
+Registering multiple journals to a CCI consistency group
+Device Manager - Storage Navigator
+Device Manager - Storage Navigator provides a GUI and command line interface for accessing and managing
+the storage system, including Universal Replicator.
+Device Manager - Storage Navigator communicates with the SVP of each system over defined TCP/IP
+connections.
+The Device Manager - Storage Navigator GUI displays "Local Storage System" for the storage system that you
+have accessed on the HDvM - SN server or for the storage system and "Remote Storage System" for storage
+systems that are connected to the storage system you accessed. Therefore, when you access a secondary
+storage system (contains S-VOLs) at a secondary site, the information for this secondary storage system is
+displayed under "Local Storage System", and the information for the primary storage system connected to this
+secondary storage system is displayed under "Remote Storage System".
+You must have the Storage Administrator (Remote Copy) roll to perform the Universal Replicator operations. If
+you do not have the roll, you can refer to the Universal Replicator information only.
+When using Virtual storage machine volumes, the LDEV IDs, serial numbers, and virtual information of VSP
+5000 series are displayed in Device Manager - Storage Navigator. However, you cannot add a remote
+connection by specifying the serial number of the virtual storage machine or create a pair by specifying the
+virtual LDEV ID. You must specify the LDEV IDs and serial numbers of VSP 5000 series to perform these
+Universal Replicator operations with Device Manager - Storage Navigator.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 10/477
+
+
+--- PAGE 11 ---
+Note:
+When you create a UR pair by using Device Manager - Storage Navigator, use Device Manager -
+Storage Navigator to perform the subsequent operations.
+When you use, for a UR pair, a volume connected to a host by using NVMe-oF, you can use only CCI to
+create the UR pair. Also, use CCI to perform the subsequent operations on the UR pair.
+Command Control Interface (CCI)
+CCI provides a command line interface for accessing and managing the storage system, including Universal
+Replicator. You can perform the same Universal Replicator operations with CCI as you can with Device
+Manager - Storage Navigator. In addition, you can automate pair operations using scripts.
+When using Virtual storage machine volumes, you can specify the LDEV IDs, serial numbers, and virtural
+information of VSP 5000 series in the configuration file with CCI. However, when primary storage system is
+VSP, specify the information on VSP 5000 series in the configuration file.
+Note:
+When you create a UR pair by using CCI, use CCI to perform the subsequent operations.
+When you use a volume connected to a host by using NVMe-oF for a UR pair, you can use only CCI to
+create the UR pair. Also, use CCI to perform the subsequent operations on the UR pair.
+Copy operations
+The copy operations for Universal Replicator include initial copy, update copy, and the underlying operations
+that are executed, such as journal processing and differential data management.
+Initial copy operation
+When the initial copy operation is executed, all data in the P-VOL is copied in sequence directly to the S-VOL
+without use of the primary journal volumes. The copied data in the initial copy operation is referred to as base
+journal data, even though the primary journal volumes are not used.
+When you create or resynchronize two or more pairs within the same journal, the base journal data is
+copied to the respective S-VOLs, one at a time. This extends the time required for all the operations to
+be completed.
+As an option, you can create a pair and specify that no data is copied during the initial copy operation
+by specifying None for Initial Copy Type. This option should be specified only when the data in the P-
+VOL and S-VOL is already identical, or when the P-VOL and S-VOL do not yet contain any data. Use of
+this option establishes the pair quickly without the delay of the initial copy operation. Once the pair is
+established (pair status is PAIR), update copy operations are performed to copy all P-VOL updates to
+the S-VOL.
+A Universal Replicator pair can also be created using a TrueCopy initial copy operation. This reduces
+the time to complete the initial copy operation. For details, see Planning pair volumes.
+Update copy operation
+When a host performs a write I/O operation to a P-VOL of a volume pair, an update copy operation is
+performed. The updated data is copied to the master journal on the primary storage system along with
+metadata that includes sequence and other consistency information. The updated data and its metadata are
+called the journal data. When the secondary storage system issues the read-journal command, which occurs
+independently of host I/O activity, all journal data in the master journal is sent to the restore journal on the
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 11/477
+
+
+--- PAGE 12 ---
+secondary storage system. When the P-VOL updates are successfully duplicated on the S-VOL, the journal
+data on the primary and secondary storage systems is discarded.
+Journal data is transferred using special I/O operations called RIO (remote I/O) that are initiated by the
+secondary storage system. RIO provides the most efficient type of data transfer. The channel extenders must
+be capable of supporting RIO.
+If an update copy operation fails, the secondary storage system suspends the affected pair or all pairs in the
+journal, depending on the type of failure. The suspended pair or journal returns to Paired status when the
+primary and secondary storage systems are resynchronized.
+Note: If the primary storage system receives a request for writing to the P-VOL (update I/O) from a host during
+initial copy, the primary storage system suppresses initial copy to prioritize the update I/O. However, when a
+copy pace for mirror option is Faster in HDvM - SN, or when 4 or a larger value is specified by the -copy_size
+option of the raidcom modify journal command in CCI, the primary storage system does not suppress initial
+copy. When specifying Faster for a copy pace, be sure not to cause an update I/O during initial copy. If an
+update I/O occurs, data volume pairs might be split (suspended).
+Read and write I/O during remote copy
+The primary storage system reads from the P-VOL when it receives a read I/O command. If the read fails, the
+redundancy provided by RAID 1, RAID 5, or RAID 6 technology recovers the failure. The primary storage
+system does not read the S-VOL for recovery.
+When a primary storage system receives a write I/O command for a P-VOL in PAIR status, the system
+performs the write operation and performs the update copy operation. The write operation completes
+independently of the update copy operations on the S-VOL.
+The secondary storage system updates the S-VOL according to the write sequence number in the journal data.
+This maintains data consistency between P-VOL and S-VOL.
+If the P-VOL write operation fails, the primary storage system reports a unit check and does not create the
+journal data for this operation. As mentioned, if the update copy operation fails, the secondary storage system
+suspends either the affected pair or all Universal Replicator pairs in the journal, depending on the type of
+failure. When the suspended pair or journal is resynchronized, the primary and secondary storage systems
+negotiate the resynchronization of the pairs.
+In PAIR status, S-VOLs are enabled for read I/O, but disabled for write I/O. The S-VOL write option can be
+enabled only when you split the pair from the primary storage system.
+To reduce the overhead associated with remote copy activities and to maximize rate of data transfer, the
+storage system uses a special write command for initial and update copy operations. This command transfers
+the control parameters and the fixed-block architecture (FBA) format data for consecutive updated records in a
+track using a single write operation. It eliminates the overhead required for performing FBA-to-count-key-data
+(CKD) and CKD-to-FBA conversions.
+Note: If the I/O data length for the UR P-VOL exceeds 21 MB, the UR pair might be split (suspended). If this
+happens, adjust the I/O block size for each host platform. For example, if the host platform is Linux, you set
+512 as the value for the max_sectors_kb parameter.
+Differential data management
+Differential data is the data that is changed in the P-VOL and S-VOL (if permitted) while a pair is split or
+suspended. This changed data is stored in a track bitmap and has not been written to the S-VOL. When the
+pair is resynchronized, the primary storage system merges the P-VOL and S-VOL bitmaps and copies the
+differential data to the S-VOL.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 12/477
+
+--- PAGE 50 ---
+Determining your RPO
+Your operation’s RPO is the maximum time that can pass after a failure or disaster occurs before data loss is
+greater than the operation can tolerate.
+For example, if a disaster occurs at 10:00 AM and the operation can tolerate a loss of up to one hour of data,
+then the system must be corrected by 11:00 AM.
+For proper journal sizing, the journal must have the capacity to hold the maximum amount of data that can
+accumulate in one hour. If the RPO is 4 hours, then the journal must be sized to hold 4 hours of update data.
+To assess RPO, you must know the host application’s write-workload.
+By measuring write workload and IOPS, you can analyze the number of transactions the write workload
+represents, determine the number of transactions the operation could lose and still remain viable, determine
+the amount of time required to recover lost data from log files or re-enter lost data, and so on. The result is your
+RPO.
+Write-workload
+Write-workload is the amount of data that changes in your production system in MB per second. As you will
+see, write-workload varies according to the time of day, week, month, quarter. That is why workload is
+measured over an extended period.
+With the measurement data, you can calculate workload averages, locate peak workload, and calculate peak
+rolling averages, which show an elevated average. Use this data to calculate the amount of data that
+accumulates over your RPO time, for example, 2 hours. This is a base capacity for your journal volumes or
+represents a base amount of bandwidth that your system requires.
+Whether you select average, rolling average, or peak, workload is based on the amount of bandwidth you
+provide the data path (which is also determined by write-workload). Bandwidth and journal volume capacity
+work together and depend on your strategy for protecting data.
+Measuring write-workload
+Workload data is collected using Hitachi Performance Monitor or your operating system’s performance-
+monitoring feature. You will use IOPS to set up a proper data transfer speed, which you ensure through RAID
+group configuration and by establishing the number of Fibre Channel or iSCSI ports your UR system requires.
+Each RAID group has a maximum transaction throughput; the ports and their microprocessors have an IOPS
+threshold.
+Workload and IOPS collection is best performed during the busiest time of month, quarter, and year. This helps
+you to collect data that shows your system’s actual workloads during high peaks and spikes, when more data
+is changing, and when the demands on the system are greatest. Collecting data over these periods ensures
+that the UR design you develop will support your system in all workload levels.
+Data transfer speed considerations
+The ability of your UR system to transfer data in a timely manner depends on the following two factors:
+RAID group configuration
+Fibre Channel or iSCSI port configuration
+You must plan both of these elements to handle the amount of data and number of transactions your system
+will generate under extreme conditions.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 50/477
+
+
+--- PAGE 51 ---
+RAID group configuration
+A RAID group can consist of physical volumes with a different number of revolutions, physical volumes of
+different capacities, and physical volumes of different RAID configurations (for example, RAID-1 and RAID-5).
+The data transfer speed of RAID groups is affected by physical volumes and RAID configurations.
+Fibre Channel or iSCSI port configuration
+Your Fibre Channel or iSCSI ports have an IOPS threshold of which you should be aware so that you can
+configure an appropriate number of Fibre Channel or iSCSI ports.
+You can use the performance monitoring information for the number of IOPS your production system generates
+to calculate the number of Fibre Channel or iSCSI ports the UR system requires.
+Related concepts
+Planning ports for data transfer
+Sizing journal volumes
+Journals volumes should be sized to meet all possible data scenarios, based on your business requirements. If
+the amount of data exceeds capacity, performance problems and suspensions result.
+Journal volumes cannot be registered if capacity is lower than 10 GB (VSP 5000 series) or 1.5 GB (VSP E
+series).
+Only DP-VOLs can be registered in journals. Therefore, a Dynamic Provisioning pool must have 10 GB (VSP
+5000 series) or 1.5 GB (VSP E series) for each journal as the capacity for journal volumes.
+1. Follow the instructions for Measuring write-workload.
+2. Use your system’s peak write-workload and your organization’s RPO to calculate journal size. For
+example:
+RPO = 2 hours
+Write-workload = 30 MB/second
+Calculate write-workload for the RPO. In the example, write-workload over a two-hour period is
+calculated as follows:
+30 MB/second × 60 seconds = 1,800 MB/minute
+1,800 MB/minute × 60 minutes = 108,000 MB/hour
+108,000 MB/hour × 2 hours = 216,000 MB
+Basic journal volume size = 216,000 MB (216 GB)
+Journal volume capacity and bandwidth size work together. Also, your strategy for protecting your data might
+allow you to adjust bandwidth or the size of your journal volumes. For details about sizing strategies, see Five
+sizing strategies.
+Note: Journal data stored in the master journal volume is not deleted until the data is restored to the secondary
+volume. Therefore, if the restore journal volume is larger than the master journal volume, the master journal
+volume first becomes full. If you are planning for disaster recovery, the secondary storage system must be
+large enough to handle the production workload, and therefore, must be the same size as master journals.
+Planning journals
+UR manages pair operations for data consistency through the use of journals. UR journals enable update
+sequence consistency to be maintained across a group of volumes.
+Understanding the consistency requirements for an application (or group of applications) and their volumes will
+indicate how to structure journals.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 51/477
+
+
+--- PAGE 52 ---
+For example, databases are typically implemented in two sections. The bulk of the data is resident in a central
+data store, while incoming transactions are written to logs that are subsequently applied to the data store.
+If the log volume "gets ahead" of the data store, it is possible that transactions could be lost at recovery time.
+Therefore, to ensure a valid recovery image on a replication volume, it is important that both the data store and
+logs are I/O consistent by placing them in the same journal.
+Use the following information about journal volumes and journals to plan your journals:
+A journal consists of one or more journal volumes and associated data volumes.
+A journal can have only P-VOLs/master journals, or S-VOLs/restore journals.
+A journal cannot belong to more than one storage system (primary or secondary).
+All the P-VOLs, or S-VOLs, in a journal must belong to the same storage system.
+Data volumes in different virtual storage machines cannot be registered in the same journal.
+Master and restore journal IDs that are paired can be different.
+If using a consistency group ID, the consistency group ID of the P-VOL and S-VOL must be the same.
+Each pair relationship in a journal is called a mirror. Each pair is assigned a mirror ID. The maximum
+number of mirror IDs is 4 (0 to 3) per system.
+When UR and URz are used in the same system, individual journals must be dedicated either to one or
+the other, not both.
+Master and restore journals are managed according to the journal ID.
+Review journal specifications in System requirements.
+A journal can contain a maximum of 2 journal volumes.
+Planning journal volumes
+In addition to sizing journal volumes, you must also consider the following requirements and restrictions:
+Only DP-VOLs whose emulation type is OPEN-V can be used for journal volumes.
+Exceptions are the DP-VOL with Data Direct Mapping attribute enabled or capacity saving enabled, and
+the deduplication system data volume. They cannot be used as journal volumes.
+Volumes in a virtual storage machine cannot be used as journal volume.
+A journal ID can be used in one virtual storage machine only.
+Volumes to which an LU path or a namespace for NVMe is set from a host cannot be registered as
+journal volumes.
+An LU path or a namespace for NVMe cannot be set on journal volumes.
+Journal volumes must be registered in a journal before the initial copy operation is performed.
+Journal volumes must be registered on both the primary and secondary storage systems.
+You can register two journal volumes in a journal in the primary storage system and in the secondary
+storage system, but we recommend using one journal volume in each system. The second journal
+volume becomes the reserve journal volume and is not used for normal operations.
+Journal volumes should be sized according to RPO and write-workload. For details, see Sizing journal
+volumes .
+Journal volume capacity:
+Journal volumes in a journal can have different capacities.
+A master journal volume and the corresponding restore journal volume can have different
+capacities.
+The displayed journal volume capacity is the master journal capacity and restore journal
+capacity. The reserve journal volume is not included in the displayed journal volume capacity.
+Journal volume capacity is not included in accounting capacity.
+In the GUI documents the journal volume capacity is called the journal capacity.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 52/477
+
+
+--- PAGE 53 ---
+In the CCI documents the journal volume capacity is called the "capacity for the journal data on
+the journal volume" and "capacity of the data block size of the journal volume".
+See the Provisioning Guide for information about adding capacity to a journal volume.
+The number of journal volumes in the master journal does not have to be equal to the number of
+volumes in the restore journal.
+A data volume and its associated journal volume can belong to only one journal.
+( VSP E series) Data volumes and journal volumes in the same journal must belong to the same
+controller.
+(VSP E series) Do not register a volume to a journal during quick formatting. Doing so stalls the
+operation.
+Journal volumes consist of two areas: One area stores journal data, and the other area stores metadata
+for remote copy.
+Expanding the capacity of a journal volume while remote copy is in progress causes only the journal
+data area to be used, but not the metadata area for the expanded capacity of the journal volume,
+because it is unavailable. To make the metadata area available in this case, split and resynchronize all
+pairs in the journal group.
+If you extend the journal volume when the journal volume size exceeds 36 GB, you need to restore the
+journal that is used for the extension to the S-VOL to use the extended capacity. However, it might take
+some time until the extended capacity becomes ready for use.
+Related reference
+Planning journals
+System requirements
+Planning journal volumes for delta resync
+For the 3DC multi-target configuration using delta resync, use the following formula to determine the journal
+volume capacity in the Universal Replicator primary site (TrueCopy secondary site).
+Perform the following calculations A and B, and use the larger result:
+A. journal-volume-capacity > (VH-L - VL-R) × t
+where:
+VH-L: data transfer speed between the host and the primary system
+VL-R: data transfer speed between the primary system and the secondary system
+t: the time length of the data transfer peak work load duration
+B. journal-volume-capacity > (VH-L × t) × 1.5
+where:
+VH-L: data transfer speed between the host and the primary system
+t: the time it takes until the delta resync operation is performed
+In formula B, 1.5 is used because, when updating the UR delta resync P-VOL, delta resync fails if the data
+capacity of the journal volume at the UR delta resync primary site (TC secondary site) exceeds 70%.
+Planning pair volumes
+The following information can help you prepare volumes for configuration. For more information, see system
+requirements and specifications in Requirements and specifications.
+Each P-VOL requires one S-VOL only, and each S-VOL requires one P-VOL only.
+The emulation and capacity for the S-VOL must be the same as for the P-VOL
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 53/477
+
+
+--- PAGE 54 ---
+When the S-VOL is connected to the same host as the P-VOL, the S-VOL must be defined to remain
+offline.
+The LUN paths must be defined for both P-VOL and S-VOL, or both P-VOL and S-VOL must be defined
+as namespaces on the NVM subsystems to which NVM subsystem ports have been added.
+When creating multiple pairs in the same operation using Device Manager - Storage Navigator, make
+sure that you set up S-VOL LUNs in a way that allows the system to correctly match them to selected
+P-VOLs.
+Even though you select multiple volumes as P-VOLs in the Device Manager - Storage Navigator Create
+UR Pairs procedure, you are able to specify only one S-VOL. The system automatically assigns LUs on
+the secondary storage system as S-VOLs for the other selected P-VOLs according to LUN.
+You will have two options for specifying how the system matches S-VOLs to P-VOLs.
+- Interval: The interval you specify will be skipped between LU numbers in the secondary storage
+system.
+For example, suppose you specify LU 01 as the initial (base) S-VOL, and specify 3 for Interval. This
+results in secondary storage system LU 04 being assigned to the next P-VOL, 07 assigned to the
+subsequent P-VOL, and so on. To use Interval, you set up secondary storage system LU numbers
+according to the interval between them.
+- Relative Primary Volume. The difference is calculated between the LDEV numbers of two successive
+P-VOLs. S-VOLs are assigned according to the closest LUN number.
+For example, if the LUN numbers of three P-VOLs are 1, 5, and 6; and you set LUN numbers for the
+initial S-VOL (Base Secondary Volume) at 2, the LUN numbers of the three S-VOLs will be set at 2, 6,
+and 7, respectively.
+You can create a UR pair using a TrueCopy initial copy, which takes less time. To do this, system option
+474 must be set on the primary and secondary storage systems. Also, a script is required to perform
+this operation. For more on system option 474 and how to do this operation, contact customer support.
+UR supports the Virtual LUN feature, which allows you to configure custom LUs that are smaller than
+standard LUs. When custom LUs are assigned to a UR pair, the S-VOL must have the same capacity
+as the P-VOL. For details about Virtual LUN feature, see the Provisioning Guide for your storage
+system.
+Identify the volumes that will become the P-VOLs and S-VOLs. Note the port, host group ID, iSCSI
+target ID, and LUN ID of each volume. This information is used during the initial copy operation. When
+you use a volume connected to a host using NVMe-oF for a pair volume, specify the pair volume as a
+dummy LU. For details, see the relevant topic in the Command Control Interface User and Reference
+Guide.
+You can create multiple pairs at the same time. Review the prerequisites and steps in Creating a UR
+pair.
+When you create a UR pair, you will have the option to create only the relationship, without copying
+data from P-VOL to S-VOL. You can use this option only when data in the two volumes is identical.
+Maximum number of pairs allowed
+The maximum number of pairs might be smaller than the number listed in System requirements because the
+amount of used bitmap area differs depending on the user environment (volume size). The maximum number
+for your storage system is limited by:
+The number of cylinders in the volumes, which must be calculated.
+The number of bitmap areas required for Universal Replicator data and journal volumes. This is
+calculated using the number of cylinders.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 54/477
+
+
+--- PAGE 55 ---
+If the volume size is larger than 4,194,304 MB (8,589,934,592 blocks), the bitmap area is not used.
+Therefore, it is not necessary to calculate the maximum number of pairs when creating UR pairs with
+DP-VOL whose size is larger than 4,194,304 MB (8,589,934,592 blocks).
+Note: When Advanced System Setting No. 5 is enabled, the bitmaps for all pairs created with DP-VOLs
+smaller than 262,668 cylinders (4 TB), are managed in hierarchical memory and not in shared memory
+when a pair is created or resynchronized. In this case, the bitmap area in shared memory is not used,
+so you do not need to calculate the maximum number of pairs when Advanced System Setting No. 5 is
+enabled.
+Note: When Advanced System Setting No. 6 is enabled, the bitmaps for all pairs created with DP-VOLs
+smaller than 262,668 cylinders, are managed in hierarchical memory and not in shared memory when a
+pair is created. In this case, the bitmap area in shared memory is not used, so you do not need to
+calculate the maximum number of pairs when Advanced System Setting No. 6 is enabled.
+CAUTION:
+The bitmap areas that are used for UR are also used for URz, TC, TCz, and GAD. If you use UR with any of
+these products, use the total number of each pair’s bitmap areas to calculate the maximum number of pairs. In
+addition, if UR and TC share the same volume, use the total number of both pairs regardless of whether the
+shared volume is primary or secondary.
+Calculating maximum number of pairs
+The calculations in this topic use the following conventions:
+ceil (<value>) indicates that the value enclosed in parentheses must be rounded up to the next
+integer, for example: ceil (2.2) = 3
+Number of logical blocks indicates volume capacity measured in blocks.
+Number of logical blocks - Volume capacity (in bytes) / 512
+Calculating the number of cylinders
+Use the following formula:
+Number of cylinders = (ceil ( (ceil (number of logical blocks / 512)) / 15))
+Calculating the number of required bitmap areas
+Use the following formula:
+ceil((number of cylinders × 15) / 122,752) )
+where:
+number of cylinders × 15 indicates the number of slots
+122,752 is the number of slots that a bitmap area can manage
+Doing this calculation for multiple volumes can result in inaccuracies. Perform the calculation for each
+volume separately, and then total the bitmap areas. The following examples show correct and incorrect
+calculations. Two volumes are used: one of 10,017 cylinders and another of 32,760 cylinders.
+Correct calculation
+ceil ((10,017 × 15) / 122,752) = 2
+ceil ((32,760 × 15) / 122,752) = 5
+Total: 7
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 55/477
+
+
+--- PAGE 56 ---
+Incorrect calculation
+10,017 + 32,760 = 42,777 cylinders
+ceil ((42,777 × 15) / 122,752) = 6
+Total: 6
+Calculating the maximum number of pairs
+The maximum number of pairs is determined by the following:
+The number of bitmap areas required for Universal Replicator (previously calculated).
+The total number of bitmap areas in VSP 5000 series: 65,536.
+The total number of bitmap areas in VSP E series: 65,536.
+Bitmap areas reside in an additional shared memory, which is required for Universal Replicator.
+Bitmap areas are used by TrueCopy, Universal Replicator, TrueCopy for Mainframe, Universal
+Replicator for Mainframe, and global-active device. Therefore, the number of bitmap areas used
+by these other program products (if any) must be subtracted from the total number of bitmap
+areas (65,536 for example), with the difference used to calculate the maximum number of pairs
+available for Universal Replicator.
+If TrueCopy and Universal Replicator share the same volume, you must use the total number of
+bitmap areas for both pairs regardless of whether the shared volume is primary or secondary.
+If you are using a CCI command device, the maximum number of pairs supported is one less than the
+maximum supported by the storage system.
+Calculate the maximum number of pairs using the following formula.
+Maximum number of pairs = floor( Number of bitmap areas / required number of bitmap areas 
+)
+For VSP 5000 series, if the calculated maximum number of pairs exceeds the total number of LDEVs, and the
+total LDEVs are less than 65,280, then the total LDEV number is the maximum number of pairs that can be
+created.
+For VSP E series, if the calculated maximum number of pairs exceeds the maximum number for each model
+listed in System requirements, the maximum number for each model will be the maximum number.
+Maximum initial copy operations and priorities
+During configuration, you specify the maximum number of initial copies that can be run at one time. The
+system allows up to 128 initial copies to run concurrently for UR. You do this for performance reasons (the
+more initial copies running concurrently, the slower the performance).
+You will also specify the priority for each initial copy during the create pair operation. Priority is used when you
+are creating multiple initial copies during an operation. Creating multiple initial copies in one operation is
+possible because you can specify multiple P-VOLs and S-VOLs in the Paircreate dialog box. The pair with
+priority 1 runs first, and so on.
+When you create more pairs than the maximum initial copy setting, the pairs with priorities within the maximum
+number specified run concurrently, while the pairs with priorities higher than the maximum number wait. When
+one pair completes, a waiting pair begins, and so on.
+If you perform a pair operation for multiple pairs (for a specific kind of data, for example), and then perform
+another operation for multiple pairs (for another kind of data, for example), the pairs in the first operation are
+completed in the order of their assigned priorities. The system begins processing pairs in the second set when
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 56/477
+
+--- PAGE 86 ---
+Note: If the current storage system is one of the following, VSP E series, VSP G/F350, G/F370,
+G/F700, G/F900, VSP is not supported as the remote storage system.
+6. For Serial Number, enter the secondary storage system serial numbers (five or six digits).
+Note:
+When using virtual storage machine volumes, make sure to specify the serial number of the
+physical storage system. The serial number of a virtual storage machine cannot be specified.
+When the secondary storage system is VSP 5000 series, specify 5 + serial number (6 digits in
+total) in CCI, or specify the serial number only (5 digits in total) in Device Manager - Storage
+Navigator.
+When the secondary storage system is VSP G1x00 or VSP F1500, specify 3 + serial number (6
+digits in total) in CCI, or specify the serial number only (5 digits in total) in Device Manager -
+Storage Navigator.
+7. For Path Group ID, select the ID (00-FF) for the path group you want to use. You can register 1 to 64
+path group IDs for each storage system.
+8. For Minimum Number of Paths, select the lowest number of paths between the local storage system
+and remote storage system (range = 1 to 8). For UR, select 1. If the number drops below this setting,
+the primary storage system will split the pair.
+9. For Select Type, select the port type.
+10. Select the port used by the local storage system and the remote storage system. If you selected iSCSI
+for the port type, enter the IP address and the TCP port number of the port on the remote storage
+system. To add a path, click Add Path. You can add a maximum of eight paths.
+You can add and remove paths later as needed using the Add Remote Paths window. For instructions,
+see Configuring additional remote paths.
+11. Click Options to enter RIO MIH Time (remote I/O missing interrupt handler), which is the waiting time
+from when copy starts until when it ends.
+This value applies to the slots which received the request of copying data between storage systems.
+Exceeding the value causes the data transfer operation to be reported as failed by the system. Valid
+values range from 10 seconds to 100 seconds, and the default is 15 seconds.
+Note: The recommended RIO MIH setting for a 3DC cascade configuration is 20 seconds.
+12. Click Finish.
+13. In the Confirm window, review the settings, enter a task name, and then click Apply.
+Configuring additional remote paths
+You can configure additional remote paths as needed. A maximum of eight remote paths can be configured
+between storage systems.
+To perform this task in CCI, use the raidcom add rcu_path command or the raidcom add rcu_iscsi_port
+command.
+Review and understand the path-related prerequisites Configuring primary and secondary storage
+systems for UR.
+1. In the Explorer pane, expand the Storage Systems tree.
+2. Expand the target storage system tree, expand Replication, and click Remote Connections.
+3. In the Connections (To) tab, select the remote connection where you want to add remote paths.
+4. Click More Actions > Add Remote Paths.
+5. For Select Type, select the port type.
+6. Select the port used by the storage system at the primary site and the port used by the storage system
+at the secondary site. If you selected iSCSI for the port type, enter the IP address and the TCP port
+number of the port used by the storage system at the secondary site. To add two or more paths, click
+Add Path.
+7. Click Finish.
+8. In the Confirm window, review the settings, enter a task name, and then click Apply.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 86/477
+
+
+--- PAGE 87 ---
+Creating journals and adding journal volumes
+You create journals and add and configure journal volumes in the same procedure.
+For adding journal volumes to an existing journal, see Adding an additional journal volume to an existing
+journal.
+To perform this task in CCI, use the raidcom add journal command and the raidcom modify journal command.
+Review the following:
+System requirements
+Planning journals
+Planning journal volumes
+The journal’s mirror status must be Initial, Active, Stopped, Hold, Holding, or Hold(Failure).
+The journal cannot be in use.
+Pair operations involving the journal cannot be in progress.
+Required role: Storage Administrator (Remote Copy).
+1. In the Explorer pane, expand the Storage Systems tree.
+2. Expand the target storage system tree, expand Replication, and click Journals.
+3. In the Journals tab, click Create Journals.
+4. In the Create Journals window, for System Type, select Open.
+5. For Journal ID, select a journal ID from the list.
+6. In the Journal Volume Selection box, click the Select Journal Volumes button.
+7. In the Select Journal Volumes dialog box, from the Available LDEVs table, select the journal volumes
+(one or two) to be registered to the journal, and click the Add button. The volumes are now listed in the
+Selected Journal Volumes table.
+To remove a volume from the Selected Journal Volumes table, select it and then click Remove.
+Click OK when finished. If you register two journal volumes at the same time, the volume with the
+smaller LDEV number is registered as the journal volume, and the other volume is registered as the
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 87/477
+
+
+--- PAGE 88 ---
+reserve journal volume.
+The display returns to the Create Journals window.
+8. Optional: For MP Unit, you can specify an MP unit. Auto is available when one or more units can be
+assigned automatically. When Auto cannot be selected, the default is the unit with the lowest number.
+9. Optional: For Inflow Control, you can specify whether to restrict the flow of update I/O to the journal
+volume. Enabling this setting delays the response to hosts. Also, by restricting the inflow of data to one
+journal, you can allow other journals with higher-priority data unrestricted inflow.
+- Enable restricts inflow.
+- Disable leaves inflow unrestricted. With Disable selected, if metadata or journal data is full, update
+I/Os might stop.
+10. Optional: For Data Overflow Watch, you can specify the number of seconds for the system to monitor
+metadata and journal data when the journal volume is full (100%). Range is 0-600 seconds. The default
+is 60.
+11. Optional: For Cache Mode, you can specify whether to store journal data in the cache memory on the
+secondary side (restore journal).
+- Enable: Journal data will be stored in the cache. When there is insufficient space in the cache, journal
+data will also be stored into the journal volume. Enable is available only for journal volumes of RAID-5
+or RAID-6.
+- Disable: Journal data will not be stored in cache but in the journal volume. Disable is the only setting
+possible for non-RAID-5 or RAID-6 journal volumes and external volumes.
+Note: This setting does not affect master journals unless the CCI horctakeover command is used to
+change a master journal into a restore journal.
+12. Optional: For Timer Type, specify the type of clock used for consistency time. The specified value must
+be the same for the primary and secondary storage system.
+- System: Uses the mainframe host system clock. The host MVS IOS routine attaches time-stamp
+information from the time-of-day (TOD) clock to each write I/O operation. The time-stamp is transferred
+to the primary storage system at the beginning of each I/O operation.
+- Local: Uses time stamp information from the host I/O time stamping function. The mainframe system
+clock is not used.
+- None: Uses time stamp information from the host I/O time stamping function. None is available only
+when copy direction is reversed, that is, S-VOL-to-P-VOL.
+13. Click Finish.
+14. In the Confirm window, review the settings, enter a task name, and then click Apply.
+Assigning an MP unit to a journal
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 88/477
+
+
+--- PAGE 89 ---
+You can assign an MP unit that controls journals.
+Note: If you want to change MP unit IDs for multiple journals, wait for at least 10 minutes before changing
+another MP unit ID. In addition, after changing an MP unit ID, if you want to change the ID of the same journal,
+wait for at least 30 minutes. Waiting 30 minutes minimizes the possibility that changing the journal ownership
+might fail or that the UR pair might be suspended.
+To perform this task in CCI, use the raidcom add journal command.
+Required role: Storage Administrator (Remote Copy).
+1. In the Explorer pane, expand the Storage Systems tree.
+2. Expand the target storage system tree, expand Replication, and click Journals.
+3. In the Journals tab, select the journal you will add the unit to.
+4. Click More Actions > Assign MP Unit.
+5. In the Assign MP Unit window, for MP Unit, select a unit.
+6. Click Finish.
+7. In the Confirm window, review the settings, enter a task name, and then click Apply.
+Setting the remote replica options
+You can set the following options using the Edit Remote Replica Options window:
+The number of volumes that can be copied concurrently in a single initial copy operation.
+The amount of time to monitor a path blockade.
+The amount of time to monitor the SIMs reported by a path blockade.
+Related tasks
+Setting the maximum initial copy activities option
+Setting the blocked-path monitoring and blocked-path SIM monitoring options
+Setting the maximum initial copy activities option
+You can set the number of volumes that can be copied concurrently during pair creation and pair
+resynchronization using the Edit Remote Replica Options window (range = 1 to 128, default = 64). You can
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 89/477
+
+
+--- PAGE 90 ---
+also change this setting later as needed.
+To perform this task in CCI, use the raidcom modify remote_replica_opt command.
+Storage Administrator (Remote Copy) role is required.
+1. In the Storage Systems tree, select Replication.
+2. Click Edit Options > Remote Replication.
+3. In Copy Type, select UR/URMF.
+4. In Maximum Initial Copy Activities, enter a value from 1 to 128 as the number of volumes that can be
+copied concurrently during an initial copy operation. For example, if you specify 64 for Maximum Initial
+Copy Activities and then register 65 pairs concurrently, the local system starts the initial copy operations
+for the first 64 pairs. The initial copy operation for the 65th pair is started when one of the first 64 pairs
+becomes synchronized, so that no more than 64 initial copy operations are performed at the same time.
+Note:
+The number of initial copy activities setting might affect the performance of the local storage
+system depending on the amount of I/O activity and the number of pairs that are registered
+concurrently.
+If you specify a large value, the number of pending activities in a remote storage system
+increases, and the response time of the remote I/Os for the update I/O operations might be
+affected.
+5. Click Finish.
+6. In the Confirm window, check the settings you made, and then enter the task name in Task Name.
+If you want to open the Tasks window automatically after closing this window, select Go to tasks
+window for status.
+7. Click Apply.
+The task is registered, and the Tasks window appears if Go to tasks window for status was selected.
+8. You can check the progress of the task on the Tasks & Alerts tab. Click the task name to view details of
+the task.
+Setting the blocked-path monitoring and blocked-path SIM monitoring
+options
+You can set the period of time to monitor a blocked path and the time to monitor SIMs that are reported by a
+blocked path using the Edit Remote Replica Options window.
+You can also change these settings later as needed.
+Blocked Path Monitoring: range = 2 to 45 seconds
+Blocked Path SIM Monitoring: range = 2 to 100 seconds
+To perform this task in CCI, use the raidcom modify remote_replica_opt command.
+Storage Administrator (Remote Copy) role is required.
+1. In the Storage Systems tree, select Replication.
+2. Click Edit Options > Remote Replication.
+3. In Copy Type, select TC/TCMF.
+These values are necessary for setting Blocked Path Monitoring, and are used for TC, TCz, UR, URz,
+and GAD operations.
+4. In Blocked Path Monitoring, enter a value from 2 to 45 (sec.) as the time to monitor a path blockade.
+5. In Blocked Path SIM Monitoring, enter a value from 2 to 100 (sec.) as the time to monitor SIMs that are
+reported by a path blockade.
+6. Click Finish.
+7. In the Confirm window, check the settings you made, and then enter the task name in Task Name.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 90/477
+
+
+--- PAGE 91 ---
+8. Click Apply.
+The task is registered, and the Tasks window appears if the Go to tasks window for status check box is
+selected.
+9. You can check the progress of the task on the Tasks & Alerts tab. Click the task name to view details of
+the task.
+UR pair operations
+You perform different tasks on UR pairs in day to day operations as a Storage Administrator.
+Pair operations
+You must have Storage Administrator (Remote Copy) role to perform Universal Replicator pair operations. The
+pair operations are:
+Checking the pair status
+Creating a UR pair
+Splitting a UR pair
+Splitting a mirror
+Creating point-in-time copies
+Resynchronizing a UR pair
+Resynchronizing a mirror
+Deleting a UR pair
+Deleting a mirror
+Managing pairs in a GAD 3DC delta resync environment (VSP 5000 series)
+Behavior when performing pair operations
+You should be aware of the following behaviors when performing pair operations:
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 91/477
+
+
+--- PAGE 92 ---
+When you perform pair operations between the primary and intermediate sites or between the
+intermediate and secondary sites in a 3DC cascade configuration in which three UR sites are
+combined, make sure that the pair operations are not performed in other sites.
+If the pair operations are duplicated, either one of the pair operations might fail. When performing pair
+operations between other sites, make sure the pair status transition to the required status is completed
+before performing pair operations in another site.
+When a host and the storage system are connected using Fibre Channel or iSCSI, LU paths must be
+established for the volume that is subject to pair operations or for which the pair status is to be
+checked.
+You cannot perform pair operations or check the pair status for a volume for which LU path settings
+have been canceled.
+When a host and the storage system are connected using NVMe-oF, set as a namespace the volume
+that is subject to pair operations or for which the pair status is to be checked, so that the host can
+recognize the volume.
+You cannot perform pair operations or check the pair status for a volume if the volume is not set as a
+namespace on the NVM subsystem to which NVM subsystem ports have been added.
+The pair operation cannot be performed during the firmware replacement.
+Verify that the firmware replacement is complete, and then perform the pair operation. You can perform
+the pair operation from CCI even during the firmware replacement.
+The pair operation cannot be performed if the firmware replacement is stopped when an error occurs or
+when Cancel is clicked.
+Verify that the firmware replacement is complete correctly, and then perform the pair operation. You can
+perform the pair operation from CCI even when the firmware replacement is not complete.
+If the maintenance operations are performed for the controller boards, or the shared memory is
+installed or removed on the primary storage system during the initial copy operation after a pair is
+created or resynchronized, the primary storage system suspends this pair.
+When you use a volume connected to a host using NVMe-oF, you can use only CCI to create a UR pair.
+Also, use CCI to perform the subsequent operations (for example, splitting, resynchronizing, or deleting
+a pair) on the UR pair. For details about pair operations using CCI, see the relevant topic in the
+Command Control Interface User and Reference Guide.
+In a 3DC configuration in which three UR sites are combined, a pair operation request might be
+rejected depending on the status of the UR pair that is linked to the UR pair being operated on.
+When operations are available on the UR pair
+In a 3DC configuration in which three UR sites are combined, the following tables show whether the UR pair
+can be operated on depending on the status of the other linked UR pair.
+The following table is for the UR pair in a 3DC multi-target configuration in which three UR sites are combined.
+Status of the UR
+pair linked to the
+UR pair being
+operated on
+Is the operation available on the UR pair?
+Create Split P-
+VOL
+specified
+Suspend
+S-VOL
+specified
+Resynchronize
+P-VOL
+specified
+Resynchronize
+S-VOL
+specified
+Delete
+COPY No Yes Yes No No Yes
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 92/477
+
+--- PAGE 158 ---
+5. In the Edit Pair Options window, for Error Level, specify the system response if a failure occurs in the
+pair.
+Mirror: Splits all pairs in the failed pair’s mirror. Mirror is the default.
+However, if a volume failure occurs while the pair status is COPY, only the target pair in the
+mirror is split, even if Mirror is specified.
+LU: Splits only the pair that failed.
+6. Click Finish.
+7. In the Confirm window, review the settings, enter a task name, and click Apply.
+Forcibly deleting pairs
+You need to forcibly delete a pair for the following reasons:
+A currently unpaired volume that was previously in a pair is unusable because previous pair information
+is still in the volume.
+The pair cannot be connected to the secondary storage system due to a communication error. In this
+case, you need to delete the pair forcibly in both the primary storage system and the secondary storage
+system.
+CAUTION:
+The following data is discarded:
+Data which is not sent to the secondary storage system when a pair in the primary storage system is
+deleted forcibly
+Data which is not restored when a pair is deleted forcibly in the secondary storage system
+In addition, if a pair is deleted forcibly when a journal contains a pair in the PAIR/COPY status, host I/Os to the
+pair might time out.
+The volume must be unpaired.
+1. In the Explorer pane, expand the Storage Systems tree.
+2. Expand the target storage system tree, and click Logical Devices.
+3. In the LDEVs tab, select the LDEV belonging to the pair that you want to delete forcibly, and then click
+More Actions > Force Delete Pairs (UR Pairs).
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 158/477
+
+
+--- PAGE 159 ---
+4. In the Force Delete Pairs (UR Pairs) window, ensure that the volume you want to forcibly delete is in
+the Selected LDEV table.
+5. Enter a name in the Task Name box.
+6. Click Apply to save your settings to the system.
+Releasing the differential data managed in a pool
+When a UR pair contains a DP-VOL that is larger than 4,194,304 MB (8,589,934,592 blocks), the differential
+data is managed by the pool to which the pair is related. If differential data management fails due to insufficient
+pool capacity, you need to release the differential data (pages) managed in the pool. You also need to release
+pages when you downgrade to a microcode version that does not support UR pairs with volumes larger than
+4,194,304 MB.
+1. Delete all UR pairs that use the V-VOL for which you want to release the pages by using the pairsplit -S
+command.
+2. Make sure that system option mode 755 is set to OFF. When system option mode 755 is set to ON, you
+cannot reclaim zero pages. For details about setting system option modes, contact your customer
+support representative.
+3. Restore the blocked pool. For details, see the Provisioning Guide for your storage system.
+4. Release the V-VOL pages by using the raidcom modify ldev command. Releasing pages might take
+some time. For details, see the Provisioning Guide for your storage system.
+Restoring a pair by adding a reserve journal volume
+Use the following procedure to restore a UR pair that was split due to disk failure of the pool and pool volume
+to which the journal volume belongs or to replace the journal volume if PIN data occurs in the journal volume.
+When you use a reserve journal volume, you do not need to delete the UR pair.
+You cannot reserve a journal volume using BCM.
+1. Verify that the status for all mirrors in the journal is Stopped.
+If the mirror status is not Stopped, you must split all UR pairs belonging to the journal and then verify
+that the status for all mirrors in the journal is changed to Stopped.
+2. Add a reserve journal volume. For details, see Adding a reserve journal volume.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 159/477
+
+
+--- PAGE 160 ---
+Note: If an unallocated journal volume is not available to become the reserve journal volume, you must
+delete the journal, restore the blocked journal volume, register the journal volume to the journal again,
+and then create the UR pair. Allocate a DP-VOL to the journal volume. For details about the restoration
+procedure when the DP-VOL is blocked, see the Provisioning Guide for your storage system.
+3. Verify that the volume you added is a reserve journal volume.
+Device Manager - Storage Navigator:
+Use the Journal Volumes window (Type: Reserve Journal).
+CCI:
+Use the raidcom get journal command.
+An LDEV that is not displayed is a reserve journal volume.
+4. Delete the first journal volume.
+5. Resynchronize the pair, and then restore the UR pair.
+Restoring a pair without adding a reserve journal volume
+Use the following procedure to restore a UR pair that was split by disk failure of the pool and pool volume to
+which the journal volume belongs. If you do not recover the volume and do not use a reserve journal volume,
+the UR pair must be deleted.
+Resolve the problem with the volume, and then resynchronize the pair and restore the UR pair.
+If the problem with the volume is not resolved, perform the following steps:
+a. Delete the UR pair.
+b. Delete the journal volume.
+c. Re-create the journal using a volume that does not have any problems.
+d. Re-create the UR pair.
+Journal and mirror maintenance
+This topic describes and provides instructions for the following journal and mirror maintenance tasks:
+Changing options used by journals
+Changing options used by mirrors
+Adding an additional journal volume to an existing journal
+Replacing a journal volume with a reserve journal volume
+Adding a reserve journal volume
+Deleting journal volumes from a journal
+Deleting journals
+Changing options used by journals
+Most Universal Replicator pair operations are performed on multiple pairs, which share a journal group. You
+can change options that affect the pairs in journals.
+You can control the following aspects of pair operations:
+Inflow Control: Allows you to restrict the inflow of data to allow other journals with higher priority data
+unrestricted inflow when the data transfer path accessing two journals is set.
+If Inflow Control is disabled, when the master journal volume utilization reaches 100%, the pair is
+suspended. If Inflow Control is enabled, when the master journal volume utilization exceeds 80%, a
+write I/O response to the P-VOL is delayed (as well as in a 3DC cascade configuration with three UR
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 160/477
+
+
+--- PAGE 161 ---
+sites). In a 3DC multi-target configuration with three UR sites, when the master journal volume
+utilization exceeds 60%, the write I/O response to the P-VOL is delayed. If the data in the journal data
+volume is full (the master journal volume utilization reaches 100%), the pair is suspended by error when
+the monitoring time specified for Data Overflow Watch is exceeded.
+Data Overflow Watch: Establishes a timeout period.
+In a 3DC multi-target configuration in which three UR sites are combined, if the status of the two mirrors
+in the primary site is both Active and the master journal volume utilization exceeds 80%, a mirror with
+high journal utilization in the journal will be suspended by error, regardless of the value in Data
+Overflow Watch.
+Cache Mode: Allows you to use journal data in the cache on the secondary storage system.
+Note:
+You can use the Inflow Control and Data Overflow Watch journal options on the primary storage system
+only. You can use other journal options on both the primary and secondary storage systems.
+If Inflow Control is enabled, the I/O responses from the host might be degraded and it might impact the
+operations.
+To perform this task in CCI, use the raidcom modify journal command.
+To change journal options, one of the following conditions must be satisfied:
+The attribute of the journal is Initial.
+The status of the journal in the mirror is one of the following:
+Initial
+Stopped
+Hold(Failure)
+When one journal uses multiple mirrors, whether you can select Change Journal Option
+depends on the status of the journal whose mirror is not in Hold(Failure) status. For example, if
+mirrors in the journal are in the Hold(Failure) and Active status, you cannot change the journal
+option. If mirrors in the journal are in the Hold(Failure) and Stopped status, you can change the
+journal option.
+When changing options for multiple journals, you can leave some options unchanged by entering or
+selecting no value. If you specify a value, it is applied to the selected journals.
+1. In the Explorer pane, expand the Storage Systems tree.
+2. Expand the target storage system tree, expand Replication, and click Journals.
+3. In the Journals tab, select the journal whose options you want to change.
+4. Click Edit Journal Options.
+5. In the Edit Journal Options dialog box, change the following options as needed.
+Inflow Control
+Data Overflow Watch
+Cache Mode
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 161/477
+
+
+--- PAGE 162 ---
+For descriptions, see the procedure in Creating journals and adding journal volumes .
+6. Click Finish.
+7. In the Confirm window, review the settings and enter a task name in the Task Name box.
+8. Click Apply to save your settings to the system.
+Changing options used by mirrors
+Most pair operations are performed on multiple pairs. This is done using a journal or mirrors. You can change
+the following options that affect the pairs in a mirror:
+Path Watch Time: the interval from the time when a physical path failure, such as disconnection of a
+path, occurs to the time when the mirror is suspended. This option becomes valid when both advanced
+system settings No. 16 and No. 15 are set to OFF.
+Path Watch Time Transfer: forwards the master journal’s Path Watch Time value to the restore journal.
+Copy Pace: the pace at which data is copied.
+Transfer Speed: the speed for data transfer.
+Delta Resync Failure: the processing that takes place in the event of a failure.
+To perform this task in CCI, use the raidcom modify journal command.
+Mirror options can be changed on both primary and secondary storage systems.
+To change mirror options, the status of the mirror must be one of the following:
+Initial
+Active
+Stopped
+Hold
+Holding
+Hold(Failure)
+The Transfer Speed option can be changed if the mirror’s status is Active, Hold, or Holding. When the
+status is Holding, the option can only be changed from the primary storage system.
+When changing options for multiple mirrors, a changed value is applied to all the mirrors. On the other
+hand, leave the options unchanged that you do not want to change.
+1. In the Explorer pane, expand the Storage Systems tree.
+2. Expand the target storage system tree, expand Replication, and click Remote Replication.
+3. In the Mirrors tab, select the mirror whose options you want to change.
+4. Click More Actions > Edit Mirror Options.
+5. In the Edit Mirror Options window, for Path Watch Time, specify the interval from the time when a
+physical path failure occurs, such as a path disconnection, to the time when the mirror is suspended.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 162/477
+
+
+--- PAGE 163 ---
+Ranges are from 1 to 59 minutes, 1 to 23 hours, or 1 to 30 days. A numeric value is required.
+The interval must be the same for master and restore journals in the same mirror, otherwise the
+journals suspend at different times. See next step to use this setting for both journals.
+Important: If you want a mirror to split immediately after a physical path failure occurs, such as a path
+disconnection, ask customer support to set advanced system settings No. 15 to ON and set advanced
+system settings No. 16 to OFF.
+6. For Path Watch Time Transfer, specify whether to use the same Path Watch Time value you specified
+for the master journal for the restore journal. Specify this option in the primary site only.
+Yes: The Path Watch Time value is also used for the restore journal.
+For a pair in a delta resync configuration, select Yes in the primary site.
+No (default): The Path Watch Time value is not used for the restore journal.
+7. For Copy Pace, specify the pace for initial copy activity per volume. Specify this option in the primary
+site only.
+Slower is the default.
+If specifying Medium, ensure that write I/O is 10 MB/s or less per parity group. If it exceeds 10
+MB/s, pairs may be suspended.
+If specifying Faster, ensure that I/O will not occur. If update I/O occurs, pairs may be
+suspended.
+8. For Transfer Speed, specify data transfer line speed in Mbps (megabits per second). You can specify
+256, 100, 10, or 3.
+Use 3 when the transfer speed is 3 to 9 Mbps.
+Use 10 when the transfer speed is 10 to 99 Mbps.
+Use 100 when the transfer speed is 100 to 255 Mbps.
+Use 256 when the transfer speed is 256 Mbps or higher.
+Note: This setting does not affect master journals unless the CCI horctakeover command is used to
+change a master journal into a restore journal.
+9. For Delta Resync Failure, specify the processing that takes place when the delta resync operation
+cannot be performed. Specify this option in the primary site only.
+- Entire Copy (default): the entire P-VOL is copied to the S-VOL. Use Entire if your journals are part of a
+multiple-journal configuration in a CCI consistency group.
+- No Copy: No processing occurs: the S-VOL is not updated.
+10. Click Finish.
+11. In the Confirm window, review the settings and enter a task name in the Task Name box.
+12. Click Apply to save your settings to the system.
+Adding an additional journal volume to an existing journal
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 163/477
+
+
+--- PAGE 164 ---
+You can add one additional journal volume to a journal. The additional volume is not used unless needed for
+maintenance or to replace the first journal volume. In the event of pair failure, the additional reserve journal
+volume allows you to reduce the time to recover a blocked journal volume.
+Review the following:
+System requirements
+Planning journals
+Planning journal volumes
+The journal’s mirror status must be Initial, Active, Stopped, Hold, Holding, or Hold(Failure).
+The journal cannot be in use.
+Pair operations involving the journal cannot be in progress.
+When a path (LU path or namespace of NVMe-oF) is set from a host to a volume, the volume cannot
+be added to a journal. No LU path nor namespace of NVMe-oF can be set for a journal volume. Hosts
+cannot read data from journal volumes or write data to journal volumes.
+1. In the Explorer pane, expand the Storage Systems tree.
+2. Expand the target storage system tree, expand Replication, and click Remote Replication.
+3. In the Mirrors tab, select the Journal ID link for the journal you want to add journal volumes to.
+4. In the Journal Volumes tab, click Assign Journal Volumes.
+5. In the Assign Journal Volumes window, from the Unassigned Journal Volumes table, select the journal
+volume to be added to the journal, and then click Add. The selected journal volume moves to the
+Assigned Journal Volumes table.
+To remove a volume from the table, select the volume and click Remove.
+Note: Only OPEN-V volumes are displayed in the Unassigned Journal Volumes table.
+6. Click Finish.
+7. In the Confirm window, review the settings and enter a task name in the Task Name box.
+8. Click Apply to save your settings to the system.
+Replacing a journal volume with a reserve journal volume
+You can use the reserve journal volume to restore a disk in a pool or pool volume to which the journal volume
+belongs.
+When you register two journal volumes in a journal, the second journal volume becomes the reserve journal
+volume, which is not used for normal operations. For details about reserve journal volumes, see Journal
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 164/477
+
+
+--- PAGE 165 ---
+volumes. For instructions on using CCI to replace a journal volume with a reserve journal volume, see
+Replacing a journal volume with a reserve journal volume using CCI.
+Required role: Storage Administrator (Remote Copy)
+An unallocated journal volume that will be the reserve journal volume must be available.
+Note: If an unallocated journal volume is not available to become the reserve journal volume and the journal
+volume is blocked, you must delete the journal, restore the blocked journal volume, register the journal volume
+to the journal again, and then re-create the suspended UR pairs. Allocate a DP-VOL to the journal volume. For
+details about the restoration procedure when the DP-VOL is blocked, see the Provisioning Guide for your
+storage system.
+1. Add a reserve journal volume to the journal.
+For details, see Adding a reserve journal volume.
+2. Delete the journal volume that is in use.
+For details, see Deleting journal volumes from a journal.
+3. Resynchronize the journal.
+Replacing a journal volume with a reserve journal volume using CCI
+Required role: Storage Administrator (Remote Copy)
+An unallocated journal volume that will be the reserve journal volume must be available.
+Specify the CCI instance number by using the –I parameter as needed.
+1. Add a reserve journal volume to the journal.
+raidcom add journal -journal_id <journal ID#> -ldev_id <ldev#>
+<journal ID#>: Specify the journal ID to which the replacement target journal volume is
+registered.
+<ldev#>: Specify the LDEV number of the unallocated journal volume that will be the reserve
+journal volume.
+2. Check the LDEV number of the journal volume that is currently being used.
+raidcom get journal
+The LDEV number displayed in the LDEV# column of the command output is the LDEV number
+that is currently being used.
+3. Delete the journal volume to be replaced.
+raidcom delete journal -journal_id <journal ID#> -ldev_id <ldev#>
+<journal ID#>: Specify the journal ID to which the replacement target journal volume is
+registered.
+<ldev#>: Specify the journal volume LDEV number checked in step 2.
+4. Resynchronize the journal.
+pairresync -g <group>
+<group>: Specify the data volume group name that is using the journal. The group name to be
+specified here is the group name defined in the CCI configuration definition file.
+Specify the -IH parameter as needed.
+Replacing a journal volume with a reserve journal volume of a UR pair for delta resync with GAD (VSP
+E series)
+You use this procedure when you want to replace a journal volume of a UR pair for delta resync with GAD on
+the GAD secondary storage system without deleting the UR delta resync pair.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 165/477
+
+
+--- PAGE 166 ---
+Note:
+If a reserve journal volume is not used, you must delete a UR delta resync pair and a journal volume.
+If you want to replace a journal volume of a UR delta resync pair on the UR secondary storge system,
+you must delete the UR pair and the journal volume.
+1. Verify that the status of mirrors in the journal is Hold or Holding.
+If the mirror status is Hold(Failure), you can skip the following steps and perform the procedure
+described in Replacing a journal volume with a reserve journal volume.
+2. Suspend a GAD pair (swap suspend).
+a. Verify that the UR delta resync pair has changed to a normal UR pair, and that the pair status
+has changed to PAIR or PSUE.
+b. If the status of the UR delta resync pair is Holding before swap suspend, the pair status might
+change to PSUE after swap suspend.
+c. All data on the P-VOL is copied to the S-VOL by resynchronizing the UR pair in the PSUE
+status.
+3. Resynchronize the GAD pair (swap resync).
+4. Split the UR pair and verify that the mirror status has changed to Stop.
+If the UR pair status is already PSUE, skip this step.
+5. Add a reserve journal volume.
+For details, see Adding a reserve journal volume.
+6. Verify that the volume you added is a reserve journal volume.
+If you are using Device Manager - Storage Navigator, use the Journal Volumes window (Type: Reserve
+Journal). If you are using CCI, use the raidcom get journal command (Num: 2).
+7. Delete the journal volume that you want to replace.
+8. Resynchronize the UR pair and verify that the UR pair status has changed to PAIR.
+9. Continue issuing I/Os from the server to the P-VOL or the S-VOL of the GAD pair for about two
+minutes.
+10. Suspend the GAD pair (swap suspend).
+The UR pair changes to a UR delta resync pair.
+11. Resynchronize the GAD pair (swap resync).
+Adding a reserve journal volume
+To perform this task in CCI, use the raidcom add journal command.
+An unallocated journal volume that will be the reserve journal volume must be available.
+1. In the Explorer pane, expand the Storage Systems tree.
+2. Expand the target storage system tree, expand Replication, and click Remote Replication.
+3. In the Mirrors tab, select the Journal ID link for the journal to which you want to add journal volumes.
+4. In the Journal Volumes tab, click Assign Journal Volumes.
+5. In the Assign Journal Volumes window, from the Unassigned Journal Volumes table, select the journal
+volume to be added to the journal, and then click Add. The selected journal volume moves to the
+Assigned Journal Volumes table.
+To remove a volume from the table, select the volume and click Remove.
+6. Click Finish.
+7. In the Confirm window, review the settings and enter a task name in the Task Name box.
+8. Click Apply to save your settings to the system.
+Deleting journal volumes from a journal
+To perform this task in CCI, use the raidcom delete journal command.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 166/477
+
+
+--- PAGE 167 ---
+A journal volume can only be deleted when one or more of the following conditions exists:
+If the journal volume to be deleted is a reserve journal volume.
+If the pair belonging to the mirror in the journal is suspended and a reserve journal volume
+exists.
+If the pair belonging to the mirror in the journal is deleted.
+If the state of every mirror in the journal is Initial, Stopped, or Hold(Failure), and a reserve
+journal volume exists. If one journal uses more than one mirror, you can delete a journal volume
+only under the conditions specified in the following table.
+Table. Conditions for deleting a journal volume (when one journal uses two types of mirror IDs)
+Status of journal Other conditions
+Mirror ID 1 Mirror ID 2
+Stopped Stopped -
+Stopped Hold(Failure)* When a 3DC configuration of UR and TC
+or GAD is used.
+When a 3DC configuration in which three
+UR sites are combined.
+* For VSP E series, if the status of the journal for the UR delta resync pair is not Hold(Failure),
+delete the UR delta resync pair, and then confirm that the status of the journal becomes Initial.
+Then, delete the journal volume.
+If all journal volumes in a journal are deleted (the journal is empty), all journal option data is initialized.
+To reset the journal’s options, see Changing options used by journals .
+1. In the Explorer pane, expand the Storage Systems tree.
+2. Expand the target storage system tree, expand Replication, and click Remote Replication.
+3. In the Mirrors tab, select the Journal ID link for the journal you want to delete journal volumes from.
+4. In the Journal Volumes tab, click Assign Journal Volumes.
+5. From the Assigned Journal Volumes table, select the volumes to be deleted and click Remove.
+6. Click Finish.
+7. In the Confirm window, review the settings and enter a task name in the Task Name box.
+8. Click Apply to save your settings to the system.
+Deleting journals
+Journals can be deleted from either system.
+To perform this task in CCI, use the raidcom delete journal command.
+Journals can be deleted from the primary or secondary storage system.
+All mirrors in the journal must be Initial status.
+Master and restore journals cannot be deleted.
+Removing a journal volume from a journal that is registered results in the journal volume's LDEVs
+becoming blockaded. You can release the blockade by formatting the LDEVs.
+1. In the Explorer pane, expand the Storage Systems tree.
+2. Expand the target storage system tree, expand Replication, and click Journals.
+3. In the Journals tab, select the Journal ID for the journal to be deleted.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 167/477
+
+
+--- PAGE 168 ---
+4. Click Delete Journals.
+5. In the Delete Journals window, make sure the journals you want to delete are listed in the Selected
+Journals table. To view more information about a journal, select the journal and click Detail. If you need
+to change the selections, click Cancel.
+6. When satisfied, click Finish.
+7. In the Confirm window, review the settings and enter a task name in the Task Name box.
+8. Click Apply to save your settings to the system.
+Remote path maintenance
+This topic describes and provides instructions for the following remote path maintenance tasks:
+Modifying the data-transfer time threshold
+Deleting remote paths
+Deleting the UR relationship
+Modifying the data-transfer time threshold
+You can modify the threshold for data transfer to complete. If the threshold value is reached, the transfer is
+flagged as failing by the system.
+To perform this task in CCI, use the raidcom modify rcu -rcu_option command.
+This operation can be performed from the primary or secondary storage system.
+The setting is made in the RIO MIH field on the DKC Options dialog box (RIO MIH--remote I/O missing
+interrupt handler). RIO MIH Time is the waiting time from when copy starts until when it ends. This
+value applies to the slots which received the request of copying data between storage systems.
+1. In the Explorer pane, expand the Storage Systems tree.
+2. Expand the target storage system tree, expand Replication, and click Remote Connections.
+3. In the Connections (To) tab, select the Remote Storage System with the data-transfer waiting-time to be
+changed.
+4. Click Edit Remote Connection Options.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 168/477
+
+
+--- PAGE 169 ---
+5. In the Edit Remote Connection Options window, note that Minimum Paths cannot be changed.
+6. For RIO MIH Time, specify the amount of time the system waits after data copy between storage
+systems through the slot where the copy was requested begins before the copy ends. The range is 10
+to 100 seconds, and the default is 15 seconds.
+7. Click Finish.
+8. In the Confirm window, review the settings and enter a task name in the Task Name box.
+9. Click Apply to save your settings to the system.
+Deleting remote paths
+You can delete remote paths from the primary or secondary storage systems.
+To perform this task in CCI, use the raidcom delete rcu_path command or the raidcom delete rcu_iscsi_port
+command.
+Before deleting remote paths, make sure that the remaining number of remote paths will be greater
+than the minimum number of paths setting. You can do this in the View Remote Connection Properties
+window. The delete path operation will fail if the number of remaining paths is equal to or less than the
+minimum number of paths.
+The primary storage system administrator can delete remote paths between the bidirectional port of the
+primary storage system and the bidirectional port of the secondary storage system. The secondary
+System administrator can delete remote paths between the bidirectional port of the secondary storage
+system and the bidirectional port of the primary storage system.
+1. In the Explorer pane, expand the Storage Systems tree.
+2. Expand the target storage system tree, expand Replication, and click Remote Connections.
+3. In the Connections (To) tab, select the Remote Storage System with the remote path you want to
+delete.
+4. Click More Actions > Remove Remote Paths.
+5. In the Remove Remote Paths window, in the Remote Paths box, check the Remove box or boxes for
+the remote paths to be deleted.
+6. Click Finish.
+7. In the Confirm window, review the settings and enter a task name in the Task Name box.
+8. Click Apply to save your settings to the system.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 169/477
+
+
+--- PAGE 170 ---
+Deleting the UR relationship
+You can remove the Universal Replicator pair relationship between primary and secondary storage systems.
+You do this by removing the remote connection. Removing the relationship between the primary and the
+secondary storage systems also removes the remote paths between them. This operation must be performed
+on both the primary and secondary storage systems.
+To perform this task in CCI, use the raidcom delete rcu command.
+Required role: Storage Administrator (Remote Copy).
+Make sure that all UR pair relationships between the local storage system and the remote storage
+system are deleted.
+1. In the Explorer pane, expand the Storage Systems tree.
+2. Expand the target storage system tree, expand Replication, and click Remote Connections.
+3. In the Connections (To) tab, select the Remote Storage System whose remote connection you want to
+delete.
+4. Click More Actions > Remove Remote Connections.
+5. In the Remove Remote Connections window, in the Selected Remote Connections box, check the
+Remove box for the remote connection to be deleted. To view more information about a remote path,
+select the path and click Detail. If you need to change the selections, click Cancel.
+6. Click Finish.
+7. In the Confirm window, review the settings and enter a task name in the Task Name box.
+8. Click Apply to save your settings to the system.
+Expansion of DP-VOL capacity while keeping pair status
+You can expand the capacity of a DP-VOL used in the GAD, TrueCopy, Universal Replicator, ShadowImage, or
+Thin Image pair created between or on the following storage systems while keeping the pair status in each
+software product.
+VSP 5000 series: Microcode version 90-04-04-00/00 or later
+VSP G1x00, VSP F1500: Microcode version 80-06-82-xx/xx or later
+VSP G/F350, G/F370, G/F700, G/F900: Microcode version 88-06-02-x0/00 or later
+VSP E series: Microcode version 93-02-03-x0/00 or later
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 170/477
+
+
+--- PAGE 171 ---
+If only VSP G1x00, VSP F1500 is used and the expansion is only for a GAD pair, the supported microcode
+version is 80-06-74-xx/xx or later.
+Expanding DP-VOL capacity used in Universal Replicator pair
+When deciding to expand the capacity of a DP-VOL used as a volume in a UR pair, understand that there are
+two different procedures, each depending on whether the UR pair shares the same volumes with other
+software or does not share the same volumes. This procedure describes expanding DP-VOL capacity when the
+UR pair does not share the volume (a UR pair alone). For details about the procedure for expanding DP-VOL
+capacity when the UR pair shares the volume with other software, see Expansion order policy when Universal
+Replicator pair shares the same volumes with other software.
+Note: Only the assigned page capacity out of the DP-VOL capacity is counted as the UR license capacity.
+Ensure that the following conditions are met:
+A V-VOL to be expanded is not an external volume
+The LDEV format is not being performed on a V-VOL to be expanded
+A pool containing a V-VOL to be expanded meets any of the following conditions:
+Normal condition
+The used capacity of the pool does not exceed the threshold
+The pool is not being shrunk
+A V-VOL to be expanded is a volume created on the storage systems described in Expansion of DP-
+VOL capacity while keeping pair status
+Make sure that there is enough UR license capacity for the page capacity assigned to the expanded
+volume capacity before the expansion
+1. Verify that both the P-VOL and S-VOL of a UR pair meet the prerequisites.
+2. Display the detailed information about the UR pair on CCI.
+Verify whether the current differential data management method is the Shared memory (SM) difference
+management or the hierarchical difference management by a drive for both the P-VOL and S-VOL of
+the UR pair. The DM column displayed by the pairdisplay command shows whether the shared memory
+(S) difference management is applied or the hierarchical (D) difference management is applied.
+# pairdisplay -g oradb -fe -fcx
+Group PairVol L/R Port# TID  LU  Seq# LDEV# P/S Status Fence    % P-LDEV# M CTG JID 
+AP EM    E-Seq# E-LDEV# R/W QM DM P
+oradb dev1 L CL5-A-0 30 0 64568 301 P-VOL PAIR ASYNC 100 303 - 0 8 1 - - - -/- - S 
+N
+oradb dev1 R CL5-A-0 30 2 64568 303 S-VOL PAIR ASYNC 100 301 - 0 1 1 - - - -/- - S 
+N
+oradb dev2 L CL5-A-0 30 1 64568 302 P-VOL PAIR ASYNC 100 304 - 0 8 1 - - - -/- - S 
+N
+oradb dev2 R CL1-A-0 30 3 64568 304 S-VOL PAIR ASYNC 100 302 - 0 1 1 - - - -/- - S 
+N
+If the SM difference management is applied, go to Step 3 to temporarily change to hierarchical
+difference management.
+If the hierarchical difference management is applied, go to Step 4.
+If using HDvM - SN, verify the advanced system settings No.5 and No.6 in the Edit Advanced
+System Settings window.
+If both the advanced system settings No.5 and No. 6 are set to Disable, the SM
+difference management is applied. Go to Step 3.
+If either or both the advanced system settings No.5 and No.6 are set to Enable, the
+hierarchical difference management is applied. Go to Step 4.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 171/477
+
+
+--- PAGE 172 ---
+3. Change the differential data management method to the hierarchical difference management for both
+the P-VOL and S-VOL of the UR pair.
+a. Change system settings for hierarchical difference management.
+If using CCI, set the system option mode (SOM) 1198 to ON and 1199 to OFF by using
+the raidcom modify system_opt command.
+Command example:
+raidcom modify system_opt -system_option_mode system -mode_id 1198 -mod
+e enable
+raidcom modify system_opt -system_option_mode system -mode_id 1199 -mod
+e disable
+If using HDvM - SN, set the advanced system settings No. 5 to Enable and No.6 to
+Disable in the Edit Advanced System Settings window. For details, see the System
+Administrator Guide.
+b. Suspend the UR pair.
+c. Resynchronize the UR pair.
+d. When the pair status changes to PAIR after pair resynchronization, display the detailed
+information about the UR pair on CCI.
+Verify that the current differential data management method is the hierarchical difference
+management.
+4. After you confirm that the hierarchical difference management is set as the differential data
+management method for both the P-VOL and S-VOL of the UR pair, suspend the UR pair.
+5. Expand the S-VOL capacity in the UR pair.
+If using CCI, add -request_id auto option to the raidcom extend ldev command to specify the
+asynchronous command processing.
+Command example
+The following command expands the capacity of LDEV#44:44 by 10 GB.
+raidcom extend ldev -ldev_id 0x4444 -capacity 10G –request_id auto -IH1
+If using HDvM - SN, expand the capacity in the Expand V-VOLs window.
+6. Verify that expanding the S-VOL capacity in the UR pair is finished.
+If using CCI, raidcom get command_status command to verify that the raidcom extend ldev
+command is finished processing.
+Command example
+raidcom get command_status -IH1raidcom get ldev -ldev_id 0x4444 -fx -IH1
+Verify the expanded LDEV capacity using the raidcom get ldev command.
+If using HDvM - SN, select Logical devices from the Storage Systems tree, and then display the
+LDEV tab. Verify that the capacity with the target LDEV number is correct.
+7. Expand the P-VOL capacity in the UR pair in the same way as the S-VOL capacity.
+If the P-VOL capacity in the UR pair cannot be expanded, see Recovering from failure if one volume
+capacity in Universal Replicator pair cannot be expanded.
+8. Verify that expanding the P-VOL capacity in the UR pair is complete in the same way as the S-VOL
+capacity.
+9. Resynchronize the UR pair.
+If the resync operation in the UR pair cannot be performed, see Recovering from failure if one volume
+capacity in Universal Replicator pair cannot be expanded.
+10. Verify that the pair statuses of both the P-VOL and S-VOL in the UR pair have changed to PAIR, and
+that the volume capacity is not being expanded.
+If using CCI, check that the P column of the pairdisplay command displays N.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 172/477
+

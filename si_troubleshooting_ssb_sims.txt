@@ -1,0 +1,1839 @@
+=== PAGE 131 ===
+Item Description
+For more information about pair status, see Device Manager - Storage Navigator pair
+status names and descriptions.
+Processing Status
+The processing status for a pair volume is displayed.
+Expanding: The capacity of the SI pair volume is being expanded.
+If the volume capacity is not being expanded, or if V-VOLs other than DP-VOLs are
+used as pair volumes, this field remains blank.
+Snapshot Date HTI pairs only.
+The date and time the snapshot was acquired. For non-HTI pairs, a hyphen is
+displayed.
+Secondary Volume The S-VOL information.
+Values:
+LDEV ID: The S-VOL's LDEV identifier.
+LDEV name: The S-VOL's LDEV name.
+Provisioning Type: The S-VOL's provisioning type, which can be one of the
+following:
+Basic: Internal volume
+DP: DP-VOL
+External: External volume
+Snapshot: HTI volume
+Note: The Snapshot Provisioning Type is not available for Thin Image
+Advanced.
+(VSP 5000 series) Emulation Type: The S-VOL's emulation type.
+(VSP E series) Attribute: The S-VOL's attribute.
+Capacity: The S-VOL's volume capacity.
+CLPR: The S-VOL's CLPR ID.
+Encryption: The S-VOL's encryption information.
+Enabled: Encryption is enabled for the parity group to which the S-VOL's
+LDEV belongs, or the S-VOL is a V-VOL associated with a pool in which
+a pool volume has encryption enabled.
+Disabled: Encryption is disabled for the parity group to which the S-
+VOL's LDEV belongs, or the S-VOL is a V-VOL associated with a pool in
+which a pool volume has encryption disabled.
+Mixed: The pool to which the S-VOL's LDEV belongs contains two or
+more of the following:
+Volume for which encryption is enabled
+Volume for which encryption is disabled
+External volume
+Note: Data encryption is not ensured in an LDEV with Mixed encryption
+status.
+A hyphen (-) is displayed if the S-VOL is an external volume or migration
+volume. When the S-VOL is a DP-VOL, the pool to which S-VOL's LDEV
+belongs is an external volume or blocked.
+Mode: Indicates whether the storage system has written to the S-VOL. For SI,
+this item also indicates whether the storage system can read the S-VOL.
+For SI:
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 131/182
+
+=== PAGE 132 ===
+Item Description
+- W is displayed when the storage system has written data to the S-VOL.
+W is also shown when the storage system has written data to the S-VOL
+and the S-VOL cannot be read when its pair status is PSUS(SP)/PSUS
+or PSUS.
+- N is displayed when the S-VOL cannot be read because you specified
+"-m noread" using CCI.
+- A hyphen indicates that the storage system has not written to the S-
+VOL.
+For HTI:
+- W is displayed if the storage system has written data to the S-VOL
+when its pair status is PSUS.
+- A hyphen indicates that the storage system has not written to the S-
+VOL.
+For SIz:
+- W is displayed when the storage system has written data to the S-VOL
+when its pair status is V-Split/SUSPVS or Split/SUSPOP.
+- Protect is displayed when you have set the Protect attribute using
+Business Continuity Manager (BCM) when the S-VOL's pair status is
+Split/SUSPOP, SP-Pend/TRANS, or V-Split/SUSPVS.
+- A hyphen indicates that the storage system has not written to the S-
+VOL.
+T10 PI: The S-VOL's T10 PI attribute information.
+Enabled: The S-VOL's T10 PI attribute is enabled.
+Disabled: The S-VOL's T10 PI attribute is disabled.
+For SIz pairs, a hyphen is displayed.
+Virtual Storage Machine: The model type and serial number of the virtual
+storage machine to which the S-VOL belongs.
+Virtual LDEV ID: The identification number of the S-VOL's virtual LDEV. If no
+virtual LDEV ID is assigned, a blank is displayed.
+Virtual Device Name: The name of the S-VOL's virtual device, in a combined
+format of virtual emulation type, number of virtual LUSE volumes, and virtual
+CVS attribute. Each of these three items is displayed only if it is specified. If
+none of them are specified, a blank is displayed. "CVS" is displayed at the end
+of the device name, if the virtual CVS attribute is specified.
+Virtual SSID: The virtual SSID of the S-VOL. If no virtual SSID is specified, a
+blank is displayed.
+CTG ID The identification number for the CTG to which the pair is assigned.
+Copy Pace SI and SIz pairs only. For HTI pairs, a hyphen is displayed.
+The system option that determines the rate at which you want the storage system to
+copy data.
+Mirror Unit The mirror unit number.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 132/182
+
+=== PAGE 133 ===
+Item Description
+Cascade
+Indicates whether cascade pairs can be created.
+Enabled: Cascade pairs can be created.
+Disabled: Cascade pairs cannot be created.
+For non-HTI pairs, a hyphen is displayed.
+Type
+The pair type.
+Snapshot: The pair has the snapshot attribute.
+Clone: The pair has the clone attribute or diff clone attribute. In the TI Pairs window, if
+Diff Compare Volume displays the LDEV ID, the diff clone attribute is set for the pair. If
+Diff Compare Volume displays a hyphen (-), the clone attribute is set for the pair.
+For non-HTI pairs, a hyphen is displayed.
+Topology ID The topology ID, which indicates the layer of the pair based on the mirror unit. The
+topology ID consists of the LDEV ID of the volume (root volume for Thin Image pairs),
+which is the base of the target pair, and the mirror unit number.
+View Pair Synchronization Rate window
+Use this window to view the percentage of synchronized data between the P-VOL and S-VOL. This window contains the
+Pairs table.
+For more information about using this window, see Monitoring ShadowImage pair synchronization rates.
+The following image shows this window.
+Pairs table
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 133/182
+
+=== PAGE 134 ===
+The following table describes the items in this table.
+Item Description
+Primary Volume The P-VOL information.
+Values:
+LDEV ID: The P-VOL's LDEV identifier.
+LDEV Name: The P-VOL's LDEV name.
+CLPR: The P-VOL's CLPR ID.
+Virtual Storage Machine: The model type and serial number of the virtual
+storage machine to which the P-VOL belongs.
+Virtual LDEV ID: The identification number of the P-VOL's virtual LDEV. If
+no virtual LDEV ID is assigned, a blank is displayed.
+Virtual Device Name: The name of the P-VOL's virtual device, in a
+combined format of virtual emulation type, number of virtual LUSE
+volumes, and virtual CVS attribute. Each of these three items is displayed
+only if it is specified. If none of them are specified, a blank is displayed.
+"CVS" is displayed at the end of the device name, if the virtual CVS
+attribute is specified.
+Virtual SSID: The virtual SSID of the P-VOL. If no virtual SSID is
+specified, a blank is displayed.
+Copy Type Not displayed for HTI pairs.
+The pair type.
+Values:
+SI-L1: SI L1 pair
+SI-L2: SI L2 pair
+(VSP 5000 series) SIMF: SIz pair
+Snapshot Group Displayed for HTI pairs only.
+The snapshot group name.
+If you have not assigned the pair to a snapshot group, a blank is displayed.
+Status The status of the pair.
+For more information about pair status, see Device Manager - Storage Navigator
+pair status names and descriptions.
+Synchronization Rate (%) For SI pairs:
+If the pair status is COPY(PD)/COPY, COPY(SP)/COPY, or PSUS
+(SP)/PSUS, the copy progress rate is displayed.
+If the pair status is PAIR, PSUS, COPY(RS-R)/RCPY, or PSUE, the
+synchronization rate between P-VOL and S-VOL is displayed.
+If the pair status is COPY(RS)/COPY changed from PSUE, the copy
+progress rate is displayed.
+If the pair status is COPY(RS)/COPY changed from other than PSUE, the
+synchronization rate between P-VOL and S-VOL is displayed.
+If the pair status is SMPL(PD), a hyphen is displayed.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 134/182
+
+=== PAGE 135 ===
+Item Description
+(VSP 5000 series) For SIz pairs:
+If the pair status is PENDING, SP-Pend/TRANS, or V-Split/SUSPVS, the
+copy progress rate is displayed.
+If the pair status is DUPLEX, Split/SUSPOP, Resync-R/REVRSY, or
+PSUE, the synchronization rate between P-VOL and S-VOL is displayed.
+If the pair status is Resync/PENDING changed from PSUE, the copy
+progress rate is displayed.
+If the pair status is Resync/PENDING changed from other than PSUE, the
+synchronization rate between P-VOL and S-VOL is displayed.
+If the pair status is Deleting/TRANS, a hyphen is displayed.
+For Thin Image Advanced pairs, a hyphen is displayed.
+For HTI pairs with an invalid cascade attribute:
+The synchronization rate is computed by comparing the current S-VOL
+and the next new generation of the S-VOL.
+When the S-VOL is the latest one, the synchronization rate is computed
+by comparing the S-VOL and the P-VOL.
+Note: Synchronization Rate is not available for Thin Image Advanced.
+For HTI pairs with a valid cascade attribute, according to pair status:
+When the pair status is PAIR, PSUS, or PSUE, the synchronization rate is
+computed by comparing the current S-VOL and the next new generation
+of the S-VOL. If the S-VOL is the latest one, the synchronization rate is
+computed by comparing the S-VOL and the P-VOL.
+When the pair status is COPY, PSUS(SP), RCPY, or SMPL(PD), the
+synchronization rate is computed by the progress rate of each process.
+Note: Synchronization Rate is not available for Thin Image Advanced.
+Secondary Volume The S-VOL information.
+Values:
+LDEV ID: The S-VOL's LDEV identifier.
+LDEV Name: The S-VOL's LDEV name.
+CLPR: The S-VOL's CLPR ID.
+Virtual Storage Machine: The model type and serial number of the virtual
+storage machine to which the S-VOL belongs.
+Virtual LDEV ID: The identification number of the S-VOL's virtual LDEV. If
+no virtual LDEV ID is assigned, a blank is displayed.
+Virtual Device Name: The name of the S-VOL's virtual device, in a
+combined format of virtual emulation type, number of virtual LUSE
+volumes, and virtual CVS attribute. Each of these three items is displayed
+only if it is specified. If none of them are specified, a blank is displayed.
+"CVS" is displayed at the end of the device name, if the virtual CVS
+attribute is specified.
+Virtual SSID: The virtual SSID of the S-VOL. If no virtual SSID is
+specified, a blank is displayed.
+Copy Pace Not displayed for HTI pairs.
+The system option that determines the rate at which you want the storage system
+to copy data.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 135/182
+
+=== PAGE 136 ===
+Item Description
+Values:
+Slower: Improved host server I/O performance but slower processing
+speed.
+Medium: Average processing speed and host server I/O performance.
+Faster: Faster processing speed but slower host server I/O performance.
+Mirror Unit The mirror unit number.
+Cascade
+Indicates whether cascade pairs can be created.
+Enabled: Cascade pairs can be created.
+Disabled: Cascade pairs cannot be created.
+For non-HTI pairs, a hyphen is displayed.
+Type
+The pair type.
+Snapshot: The pair has the snapshot attribute.
+Clone: The pair has the clone attribute or diff clone attribute. In the TI Pairs
+window, if Diff Compare Volume displays the LDEV ID, the diff clone attribute is
+set for the pair. If Diff Compare Volume displays a hyphen (-), the clone attribute
+is set for the pair
+For non-HTI pairs, a hyphen is displayed.
+Topology ID The topology ID, which indicates the layer of the pair based on the mirror unit.
+The topology ID consists of the LDEV ID of the volume (root volume for Thin
+Image pairs), which is the base of the target pair, and the mirror unit number.
+Refresh button Click to update the information in the Pairs table.
+History window
+Use this window to monitor pair tasks performed on pairs consisting of P-VOLs and S-VOLs allocated to you.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 136/182
+
+=== PAGE 137 ===
+Setting fields
+Item Description
+Copy Type The pair type.
+Values:
+SI: SI
+TI: HTI
+(VSP 5000 series) SIMF: SIz
+(VSP 5000 series) FCv2/FCSE: Compatible FlashCopy® V2 and
+Compatible FlashCopy® SE
+SI or SIz History table
+The following table describes the items in the History table. Only the tasks that are completed for the pairs consisting of the
+P-VOL or S-VOLs to which you are allocated are shown.
+VSP 5000 series: This window shows up to 16,384 of the latest user tasks for each page, and up to 1,024,000 of the latest
+user tasks are retained in the storage system.
+VSP E series: This window shows a maximum of 8,192 most recent operation histories.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 137/182
+
+=== PAGE 138 ===
+Item Description
+Date The operation date and time.
+Primary Volume The P-VOL information.
+Values:
+LDEV ID: The P-VOL's LDEV identifier.
+Provisioning type: The P-VOL's provisioning type, which can be one of the
+following:
+Basic: Internal volume
+DP: DP-VOL
+External: External volume
+(VSP 5000 series) External MF: Migration volume, which is only
+displayed for SIz pairs.
+Secondary Volume The S-VOL information.
+Values:
+LDEV ID: The S-VOL's LDEV identifier.
+Provisioning type: The S-VOL's provisioning type, which can be one of the
+following:
+Basic: Internal volume
+DP: DP-VOL
+External: External volume
+Description Code The code for the type of operation performed.
+Description The description of the operation.
+Export button Click to open a dialog for downloading table information to a tab-separated values
+(TSV) file.
+HTI History table
+The following table describes the items in the HTI History table. Only tasks performed on the pairs consisting of the P-VOL
+or S-VOLs to which you are allocated are shown.
+VSP 5000 series: This window shows up to 16,384 of the latest user tasks for each page, and up to 1,024,000 of the latest
+user tasks are retained in the storage system.
+VSP E series: This window shows a maximum of 8,192 most recent operation histories.
+Item Description
+Date and Time The date and time the operation was performed.
+Primary Volume The P-VOL information.
+Values:
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 138/182
+
+=== PAGE 139 ===
+Item Description
+LDEV ID: The P-VOL's LDEV identifier.
+Provisioning type: The P-VOL's provisioning type, which can be one of the
+following:
+Basic: Internal volume
+DP: DP-VOL
+External: External volume
+Secondary Volume The S-VOL information.
+Values:
+LDEV ID: The S-VOL's LDEV identifier.
+Provisioning type: The S-VOL's provisioning type, which can be one of the
+following:
+DP: DP-VOL
+Snapshot: Thin Image volume
+Mirror Unit The mirror unit number.
+Pool ID The pool identifier.
+Diff Compare Volume The LDEV ID of the diff compare volume for Diff Clone copy operation used in a
+VASA environment.
+Description Code The code for the type of operation performed.
+Description The description of the operation performed. For details on displayed words, refer
+to Hitachi Thin Image User Guide.
+Export button Click to open a dialog for downloading table information to a tab-separated values
+(TSV) file.
+Compatible FlashCopy® V2 or Hitachi Compatible Software for IBM® FlashCopy® SE
+history table (VSP 5000 series)
+The following table describes the items in the FC History table. Only tasks performed on the pairs consisting of the P-VOL
+or S-VOLs to which you are allocated are shown. This window shows up to 16,384 of the latest user tasks for each page,
+and up to 1,024,000 of the latest user tasks are retained in a storage system.
+Item Description
+Date and Time The date and time the operation was performed.
+Source Volume The source volume information.
+Values:
+LDEV ID: The source volume's LDEV identifier.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 139/182
+
+=== PAGE 140 ===
+Item Description
+Provisioning type: The source volume's provisioning type, which can be
+one of the following:
+Basic: Internal volume
+DP: DP-VOL
+External: External volume
+Target Volume The target volume information.
+Values:
+LDEV ID: The target volume's LDEV identifier.
+Provisioning type: The target volume's provisioning type, which can be
+one of the following:
+Basic: Internal volume
+DP: DP-VOL
+External: External volume
+Relationship ID The relationship identifier.
+Description Code The code for the type of operation performed.
+Description The description of the operation performed. For details about displayed words,
+see the Hitachi Compatible FlashCopy/FlashCopy SE User Guide.
+Export button Click to open a dialog for downloading table information to a tab-separated values
+(TSV) file.
+Consistency Group Properties window
+Use this window to perform the following tasks:
+Viewing a list of CTGs, with information about status and number of pairs.
+Viewing CTG properties.
+For more information about this window, see Monitoring consistency groups.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 140/182
+
+=== PAGE 141 ===
+Consistency Group Properties table
+The following table describes the items in this table.
+Item Description
+CTG ID The SI pair's CTG identification number.
+Status The CTG status.
+Values:
+SI Used: The CTG is being used by SI.
+(VSP 5000 series) SIMF Used (CCI): SIz is using the CTG, and you are
+using CCI to manage the CTG.
+(VSP 5000 series) SIMF Used (PPRC/BCM): SIz is using the CTG, and
+you are using Business Continuity Manager (BCM) or IBM PPRC to
+manage the CTG.
+TI Used: HTI is using the CTG.
+(VSP 5000 series) Mainframe Reserved: The CTG is reserved for use by
+BCM or IBM PPRC.
+Free: The CTG is not being used and is not reserved.
+(Changing...): The status is in the process of changing.
+Number of Pairs The number of pairs assigned to the CTG.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 141/182
+
+=== PAGE 142 ===
+Pairs table
+The Pairs table shows pairs with a P-VOL or S-VOL allocated to you.
+The following table describes the items in this table.
+Item Description
+Primary Volume The P-VOL information.
+Values:
+LDEV ID: The P-VOL's LDEV identifier.
+LDEV Name: The P-VOL's LDEV name.
+(VSP 5000 series) Emulation Type: The P-VOL's emulation type.
+Capacity: The P-VOL's volume capacity.
+CLPR: The P-VOL's CLPR ID.
+Virtual Storage Machine: The model type and serial number of the virtual
+storage machine to which the P-VOL belongs.
+Virtual LDEV ID: The identification number of the P-VOL's virtual LDEV. If
+no virtual LDEV ID is assigned, a blank is displayed.
+Virtual Device Name: The name of the P-VOL's virtual device, in a
+combined format of virtual emulation type, number of virtual LUSE
+volumes, and virtual CVS attribute. Each of these three items is displayed
+only if it is specified. If none of them are specified, a blank is displayed.
+"CVS" is displayed at the end of the device name, if the virtual CVS
+attribute is specified.
+Virtual SSID: The virtual SSID of the P-VOL. If no virtual SSID is
+specified, a blank is displayed.
+Copy Type The pair type.
+Values:
+SI-L1: SI L1
+SI-L2: SI L2
+TI: HTI
+(VSP 5000 series) SIMF: SIz
+Snapshot Group HTI pairs only.
+The snapshot group name.
+If you have not assigned the pair to a snapshot group, a blank is displayed. For
+non-HTI pairs, a hyphen is displayed.
+Status The status of the pair.
+For more information about pair status, see Device Manager - Storage Navigator
+pair status names and descriptions.
+Snapshot Date HTI pairs only.
+The date and time the snapshot was acquired. For non-HTI pairs, a hyphen is
+displayed.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 142/182
+
+=== PAGE 143 ===
+Item Description
+Secondary Volume The S-VOL information.
+Values:
+LDEV ID: The S-VOL's LDEV identifier.
+LDEV Name: The S-VOL's LDEV name.
+(VSP 5000 series) Emulation Type: The S-VOL's emulation type.
+Capacity: The S-VOL's volume capacity.
+CLPR: The S-VOL's CLPR ID.
+Virtual Storage Machine: The model type and serial number of the virtual
+storage machine to which the S-VOL belongs.
+Virtual LDEV ID: The identification number of the S-VOL's virtual LDEV. If
+no virtual LDEV ID is assigned, a blank is displayed.
+Virtual Device Name: The name of the S-VOL's virtual device, in a
+combined format of virtual emulation type, number of virtual LUSE
+volumes, and virtual CVS attribute. Each of these three items is displayed
+only if it is specified. If none of them are specified, a blank is displayed.
+"CVS" is displayed at the end of the device name, if the virtual CVS
+attribute is specified.
+Virtual SSID: The virtual SSID of the S-VOL. If no virtual SSID is
+specified, a blank is displayed.
+Pool Name (ID) HTI pairs only.
+The pool name and identification number. For non-HTI pairs, a hyphen is
+displayed.
+Copy Pace SI and SIz pairs only.
+The system option that determines the rate at which you want the storage system
+to copy data. For HTI pairs, a hyphen is displayed.
+Values:
+Slower: Improved host I/O performance but slower processing speed.
+Medium: Average processing speed and host I/O performance.
+Faster: Faster processing speed but slower host server I/O performance.
+Mirror Unit The mirror unit number.
+Cascade
+Indicates whether cascade pairs can be created.
+Enabled: Cascade pairs can be created.
+Disabled: Cascade pairs cannot be created.
+For non-HTI pairs, a hyphen is displayed.
+Type
+The pair type.
+Snapshot: The pair has the snapshot attribute.
+Clone: The pair has the clone attribute or diff clone attribute. In the TI Pairs
+window, if Diff Compare Volume displays the LDEV ID, the diff clone attribute is
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 143/182
+
+=== PAGE 144 ===
+Item Description
+set for the pair. If Diff Compare Volume displays a hyphen (-), the clone attribute
+is set for the pair.
+For non-HTI pairs, a hyphen is displayed.
+Topology ID The topology ID, which indicates the layer of the pair based on the mirror unit.
+The topology ID consists of the LDEV ID of the volume (root volume for Thin
+Image pairs), which is the base of the target pair, and the mirror unit number.
+Detail button Click to open the View Pair Properties window.
+Create SI Pairs wizard
+Use this wizard to create pairs and specify pair details.
+For more information about using this wizard, see Creating ShadowImage pairs in HDvM - SN.
+Select Pair Configuration window
+Use this window of the Create SI Pairs wizard to configure the pairs you plan to create.
+The following image shows this window of the Create SI Pairs wizard.
+The following table describes the items in this window.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 144/182
+
+=== PAGE 145 ===
+Item Description
+Copy Type (VSP 5000 series) The copy type.
+Values:
+ShadowImage (default)
+ShadowImage for Mainframe
+Emulation Type (VSP 5000 series) The emulation type.
+Pair Topology Type The SI pair configuration.
+Values:
+Cleared but available: You can configure the pair.
+Selected but not available: The SI pair exists.
+Cleared but not available: You cannot configure the pair.
+Select All: Selects all configurations.
+This item is displayed only if you specify ShadowImage as Copy Type.
+Number of Secondary Volumes (VSP
+5000 series)
+Displayed when ShadowImage for Mainframe is selected as Copy Type.
+The total number of S-VOLs assigned to the P-VOL. This value includes the
+volumes for pairs that you are creating and volumes in existing pairs.
+Default: 1
+Initial MU Number (VSP 5000 series) Displayed when ShadowImage for Mainframe is selected as Copy Type.
+The initial MU number.
+Split Type The split type.
+Values:
+Non Split (default): The pair is not split.
+Quick Split: The pair is split, and then the data is copied so that the S-VOL
+is immediately available for read and write I/O. Any remaining differential
+data is copied to the S-VOL in the background.
+Steady Split: Differential data is copied, and then the pair is split.
+Copy Pace The system option that determines the rate at which you want the storage system
+to copy data.
+Values:
+Slower: Improved host server I/O performance but slower processing
+speed.
+Medium (default): Average processing speed and host server I/O
+performance.
+Faster: Faster processing speed but slower host server I/O performance.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 145/182
+
+=== PAGE 146 ===
+Select Primary Volumes window
+Use this window of the Create SI Pairs wizard to select LDEVs that are P-VOLs.
+This window contains the following tables:
+Available LDEVs table
+Selected LDEVs table
+The following image shows this window of the Create SI Pairs wizard.
+The following table describes items in this window.
+Item Description
+Selection Object (VSP E series) Filters LDEVs in the Available LDEVs table according to port type.
+Values:
+Fibre
+iSCSI
+Port ID Not displayed when ShadowImage for Mainframe is selected for Copy Type.
+Filters LDEVs in the Available LDEVs table according to the port ID.
+Default: Any
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 146/182
+
+=== PAGE 147 ===
+Item Description
+Host Group Name Not displayed when ShadowImage for Mainframe is selected for Copy Type.
+Filters LDEVs in the Available LDEVs table by the host group name. This item is
+displayed if you select a Fibre Channel port for Port ID.
+Default: Any
+iSCSI Target Alias Not displayed when ShadowImage for Mainframe is selected for Copy Type.
+Filters LDEVs in the Available LDEVs table by the iSCSI target alias. This item is
+displayed if you select an iSCSI port for Port ID.
+Default: Any
+Available LDEVs table
+This table is displayed on the Select Primary Volumes window.
+The following table describes the items in this table.
+Item Description
+LDEV ID The LDEV's identifier.
+LDEV Name The LDEV's name.
+Port ID Not displayed when ShadowImage for Mainframe is selected for Copy Type.
+The port name of the LDEV's LUN path.
+Host Group Name / iSCSI Target
+Alias
+Not displayed when ShadowImage for Mainframe is selected for Copy Type.
+The host group name and ID or iSCSI target alias and ID of the LDEV's LUN
+path.
+iSCSI Target Name Not displayed when ShadowImage for Mainframe is selected for Copy Type.
+The iSCSI target name.
+LUN ID Not displayed when ShadowImage for Mainframe is selected for Copy Type.
+The LUN identifier of the LDEV's LUN path.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 147/182
+
+=== PAGE 148 ===
+Item Description
+Provisioning Type The LDEV's provisioning type.
+Values:
+Basic: Internal volume
+DP: DP-VOL
+External: External volume
+ALU: Volume with ALU attribute.
+Attribute Not displayed when ShadowImage for Mainframe is selected for Copy Type.
+The LDEV's attribute.
+Values:
+ALU: Volume with ALU attribute.
+SLU: Volume with SLU attribute.
+Data Direct Mapping: Volume with Data Direct Mapping attribute.
+If the attribute is not set, a hyphen (-) is displayed.
+Emulation Type (VSP 5000 series) The LDEV's emulation type.
+Capacity The LDEV's capacity.
+CLPR The LDEV's CLPR ID.
+Encryption Encryption information.
+Enabled: Encryption is enabled for the parity group to which the LDEV
+belongs, or the LDEV is a V-VOL associated with a pool in which a pool
+volume has encryption enabled.
+Disabled: Encryption is disabled for the parity group to which the LDEV
+belongs, or the LDEV is a V-VOL associated with a pool in which a pool
+volume has encryption disabled.
+Mixed: The pool to which the LDEV belongs contains two or more of the
+following:
+Volume for which encryption is enabled
+Volume for which encryption is disabled
+External volume
+Note: Data encryption is not ensured in an LDEV with Mixed encryption
+status.
+A hyphen (-) is displayed if the LDEV is an external volume or migration volume.
+When the LDEV is a DP-VOL, the pool to which LDEV belongs is an external
+volume or blocked.
+Capacity Saving
+Information about the LDEV's capacity saving function.
+Compression: The compression function is used.
+Deduplication and Compression: The deduplication function and the
+compression function are used.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 148/182
+
+=== PAGE 149 ===
+Item Description
+Disabled: The capacity saving function is not used.
+Compression Acceleration Compression accelerator settings.
+Enabled: The compression accelerator setting is enabled.
+Disabled: The compression accelerator setting is disabled.
+- (hyphen): The compression accelerator setting is not available for an
+LDEV. Alternatively, the compression accelerator setting is available for an
+LDEV whose capacity saving setting is Disabled and whose capacity
+saving status is Disabled.
+T10 PI The LDEV's T10 PI attribute.
+Enabled: The T10 PI attribute is enabled.
+Disabled: The T10 PI attribute is disabled.
+A hyphen is displayed for ShadowImage for Mainframe pairs.
+Number of Secondary Volumes The total number of S-VOLs assigned to the P-VOL. This value includes the
+volumes for pairs that you are creating, volumes in existing pairs. When
+ShadowImage is selected for Copy Type, the number of S-VOLs for the L1 P-VOL
+does not include the number of L2 S-VOLs.
+Add button Click to move the selected LDEVs from the Available LDEVs table to the Selected
+LDEVs table.
+Remove button Click to move the selected LDEVs from the Selected LDEVs table to the Available
+LDEVs table.
+Selected LDEVs table
+This table is displayed on the Select Primary Volumes window.
+The following table describes the items in this table.
+Item Description
+LDEV ID The selected P-VOL's LDEV identifier.
+LDEV Name The selected P-VOL's LDEV name.
+Port ID Not displayed when ShadowImage for Mainframe is selected for Copy Type.
+The port name of the LDEV's LUN path.
+Host Group Name / iSCSI Target
+Alias
+Not displayed when ShadowImage for Mainframe is selected for Copy Type.
+The host group name and ID or iSCSI target alias and ID of the LDEV's LUN
+path.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 149/182
+
+=== PAGE 150 ===
+Item Description
+iSCSI Target Name Not displayed when ShadowImage for Mainframe is selected for Copy Type.
+The iSCSI target name.
+LUN ID Not displayed when ShadowImage for Mainframe is selected for Copy Type.
+The LUN identifier of the LDEV's LUN path.
+Provisioning Type The LDEV's provisioning type.
+Values:
+Basic: Internal volume
+DP: DP-VOL
+External: External volume
+ALU: Volume with ALU attribute.
+Attribute Not displayed when ShadowImage for Mainframe is selected for Copy Type.
+The LDEV's attribute.
+Values:
+ALU: Volume with ALU attribute.
+SLU: Volume with SLU attribute.
+Data Direct Mapping: Volume with Data Direct Mapping attribute.
+If the attribute is not set, a hyphen (-) is displayed.
+Emulation Type (VSP 5000 series) The LDEV's emulation type.
+Capacity The LDEV's capacity.
+CLPR The LDEV's CLPR ID.
+Encryption Encryption information.
+Enabled: Encryption is enabled for the parity group to which the LDEV
+belongs, or the LDEV is a V-VOL associated with a pool in which a pool
+volume has encryption enabled.
+Disabled: Encryption is disabled for the parity group to which the LDEV
+belongs, or the LDEV is a V-VOL associated with a pool in which a pool
+volume has encryption disabled.
+Mixed: The pool to which the LDEV belongs contains two or more of the
+following:
+Volume for which encryption is enabled
+Volume for which encryption is disabled
+External volume
+Note: Data encryption is not ensured in an LDEV with Mixed encryption
+status.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 150/182
+
+=== PAGE 151 ===
+Item Description
+A hyphen (-) is displayed if the LDEV is an external volume or migration volume.
+When the LDEV is a DP-VOL, the pool to which LDEV belongs is an external
+volume or blocked.
+For an external volume or migration volume, a hyphen (-) is displayed.
+Capacity Saving
+Information about the LDEV's capacity saving function.
+Compression: The compression function is used.
+Deduplication and Compression: The deduplication function and the
+compression function are used.
+Disabled: The capacity saving function is not used.
+Compression Acceleration Compression accelerator settings.
+Enabled: The compression accelerator setting is enabled.
+Disabled: The compression accelerator setting is disabled.
+- (hyphen): The compression accelerator setting is not available for an
+LDEV. Alternatively, the compression accelerator setting is available for an
+LDEV whose capacity saving setting is Disabled and whose capacity
+saving status is Disabled.
+T10 PI The LDEV's T10 PI attribute.
+Enabled: The T10 PI attribute is enabled.
+Disabled: The T10 PI attribute is disabled.
+A hyphen is displayed for ShadowImage for Mainframe pairs.
+Number of Secondary Volumes The total number of S-VOLs assigned to the P-VOL. This value includes the
+volumes for pairs that you are creating, volumes in existing pairs. When
+ShadowImage is selected for Copy Type, the number of S-VOLs for the L1 P-VOL
+does not include the number of L2 S-VOLs.
+Select Secondary Volumes window
+This window is the third window of the Create SI Pairs wizard. Use this window to select the LDEVs that are the S-VOLs
+and to remove unwanted pairs or LDEVs.
+This window contains the following tables:
+Available LDEVs table
+Selected LDEVs table
+The following image shows this window.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 151/182
+
+=== PAGE 152 ===
+The following table describes the items in this window.
+Item Description
+Capacity list Click to select the capacity by which to filter the available LDEVs.
+The remaining number you have to
+select
+This item refers to the P-VOLs in the Selected Pairs table that do not have an
+assigned S-VOL.
+Exclude Paired Volumes Displayed only when ShadowImage is selected for Copy Type.
+Select to hide volumes already in a pair.
+Values:
+Selected (default): Paired volumes are not shown in the list.
+Cleared: Paired volumes are shown in the list.
+Selection Object (VSP E series) Filters LDEVs in the Available LDEVs table according to port type.
+Values:
+Fibre
+iSCSI
+Port ID list Not displayed when ShadowImage for Mainframe is selected for Copy Type.
+Filters LDEVs in the Available LDEVs table according to the port ID.
+Default: CL1-A
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 152/182
+
+=== PAGE 153 ===
+Item Description
+Host Group Name list Not displayed when ShadowImage for Mainframe is selected for Copy Type.
+Filters LDEVs in the Available LDEVs table according to the host group name.
+This item is displayed when you select a Fibre Channel port for Port ID.
+Default: Any
+iSCSI Target Alias Not displayed when ShadowImage for Mainframe is selected for Copy Type.
+Filters LDEVs in the Available LDEVs table by the iSCSI target alias. This item is
+displayed if you select an iSCSI port for Port ID.
+Default: Any
+Set button Click to move an LDEV that you have selected in the Available LDEVs table to the
+Selected Pairs table.
+You can also click to configure a pair you have selected in the Available LDEVs
+table and a pair you have selected in the Selected Pairs table.
+Clear button Click to return the selected S-VOL from the Selected Pairs table to the Available
+LDEVs table.
+Sort Pairs button Displayed only when ShadowImage is selected for Copy Type.
+Click to sort the Selected Pairs table in one of the following ways:
+Arrange in Mirror Unit: Data is sorted by mirror units.
+Arrange in Topology: Data is sorted by topology; for example, L1 or L2
+pairs.
+Available LDEVs table
+The following table describes the items in this table in the Select Secondary Volumes window of the Create SI Pairs
+wizard.
+Item Description
+LDEV ID The identifier of an LDEV that can be specified for an S-VOL.
+LDEV Name The LDEV's name.
+Port ID Not displayed when ShadowImage for Mainframe is selected for Copy Type.
+The port name of the LDEV's LUN path.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 153/182
+
+=== PAGE 154 ===
+Item Description
+Host Group Name / iSCSI Target
+Alias
+Not displayed when ShadowImage for Mainframe is selected for Copy Type.
+The host group name and ID or iSCSI target alias and ID of the LDEV's LUN
+path.
+iSCSI Target Name Not displayed when ShadowImage for Mainframe is selected for Copy Type.
+The iSCSI target name.
+LUN ID Not displayed when ShadowImage for Mainframe is selected for Copy Type.
+LUN identifier of the LDEV's LUN path.
+Emulation Type (VSP 5000 series) The LDEV's emulation type.
+Capacity The LDEV's capacity.
+Provisioning Type The LDEV's provisioning type.
+Values:
+Basic: Internal volume
+DP: DP-VOL
+External: External volume
+Snapshot: HTI volume
+ALU: Volume with ALU attribute.
+Attribute Not displayed when ShadowImage for Mainframe is selected for Copy Type.
+The LDEV's attribute.
+Values:
+ALU: Volume with ALU attribute.
+SLU: Volume with SLU attribute.
+Data Direct Mapping: Volume with Data Direct Mapping attribute.
+If the attribute is not set, a hyphen (-) is displayed.
+CLPR The LDEV's CLPR ID.
+Encryption Encryption information.
+Enabled: Encryption is enabled for the parity group to which the LDEV
+belongs, or the LDEV is a V-VOL associated with a pool in which a pool
+volume has encryption enabled.
+Disabled: Encryption is disabled for the parity group to which the LDEV
+belongs, or the LDEV is a V-VOL associated with a pool in which a pool
+volume has encryption disabled.
+Mixed: The pool to which the LDEV belongs contains two or more of the
+following:
+Volume for which encryption is enabled
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 154/182
+
+=== PAGE 155 ===
+Item Description
+Volume for which encryption is disabled
+External volume
+Note: Data encryption is not ensured in an LDEV with Mixed encryption
+status.
+A hyphen (-) is displayed if the LDEV is an external volume or migration volume.
+When the LDEV is a DP-VOL, the pool to which LDEV belongs is an external
+volume or blocked.
+Capacity Saving
+Information about the LDEV's capacity saving function.
+Compression: The compression function is used.
+Deduplication and Compression: The deduplication function and the
+compression function are used.
+Disabled: The capacity saving function is not used.
+Compression Acceleration Compression accelerator settings
+Enabled: The compression accelerator setting is enabled.
+Disabled: The compression accelerator setting is disabled.
+- (hyphen): The compression accelerator setting is not available for an
+LDEV. Alternatively, the compression accelerator setting is available for an
+LDEV whose capacity saving setting is Disabled and whose capacity
+saving status is Disabled.
+T10 PI The LDEV's T10 PI attribute information.
+Enabled: The LDEV's T10 PI attribute is enabled.
+Disabled: The LDEV's T10 PI attribute is disabled.
+For SIz pairs, a hyphen (-) is displayed.
+Number of Secondary Volumes Displayed only when ShadowImage is selected for Copy Type.
+The number of S-VOLs that have been assigned to the selected P-VOL.
+Detail button Click to open the LDEV Properties window, which contains additional information
+for the selected LDEV.
+Selected Pairs table
+The following table describes the items in this table in the Select Secondary Volumes window of the Create SI Pairs
+wizard.
+Item Description
+Primary Volume The P-VOL information.
+Values:
+LDEV ID: The P-VOL's LDEV identifier.
+LDEV Name: The P-VOL's LDEV name.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 155/182
+
+=== PAGE 156 ===
+Item Description
+Port ID: The port name of the P-VOL LDEV's LUN path.
+Host Group Name / iSCSI Target Alias: The host group name and ID or
+iSCSI target alias and ID of the P-VOL LDEV's LUN path.
+iSCSI Target Name: The P-VOL's iSCSI target name.
+LUN ID: The LUN identifier of the P-VOL LDEV's LUN path.
+Attribute: The P-VOL's attribute.
+(VSP 5000 series) Emulation Type: The P-VOL's emulation type.
+Capacity: The P-VOL's volume capacity.
+Encryption: The P-VOL's encryption information.
+Enabled: Encryption is enabled for the parity group to which the P-
+VOL's LDEV belongs, or the P-VOL is a V-VOL associated with a
+pool in which a pool volume has encryption enabled.
+Disabled: Encryption is disabled for the parity group to which the
+P-VOL's LDEV belongs, or the P-VOL is a V-VOL associated with
+a pool in which a pool volume has encryption disabled.
+Mixed: The pool to which the P-VOL's LDEV belongs contains two
+or more of the following:
+Volume for which encryption is enabled
+Volume for which encryption is disabled
+External volume
+Note: Data encryption is not ensured in an LDEV with Mixed
+encryption status.
+A hyphen (-) is displayed if the P-VOL is an external volume or migration
+volume. When the P-VOL is a DP-VOL, the pool to which P-VOL's LDEV
+belongs is an external volume or blocked.
+Capacity Saving: Information about the P-VOL's capacity saving function.
+Compression: The compression function is used.
+Deduplication and Compression: The deduplication function and
+the compression function are used.
+Disabled: The capacity saving function is not used.
+Compression Acceleration: Compression accelerator settings.
+Enabled: The compression accelerator setting is enabled.
+Disabled: The compression accelerator setting is disabled.
+- (hyphen): The compression accelerator setting is not available
+for an LDEV. Alternatively, the compression accelerator setting is
+available for an LDEV whose capacity saving setting is Disabled
+and whose capacity saving status is Disabled.
+T10 PI: The P-VOL's T10 PI attribute information.
+Enabled: The P-VOL's T10 PI attribute is enabled.
+Disabled: The P-VOL's T10 PI attribute is disabled.
+For SIz pairs, a hyphen (-) is displayed.
+For SIz, Port ID, Host Group Name / iSCSI Target Alias, iSCSI Target Name, LUN
+ID, and Attribute are not displayed.
+Secondary Volume The S-VOL information.
+Values:
+LDEV ID: The S-VOL's LDEV identifier.
+If no LDEV is assigned, a blank is displayed.
+LDEV Name: The S-VOL's LDEV name.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 156/182
+
+=== PAGE 157 ===
+Item Description
+A hyphen (-) is displayed if no LDEV is assigned.
+Port ID: Port name of the S-VOL LDEV's LUN path.
+Host Group Name / iSCSI Target Alias: The host group name and ID or
+iSCSI target alias and ID of the S-VOL LDEV's LUN path.
+iSCSI Target Name: The S-VOL's iSCSI target name.
+LUN ID: The LUN identifier of the S-VOL LDEV's LUN path.
+Attribute: The S-VOL's attribute.
+Emulation Type (VSP E series): The S-VOL's emulation type.
+Capacity: The S-VOL's volume capacity.
+Encryption: The S-VOL's encryption information.
+Enabled: Encryption is enabled for the parity group to which the S-
+VOL's LDEV belongs, or the S-VOL is a V-VOL associated with a
+pool in which a pool volume has encryption enabled.
+Disabled: Encryption is disabled for the parity group to which the
+S-VOL's LDEV belongs, or the S-VOL is a V-VOL associated with
+a pool in which a pool volume has encryption disabled.
+Mixed: The pool to which the S-VOL's LDEV belongs contains two
+or more of the following:
+Volume for which encryption is enabled
+Volume for which encryption is disabled
+External volume
+Note: Data encryption is not ensured in an LDEV with Mixed
+encryption status.
+A hyphen (-) is displayed if the S-VOL is an external volume or migration
+volume. When the S-VOL is a DP-VOL, the pool to which S-VOL's LDEV
+belongs is an external volume or blocked.
+Capacity Saving: Information about the S-VOL's capacity saving function.
+Compression: The compression function is used.
+Deduplication and Compression: The deduplication function and
+the compression function are used.
+Disabled: The capacity saving function is not used.
+Compression Acceleration: Compression accelerator settings.
+Enabled: The compression accelerator setting is enabled.
+Disabled: The compression accelerator setting is disabled.
+- (hyphen): The compression accelerator setting is not available
+for an LDEV. Alternatively, the compression accelerator setting is
+available for an LDEV whose capacity saving setting is Disabled
+and whose capacity saving status is Disabled.
+T10 PI: The S-VOL's T10 PI attribute information.
+Enabled: The S-VOL's T10 PI attribute is enabled.
+Disabled: The S-VOL's T10 PI attribute is disabled.
+For SIz pairs, a hyphen (-) is displayed.
+For SIz, Port ID, Host Group Name / iSCSI Target Alias, iSCSI Target Name, LUN
+ID, and Attribute are not displayed.
+Copy Type The copy type.
+Values:
+SI-L1: SI L1
+SI-L2: SI L2
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 157/182
+
+=== PAGE 158 ===
+Item Description
+(VSP 5000 series) SIMF: SIz
+Mirror Unit The mirror unit number.
+Split Type The split type.
+Values:
+Non Split: The pair is not split.
+Quick Split: The pair is split, and then the data is copied so that the S-VOL
+is immediately available for read and write I/O. Any remaining differential
+data is copied to the S-VOL in the background.
+Steady Split: Differential data is copied, and then the pair is split.
+Copy Pace The system option that determines the rate at which you want the storage system
+to copy data.
+Values:
+Slower: Improved host server I/O performance but slower processing
+speed.
+Medium: Average processing speed and host server I/O performance.
+Faster: Faster processing speed but slower host server I/O performance.
+Change Options button Click to open the Change Options window. Options set in this window are applied
+to all newly created pairs.
+Edit Mirror Units button Click to open the Edit Mirror Units window. Use this window to change the S-
+VOL's L1 and L2 mirror unit numbers, and thereby, pair topology.
+For more information about changing the MU number and pair topology, see
+Creating ShadowImage pairs in HDvM - SNand Creating L1 and L2 pairs with
+different topologies in HDvM - SN.
+Remove button Click to remove the unwanted pairs or LDEV from the Selected Pairs table.
+Note: When ShadowImage is selected for Copy Type, you cannot remove L1
+pairs that have an L2 pair.
+Create SI Pairs confirmation window
+This window is the last window of the Create SI Pairs wizard. This window contains the Selected Pairs table.
+The following image shows this window of the Create SI Pairs wizard.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 158/182
+
+=== PAGE 159 ===
+Selected Pairs table
+The following table describes the items in this table in the Confirm window of the Create SI Pairs wizard.
+Item Description
+Primary Volume The P-VOL information.
+Values:
+LDEV ID: The P-VOL's LDEV identifier.
+LDEV Name: The P-VOL's LDEV name.
+Port ID: Port name of the P-VOL LDEV's LUN path.
+Host Group Name / iSCSI Target Alias: The host group name and ID or
+iSCSI target alias and ID of the P-VOL LDEV's LUN path.
+iSCSI Target Name: The P-VOL's iSCSI target name.
+LUN ID: The LUN identifier of the P-VOL LDEV's LUN path.
+Attribute: The P-VOL's attribute.
+(VSP 5000 series) Emulation Type: The P-VOL's emulation type.
+Capacity: The P-VOL's volume capacity.
+CLPR: The P-VOL's CLPR ID.
+Encryption: The P-VOL's encryption information.
+Enabled: Encryption is enabled for the parity group to which the P-
+VOL's LDEV belongs, or the P-VOL is a V-VOL associated with a
+pool in which a pool volume has encryption enabled.
+Disabled: Encryption is disabled for the parity group to which the
+P-VOL's LDEV belongs, or the P-VOL is a V-VOL associated with
+a pool in which a pool volume has encryption disabled.
+Mixed: The pool to which the P-VOL's LDEV belongs contains two
+or more of the following:
+Volume for which encryption is enabled
+Volume for which encryption is disabled
+External volume
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 159/182
+
+=== PAGE 160 ===
+Item Description
+Note: Data encryption is not ensured in an LDEV with Mixed
+encryption status.
+A hyphen (-) is displayed if the P-VOL is an external volume or migration
+volume. When the P-VOL is a DP-VOL, the pool to which a P-VOL's
+LDEV belongs in an external volume or blocked.
+Capacity Saving: Information about the P-VOL's capacity saving function.
+Compression: The compression function is used.
+Deduplication and Compression: The deduplication function and
+the compression function are used.
+Disabled: The capacity saving function is not used.
+Compression Acceleration: Compression accelerator settings.
+Enabled: The compression accelerator setting is enabled.
+Disabled: The compression accelerator setting is disabled.
+- (hyphen): The compression accelerator setting is not available
+for an LDEV. Alternatively, the compression accelerator setting is
+available for an LDEV whose capacity saving setting is Disabled
+and whose capacity saving status is Disabled.
+T10 PI: The P-VOL's T10 PI attribute information.
+Enabled: The P-VOL's T10 PI attribute is enabled.
+Disabled: The P-VOL's T10 PI attribute is disabled.
+For SIz pairs, a hyphen (-) is displayed.
+For SIz, Port ID, Host Group Name / iSCSI Target Alias, iSCSI Target Name, LUN
+ID, and Attribute are not displayed.
+Copy Type The types of pairs.
+Values:
+SI-L1: SI L1
+SI-L2: SI L2
+(VSP 5000 series) SIMF: SIz
+Secondary Volume The S-VOL information.
+Values:
+LDEV ID: The S-VOL's LDEV identifier.
+LDEV Name: The S-VOL's LDEV name.
+Port ID: Port name of the S-VOL LDEV's LUN path.
+Host Group Name / iSCSI Target Alias: The host group name and ID or
+iSCSI target alias and ID of the S-VOL LDEV's LUN path.
+iSCSI Target Name: The S-VOL's iSCSI target name.
+LUN ID: The LUN identifier of the S-VOL LDEV's LUN path.
+Attribute: The S-VOL's attribute.
+(VSP 5000 series) Emulation Type: The S-VOL's emulation type.
+Capacity: The S-VOL's volume capacity.
+CLPR: The S-VOL's CLPR ID.
+Encryption: The S-VOL's encryption information.
+Enabled: Encryption is enabled for the parity group to which the S-
+VOL's LDEV belongs, or the S-VOL is a V-VOL associated with a
+pool in which a pool volume has encryption enabled.
+Disabled: Encryption is disabled for the parity group to which the
+S-VOL's LDEV belongs, or the S-VOL is a V-VOL associated with
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 160/182
+
+=== PAGE 161 ===
+Item Description
+a pool in which a pool volume has encryption disabled.
+Mixed: The pool to which the S-VOL's LDEV belongs contains two
+or more of the following:
+Volume for which encryption is enabled
+Volume for which encryption is disabled
+External volume
+Note: Data encryption is not ensured in an LDEV with Mixed
+encryption status.
+A hyphen (-) is displayed if the S-VOL is an external volume or migration
+volume. When the S-VOL is a DP-VOL, the pool to which S-VOL's LDEV
+belongs is an external volume or blocked.
+Capacity Saving: Information about the S-VOL's capacity saving function.
+Compression: The compression function is used.
+Deduplication and Compression: The deduplication function and
+the compression function are used.
+Disabled: The capacity saving function is not used.
+Compression Acceleration: Compression accelerator settings.
+Enabled: The compression accelerator setting is enabled.
+Disabled: The compression accelerator setting is disabled.
+- (hyphen): The compression accelerator setting is not available
+for an LDEV. Alternatively, the compression accelerator setting is
+available for an LDEV whose capacity saving setting is Disabled
+and whose capacity saving status is Disabled.
+T10 PI: The S-VOL's T10 PI attribute information.
+Enabled: The S-VOL's T10 PI attribute is enabled.
+Disabled: The S-VOL's T10 PI attribute is disabled.
+For SIz pairs, a hyphen (-) is displayed.
+For SIz, Port ID, Host Group Name / iSCSI Target Alias, iSCSI Target Name, LUN
+ID, and Attribute are not displayed.
+Split Type The split type.
+Values:
+(VSP 5000 series) Non Split: The pair is not split.
+Quick Split: The pair is split, and then the data is copied so that the S-VOL
+is immediately available for read and write I/O. Any remaining differential
+data is copied to the S-VOL in the background.
+Steady Split: Differential data is copied, and then the pair is split.
+Copy Pace The system option that determines the rate at which you want the storage system
+to copy data.
+Values:
+Slower: Improved host server I/O performance but slower processing
+speed.
+Medium: Average processing speed and host server I/O performance.
+Faster: Faster processing speed but slower host server I/O performance.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 161/182
+
+=== PAGE 162 ===
+Item Description
+Mirror Unit The mirror unit number.
+Split Pairs wizard
+Use this wizard to split pairs.
+Split Pairs window
+Use this window of the Split Pairs wizard to split pairs. This window contains the Selected Pairs table.
+For more information about using this window, see Splitting ShadowImage pairs.
+Selected Pairs table
+The following table describes the items in this table.
+Note: The Selected Pairs table appears on the Confirm window and the Split Pairs window of the Split Pairs wizard. The
+table for the items on the Confirm window is displayed with that window.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 162/182
+
+=== PAGE 163 ===
+Item Description
+Primary Volume The P-VOL information.
+Values:
+LDEV ID: The P-VOL's LDEV identifier.
+LDEV Name: The P-VOL's LDEV name.
+(VSP 5000 series) Emulation Type: The P-VOL's emulation type.
+(VSP E series) Attribute: The P-VOL's attribute.
+Capacity: The P-VOL's volume capacity
+CLPR: The P-VOL's CLPR ID.
+Copy Type The types of pairs.
+Values:
+SI-L1: SI L1
+SI-L2: SI L2
+(VSP 5000 series) SIMF: SIz
+TI: HTI
+Snapshot Group HTI pairs only.
+The snapshot group name.
+For non-HTI pairs, a hyphen is displayed.
+If the pair is a Thin Image pair and the snapshot group is not set, a blank
+appears.
+Status The status of the pair.
+For more information about pair status, see Device Manager - Storage Navigator
+pair status names and descriptions.
+Secondary Volume The S-VOL information.
+Values:
+LDEV ID: The S-VOL's LDEV identifier
+LDEV Name: The S-VOL's LDEV name
+(VSP 5000 series) Emulation Type: The S-VOL's emulation type.
+(VSP E series) Attribute: The S-VOL's attribute.
+Capacity: The S-VOL's volume capacity
+CLPR: The S-VOL's CLPR ID
+Pool Name (ID) HTI pairs only.
+The pool name and identifier.
+For non-HTI pairs, a hyphen is displayed.
+Mirror Unit The mirror unit number.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 163/182
+
+=== PAGE 164 ===
+Item Description
+Cascade
+Indicates whether cascade pairs can be created.
+Enabled: Cascade pairs can be created.
+Disabled: Cascade pairs cannot be created.
+For non-HTI pairs, a hyphen is displayed.
+Type
+The pair type.
+Snapshot: The pair has the snapshot attribute.
+Clone: The pair has the clone attribute or diff clone attribute. In the TI Pairs
+window, if Diff Compare Volume displays the LDEV ID, the diff clone attribute is
+set for the pair. If Diff Compare Volume displays a hyphen (-), the clone attribute
+is set for the pair.
+For non-HTI pairs, a hyphen is displayed.
+Topology ID The topology ID, which indicates the layer of the pair based on the mirror unit.
+The topology ID consists of the LDEV ID of the volume (root volume for Thin
+Image pairs), which is the base of the target pair, and the mirror unit number.
+Split Type list The split type.
+Values:
+Quick Split: The pair is split, and then the data is copied so that the S-VOL
+is immediately available for read and write I/O. Any remaining differential
+data is copied to the S-VOL in the background.
+For HTI pairs, this value is not shown.
+Steady Split: Splits the pair after all of the differential data is copied.
+Copy Pace list SI and SIz pairs only.
+The system option that determines the rate at which you want the storage system
+to copy data.
+Values:
+Slower: Improved host server I/O performance but slower processing
+speed.
+Medium: Average processing speed and host server I/O performance.
+Faster: Faster processing speed but slower host server I/O performance.
+For HTI pairs with the snapshot attribute, you cannot select the copy pace and a
+hyphen appears.
+Split Pairs confirmation window
+This window of the Split Pairs wizard contains the Selected Pairs table.
+The following image shows this window.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 164/182
+
+=== PAGE 165 ===
+Selected Pairs table
+The following table describes the items in this table in the Confirm window of the Split Pairs wizard.
+Item Description
+Primary Volume The P-VOL information.
+Values:
+LDEV ID: The P-VOL's LDEV identifier
+LDEV Name: The P-VOL's LDEV name
+(VSP 5000 series) Emulation Type: The P-VOL's emulation type.
+(VSP E series) Attribute: The P-VOL's attribute.
+Capacity: The P-VOL's volume capacity
+CLPR: The P-VOL's CLPR ID
+Copy Type The pair type.
+Values:
+SI-L1: SI L1
+SI-L2: SI L2
+(VSP 5000 series) SIMF: SIz
+TI: HTI
+Snapshot Group HTI pairs only.
+The snapshot group name.
+If you have not assigned the pair to a snapshot group, a blank is displayed. For
+non-HTI pairs, a hyphen is displayed.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 165/182
+
+=== PAGE 166 ===
+Item Description
+Status The status of the pair.
+For more information about pair status, see Device Manager - Storage Navigator
+pair status names and descriptions.
+Split Type The split type.
+Values:
+Quick Split: The pair is split, and then the data is copied so that the S-VOL
+is immediately available for read and write I/O. Any remaining differential
+data is copied to the S-VOL in the background.
+Steady Split: Differential data is copied, and then the pair is split.
+Copy Pace The system option that determines the rate at which you want the storage system
+to copy data. For HTI pairs, a hyphen is displayed.
+Values:
+Slower: Improved host server I/O performance but slower processing
+speed.
+Medium: Average processing speed and host server I/O performance.
+Faster: Faster processing speed but slower host server I/O performance.
+Secondary Volume The S-VOL information.
+Values:
+LDEV ID: The S-VOL's LDEV identifier
+LDEV Name: The S-VOL's LDEV name
+(VSP 5000 series) Emulation Type: The S-VOL's emulation type.
+(VSP E series) Attribute: The P-VOL's attribute.
+Capacity: The S-VOL's volume capacity
+CLPR: The S-VOL's CLPR ID
+Pool Name (ID) HTI pairs only.
+The pool name and ID number.
+For non-HTI pairs, a hyphen is displayed.
+Mirror Unit The mirror unit number.
+Cascade
+Indicates whether cascade pairs can be created.
+Enabled: Cascade pairs can be created.
+Disabled: Cascade pairs cannot be created.
+For non-HTI pairs, a hyphen is displayed.
+Type
+The pair type.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 166/182
+
+=== PAGE 167 ===
+Item Description
+Snapshot: The pair has the snapshot attribute.
+Clone: The pair has the clone attribute or diff clone attribute. In the TI Pairs
+window, if Diff Compare Volume displays the LDEV ID, the diff clone attribute is
+set for the pair. If Diff Compare Volume displays a hyphen (-), the clone attribute
+is set for the pair.
+For non-HTI pairs, a hyphen is displayed.
+Topology ID The topology ID, which indicates the layer of the pair based on the mirror unit.
+The topology ID consists of the LDEV ID of the volume (root volume for Thin
+Image pairs), which is the base of the target pair, and the mirror unit number.
+Resync Pairs wizard
+Use this wizard to resynchronize pairs.
+Resync Pairs window
+Use this window of the Resync Pairs wizard to resynchronize a pair.
+Selected Pairs table
+The following table describes the items in this table in the Resync Pairs window of the Resync Pairs wizard.
+Item Description
+Primary Volume The P-VOL information.
+Values:
+LDEV ID: The P-VOL's LDEV identifier
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 167/182
+
+=== PAGE 168 ===
+Item Description
+LDEV Name: The P-VOL's LDEV name
+(VSP 5000 series) Emulation Type: The P-VOL's emulation type.
+(VSP E series) Attribute: The P-VOL's attribute.
+Capacity: The P-VOL's volume capacity
+CLPR: The P-VOL's CLPR ID
+Copy Type The pair type.
+Values:
+SI-L1: SI L1
+SI-L2: SI L2
+(VSP 5000 series) SIMF: SIz
+TI: HTI
+Snapshot Group The snapshot group name.
+For non-HTI pairs, a hyphen is displayed.
+If the pair is a Thin Image pair and the snapshot group is not set, a blank is
+displayed.
+Status The status of the pair.
+Snapshot Date HTI pairs only.
+The date and time the snapshot was acquired.
+For non-HTI pairs, a hyphen is displayed.
+Secondary Volume The S-VOL information.
+Values:
+LDEV ID: The S-VOL's LDEV identifier
+LDEV Name: The S-VOL's LDEV name
+(VSP 5000 series) Emulation Type: The S-VOL's emulation type.
+(VSP E series) Attribute: The S-VOL's attribute.
+Capacity: The S-VOL's volume capacity
+CLPR: The S-VOL's CLPR ID
+Pool Name (ID) The pool name and identification number.
+For non-HTI pairs, a hyphen is displayed.
+Mirror Unit The mirror unit number.
+Cascade
+Indicates whether cascade pairs can be created.
+Enabled: Cascade pairs can be created.
+Disabled: Cascade pairs cannot be created.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 168/182
+
+=== PAGE 169 ===
+Item Description
+For non-HTI pairs, a hyphen is displayed.
+Type
+The pair type.
+Snapshot: The pair has the snapshot attribute.
+Clone: The pair has the clone attribute or diff clone attribute. In the TI Pairs
+window, if Diff Compare Volume displays the LDEV ID, the diff clone attribute is
+set for the pair. If Diff Compare Volume displays a hyphen (-), the clone attribute
+is set for the pair.
+For non-HTI pairs, a hyphen is displayed.
+Topology ID The topology ID, which indicates the layer of the pair based on the mirror unit.
+The topology ID consists of the LDEV ID of the volume (root volume for Thin
+Image pairs), which is the base of the target pair, and the mirror unit number.
+Resync Type The type of resynchronization.
+Values:
+Normal Copy (Primary > Secondary) (default)
+A full forward resynchronization from the P-VOL to the S-VOL. The
+differential data is updated to the S-VOL.
+Reverse Copy (Secondary > Primary)
+Resyncs the pairs from S-VOL to P-VOL. The differential data is updated
+to the P-VOL. You cannot use Reverse Copy with SI L2 or SIz pair sharing
+the P-VOL with an FCv2/FCSE pair (VSP 5000 series).
+Quick Resync (Primary > Secondary)
+A forward resynchronization from the P-VOL to the S-VOL where data is
+not copied or resynchronized. The volumes are paired ("PAIR" status).
+The update copy operation copies the differential data to the S-VOL. You
+can use Quick Resync with SI or SIz pairs only.
+Quick Restore (Secondary > Primary)
+Swaps the P-VOL and S-VOLs. The update copy operation copies the
+differential data to the S-VOL. Can be selected for SI or SIz pairs. You
+cannot use Quick Restore with the following pairs:
+SI L2 pairs
+Only one of the P-VOL or S-VOL is DP-VOL
+SI pairs with HTI pairs in P-VOL and S-VOL
+(VSP 5000 series) SIz pairs sharing the P-VOL with an
+FCv2/FCSE pair
+For more information about the methods you can use to resynchronize pairs, see
+Types of pair resynchronization.
+Copy Pace SI and SIz pairs only. For HTI pairs, you cannot select the rate.
+The system option that determines the rate at which you want the storage system
+to copy data.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 169/182
+
+=== PAGE 170 ===
+Item Description
+A hyphen appears for HTI pairs.
+Values:
+Slower: Improved host server I/O performance but slower processing
+speed.
+Medium: Average processing speed and host server I/O performance.
+Faster: Faster processing speed but slower host server I/O performance.
+Resync Pairs confirmation window
+The following image shows this window of the Resync Pairs wizard.
+Selected Pairs table
+The following table describes the items in this table in the Confirm window of the Resync Pairs wizard.
+Item Description
+Primary Volume The P-VOL information.
+Values:
+LDEV ID: The P-VOL's LDEV identifier
+LDEV Name: The P-VOL's LDEV name
+(VSP 5000 series) Emulation Type: The P-VOL's emulation type.
+(VSP E series) Attribute: The P-VOL's attribute.
+Capacity: The P-VOL's volume capacity
+CLPR: The P-VOL's CLPR ID
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 170/182
+
+=== PAGE 171 ===
+Item Description
+Copy Type The types of pairs.
+Values:
+SI-L1: SI L1
+SI-L2: SI L2
+(VSP 5000 series) SIMF: SIz
+TI: HTI
+Snapshot Group HTI pairs only.
+The snapshot group name.
+If you have not assigned the pair to a snapshot group, a blank appears.
+For non-HTI pairs, a hyphen appears.
+If the pair is Thin Image and the snapshot group is not set, a blank appears.
+Status The status of the pair.
+For more information about pair status, see Device Manager - Storage Navigator
+pair status names and descriptions.
+Resync Type The type of resynchronization.
+Values:
+Normal Copy (Primary > Secondary) (default)
+Resync pair from P-VOL to S-VOL.
+Reverse Copy (Secondary > Primary)
+Resync pair from S-VOL to P-VOL.
+Quick Resync (Primary > Secondary)
+Resync pair from P-VOL to S-VOL and immediately change the status to
+DUPLEX.
+Quick Restore (Secondary > Primary)
+Swaps the P-VOL and S-VOL.
+For more information about the types of resynchronization, see Types of pair
+resynchronization.
+Copy Pace SI and SIz pairs only.
+The system option that determines the rate at which you want the storage system
+to copy data.
+Values:
+Slower: Improved host server I/O performance but slower processing
+speed.
+Medium: Average processing speed and host server I/O performance.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 171/182
+
+=== PAGE 172 ===
+Item Description
+Faster: Faster processing speed but slower host server I/O performance.
+For HTI pairs, a hyphen appears.
+Snapshot Date HTI pairs only.
+For non-HTI pairs, a hyphen appears.
+The date and time the snapshot was acquired.
+Secondary Volume The S-VOL information.
+Values:
+LDEV ID: The S-VOL's LDEV identifier
+LDEV Name: The S-VOL's LDEV name
+(VSP 5000 series) Emulation Type: The S-VOL's emulation type.
+(VSP E series) Attribute: The S-VOL's attribute.
+Capacity: The S-VOL's volume capacity
+CLPR: The S-VOL's CLPR ID
+Pool Name (ID) HTI pairs only.
+The pool name and identifier.
+For non-HTI pairs, a hyphen appears.
+Mirror Unit The mirror unit number.
+Cascade
+Indicates whether cascade pairs can be created.
+Enabled: Cascade pairs can be created.
+Disabled: Cascade pairs cannot be created.
+For non-HTI pairs, a hyphen appears.
+Type
+The pair type.
+Snapshot: The pair has the snapshot attribute.
+Clone: The pair has the clone attribute or diff clone attribute. In the TI Pairs
+window, if Diff Compare Volume displays the LDEV ID, the diff clone attribute is
+set for the pair. If Diff Compare Volume displays a hyphen (-), the clone attribute
+is set for the pair.
+For non-HTI pairs, a hyphen appears.
+Topology ID The topology ID, which indicates the layer of the pair based on the mirror unit.
+The topology ID consists of the LDEV ID of the volume (root volume for Thin
+Image pairs), which is the base of the target pair, and the mirror unit number.
+Suspend Pairs window
+Use this window to suspend pair creation. This window contains the Selected Pairs table.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 172/182
+
+=== PAGE 173 ===
+Selected Pairs table
+The following table describes the items in this table in the Suspend Pairs window.
+Item Description
+Primary Volume The P-VOL information.
+Values:
+LDEV ID: The P-VOL's LDEV identifier
+LDEV Name: The P-VOL's LDEV name
+(VSP 5000 series) Emulation Type: The P-VOL's emulation type.
+(VSP E series) Attribute: The P-VOL's attribute.
+Capacity: The P-VOL's volume capacity
+CLPR: The P-VOL's CLPR ID
+Copy Type The types of pairs.
+Values:
+SI-L1: SI L1
+SI-L2: SI L2
+(VSP 5000 series) SIMF: SIz
+Status The status of the pair.
+Secondary Volume The S-VOL information.
+Values:
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 173/182
+
+=== PAGE 174 ===
+Item Description
+LDEV ID: The S-VOL's LDEV identifier
+LDEV Name: The S-VOL's LDEV name
+(VSP 5000 series) Emulation Type: The S-VOL's emulation type.
+(VSP E series) Attribute: The S-VOL's attribute.
+Capacity: The S-VOL's volume capacity
+CLPR: The S-VOL's CLPR ID
+Mirror Unit The mirror unit number.
+Delete Pairs window
+Use this window to delete pairs. This window contains the Selected Pairs table.
+Selected Pairs table
+The following table describes the items in this table in the Delete Pairs window.
+Item Description
+Primary Volume The P-VOL information.
+Values:
+LDEV ID: The P-VOL's LDEV identifier
+LDEV Name: The P-VOL's LDEV name
+(VSP 5000 series) Emulation Type: The P-VOL's emulation type.
+(VSP E series) Attribute: The P-VOL's attribute.
+Capacity: The P-VOL's volume capacity
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 174/182
+
+=== PAGE 175 ===
+Item Description
+CLPR: The P-VOL's CLPR ID
+Copy Type The types of pairs.
+Values:
+SI-L1: SI L1
+SI-L2: SI L2
+(VSP 5000 series) SIMF: SIz
+TI: HTI
+Snapshot Group HTI pairs only.
+The snapshot group name.
+If you have not assigned the pair to a snapshot group, a blank appears.
+For non-HTI pairs, a hyphen appears.
+If the pair is Thin Image and the snapshot group is not set, a blank appears.
+Status The pair status.
+Snapshot Date HTI pairs only.
+The date and time the snapshot was acquired.
+For non-HTI pairs, a hyphen appears.
+Secondary Volume The S-VOL information.
+Values:
+LDEV ID: The S-VOL's LDEV identifier
+LDEV Name: The S-VOL's LDEV name
+(VSP 5000 series) Emulation Type: The S-VOL's emulation type.
+(VSP E series) Attribute: The S-VOL's attribute.
+Capacity: The S-VOL's volume capacity
+CLPR: The S-VOL's CLPR ID
+Pool Name (ID) HTI pairs only.
+The pool name and identifier.
+For non-HTI pairs, a hyphen appears.
+Mirror Unit The mirror unit number.
+Cascade
+Indicates whether cascade pairs can be created.
+Enabled: Cascade pairs can be created.
+Disabled: Cascade pairs cannot be created.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 175/182
+
+=== PAGE 176 ===
+Item Description
+For non-HTI pairs, a hyphen appears.
+Type
+The pair type.
+Snapshot: The pair has the snapshot attribute.
+Clone: The pair has the clone attribute or diff clone attribute. In the TI Pairs
+window, if Diff Compare Volume displays the LDEV ID, the diff clone attribute is
+set for the pair. If Diff Compare Volume displays a hyphen (-), the clone attribute
+is set for the pair.
+For non-HTI pairs, a hyphen appears.
+Topology ID The topology ID, which indicates the layer of the pair based on the mirror unit.
+The topology ID consists of the LDEV ID of the volume (root volume for Thin
+Image pairs), which is the base of the target pair, and the mirror unit number.
+Edit Mirror Units dialog box
+Use this dialog box to change the S-VOL's L1 and L2 mirror unit numbers. To open the dialog box, click Edit Mirror Units in
+the Select Secondary Volumes window of the Create SI Pairs wizard.
+The following table describes the items in this dialog box.
+Item Description
+Mirror Unit The mirror unit number. For SI (open), the mirror unit assigned to L1 and L2
+volumes.
+For more information about the values you can set for the mirror unit number, see
+Creating ShadowImage pairs in HDvM - SN.
+Change Options dialog box
+Use this dialog box to change the split type and copy pace for pairs that you create.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 176/182
+
+=== PAGE 177 ===
+For information about how to navigate to this dialog box, see Changing ShadowImage pair options.
+Item Description
+Split Type The split type.
+Values:
+Non Split (default): The pair is not split.
+Quick Split: The pair is split, and then the data is copied so that the S-VOL
+is immediately available for read and write I/O. Any remaining differential
+data is copied to the S-VOL in the background.
+Steady Split: Differential data is copied, and then the pair is split.
+Copy Pace The system option that determines the rate at which you want the storage system
+to copy data.
+Values:
+Slower: Improved host I/O performance but slower processing speed.
+Medium (default): Average processing speed and host I/O performance.
+Faster: Faster processing speed but slower host I/O performance.
+Edit Local Replica Options wizard
+Use this wizard to enable or disable options that affect host server I/O performance.
+Edit Local Replica Options window
+Use this window to specify options that affect host server I/O performance. This is the first window of the Edit Local Replica
+Options wizard.
+For more information, see Local replica options.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 177/182
+
+=== PAGE 178 ===
+Setting fields
+Item Description
+System Type The system type.
+Values:
+Open: SI or HTI
+Mainframe: SIz, FCv2, or FCSE
+System Options table
+Item Description
+System Option Displays the local replica options. The number next to each option indicates the
+option number.
+Values:
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 178/182
+
+=== PAGE 179 ===
+Item Description
+Swap & Freeze (1): Use this option to suppress the storage system's
+update copy operations. After a Quick Restore and the pair is in DUPLEX
+status (for SIz, FCv2, or FCSE) or PAIR status (for SI or HTI), the S-VOL
+(target volume for FCv2 or FCSE) remains unchanged, and differential
+data is not copied to the new S-VOL.
+Default status: Disabled
+HOST I/O Performance (2): Suppresses copy operations at all times,
+regardless of the workload. This option increases I/O performance.
+Default status: Disabled
+HOST I/O priority mode (9 to 13): Use this option for the host I/O that
+causes copy processing for SI and SIz pairs to make the copy processing
+for SI and SIz pairs fail so that the host I/O is prioritized. This function is
+performed if the write pending rate does not decrease and the host I/O
+does not finish within the time period specified by the option. After the
+copy processing fails, all data is copied as the resynchronization. See
+Information to know before setting wait time.
+Copy Pace: Maximizes host server I/O performance by suppressing copy
+processing only if the pair status is DUPLEX (for SIz, FCv2, or FCSE) or
+PAIR (for SI or HTI).
+Processing-suppression/performance-improvement levels:
+(FCv2, SIz, and FCSE only) FC Slower Copy1 (3): Reduces
+background copying multiplicity (number of FCv2 or FCSE
+relationships for which you can perform background copying
+concurrently) to one half, which improves host I/O response.
+(FCv2, SIz, and FCSE only) FC Slower Copy2 (4): Reduces
+background copying multiplicity (number of FCv2 or FCSE
+relationships for which you can perform background copying
+concurrently) to one quarter, which improves host I/O response.
+(FCv2, SIz, and FCSE only) FC Ext. Slower Copy1 (17): When the
+MP operating ratio of the MP unit to which the source volume or
+target volume in a FCv2 or FCSE relationship is allocated exceeds
+65%, background copy operations are suppressed, thereby
+improving the host I/O response.
+(FCv2, SIz, and FCSE only) FC Ext. Slower Copy2 (18): When the
+MP operating ratio of the MP unit to which the source volume or
+target volume in a FCv2 or FCSE relationship is allocated exceeds
+50%, background copy operations are suppressed, thereby
+improving the host I/O response.
+Copy Pace Ext. Slower1 (20)
+Default status: Disabled
+Copy Pace Ext. Slower2 (21)
+Default status: Disabled
+Copy Pace Ext. None (22)
+Default status: Disabled
+The I/O performance of the host server is improved most effectively with
+Copy Pace Ext. None, followed by Copy Pace Ext. Slower2, and then
+Copy Pace Ext. Slower1.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 179/182
+
+=== PAGE 180 ===
+Item Description
+Nondisruptive Migration Data Consistency (16): Use this option to keep
+the latest data in the source storage system instead of distributing data in
+both the destination and source storage systems during data migration.
+Display Progress Rate (17): For Thin Image pairs with the cascade
+attribute disabled, the pair synchronization rate displayed on HDvM - SN
+(Synchronization Rate (%) in the View Pair Synchronization Rate window)
+or CCI is switched to the progress rate. However, even if this option is
+enabled, the synchronization rate is displayed only when the pair status is
+COPY, RCPY, or SMPL(PD). If this option is enabled, the following
+information is displayed depending on the pair status:
+If the pair status is COPY, RCPY, or SMPL(PD), displays the
+progress rate for each process.
+If the pair status is PAIR, PSUS, or PSUE, displays the pair
+synchronization rate that the current S-VOL data matches that of
+the next generation of the S-VOL. If the S-VOL is the latest one,
+the synchronization rate is computed by comparing the S-VOL
+with the P-VOL.
+Quick/Steady Split Multiplexing (ShadowImage/ShadowImage for
+Mainframe) (24): Accelerates ShadowImage or ShadowImage for
+Mainframe pair split. The number of jobs for which copy processing can
+be executed concurrently for each pair is changed from 1 to 24.
+Reverse Copy Multiplexing (ShadowImage/ShadowImage for Mainframe)
+(25): Accelerates the resynchronization of ShadowImage or
+ShadowImage for Mainframe pairs. The number of jobs for which copy
+processing can be executed concurrently for each pair is changed from 1
+to 24.
+Normal Resync Multiplexing (ShadowImage/ShadowImage for Mainframe)
+(26): Accelerates the resynchronization (primary to secondary) of
+ShadowImage or ShadowImage for Mainframe pairs. The number of jobs
+for which copy processing can be executed concurrently for each pair is
+changed from 1 to 24.
+Disable the alert notification of shared memory space warning (30):
+Inhibits alert notification of SIM code 603000.
+Increase Background Copy Performance (ShadowImage/ShadowImage
+for Mainframe) (31): Increases the maximum multiplicity of asynchronous
+copy processing run in the background when a ShadowImage pair is in
+the PAIR status.
+For more information about these system options, see Local replica options.
+Status Shows whether the option is currently enabled or disabled.
+Enable button Click to enable the option.
+Disable button Click to disable the option.
+Information to know before setting wait time
+You should know that you can set the amount of time the host I/O priority mode option waits before the copy processing for
+SI fails. Set the wait time until the copy processing fails so that the time becomes shorter than the timeout time of host I/O.
+Note that, if you set a time that is extremely short, copy processing might fail even due to a temporary overload. If, for
+example, the timeout time of host I/O is 60 seconds or more, set the wait time until the copy processing fails to about 30
+seconds.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 180/182
+
+=== PAGE 181 ===
+System option Time until the copy processing fails (seconds)
+HOST I/O priority mode 1 (9) 1
+HOST I/O priority mode 2 (10) 2
+HOST I/O priority mode 3 (11) 4
+HOST I/O priority mode 4 (12) 8
+HOST I/O priority mode 5 (13) 16
+Set the wait time until the copy processing fails by combining system options HOST I/O priority mode 1 (9) to HOST I/O
+priority mode 5 (13). For example, if you enable HOST I/O priority mode 4 (12) and HOST I/O priority mode 5 (13), the wait
+time until the copy processing fails becomes 24 seconds.
+These system options can be used with the following DCKMAIN versions:
+VSP 5000 series
+DCKMAIN 90-08-42 or later
+DCKMAIN 90-08-24 to 90-08-40
+DCKMAIN 90-08-05 to 90-08-20
+DCKMAIN 90-07-05 to 90-08-00
+VSP E series
+DCKMAIN 93-06-42 or later
+DCKMAIN 93-06-24 to 93-06-40
+DCKMAIN 93-06-04 to 93-06-20
+DCKMAIN 93-05-07 to 93-05-20
+The time until the copy processing fails differs depending on the configuration as follows:
+When ShadowImage works alone, the available setting rage of the time is 1 to 31 seconds.
+When the P-VOL of ShadowImage works with other software:
+Configuration Available setting range of the time
+until copy processing fails
+(seconds)
+Working with the P-VOL of other software1 1 to 31
+Working with the S-VOL of other
+software1, or working with both the
+P-VOL and S-VOL of other
+software1
+Performing host I/O on the P-VOL of
+ShadowImage
+1 to 31
+Performing host I/O on the P-VOL of
+other software1, 2
+1 to 14
+Note:
+1. Only TrueCopy, Universal Replicator, and global-active device apply. For other software, the configuration
+is regarded as the same as when ShadowImage works alone.
+2. The function of these options is disabled when host I/O is performed on the P-VOL of Universal
+Replicator.
+Edit Local Replica Options confirmation window
+The following image shows this window of the Edit Local Replica Options wizard.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 181/182
+
+=== PAGE 182 ===
+SI/TI System Options or SIMF/FCv2/FCSE System Options table
+The following table describes the items in this table.
+Item Description
+System Option Options that you can change.
+Status Shows whether the option is currently enabled or disabled.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 182/182
+

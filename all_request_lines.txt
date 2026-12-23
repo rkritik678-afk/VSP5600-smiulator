@@ -1,0 +1,92 @@
+Page 19: Request Line GET base-URL/configuration/version Request Message Object ID None. Query Parameters None.
+
+Page 20: Request Line GET base-URL/v1/objects/sessions Request Message Object ID None. Query Parameters None.
+
+Page 20: Request Line GET base-URL/v1/objects/sessions/object-ID Request Message Object ID Specify the value of sessionId that was obtained when the session was generated.
+
+Page 21: Request Line POST base-URL/v1/objects/sessions Request Message Object ID None. Query Parameters None.
+
+Page 21: Request Line DELETE base-URL/v1/objects/sessions/object-ID Request Message Object ID Specify the value of sessionId that was obtained when the session was generated. A user who belongs to the Administrator user group (built-in user group) can specify the value of sessionId that was obtained by the processing to get information about sessions.
+
+Page 22: Request Line POST base-URL/v1/services/resource-group-service/actions/lock/invoke Request message Object ID None. Query parameters None.
+
+Page 22: Request Line POST base-URL/v1/services/resource-group-service/actions/unlock/invoke Request message Object ID None. Query parameters None.
+
+Page 24: Request Line GET base-URL/v1/objects/resource-groups Request message Object ID None. Query Parameters
+
+Page 26: Request Line GET base-URL/v1/objects/resource-groups/{object-ID} Request message Object ID Specify the value of resourceGroupId that was obtained by the processing to get information about resource groups. Attribute Type Description
+
+Page 27: Request Line POST base-URL/v1/objects/resource-groups Request message Object ID None. Query parameters None
+
+Page 27: Request Line POST base-URL/v1/objects/resource-groups/{object-ID}/actions/add-resource/invoke Request message Object ID Specify the value of resourceGroupId that was obtained by the processing to get information about resource groups. Attribute Type Description
+
+Page 28: Request Line POST base-URL/v1/objects/resource-groups/{object-ID}/actions/remove-resource/invoke Request message Object ID Specify the value of resourceGroupId that was obtained by the processing to get information about resource groups. 10/7/26, 9:29 AM Virtual Storage Platform Block Storage REST API Reference
+
+Page 29: Request Line 10/7/26, 9:29 AM Virtual Storage Platform Block Storage REST API Reference file:///C:/Users/Ritik/Downloads/Virtual Storage Platform Block Storage REST API Reference.mht 29/1090
+
+Page 30: Request Line GET base-URL/v1/objects/user-groups Request message Object ID None. Query parameters None.
+
+Page 31: Request Line GET base-URL/v1/objects/user-groups/{object-ID} Request message Object ID Set the userGroupObjectId value obtained by getting the information about the user group. Attribute Type Description
+
+Page 31: Request Line POST base-URL/v1/objects/user-groups Request message Object ID None. Query parameters None.
+
+Page 32: Request Line PATCH base-URL/v1/objects/user-groups/{object-ID} Request message Object ID Set the userGroupObjectId value obtained by getting the information about the user group. 10/7/26, 9:29 AM Virtual Storage Platform Block Storage REST API Reference
+
+Page 34: Request Line POST base-URL/v1/objects/user-groups/{object-ID}/actions/add-resource-group/invoke Request message Object ID Set the userGroupObjectId value obtained by getting the information about the user group.
+
+Page 34: Request Line POST base-URL/v1/objects/user-groups/{object-ID}/actions/remove-resource-group/invoke Request message Object ID Set the userGroupObjectId value obtained by getting information about the user group. Attribute Type Description
+
+Page 35: Request Line DELETE base-URL/v1/objects/user-groups/{object-ID} Request message Object ID Set the userGroupObjectId value obtained by getting the information about the user group. Attribute Type Description
+
+Page 35: Request Line GET base-URL/v1/objects/users Request message Object ID None. Query parameters None.
+
+Page 36: Request Line GET base-URL/v1/objects/users/{object-ID} Request message Object ID Specify the userObjectId value obtained by getting information about the user. Attribute Type Description
+
+Page 37: Request Line POST base-URL/v1/objects/users Request message Object ID None. Query parameters None.
+
+Page 37: Request Line PATCH base-URL/v1/objects/users/{object-ID} Request message Object ID Specify the userObjectId value obtained by getting information about the user. Attribute Type Description
+
+Page 38: Request Line POST base-URL/v1/objects/users/{object-ID}/actions/add-user-group/invoke Request message Object ID Specify the userObjectId value obtained by getting information about the user. Attribute Type Description
+
+Page 39: Request Line POST base-URL/v1/objects/users/{object-ID}/actions/remove-user-group/invoke Request message Object ID Specify the userObjectId value obtained by getting information about the user. Attribute Type Description
+
+Page 39: Request Line DELETE base-URL/v1/objects/users/{object-ID} Request message Object ID Specify the userObjectId value obtained by getting information about the user. Attribute Type Description
+
+Page 93: Request line POST base-URL/v1/services/storage-cache-service/actions/refresh/invoke Request message Object ID None. Query parameters None.
+
+Page 95: Request line GET base-URL/simple/v1/objects/qos-groups Request message Object ID None. Query parameters None.
+
+Page 96: Request line GET base-URL/simple/v1/objects/qos-groups/object-ID Request message Object ID Specify the value of id that is obtained when you get information about the QoS group. Attribute Type Description
+
+Page 96: Request line GET base-URL/simple/v1/objects/performances/qos-groups/object-ID Request message Object ID Specify the value of id that is obtained when you get information about the QoS group. Attribute Type Description
+
+Page 97: Request line GET base-URL/simple/v1/objects/performances/port-ios Request message Object ID None. Query parameters
+
+Page 100: Request line GET base-URL/simple/v1/objects/performances/port-ios/object-ID Request message Object ID Specify the value of portId that is obtained when you get performance information about ports. Attribute Type Description
+
+Page 102: Request line GET base-URL/simple/v1/objects/performances/port-errors Request message Object ID None. Query parameters None.
+
+Page 103: Request line GET base-URL/simple/v1/objects/performances/port-errors/object-ID Request message Object ID 10/7/26, 9:29 AM Virtual Storage Platform Block Storage REST API Reference
+
+Page 105: Request line GET base-URL/simple/v1/objects/performances/all-types-of-volumes Request message Object ID None. Query parameters
+
+Page 108: Request line GET base-URL/simple/v1/objects/performances/all-types-of-volumes/object-ID Request message Object ID Specify the value of id that is obtained when you get performance information about volumes. Attribute Type Description
+
+Page 110: Request line GET base-URL/simple/v1/objects/performances/caches Request message Object ID None. Query parameters None.
+
+Page 110: Request line GET base-URL/simple/v1/objects/performances/caches/object-ID Request message Object ID Specify the value of clprId that is obtained when you get performance information about caches. Attribute Type Description
+
+Page 111: Request line GET base-URL/simple/v1/objects/performances/mps Request message Object ID None. Query parameters
+
+Page 113: Request line GET base-URL/simple/v1/objects/performances/mps/object-ID Request message Object ID Specify the value of mpId that is obtained when you get performance information about MPs. Attribute Type Description
+
+Page 114: Request line POST base-URL/v1/objects/configuration-reports Request message Object ID None. Query parameters None.
+
+Page 115: Request line GET base-URL/v1/objects/configuration-reports Request message Object ID None. Query parameters None.
+
+Page 116: Request line POST base-URL/v1/objects/configuration-reports/object-ID/actions/download/invoke Request message Object ID Specify the value of reportId that you got from the response message of the API request for creating the configuration report.
+
+Page 116: Request line GET base-URL/v1/objects/dkc-power-states/instance Request message Object ID Specify instance. If an object has only one instance, the instance is the fixed value that specifies the object ID. Query parameters None.
+
+Page 117: Request line PATCH base-URL/v1/objects/dkc-power-states/instance Request message Object ID Specify instance. If an object has only one instance, the instance is the fixed value that specifies the object ID. Query parameters None.
+

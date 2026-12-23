@@ -1,0 +1,2072 @@
+=== PAGE 30 ===
+Item Description
+Software Deduplication: Displays the ratio reduced by the deduplication function against
+all data in a storage system.
+Software Compression: Displays the ratio reduced by the software compression
+function against all data in a storage system.
+FMD Compression: Displays the ratio reduced by the FMD compression function
+against all data in a storage system.
+Total DP
+Subscription Rate
+This item displays the ratio of virtual logical device capacity to physical logical device
+capacity in the pool volume of Dynamic Provisioning.
+For a Dynamic Provisioning pool in which Thin Image pairs are created, the virtual
+logical device capacity includes the snapshot data capacity.
+Total Number of
+LDEVs
+The number of LDEVs. The information displayed in this field depends on the type of
+system. See the following table.
+This table lists the CCI commands that show the capacity saving effect for DP-VOLs.
+Command name Output of command Item in the figure
+raidcom get ldev Used_Block(BLK) Data volume used capacity
+raidcom get ldev -key
+software_saving
+TLS_R Saving ratio of Software saving
+TOTAL_SAVING(BLK) Saving of Software saving
+CMP(BLK) Compression of Software saving
+DDP(BLK) Deduplication of Software saving
+RECLAIM(BLK) Zero page reclaim of Software
+saving
+SYSTEM(BLK) System data of Software saving
+PRE_USED(BLK) Capacity which software saving
+does not affect
+POOL_USED(BLK) Pool used capacity
+Related concepts
+Capacity saving function: data deduplication and compression
+Use cases for capacity saving
+Total Efficiency Ratio and associated efficiency values
+Related reference
+Capacity saving status
+Allowed operation for each capacity saving status
+Capacity saving function: data deduplication and compression
+When the capacity saving function is in use, data deduplication and compression is performed to reduce the
+size of data to be stored. Capacity saving can be enabled on DP-VOLs in Dynamic Provisioning pools and
+Dynamic Tiering pools. You can use the capacity saving function on all drive types, including data stored on
+encrypted flash drives and external storage. However, you cannot use the capacity saving function on SCM
+drives.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 30/779
+
+=== PAGE 31 ===
+A data reduction shared volume (DRS-VOL) is supported to use as a volume of a Thin Image Advanced pair
+with the DKCMAIN microcode version 90-08-81-00/00 or later. The DRS-VOL is a DP-VOL with the capacity
+saving function. Therefore, the descriptions of the capacity saving function in this document also apply to the
+DRS-VOL unless otherwise noted.
+How capacity saving works
+The capacity saving function includes deduplication and compression.
+Related concepts
+Capacity saving effects for DP-VOLs and pools
+Use cases for capacity saving
+Total Efficiency Ratio and associated efficiency values
+Related reference
+Allowed operation for each capacity saving status
+Deduplication
+The data deduplication function deletes duplicate copies of data written to different addresses in the same pool
+and maintains only a single copy of the data at one address. The deduplication function is enabled on a
+Dynamic Provisioning pool and then on the desired DP-VOLs in the pool. When deduplication is enabled, data
+that has multiple copies between data on DP-VOLs assigned to that pool is removed.
+When you enable deduplication on a pool, a deduplication system data volume (DSD volume) for that pool is
+created. The DSD volume is used exclusively by the storage system to manage the deduplication function. A
+search table in the DSD volume is used to locate redundant data in the pool.
+When you create DP-VOLs with the deduplication function enabled, deduplication system data volumes
+(fingerprint and data store) are automatically created. The deduplication system data volumes (fingerprint)
+store the search table for searching the deduplicated data. For one pool, 24 deduplication system data
+volumes (fingerprint) are created. The deduplication system data volumes (data store) store the source data for
+duplicated data. For one pool, 24 deduplication system data volumes (data store) are created. When
+deduplication is disabled for all DP-VOLs in a pool, all deduplication system data volumes in the pool are
+automatically deleted.
+Note: If the compression accelerator feature applies to a DRD-VOL whose capacity saving setting is
+Deduplication and Compression, the compression accelerator feature applies to the duplicated data on all
+DRD-VOLs that are created from the pool containing the DRD-VOL.
+Compression
+The data compression function enables you to convert the stored data into data with smaller data size by
+encoding without reducing the amount of data information. The data compression with software and the data
+compression with the hardware dedicated to data compression are available (see Compression accelerator
+feature for details). The LZ4 compression algorithm is used for data compression using software with the
+DKCMAIN microcode.
+The data compression function can be enabled for each DP-VOL used for Dynamic Provisioning. Using
+compression with HDDs in Dynamic Provisioning or Dynamic Tiering pools is not recommended. Contact
+customer support for details.
+The compression accelerator feature requires a higher performance compression algorithm than one used for
+data compression with software.
+Compression accelerator feature
+The compression accelerator feature provides the following features:
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 31/779
+
+=== PAGE 32 ===
+Data compression is performed by using the hardware that is dedicated to data compression.
+Therefore, the loads on the processors can be mitigated, and the I/O performances can be improved,
+compared to data compression with software. The data-size saving rate due to data compression is
+also improved. In particular, the larger the I/O data size, the better the I/O performance.
+Even if the data is compressed with software, the data can be converted to the data compressed by
+using the compression accelerator feature.
+Data reduction shared volumes (DRS-VOLs)
+A data reduction shared volume (DRS-VOL) is a DP-VOL that is created by using the capacity saving function
+in adaptive data reduction. The DRS-VOL can be used as a volume of a Thin Image Advanced and has a
+capability to enable control data (metadata) aware data management of the Redirect-on-Write (ROW) snapshot
+function.
+Thin Image Advanced enables fast replication operations by performing the pair split operation without the
+need to copy the existing user data. For more information about the Thin Image Advanced pair, see the Hitachi
+Thin Image Advanced User Guide.
+A DP-VOL with capacity saving enabled by using conventional dedupe and compression cannot be used in
+Thin Image Advanced. If you want to use the DP-VOL in Thin Image Advanced, make sure to migrate the DP-
+VOL with capacity saving enabled to the DRS-VOL by using Volume Migration. For more information about the
+procedure for migrating to the DRS-VOL, see the Hitachi Thin Image Advanced User Guide.
+How data is stored with the capacity saving function
+This figure shows how data is stored by using the capacity saving function.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 32/779
+
+=== PAGE 33 ===
+When the post-process mode is applied, data received by the storage controller is stored in a temporary area
+in the pool. When the data is classified as inactive (five minutes since the last update for Dynamic
+Provisioning), the capacity saving processing is performed, and the post-process data is stored in the data
+storage area. When post-process data is updated again, the data stored in the data storage area is no longer
+required. This kind of data is called garbage data. The used capacity of the pool increases until garbage
+collection, which collects old data that is no longer required. The pool capacity that is eventually required is the
+sum of the physical data capacity after capacity saving plus the amount of metadata.
+Note:
+The temporary area and the data storage area are not assigned fixed capacities. They share the pool
+and use the pool as needed.
+The temporary area is used only when the post-process mode is applied. When the inline mode is
+applied, capacity saving processing is performed simultaneously with receiving of data from the host,
+and host data is not stored in the temporary area.
+When the capacity saving function is enabled, the garbage data is created during the following
+processing and consumes the pool capacity:
+Update the data on a DP-VOL with compression set.
+Update the data that is included on a DP-VOL with deduplication and compression set but not
+included on a different DP-VOL.
+Delete a Thin Image Advanced pair.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 33/779
+
+=== PAGE 34 ===
+The capacity overhead associated with the capacity saving function includes these items:
+Capacity consumed by metadata: The capacity consumed by metadata for the capacity saving function
+(deduplication and compression) is approximately 3% of the consumed DP-VOL capacity that has been
+processed by capacity saving. For example, if the consumed capacity of a DP-VOL is 150 TB and the
+capacity saving feature has processed 100 TB of the 150 TB consumed capacity and reduced it to 30
+TB, the capacity consumed by metadata for the capacity saving function is approximately 3 TB (3% of
+100 TB). The total consumed capacity of this DP-VOL at this instant is 83 TB (30 TB + 50 TB + 3 TB).
+Capacity consumed by garbage (invalid) data: The capacity consumed by garbage data is
+approximately 7% of the total consumed capacity of all DP-VOLs with capacity saving enabled. The
+capacity is dynamically consumed based on garbage data created by the capacity saving process and
+cleaned by the background garbage collection process. Garbage collection is a background process
+with a lower priority than host I/O, so the capacity consumed by garbage data depends on both the
+garbage created and the host I/O rate.
+The total capacity consumed by these overheads is about 10% (3% for metadata + 7% for garbage data) of the
+consumed capacity of DP-VOLs with capacity saving enabled. During periods of high write activity from the
+host, this capacity might increase over 10% temporarily, and then it returns to around 10% when host write
+activity decreases.
+For a DRS-VOL, the total capacity consumed by metadata and garbage data is about 13% of the pool capacity.
+CAUTION:
+When the available space in a pool becomes 1% or 120 GB or less, capacity deletion processing might stop, or
+performance might degrade.
+Capacity saving processing for existing data
+The deduplication and compression processing is performed asynchronously for pages that store data, and the
+free area of the pool can be increased, thereby reducing the cost of purchasing drives over time.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 34/779
+
+=== PAGE 35 ===
+Capacity saving processing for new write data
+The capacity saving mode of a DP-VOL (post-process mode or inline mode) determines how capacity saving is
+applied to new write data from the host:
+Inline mode (default): When you apply capacity saving with the inline mode to a DP-VOL, the
+compression and deduplication processing are performed synchronously for new write data. The inline
+mode minimizes the pool capacity required to store new write data but can impact I/O performance
+more than the post-process mode. The inline mode should be applied when writing data with sequential
+I/Os, for example, when writing data to target volumes of data migration or secondary volumes of copy
+pairs. When the data migration or copy pair creation has completed, the mode should be changed from
+the inline mode to the post-process mode to minimize the impact on I/O performance.
+If you want to change the default mode (inline) to post-process mode, you must use CCI (raidcom add
+ldev [-capacity_saving_mode <saving mode>] or raidcom modify ldev [-capacity_saving_mode <saving
+mode>]).
+Post-process mode: When you apply capacity saving with the post-process mode to a DP-VOL, the
+compression and deduplication processing are performed asynchronously for new write data. Since
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 35/779
+
+=== PAGE 36 ===
+capacity saving processing is not performed at the time the new data is written, the post-process mode
+can reduce the impact of capacity saving processing on I/O performance. However, pool capacity is
+required to store the new write data until the capacity saving processing is performed.
+This example shows how the pool used capacity changes over time when performing data migration. The red
+line shows the capacity when the post-process mode is applied, and the black line shows the capacity when
+the inline mode is applied. This example assumes that the writing speed (GB/h) for the new data is faster than
+the initial capacity saving processing (GB/h).
+When inline mode is applied, capacity saving processing is performed synchronously for the writing of data.
+When post-process mode is applied, capacity saving processing is performed asynchronously for the writing of
+data, and a temporary storage area is required for the write data. The capacity required for the temporary
+storage area depends on the writing speed of the new data or on the frequency of data updates during
+migration.
+This table shows the processing method (synchronous or asynchronous) for initial data, new write data, and
+updated data. For new write data, capacity saving processing is performed at different times for post-process
+mode and inline mode.
+Mode Initial data1 New write data Updated write data
+Compression
+processing
+Deduplication
+processing
+Compression
+processing
+Deduplication
+processing
+Post-process
+mode
+Asynchronous Asynchronous4 Asynchronous Synchronous3 Asynchronous
+Inline mode Asynchronous Synchronous Synchronous2 Synchronous3 Asynchronous
+Notes:
+1. The initial data is the existing data on the DP-VOL when the capacity saving function is enabled. The
+(initial) capacity saving processing is performed for the initial data.
+2. Applied to sequential I/O data, such as writing large amounts of data sequentially. Deduplication of
+random I/O data, such as updating files irregularly, is performed in post-process mode.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 36/779
+
+=== PAGE 37 ===
+Mode Initial data1 New write data Updated write data
+Compression
+processing
+Deduplication
+processing
+Compression
+processing
+Deduplication
+processing
+3. Indicates the compression method of the written data when compressed data is updated. If
+uncompressed data before initial capacity deletion is updated, compression of the written data is
+performed in post-process mode.
+4. For a DRS-VOL, the compression processing is always performed synchronously even if the capacity
+saving mode is post-process mode.
+Use cases for capacity saving
+The results of enabling the capacity saving functions of deduplication and compression depend on the
+properties and access patterns of the stored data. In addition, when capacity saving is enabled, some storage
+behaviors are different from conventional behaviors because of the increase in load of storage controller
+processing caused by data scanning and garbage collection by data update. Before implementing capacity
+saving, you need to confirm whether it should be applied to your specific storage environment.
+This table lists several storage use cases and describes the application of capacity saving to each use case.
+Use case Settings Description
+Office Deduplication and
+compression
+Because there are many identical file copies,
+deduplication is effective.
+VDI Deduplication and
+compression
+Deduplication is very effective because of OS
+area cloning.
+Database Compression Deduplication is not effective because the
+database has unique information for each
+block.
+Image/video Not suitable (Disable) Compressed by application.
+Backup/archive Deduplication and
+compression
+Deduplication is effective between backups.
+CAUTION:
+I/O performance to data with compression and deduplication is degraded. Verify the performance by
+utilizing best practices before using the capacity saving function.
+Because approximately 10% is used for metadata and garbage data, capacity saving should be applied
+only when the result is expected to be 10% or higher.
+In deduplication and compression, processing is performed per 8 KB. Therefore, if the block size of the
+file system is an integral multiple of 8 KB, capacity saving is likely to be effective.
+The capacity saving function is not a good fit for high-write workloads. If the write workload rate is
+higher than garbage collection throughput, Cache Write Pending increases, causing performance
+degradation. Contact customer support to determine the garbage collection throughput for your
+configuration.
+If you want to perform fast operations of logical data backup, archiving, or utilization of replicated data, it is
+recommended to take snapshot data by using Thin Image Advanced with DRS-VOLs. Thin Image Advanced
+enables the fast operations of taking snapshot data by using metadata with storage location information. This
+table shows the examples of recommended combinations of functions in software products applied to take
+snapshot data.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 37/779
+
+=== PAGE 38 ===
+Combination of functions
+in software products
+Capacity saving function Description
+DP-VOLs with capacity
+saving enabled that do not
+include a DRS-VOL, and
+ShadowImage or clone in
+Thin Image
+Deduplication and compression The data copy operation takes a long
+time to process because deduplication
+and compression is performed after the
+user data copy operation.
+DP-VOLs with capacity
+saving enabled that do not
+include a DRS-VOL and
+snapshot in Thin Image
+Deduplication and compression
+Deduplication and compression are
+only effective for a P-VOL of Thin
+Image. Deduplication and
+compression do not apply to the
+snapshot data of Thin Image.
+The performance degradation might be
+caused after the Thin Image pair split
+operation.
+DRS-VOLs and Thin Image
+Advanced Deduplication and compression
+Deduplication and compression are
+effective for a P-VOL and snapshot
+data of Thin Image Advanced.
+The performance degradation is
+not caused after the Thin Image
+Advanced pair split operation.
+The I/O performance
+degradation in ShadowImage is
+not caused.
+A pool configured with flash
+media (SSD, FMD, or SCM) is
+required.
+Related concepts
+Capacity saving effects for DP-VOLs and pools
+Total Efficiency Ratio and associated efficiency values
+Related reference
+Capacity saving status
+Allowed operation for each capacity saving status
+Capacity saving status
+The capacity saving status of a DP-VOL indicates the processing progress of the capacity saving function and
+the availability of the host I/O operations.
+The accelerator fan module (ACLF) that includes the compression accelerator feature is installed on VSP 5200
+or VSP 5600 by default.
+This table describes the capacity saving status terms.
+Capacity saving
+Status
+Compression
+Accelerator
+Description Approximate time
+to change to the
+next status
+Allowed host I/O
+operations
+Disabled -
+(Does not depend
+on the compression
+accelerator
+settings)
+The capacity saving
+function is disabled.
+Not applicable Read and write
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 38/779
+
+=== PAGE 39 ===
+Capacity saving
+Status
+Compression
+Accelerator
+Description Approximate time
+to change to the
+next status
+Allowed host I/O
+operations
+Enabling -
+(Does not depend
+on the compression
+accelerator
+settings)
+The capacity saving
+function is being
+initialized.
+From a few
+seconds to minutes
+Read and write
+Enabled Enabled or
+Disabled
+The capacity saving
+function is enabled.
+Not applicable Read and write
+Rehydrating
+This status is not
+available for DRS-
+VOLs because the
+capacity saving
+function on DRS-
+VOLs cannot be
+disabled.
+-
+(Does not depend
+on the compression
+accelerator
+settings)
+The capacity saving
+function is being
+changed to disable.
+From a few hours to
+one month
+Read and write
+Deleting Volume
+This status is not
+available for DRS-
+VOLs because the
+synchronous LDEV
+deletion on DRS-
+VOLs cannot be
+performed.
+-
+(Does not depend
+on the compression
+accelerator
+settings)
+The capacity
+saving-enabled DP-
+VOL whose LDEV
+is formatted is
+being deleted.
+From a few
+seconds to a few
+minutes.
+The LDEV
+formatting operation
+can take from
+several minutes to
+several hours.
+While the LDEV
+formatting operation
+is in progress, the
+capacity saving
+status is shown as
+Enabled.
+None
+If I/Os are issued to a
+formatted and
+capacity saving-
+enabled DP-VOL
+while the DP-VOL is
+being deleted, the
+delete operation fails.
+If this occurs, first
+format the DP-VOL,
+and then delete the
+DP-VOL.
+Deleting Volume
+(nn %)
+-
+(Does not depend
+on the compression
+accelerator
+settings)
+The capacity
+saving-enabled DP-
+VOL whose LDEV
+is not formatted is
+being deleted.
+From a few minutes
+to a few hours
+Read and write
+Converting
+Enabled Transitioning from
+data compression
+with software to
+data compression
+with compression
+accelerator
+From a few
+seconds to one
+month
+(The transition
+might take one
+month or more
+depending on the
+Read and write
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 39/779
+
+=== PAGE 40 ===
+Capacity saving
+Status
+Compression
+Accelerator
+Description Approximate time
+to change to the
+next status
+Allowed host I/O
+operations
+data size and the
+load status on the
+system.)
+Disabled Transitioning from
+data compression
+with compression
+accelerator to data
+compression with
+software
+From a few
+seconds to one
+month
+(The transition
+might take one
+month or more
+depending on the
+data size and the
+load status on the
+system.)
+Read and write
+Failed -
+(Does not depend
+on the compression
+accelerator
+settings)
+The shared
+memory is
+volatilized, and the
+storage system is
+restarted.
+Not applicable Read-only
+Because the integrity
+of the metadata
+cannot be
+guaranteed, SIM
+code 680001 might
+be output depending
+on the reading
+position. If it is
+output, take
+corrective action
+according to the
+appropriate SIM
+code. See SIMs for
+Dynamic
+Provisioning/Dynamic
+Tiering.
+This table lists the capacity saving status transition.
+Operation Before operation Capacity saving
+processing Phase
+11
+Capacity saving
+processing Phase
+21
+Capacity saving
+processing is
+complete
+Creating a capacity
+saving-disabled DP-
+VOL on the storage
+system without
+ACLF installed
+DP-VOL: None
+Capacity Saving
+Status: Disabled
+DP-VOL: None
+Capacity Saving Status: Disabled
+DP-VOL: Available
+Capacity Saving
+Status: Disabled
+Creating a capacity
+saving-enabled DP-
+VOL on the storage
+DP-VOL: None DP-VOL: Available DP-VOL: Available DP-VOL: Available
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 40/779
+
+=== PAGE 41 ===
+Operation Before operation Capacity saving
+processing Phase
+11
+Capacity saving
+processing Phase
+21
+Capacity saving
+processing is
+complete
+system without
+ACLF installed
+Capacity Saving
+Status: Disabled
+Capacity Saving
+Status: Disabled
+Capacity Saving
+Status: Enabling
+Capacity Saving
+Status: Enabled
+Creating a DP-VOL
+with capacity saving
+enabled and
+compression
+accelerator
+disabled2
+DP-VOL: None
+Capacity Saving
+Status: Disabled
+Compression
+Acceleration: -
+DP-VOL: Available
+Capacity Saving
+Status: Disabled
+Compression
+Acceleration: -
+DP-VOL: Available
+Capacity Saving
+Status: Enabling
+Compression
+Acceleration: -
+DP-VOL: Available
+Capacity Saving
+Status: Enabled
+Compression
+Acceleration:
+Disabled
+Creating a capacity
+saving-enabled DP-
+VOL on the storage
+system with ACLF
+installed2
+DP-VOL: None
+Capacity Saving
+Status: Disabled
+Compression
+Acceleration: -
+DP-VOL: Available
+Capacity Saving
+Status: Disabled
+Compression
+Acceleration: -
+DP-VOL: Available
+Capacity Saving
+Status: Enabling
+Compression
+Acceleration: -
+DP-VOL: Available
+Capacity Saving
+Status: Enabled
+Compression
+Acceleration:
+Enabled
+Creating a DP-VOL
+with capacity saving
+enabled and
+compression
+accelerator enabled
+DP-VOL: None
+Capacity Saving
+Status: Disabled
+Compression
+Acceleration: -
+DP-VOL: Available
+Capacity Saving
+Status: Disabled
+Compression
+Acceleration: -
+DP-VOL: Available
+Capacity Saving
+Status: Enabling
+Compression
+Acceleration: -
+DP-VOL: Available
+Capacity Saving
+Status: Enabled
+Compression
+Acceleration:
+Enabled
+Enabling the
+capacity saving
+setting on the
+storage system
+without ACLF
+installed3
+Capacity Saving
+Status: Disabled
+Capacity Saving Status: Enabling
+Capacity Saving
+Status: Enabled
+Enabling the
+capacity saving
+function on the
+storage system with
+ACLF installed
+Capacity Saving
+Status: Disabled
+Compression
+Acceleration: -
+Capacity Saving Status: Enabling
+Compression Acceleration: -
+Capacity Saving
+Status: Enabled
+Compression
+Acceleration:
+Enabled
+Deleting an LDEV
+DP-VOL: Available
+Capacity Saving
+Status: Disabled
+DP-VOL: Available
+Capacity Saving Status: Disabled
+Compression Acceleration: -
+DP-VOL: None
+Capacity Saving
+Status: -
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 41/779
+
+=== PAGE 42 ===
+Operation Before operation Capacity saving
+processing Phase
+11
+Capacity saving
+processing Phase
+21
+Capacity saving
+processing is
+complete
+Compression
+Acceleration: -
+Compression
+Acceleration: -
+Deleting an LDEV
+DP-VOL Available
+Capacity Saving
+Status: Enabling
+Compression
+Acceleration: -
+DP-VOL: Available
+Capacity Saving
+Status: Deleting
+Volume (nn%)
+Compression
+Acceleration: -
+DP-VOL: Available
+Capacity Saving
+Status: Disabled
+Compression
+Acceleration: -
+DP-VOL: None
+Capacity Saving
+Status: -
+Compression
+Acceleration: -
+Deleting an LDEV
+DP-VOL: Available
+Capacity Saving
+Status: Enabled
+Compression
+Acceleration:
+Disabled or Enabled
+DP-VOL: Available
+Capacity Saving
+Status: Deleting
+Volume nn%)
+Compression
+Acceleration: -
+DP-VOL: Available
+Capacity Saving
+Status: Disabled
+Compression
+Acceleration: -
+DP-VOL: None
+Capacity Saving
+Status: -
+Compression
+Acceleration: -
+Deleting an LDEV
+DP-VOL: Available
+Capacity Saving
+Status: Converting
+Compression
+Acceleration:
+Disabled or Enabled
+DP-VOL: Available
+Capacity Saving
+Status: Deleting
+Volume (nn%)
+Compression
+Acceleration: -
+DP-VOL: Available
+Capacity Saving
+Status: Disabled
+Compression
+Acceleration: -
+DP-VOL: None
+Capacity Saving
+Status: -
+Compression
+Acceleration: -
+Deleting an LDEV3
+DP-VOL: Available
+Capacity Saving
+Status: Rehydrating
+Compression
+Acceleration: -
+DP-VOL: Available
+Capacity Saving
+Status: Deleting
+Volume (nn%)
+Compression
+Acceleration: -
+DP-VOL: Available
+Capacity Saving
+Status: Disabled
+Compression
+Acceleration: -
+DP-VOL: None
+Capacity Saving
+Status: -
+Compression
+Acceleration: -
+Deleting an LDEV
+DP-VOL: Available
+Capacity Saving
+Status: Deleting
+Volume
+Compression
+Acceleration: -
+DP-VOL: Available
+Capacity Saving
+Status: Deleting
+Volume (nn%)
+Compression
+Acceleration: -
+DP-VOL: Available
+Capacity Saving
+Status: Disabled
+Compression
+Acceleration: -
+DP-VOL: None
+Capacity Saving
+Status: -
+Compression
+Acceleration: -
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 42/779
+
+=== PAGE 43 ===
+Operation Before operation Capacity saving
+processing Phase
+11
+Capacity saving
+processing Phase
+21
+Capacity saving
+processing is
+complete
+Deleting an LDEV of
+formatted DP-VOL DP-VOL: Available
+Capacity Saving
+Status: Enabling
+Compression
+Acceleration: -
+DP-VOL: Available
+Capacity Saving
+Status: Deleting
+Volume
+Compression
+Acceleration: -
+DP-VOL: Available
+Capacity Saving
+Status: Disabled
+Compression
+Acceleration: -
+DP-VOL: None
+Capacity Saving
+Status: -
+Compression
+Acceleration: -
+Deleting an LDEV of
+formatted DP-VOL DP-VOL: Available
+Capacity Saving
+Status: Enabled
+Compression
+Acceleration:
+Disabled or Enabled
+DP-VOL: Available
+Capacity Saving
+Status: Deleting
+Volume
+Compression
+Acceleration: -
+DP-VOL: Available
+Capacity Saving
+Status: Disabled
+Compression
+Acceleration: -
+DP-VOL: None
+Capacity Saving
+Status: -
+Compression
+Acceleration: -
+Disabling the
+capacity saving
+function3
+Capacity Saving
+Status: Enabling
+Compression
+Acceleration: -
+Capacity Saving Status: Rehydrating
+Compression Acceleration: -
+Capacity Saving
+Status: Disabled
+Compression
+Acceleration: -
+Disabling the
+capacity saving
+function
+Capacity Saving
+Status: Enabled
+Compression
+Acceleration:
+Disabled or Enabled
+Capacity Saving Status: Rehydrating
+Compression Acceleration: -
+Capacity Saving
+Status: Disabled
+Compression
+Acceleration: -
+Disabling the
+capacity saving
+function3
+Capacity Saving
+Status: Converting
+Compression
+Acceleration:
+Disabled or Enabled
+Capacity Saving Status: Rehydrating
+Compression Acceleration: -
+Capacity Saving
+Status: Disabled
+Compression
+Acceleration: -
+Restarting the
+storage system with
+shared memory
+data volatilization
+Capacity Saving
+Status: Enabling
+Compression
+Acceleration: -
+Capacity Saving Status: Enabling
+Compression Acceleration: -
+Capacity Saving
+Status: Failed
+Compression
+Acceleration: -
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 43/779
+
+=== PAGE 44 ===
+Operation Before operation Capacity saving
+processing Phase
+11
+Capacity saving
+processing Phase
+21
+Capacity saving
+processing is
+complete
+Restarting the
+storage system with
+shared memory
+data volatilization
+Capacity Saving
+Status: Enabled
+Compression
+Acceleration:
+Disabled or Enabled
+Capacity Saving Status: Enabled
+Compression Acceleration: Disabled or
+Enabled
+Capacity Saving
+Status: Failed
+Compression
+Acceleration: -
+Restarting the
+storage system with
+shared memory
+data volatilization
+Capacity Saving
+Status: Converting
+Compression
+Acceleration:
+Disabled or Enabled
+Capacity Saving Status: Converting
+Compression Acceleration: Disabled or
+Enabled
+Capacity Saving
+Status: Failed
+Compression
+Acceleration: -
+Restarting the
+storage system with
+shared memory
+data volatilization3
+Capacity Saving
+Status: Rehydrating
+Compression
+Acceleration: -
+Capacity Saving Status: Rehydrating
+Compression Acceleration: -
+Capacity Saving
+Status: Failed
+Compression
+Acceleration: -
+Restarting the
+storage system with
+shared memory
+data volatilization
+Capacity Saving
+Status: Deleting
+Volume
+Compression
+Acceleration: -
+Capacity Saving Status: Deleting Volume
+Compression Acceleration: -
+Capacity Saving
+Status: Failed
+Compression
+Acceleration: -
+Restarting the
+storage system with
+shared memory
+data volatilization
+Capacity Saving
+Status: Deleting
+Volume (nn%)
+Compression
+Acceleration: -
+Capacity Saving Status: Deleting Volume
+(nn%)
+Compression Acceleration: -
+Capacity Saving
+Status: Failed
+Compression
+Acceleration: -
+Initializing
+duplicated data with
+Compression
+Acceleration Status
+Disabled3
+Capacity Saving
+Status: Rehydrating
+Compression
+Acceleration: -
+Capacity Saving Status: Rehydrating
+Compression Acceleration: -
+Capacity Saving
+Status: Enabled
+Compression
+Acceleration:
+Disabled
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 44/779
+
+=== PAGE 45 ===
+Operation Before operation Capacity saving
+processing Phase
+11
+Capacity saving
+processing Phase
+21
+Capacity saving
+processing is
+complete
+Initializing
+duplicated data with
+Compression
+Acceleration Status
+Disabled
+Capacity Saving
+Status: Deleting
+Volume
+Compression
+Acceleration: -
+Capacity Saving Status: Deleting Volume
+Compression Acceleration: -
+Capacity Saving
+Status: Enabled
+Compression
+Acceleration:
+Disabled
+Initializing
+duplicated data with
+Compression
+Acceleration Status
+Disabled
+Capacity Saving
+Status: Deleting
+Volume (nn%)
+Compression
+Acceleration: -
+Capacity Saving Status: Deleting Volume
+(nn%)
+Compression Acceleration: -
+Capacity Saving
+Status: Enabled
+Compression
+Acceleration:
+Disabled
+Initializing
+duplicated data with
+Compression
+Acceleration Status
+Disabled
+Capacity Saving
+Status: Failed
+Compression
+Acceleration: -
+Capacity Saving Status: Failed
+Compression Acceleration: -
+Capacity Saving
+Status: Enabled
+Compression
+Acceleration:
+Disabled
+Initializing
+duplicated data with
+Compression
+Acceleration Status
+Hybrid or Enabled3
+Capacity Saving
+Status: Rehydrating
+Compression
+Acceleration: -
+Capacity Saving Status: Rehydrating
+Compression Acceleration: -
+Capacity Saving
+Status: Enabled
+Compression
+Acceleration:
+Enabled
+Initializing
+duplicated data with
+Compression
+Acceleration Status
+Hybrid or Enabled
+Capacity Saving
+Status: Deleting
+Volume
+Compression
+Acceleration: -
+Capacity Saving Status: Deleting Volume
+Compression Acceleration: -
+Capacity Saving
+Status: Enabled
+Compression
+Acceleration:
+Enabled
+Initializing
+duplicated data with
+Compression
+Acceleration Status
+Hybrid or Enabled
+Capacity Saving
+Status: Deleting
+Volume (nn%)
+Compression
+Acceleration: -
+Capacity Saving Status: Deleting Volume
+(nn%)
+Compression Acceleration: -
+Capacity Saving
+Status: Enabled
+Compression
+Acceleration:
+Enabled
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 45/779
+
+=== PAGE 46 ===
+Operation Before operation Capacity saving
+processing Phase
+11
+Capacity saving
+processing Phase
+21
+Capacity saving
+processing is
+complete
+Initializing
+duplicated data with
+Compression
+Acceleration Status
+Hybrid or Enabled
+Capacity Saving
+Status: Failed
+Compression
+Acceleration: -
+Capacity Saving Status: Failed
+Compression Acceleration: -
+Capacity Saving
+Status: Enabled
+Compression
+Acceleration:
+Enabled
+Disabling
+compression
+accelerator
+Capacity Saving
+Status: Enabled
+Compression
+Acceleration:
+Enabled
+Capacity Saving Status: Converting
+Compression Acceleration: Disabled
+Capacity Saving
+Status: Enabled
+Compression
+Acceleration:
+Disabled
+Disabling
+compression
+accelerator
+Capacity Saving
+Status: Converting
+Compression
+Acceleration:
+Enabled
+Capacity Saving Status: Converting
+Compression Acceleration: Disabled
+Capacity Saving
+Status: Enabled
+Compression
+Acceleration:
+Disabled
+Enabling
+compression
+accelerator
+Capacity Saving
+Status: Enabled
+Compression
+Acceleration:
+Disabled
+Capacity Saving Status: Converting
+Compression Acceleration: Enabled
+Capacity Saving
+Status: Enabled
+Compression
+Acceleration:
+Enabled
+Enabling
+compression
+accelerator
+Capacity Saving
+Status: Converting
+Compression
+Acceleration:
+Disabled
+Capacity Saving Status: Converting
+Compression Acceleration: Enabled
+Capacity Saving
+Status: Enabled
+Compression
+Acceleration:
+Enabled
+Notes:
+1. The capacity saving processing consists of two phases. The status displayed might depend on the
+operations in each phase.
+2. If the capacity saving setting is enabled on the storage system with the accelerator fan module
+(ACLF) installed, the Compression Acceleration setting is automatically set to Enabled.
+Compression accelerator cannot be disabled using HDvM - SN. To disable compression accelerator,
+use CCI, because a DP-VOL is migrated from the storage system with the ACLF installed to the
+storage system without the ACLF installed.
+3. This operation cannot be performed on DRS-VOLs.
+Related concepts
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 46/779
+
+=== PAGE 47 ===
+Capacity saving function: data deduplication and compression
+Use cases for capacity saving
+Total Efficiency Ratio and associated efficiency values
+Related reference
+Allowed operation for each capacity saving status
+Allowed operation for each capacity saving status
+This table indicates the DP-VOL (LDEV) operations available for each capacity saving status.
+DP-VOL
+(LDEV)
+operation
+Disabled Enabling Enabled Rehydrating9 Deleting
+Volume9
+Failed Deleting
+Volume
+(nn %)
+Converting8
+Enabling
+Compression
+or
+Deduplication
+and
+Compression
+Yes1 Yes No No No No No No
+Disabling
+Compression
+or
+Deduplication
+and
+Compression
+Yes Yes2 Yes2 Yes No No No Yes
+Changing from
+Compression
+only to
+Deduplication
+and
+Compression
+No No Yes No No No No Yes
+Adding LUN
+path
+Yes Yes Yes Yes No Yes No Yes
+Expanding DP-
+VOL capacity
+Yes Yes Yes Yes Yes Yes No Yes
+Blocking DP-
+VOL
+Yes Yes Yes Yes Yes Yes Yes Yes
+Restoring DP-
+VOL
+Yes Yes Yes Yes Yes Yes Yes Yes
+Formatting
+DP-VOLs
+whose
+capacity
+saving setting
+is
+Compression
+Yes Yes Yes Yes Yes Yes3 Yes3 Yes
+Formatting
+DP-VOLs
+whose
+capacity
+Yes Yes Yes Yes Yes No4 No4 Yes
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 47/779
+
+=== PAGE 48 ===
+DP-VOL
+(LDEV)
+operation
+Disabled Enabling Enabled Rehydrating9 Deleting
+Volume9
+Failed Deleting
+Volume
+(nn %)
+Converting8
+saving setting
+is
+Deduplication
+and
+Compression
+Deleting
+formatted DP-
+VOL
+Yes Yes5 Yes5 No Yes No Yes Yes
+Deleting
+unformatted
+DP-VOL
+Yes Yes6 Yes6 Yes6 Yes6 No Yes Yes
+Host I/Os Yes Yes Yes Yes No Yes7 Yes Yes
+Changing the
+capacity
+saving mode
+setting
+Yes Yes Yes Yes Yes Yes Yes Yes
+Changing
+Compression
+Acceleration
+setting8
+No No Yes No No No No Yes
+Notes:
+1. The status changes from Enabling to Enabled after performing the operation.
+2. The status changes from Rehydrating to Disabled after performing the operation.
+3. The status is changed to Enabled after performing the operation. If capacity saving is disabled, the
+status changes to Compression after the operation.
+4. If you want to format the volume, perform the Initialize Duplicated Data function.
+5. The status changes from Deleting Volume to Disabled after performing the operation.
+6. The status changes to Deleting Volume (nn %) after performing the operation.
+7. Read-only. Because the integrity of the metadata cannot be guaranteed, SIM code 680001 might be
+output depending on the reading position. If it is output, take corrective action according to the
+appropriate SIM code. See SIMs for Dynamic Provisioning/Dynamic Tiering.
+8. This item is displayed only on VSP 5200 or VSP 5600 by default.
+9. This status is not available on DRS-VOLs.
+Related concepts
+Capacity saving function: data deduplication and compression
+Use cases for capacity saving
+Total Efficiency Ratio and associated efficiency values
+Related reference
+Capacity saving status
+Use cases for the compression accelerator feature
+The accelerator fan module (ACLF) that includes the compression accelerator feature is installed on VSP 5200
+or VSP 5600 by default. If you select Compression, or Deduplication and Compression for the capacity saving
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 48/779
+
+=== PAGE 49 ===
+setting to create a DRD-VOL by using HDvM - SN, a DRD-VOL with the compression accelerator feature
+automatically set is created.
+When a DP-VOL created on VSP 5100 or VSP 5500 is migrated to VSP 5200 or VSP 5600, set the
+compression accelerator feature. See Setting compression accelerator for a DRD-VOL. Settings from CCI are
+applicable. For more information, see Command Control Interface Command Reference.
+Use of the capacity saving function in Dynamic Tiering pools
+DRS-VOLs cannot be used in Dynamic Tiering pools and therefore this topic describes only capacity saving
+function by using dedupe and compression.
+The capacity saving function can be applied to Dynamic Tiering pools, including Dynamic Tiering pools with the
+multi-tier pool function enabled.
+For a Dynamic Tiering pool, capacity saving (compression, or deduplication and compression) is performed
+only on data in the bottom tier of the pool (for example, the third tier in a pool with three tiers or the second tier
+in a pool with two tiers). When 24 hours have passed since the data was last updated, the data is classified as
+inactive, and the capacity saving processing is performed (post process). If I/Os occur on compressed or
+deduplicated data and the data is relocated to an upper tier, the target data is expanded first and then moved
+to the upper tier.
+Note: If a Dynamic Tiering pool has active flash enabled, capacity saving cannot be enabled for any DP-VOL in
+the Dynamic Tiering pool. Conversely, if any DP-VOL in the Dynamic Tiering pool has capacity saving enabled
+(that is, it is a DRD-VOL), active flash cannot be enabled for the pool.
+The following use cases illustrate the effects of using the capacity saving function with Dynamic Tiering pools.
+Managing changing performance requirements
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 49/779
+
+=== PAGE 50 ===
+In this case SAS drives and the capacity saving function are already in use, and SSD drives are added, and
+Dynamic Tiering is applied to create a pool with two tiers. After the tier configuration is changed, tier relocation
+moves some pages to the upper tier. If pages that are compressed and deduplicated are moved to the upper
+tier, the data are expanded and then moved to the upper tier. On the one hand, capacity saving is performed
+on pages stored in the bottom tier. Because pages are stored in the appropriate tier based on access
+frequency, data with high access frequency is stored on the high-speed drives, while data with low access
+frequency is stored on the lower speed drives, which improves access performance and reduces the bit costs.
+Reducing bit costs by applying capacity saving to existing Dynamic Tiering pools
+In this case the capacity saving function is applied to an environment in which Dynamic Tiering is already in
+use to manage the data in a pool comprised of SSD and SAS drives. Pages are already stored in the
+appropriate tier based on access frequency. When the capacity saving function is applied, the data stored in
+the bottom tier is reduced in size, which reduces the bit costs. To achieve the desired capacity saving effect,
+set the tiering policy that is a rule to allocate pages to the bottom tier. For example, when Level5(5) is set, data
+is always stored in the bottom tier, which provides the maximum benefit from capacity saving.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 50/779
+
+=== PAGE 51 ===
+Total Efficiency Ratio and associated efficiency values
+The total saving effect achieved by capacity saving, accelerated compression, Dynamic Provisioning, and
+snapshot is displayed as the Total Efficiency Ratio on the Pools window. System data (metadata and garbage
+data for the capacity saving function, Thin Image metadata) is not included in the Total Efficiency Ratio. These
+examples show the relationship between the total efficiency and the efficiency achieved by each function.
+Note:
+The Total Efficiency Ratio and associated efficiency values do not include the total capacity and used
+capacity of these volumes:
+Journal volumes
+Volumes with the data direct mapping attribute
+Command devices
+Deduplication system data volumes (fingerprint and data store)
+Thin Image S-VOLs
+Quorum disks
+Remote command devices
+When a pool is blocked, the values before the pool is blocked are displayed, and the value is updated
+after the pool is restored.
+When any of these operations is performed, the Total Efficiency Ratio and associated values displayed
+by HDvM - SN and CCI might be lower than the actual values:
+Creating LDEVs or increasing the LDEV capacity
+Initializing duplicated data
+Reclaiming zero data page
+Deleting or formatting LDEVs
+Creating Thin Image snapshots
+Deleting Thin Image S-VOLs
+The Total Efficiency Ratio and associated efficiency values change according to configuration changes
+and the type of I/O load. The efficiency values are more accurate when I/O loads are not high. You
+might obtain lower values immediately after performing operations.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 51/779
+
+=== PAGE 52 ===
+If data is written across the DP-VOL, the Total Efficiency Ratio might become less than 1.
+It takes up to 90 minutes to calculate the Total Efficiency Ratio and associated efficiency values.
+In a pool that contains accelerated compression-enabled parity groups, the data saving effect might not
+display correctly if the pool usage rate is less than 1%.
+If the total capacity of the pool volumes belonging to the parity group with accelerated compression
+enabled is smaller than the total capacity of the parity group, the data is always compressed on FMDs.
+1.00 :1, which indicates no saving effect, might be displayed in Saving Effect in the Pools window.
+The following show when this occurs:
+When the pool auto expansion function is disabled.
+When the shrink pool operation is performed for some pool volumes in the parity group.
+Example for deduplication and accelerated compression
+These three figures show the Total Efficiency Ratio, Software Saving Ratio, and FMD Saving Ratio values
+achieved when deduplication and accelerated compression are used. In these figures, items enclosed by the
+square brackets are displayed by HDvM - SN, and items with an asterisk are displayed using CCI.
+Total Efficiency Ratio for deduplication and accelerated compression
+Software Saving Ratio for deduplication and accelerated compression
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 52/779
+
+=== PAGE 53 ===
+FMD Saving Ratio for deduplication and accelerated compression
+Example for deduplication and compression of the capacity saving function
+These two figures show the Total Efficiency Ratio and Software Saving Ratio achieved when deduplication and
+compression of the capacity saving function are used. In these figures, items enclosed by the square brackets
+are displayed by HDvM - SN, and items with an asterisk are displayed using CCI.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 53/779
+
+=== PAGE 54 ===
+Total Efficiency Ratio for controller-based deduplication and compression on DRD-
+VOLs
+Total Efficiency Ratio for controller-based deduplication and compression on DRS-
+VOLs
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 54/779
+
+=== PAGE 55 ===
+Software Saving Ratio for controller-based deduplication and compression on
+DRD-VOLs
+Software Saving Ratio for controller-based deduplication and compression on
+DRS-VOLs
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 55/779
+
+=== PAGE 56 ===
+Efficiency values
+The raidcom get system -key efficiency CCI command displays the efficiency values for the entire storage
+system, and the raidcom get pool -key efficiency CCI command displays the efficiency values for the specified
+pool.
+Item output by CCI Corresponding item displayed by HDvM - SN
+TOTAL_EFF_R Total Efficiency Ratio
+TLS_R Data Reduction Ratio
+PLS_R Software Saving Ratio
+PLS_CMP_R Software Compression Ratio
+PLS_DDP_R Software Deduplication Ratio
+PLS_RECLAIM_R Software Pattern Matching Ratio
+FMD_SAVING_R FMD Saving Ratio
+FMD_CMP_R FMD Compression Ratio
+FMD_RECLAIM_R FMD Pattern Matching Ratio
+SNAPSHOT_EFF_R Snapshot Efficiency Ratio
+PROVISIONING_EFF(%) Provisioning Efficiency (%)
+Note: The following values are the maximum of each saving effect ratio available to display in HDvM - SN or
+CCI:
+HDvM - SN: 99999999999999.99
+CCI: 92233720368547758.07 (a hundredth value of hexadecimal 0x7FFFFFFFFFFFFFFF)
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 56/779
+
+=== PAGE 57 ===
+If no data is stored in the pool as shown in the following example, the saving effect ratio displays the maximum
+available value. If data is stored, the saving effect ratio calculated from the amount of actual data reduction is
+displayed. The following examples show the conditions where the maximum values are displayed:
+Example 1. Total Efficiency Ratio after the pool and DP-VOL creations but before data writing
+HDvM - SN: 99999999999999.99
+CCI: 92233720368547758.07
+Example 2. Snapshot Efficiency Ratio applied when the pool includes no Thin Image pairs but only Thin Image
+Advanced pairs in the PAIR status or ones with no differential data
+HDvM - SN: 99999999999999.99
+CCI: 92233720368547758.07
+The GET <base URL>/v1/objects/total-efficiencies/instance REST API request displays the efficiency values for
+the entire storage system, and the GET <base URL>/v1/objects/pools/<object ID>?detailInfoType=efficiency
+request displays the efficiency values for the specified pool.
+Attribute Corresponding item displayed by HDvM - SN
+totalRatio Total Efficiency Ratio
+compressionRatio Data Reduction Ratio
+dedupeAndCompression.totalRatio Software Saving Ratio
+dedupeAndCompression.compressionRatio Software Compression Ratio
+dedupeAndCompression.dedupeRatio Software Deduplication Ratio
+dedupeAndCompression.reclaimRatio Software Pattern Matching Ratio
+acceleratedCompression.totalRatio FMD Saving Ratio
+acceleratedCompression.compressionRatio FMD Compression Ratio
+acceleratedCompression.reclaimRatio FMD Pattern Matching Ratio
+snapshotRatio Snapshot Efficiency Ratio
+provisioningRate Provisioning Efficiency (%)
+Related concepts
+Capacity saving effects for DP-VOLs and pools
+Capacity saving function: data deduplication and compression
+Use cases for capacity saving
+Related reference
+Capacity saving status
+Pools window
+Environment preparation for capacity saving
+Capacity saving cannot be used in conjunction with certain program products or functions. It's important to
+understand the usage compatibility and planning requirements, and storage planning points before
+implementing capacity saving within your environment.
+Compatibility with the capacity saving function
+The capacity saving function is not compatible with certain products and functions. This table specifies the
+compatibility restrictions for the capacity saving function.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 57/779
+
+=== PAGE 58 ===
+Program product/function Restrictions when using the capacity saving function
+Dynamic Provisioning The V-VOL full allocation function cannot be used. The subscription
+limit can only be set to Unlimited for the pool. To prevent writing failures
+caused by full pool capacity, you must consider monitoring the free
+space of a pool.
+Dynamic Tiering DRS-VOLs cannot be used in Dynamic Tiering. DP-VOLs with capacity
+saving enabled that do not include DRS-VOLs can be used in Dynamic
+Tiering.
+Universal Volume Manager The data direct mapping attribute cannot be set to DP-VOLs for which
+capacity saving is enabled. You must separate pools for which data
+direct mapping is applied and pools for which capacity saving is
+enabled.
+ShadowImage quick restore The ShadowImage quick restore function cannot be used. Therefore, it
+takes time when you restore the backup data and then resume the
+application.
+Volume Migration The Volume Migration product cannot be used on DP-VOLs for which
+capacity saving is enabled. If you need to migrate capacity saving-
+enabled DP-VOLs, use a different method to migrate them (for
+example, host-based migration).
+Accelerated compression The capacity saving function can be used with accelerated
+compression, but accelerated compression is effective only for certain
+tasks. In this case, you must select the appropriate function depending
+on the task, as described in the next table.
+This table describes the behavior when capacity saving and accelerated compression are used.
+Capacity saving Accelerated
+compression
+Behavior
+Compression Deduplication
+and
+compression
+Disabled Disabled Enabled Only accelerated compression is performed. The
+storage controller does not perform the
+compression/deduplication processing, so I/O
+performance is not impacted.
+Enabled Disabled Disabled The storage controller compresses data and stores the
+compressed data in the pool.
+Controller-based compression and accelerated
+compression can be used simultaneously, but it is best
+practice not to do so, because performance would be
+degraded compared to use of only accelerated
+compression.
+Disabled Enabled Enabled When identical data is stored in a pool, the storage
+controller keeps only one of copy of the data
+(deduplication). For compression, the storage controller
+automatically determines that accelerated compression
+can be used and uses it.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 58/779
+
+=== PAGE 59 ===
+Capacity saving Accelerated
+compression
+Behavior
+Compression Deduplication
+and
+compression
+The pool must consist of only FMDs, and accelerated
+compression needs to be enabled in all parity groups in
+the pool.
+Disabled Enabled Disabled The storage controller performs the deduplication and
+compression processing. The storage controller has the
+largest overhead of the capacity saving processing.
+Related reference
+Usage planning requirements for the capacity saving function
+Storage planning considerations for the capacity saving function
+Usage planning requirements for the capacity saving function
+This table outlines the items to review and plan for before using the capacity saving function.
+Classification Item Remarks
+Implementation Implementation
+method New implementation
+Changing DP-VOL to DRD-VOL
+Migrating from old model (using a program product)
+Migrating an existing DP-VOL or a DRD-VOL to a DRS-VOL
+by using Volume Migration.
+Migrating from old model (through a server)
+Migrating an existing DP-VOL or a DRD-VOL to a DRS-VOL
+through a server.
+Capacity Total used capacity of
+DP-VOL
+Total used capacity (before capacity saving) of DP-VOL to which
+the capacity saving function is applied.
+Capacity saving ratio
+[%]
+If the data to which capacity saving is applied already exists, you
+can run the Data Reduction Estimation Tool.
+If the data to which capacity saving is applied does not exist, you
+can estimate the capacity saving ratio by use cases. Contact
+customer support for the use cases and estimated capacity saving
+ratio.
+Capacity saving ratio shown as N:1 can be converted to the
+capacity saving rate in % by using the following formula:
+Capacity saving rate [%]=(1-1÷N)×100
+Total used capacity of
+DP-VOL
+Total used capacity of DP-VOL to which the capacity saving
+function is not applied.
+Configuration Storage system
+model
+When planning the pool, if you want to implement capacity saving
+and maintain host performance, you must consider which model is
+suitable.
+RAID level RAID 1, RAID 5, or RAID 6 can be used.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 59/779
+
+=== PAGE 60 ===
+Classification Item Remarks
+Drive type Use the same drive type (including rotational speed) in a pool.
+Flash media (SSD, FMD, or SCM) are only available for DRS-
+VOLs.
+Capacity of one parity
+group
+None.
+Performance Requirement for
+throughput (IOPS)
+When planning the pool, if you want to implement capacity saving
+and maintain host performance, these items must be considered. If
+you account for these items, Performance Monitor output can be
+used. Average I/O size can be calculated as follows:
+Average throughput [MB/s] ÷ Average throughput [IOPS] × 1024
+Read/Write ratio
+Average I/O size [KB]
+Performance
+boundary for one
+parity group [IOPS]
+Calculate the performance boundary for one parity group by using
+performance information:
+Drive type: Consider the drive you plan to use.
+Read/Write ratio: Consider the throughput requirements.
+I/O size: Consider the throughput requirements.
+Other
+requirement
+Use of encryption You can use both encryption and capacity saving. For details, see
+Encryption License Key User Guide.
+Related reference
+Compatibility with the capacity saving function
+Storage planning considerations for the capacity saving function
+Storage planning considerations for the capacity saving function
+Review this table for information about settings, configuration, and performance considerations when using the
+capacity saving function.
+Category Item Remarks
+Setting Capacity saving
+setting
+Determine the capacity saving function to use by using the
+capacity saving rate (%) that is estimated by the Data Reduction
+Estimation Tool or by guessing at the capacity saving rate (%).
+Configuration Capacity of a DP-
+VOL whose
+capacity saving
+setting is enabled
+If the DKCMAIN microcode version is earlier than 90-04-
+04-00, estimate the number and capacity of the DP-
+VOLs to be provided to the host.
+For DP-VOLs with the capacity saving setting enabled, it
+is recommended that the DP-VOL capacity be less than
+2.4 TB.
+If you create a DP-VOL with 2.4 TB or more, the
+processing efficiencies of the capacity saving and the
+garbage collection will decrease due to the capacity
+limitation of the cache management device, and the
+data-size saving rate will be degraded. If the number of
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 60/779
+
+=== PAGE 61 ===
+Category Item Remarks
+DP-VOLs is small, the following performances might not
+be obtained.
+Host I/O
+Capacity saving processing for the initial data in
+the post-process mode
+Garbage collection
+Data migration in the inline mode
+Disabling the capacity saving setting
+Formatting an LDEV
+Deleting an LDEV
+Initial copy operation
+If the DKCMAIN microcode version is 90-04-04-00 or
+later, estimate the number and capacity of the DP-VOLs
+to be provided to the host. If the number of DP-VOLs is
+small, the following performances might not be obtained.
+Host I/O
+Capacity saving processing for the initial data in
+the post-process mode
+Garbage collection
+Data migration in the inline mode
+Disabling the capacity saving setting
+Converting LDEV data compression
+The transition from data compression with
+software to data compression with compression
+accelerator, or from data compression with
+compression accelerator to data compression
+with software is enabled on VSP 5200 or VSP
+5600 by default.
+Initial copy operation
+Number of parity
+groups
+Determine the number of parity groups when designing a pool. If
+you consider the number of parity groups, these cases can be
+considered:
+The capacity, alone
+The capacity and performance
+For details, contact customer support.
+Cache memory
+capacity
+Determine the cache memory capacity to be installed based on
+the total used DP-VOL capacity.
+For details, contact customer support.
+Shared memory
+capacity
+Determine the shared memory capacity to be installed based on
+the total used DP-VOL capacity.
+For details, contact customer support.
+Performance Estimated
+performance value
+Estimate the average write throughput in a customer use case
+and confirm that garbage data does not keep increasing with the
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 61/779
+
+=== PAGE 62 ===
+Category Item Remarks
+workload. For the average write throughput, estimate the write
+throughput in the operation cycle (1 day to 1 week, for example).
+Use information output by Performance Monitor for estimation. If
+garbage data increases constantly, the capacity saving function
+cannot be applied.
+Related reference
+Compatibility with the capacity saving function
+Usage planning requirements for the capacity saving function
+Performance monitoring when capacity saving is in use
+When your site implements capacity saving with deduplication and compression, you'll need to monitor
+performance. If there are performance issues, there are steps you can take to resolve them.
+This table outlines the best practices for items that can be monitored when deduplication and compression is
+used.
+Note:
+If the DKCMAIN supported microcode versions apply, when the online data migration is performed on the
+volumes whose capacity saving mode is set to deduplication and compression and inline, setting SOM 1191 to
+ON can mitigate the I/O performance degradation caused due to the deduplication processing.
+On the other hand, the asynchronous deduplication processing is frequently performed after storing the data in
+a temporary area, and therefore the pool used capacity temporarily increases due to consuming this temporary
+area. Verify that there is enough pool capacity by using the following conditional expressions, and then set
+SOM 1191 to ON only when either of the conditional expressions is met.
+If SOM 1191 is set to ON during the data migration:
+pool-capacity × depletion-threshold [%] / 100 > current-pool-used-capacity ＋  (data-capacity-to-be-
+migrated × (100 - estimated-compression-ratio [%]*) / 100)
+If SOM 1191 is set to ON during the normal operation:
+pool-capacity × depletion-threshold [%] / 100 > current-pool-used-capacity ＋  (data-capacity-to-be-
+written-to-non-write-area × (100 - estimated-compression-ratio [%]*) / 100)
+where
+* estimated-compression-ratio is the ratio of the estimated compression reduction effect. To convert the
+compression ratio in the N:1 format to percentage, use the following mathematical expression:
+compression-ratio [%] = (1 - 1 ÷ N) × 100
+If the estimated compression ratio is not specified, use 0% to calculate.
+If SOM 1191 is set to ON, SOM 1191 applies to the entire storage system. For more information about
+changing the SOM settings, contact customer support.
+Monitored item Description
+Performance
+Verify the throughput for DP-VOLs with capacity saving enabled:
+Throughput for each DP-VOL with capacity saving enabled
+Total throughput for DP-VOLs with capacity saving enabled
+belonging to the same MP unit
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 62/779
+
+=== PAGE 63 ===
+Monitored item Description
+Total throughput for DP-VOLs with capacity saving enabled in a
+storage system
+When the performance requirements are not met, you can change the
+capacity saving setting or expand the pool capacity. The capacity saving
+settings on DRS-VOLs cannot be disabled.
+Pool capacity Check whether the used pool capacity exceeds the threshold.
+When the capacity exceeds the threshold, check the amount of system
+data (amount of garbage data). If the amount of garbage data is small,
+you should expand the pool capacity.
+Data reduction ratio If the pool free capacity is not what was expected, check the data
+reduction ratio during migration.
+If the ratio is less than what was estimated, more capacity might have to
+be added to the pool.
+Use this workflow to detect and troubleshoot performance issues associated with the capacity saving function.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 63/779
+
+=== PAGE 64 ===
+Additional details for steps 1-5 of the performance assessment workflow.
+1. Identify the pools or the volumes for which performance is insufficient.
+Any of these conditions can indicate that there is a performance issue:
+The current throughput is lower than the required throughput.
+The average write throughput of DP-VOLs with capacity saving enabled in the operation cycle is
+greater than the garbage collection performance of each DP-VOL.
+The average write throughput of each MP unit in the operation cycle is greater than the garbage
+collection performance of each MP unit.
+The average write throughput of each system in the operation cycle is greater than the garbage
+collection performance of each system.
+2. Check the settings for the capacity saving function.
+When insufficient performance has been detected, check these capacity saving settings. If they are correct, go
+to step 3.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 64/779
+
+=== PAGE 65 ===
+If capacity saving setting is Compression, or Deduplication and Compression by mistake, disable it. The
+capacity saving function is set on a DRS-VOL to take the saving effect achieved by the snapshot of the
+Thin Image Advanced pair. Therefore, migrating the volume to disable the capacity saving setting is not
+required.
+If the capacity saving mode is set to Inline, consider changing it to Post process. The capacity saving
+mode setting on a DRS-VOL of a Thin Image Advanced pair only applies to a primary volume and
+therefore check the setting only on the primary volume. For details on how to change the capacity
+saving mode, see Command Control Interface Command Reference.
+3. Check if the used pool capacity exceeds the warning threshold of the pool.
+If the pool usage exceeds the threshold, a SIM is issued. When performance is insufficient, even if the settings
+are as designed, it is likely that the pool capacity will soon be full, and garbage collection is prioritized over I/O.
+If the threshold is exceeded, go to step 4.
+If the threshold is not exceeded, go to step 5.
+4. Check the percentage of the amount of system data.
+Check amount-of-system-data / amount-of-garbage-data.
+When the percentage of system data in the data capacity before capacity saving is higher than 10%:
+If you know that garbage data is increased only temporarily, and time required for recovering the
+performance is acceptable, wait until the performance is recovered. If it is not acceptable, expand the
+pool capacity.
+When the percentage of system data in the data capacity before capacity saving is higher than 10%, if
+garbage data is collected by garbage collection, the pool usage is lower than the threshold. When it is
+lower than the threshold, the priority of garbage collection is lowered, and I/O performance is
+recovered.
+When the percentage of system data in the data capacity before capacity saving is lower than 10%:
+To prioritize I/O processing, expand the pool capacity. Although the garbage data that should be
+collected is small, the priority of garbage collection is high.
+5. Decide whether the capacity saving function should be used for DP-VOLs with
+capacity saving enabled that do not include DRS-VOLs.
+When garbage collection is not effective and performance is not sufficient, deduplication and
+compression cannot be applied to the volume. If there is any volume for which the capacity saving
+setting can be disabled, disable it.
+The used capacity of the pool increases when the capacity saving setting is disabled. Confirm in
+advance that the pool has enough free capacity.
+Related concepts
+Capacity saving function: data deduplication and compression
+About DRD-VOLs and initializing duplicated data
+When a DRD-VOL (a DP-VOL with capacity saving enabled) has a capacity saving of deduplication and
+compression, and the deduplication system data volume belongs to a specified pool, you can use the Initialize
+Duplicated Data function to discard duplicate data in the pool.
+About initializing the duplicated data in a pool
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 65/779
+
+=== PAGE 66 ===
+If a pool contains DP-VOLs with deduplication enabled whose capacity saving status is Failed, you can restore
+the DP-VOLs by initializing the duplicated data in the pool. The Initialize Duplicated Data function initializes the
+status of the capacity saving function for the pool by forcibly discarding the data in DP-VOLs that have
+duplicated data in the pool. You can initialize the duplicated data in a pool by using Device Manager - Storage
+Navigator or Command Control Interface.
+Before initializing the duplicated data in a pool, check and complete these tasks, as necessary:
+Back up the data in the DP-VOLs with a capacity saving of deduplication and compression in the pool.
+Recover the pool in the event of a RAID level failure (for example, drive failure exceeding drive
+redundancy).
+Initialize the storage system after shared memory data volatilization has been caused by a forced
+power outage.
+This table lists the specifications for the Initialize Duplicated Data function.
+Note: When issues occur while DP-VOLs are being used, you can resolve them by following the solutions
+described in the SIMs and error messages.
+Note: If the duplicated data initialization operation fails, perform the operation again. If the operation fails
+repeatedly, contact customer support.
+Item Specification
+Specified range Per pool
+Target DP-VOLs with a capacity saving of deduplication and compression and
+the deduplication system data volumes (fingerprint and data store) in
+the specified pool
+Volume status after initializing
+duplicated data The deduplication system data volume (fingerprint): normal
+status.
+The DP-VOLs and deduplication system data volume (data
+store): blocked. To restore them to normal status, perform an
+LDEV format.
+Execution time Initializing duplicated data takes one minute per 40 TB total capacity of
+the target volumes. It also takes 0.007 minutes per target volume.
+Execution time = 5 + ↑(Total capacity [TB]/40[TB])↑ + Number of target
+volumes × 0.007 minutes
+↑()↑: Round up the value enclosed in ↑()↑ to the nearest whole number.
+For example, when the total capacity of the target volumes is 100 TB,
+and the number of the target volumes is 1000, the execution time is: 5 +
+↑(100/40)↑ + 1000 × 0.007 = 5 + ↑2.5↑ + 7 = 5 + 3 + 7 = 15 minutes
+Related reference
+About disabling capacity saving settings
+DRD-VOL removal workflow
+Copy threshold option
+The copy threshold option is used to prevent the write response performance for a DP-VOL with capacity
+saving enabled from being degraded due to overload by the copy processing of a replication program product
+that runs on the background.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 66/779
+
+=== PAGE 67 ===
+You can enable the copy threshold option to suppress the background copy processing in the following
+replication program products:
+ShadowImage (SI), ShadowImage for Mainframe (SIz)
+Thin Image (HTI)
+Thin Image Advanced (HTI Advanced)
+Volume Migration (VM)
+TrueCopy (TC), TrueCopy for Mainframe (TCz)
+Universal Replicator (UR), Universal Replicator for Mainframe (URz)
+Global-active device (GAD)
+Compatible FlashCopy® V2 (FCv2), Compatible FlashCopy® SE (HCFCSE)
+Setting Program product Operation
+OFF SI/SIz, HTI, HTI Advanced, VM,
+FCv2/HCFCSE
+As per the SOM 467 setting.
+TC/TCz, GAD As per the SOM 689 setting.
+UR/URz As per the SOM 690 setting.
+ON SI/SIz, HTI, HTI Advanced, VM,
+TC/TCz, GAD, UR/URz
+The background copy processing stops when the write
+pending (WP) rate of the copy target CLPR is 35% or higher.
+FCv2/HCFCSE The pace of the background copy is slowed down when the
+WP rate of the copy target CLPR is 35% or higher.
+Application of the copy threshold option
+The copy threshold option contains SOM 1254, which is used to apply to all CLPRs on the storage system and
+SOM 1260, which is used to apply to individual CLPRs.
+Application to all CLPRs on the storage system (SOM 1254)
+This option only applies to all CLPRs on the storage system.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 67/779
+
+=== PAGE 68 ===
+Application to individual CLPRs (SOM 1260)
+This option only applies to the specified CLPR. If the storage system contains volumes for which stopping the
+copy processing is allowed and not allowed, you can specify a target CLPR for which the copy processing
+stops by using different CLPRs for those volumes.
+Background copy processing
+The following table shows the background copy processing that is stopped or slowed down by enabling the
+copy threshold option when the WP rate of the copy target CLPR is 35% or higher.
+Program product Background copy processing
+SI/SIz
+Pair creation
+Pair creation (Steady Split, Quick Split)
+Steady Split
+Quick Split, Normal Resync, Reverse Copy (a pair with 100%
+synchronization rate is not subject to copy suppression)
+HTI Copy processing by restoring pairs or cloning pairs
+VM Pair creation
+TC/TCz
+Background processing such as copy operation in TrueCopy
+Initial copy operation
+Pair creation, Pair resynchronization, Swap resync operation
+Horctakeover operation (swap resync operation performed
+during the horctakeover operation)
+UR/URz
+Copy or restore operation performed on the background
+Initial copy operation, Update copy operation
+Journal copy operation (initial copy and update copy)
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 68/779
+
+=== PAGE 69 ===
+Program product Background copy processing
+Restore journal operation
+Issuing the read-journal command to the primary storage system
+Data copy operation from a master journal to a restore journal
+Restore journal data copy operation to an S-VOL
+Pair creation, Pair resynchronization, Swap resync operation,
+Delta resync operation
+Horctakeover operation (swap resync operation performed
+during the horctakeover operation)
+GAD
+Initial copy operation
+Pair creation, Pair resynchronization, Swap resync operation
+Horctakeover operation (swap resync operation performed
+during the horctakeover operation)
+FCv2/HCFCSE
+Background copy operation
+Update copy operation (Restore, Reverse Restore, Fast
+Reverse Restore)
+Workflow for applying the copy threshold option
+Use the following workflow diagrams to determine the applicability of the copy threshold option and whether to
+apply to all CLPRs on the storage system, individual CLPRs, or individual DP-VOLs.
+Note:
+To prevent an impact on the mainframe system, it is recommended to use different CLPRs for the
+mainframe volume and the DP-VOL with capacity saving enabled.
+The journal usage might exceed the threshold and a pair might be suspended due to failure, and
+therefore it is not recommended to stop the copy processing performed in Universal Replicator.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 69/779
+
+=== PAGE 70 ===
+The following workflow diagrams show the details about the operations performed in steps [1] through [8]
+indicated in the workflow above.
+Verifying the effect of applying the copy threshold option
+This diagram shows the details of step 1 in Workflow for applying the copy threshold option.
+Using a different CLPR for the mainframe volume
+This diagram shows the details of step 2 in Workflow for applying the copy threshold option.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 70/779
+

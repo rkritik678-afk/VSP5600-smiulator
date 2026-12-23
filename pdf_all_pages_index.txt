@@ -1,0 +1,330 @@
+Page 2: Introduction | REQ:  | PERM:  | VSP5K: True
+Page 3: This is a computer that has basic functions for managing storage systems. You can manage a storage system via an external device that communicates with the SVP in the | REQ:  | PERM:  | VSP5K: True
+Page 4: 5. When restoration of the REST API database is complete on the switch-destination ESM, the ESM switch is complete. | REQ:  | PERM:  | VSP5K: True
+Page 6: Storage system Fixed value | REQ: GET operation | PERM:  | VSP5K: True
+Page 7: If the object ID is obtained by performing the GET operation, the REST API server returns an encoded value. To use the object ID obtained by performing the GET | REQ: GET operation, | PERM:  | VSP5K: False
+Page 8: HTTP | REQ: PATCH This | PERM:  | VSP5K: False
+Page 11: Header Category Description Specifiable value | REQ: POST PATCH | PERM:  | VSP5K: False
+Page 12: Status | REQ: GET method | PERM:  | VSP5K: False
+Page 13: Note: | REQ: GET (getting | PERM:  | VSP5K: False
+Page 18: "detailCode": "30007E-4-30762-204092" | REQ: GET method. | PERM:  | VSP5K: False
+Page 19: Step Operation Item to be specified for the Authorization header | REQ: GET base-URL/configuration/version | PERM: No role is required. | VSP5K: False
+Page 20: The following request gets a list of valid sessions on the REST API server. Only a user who belongs to the Administrator user group (built-in user groupt) can perform this | REQ: GET base-URL/v1/objects/sessions | PERM: Administrator user group (built ‑ in user group) | VSP5K: False
+Page 21: "sessionId": 9 | REQ: GET https://192.0.2.100/ConfigurationManager/v1/objects/sessions/9 | PERM: Storage Administrator (View Only) | VSP5K: False
+Page 22: { | REQ: DELETE --data-binary | PERM: Storage Administrator (View Only) | VSP5K: False
+Page 23: Status code Message Description | REQ: POST https://192.0.2.100/ConfigurationManager/v1/services/resource-group-service/actions/unlock/invoke | PERM:  | VSP5K: True
+Page 24: Set User Groups | REQ: GET base-URL/v1/objects/resource-groups | PERM: Storage Administrator (View Only) | VSP5K: True
+Page 26: Attribute Type Description | REQ: GET "https://192.0.2.100/ConfigurationManager/v1/objects/resource-groups" | PERM: Storage Administrator (View Only) | VSP5K: True
+Page 27: Attribute Type Description | REQ: GET "https://192.0.2.100/ConfigurationManager/v1/objects/resource-groups/4" | PERM: Security Administrator (View & Modify) | VSP5K: False
+Page 28: Body The following coding example shows how to specify an LDEV number: | REQ: GET base-URL/v1/objects/resource-groups/{object-ID}/actions/add-resource | PERM: Security Administrator (View & Modify) | VSP5K: True
+Page 29: Attribute Type Description | REQ: GET base-URL/v1/objects/resource-groups/{object-ID}/actions/remove-resource | PERM: Security Administrator (View & Modify) | VSP5K: False
+Page 30: DELETE base-URL/v1/objects/resource-groups/{object-ID} | REQ: DELETE base-URL/v1/objects/resource-groups/{object-ID} | PERM: Security Administrator (View Only) | VSP5K: False
+Page 31: curl -v \ | REQ: GET "https://192.0.2.100/ConfigurationManager/v1/objects/user-groups" | PERM: Security Administrator (View Only) | VSP5K: False
+Page 32: Attribute Type Description | REQ: POST \ | PERM: Security Administrator (View & Modify) | VSP5K: False
+Page 34: -X PATCH \ | REQ: PATCH \ | PERM: Security Administrator (View & Modify) | VSP5K: False
+Page 35: Attribute Type Description | REQ: GET base-URL/v1/objects/user-groups/object-ID/actions/remove-resource-group | PERM: Security Administrator (View & Modify) | VSP5K: False
+Page 36: { | REQ: GET \ | PERM: Security Administrator (View Only) | VSP5K: False
+Page 37: Coding example | REQ: GET "https://192.0.2.100/ConfigurationManager/v1/objects/users/devUser" | PERM: Security Administrator (View & Modify) | VSP5K: False
+Page 38: Attribute Type Description | REQ: PATCH \ | PERM: Security Administrator (View & Modify) | VSP5K: False
+Page 39: Execution Permission Security Administrator (View & Modify) | REQ: POST base-URL/v1/objects/users/{object-ID}/actions/remove-user-group/invoke | PERM: Security Administrator (View & Modify) | VSP5K: False
+Page 40: Sample coding | REQ: GET operation | PERM:  | VSP5K: False
+Page 41: The following table shows an example of using each code construct included in the samples. For details about each code, see the description of each sample coding. | REQ: GET operation | PERM:  | VSP5K: False
+Page 42: Code constructs Example of using sample coding Corresponding sample coding | REQ:  | PERM:  | VSP5K: True
+Page 43: Operation environment for sample coding | REQ: GET operation. | PERM:  | VSP5K: False
+Page 45: # A POOL ID for creating a volume | REQ: POST or | PERM:  | VSP5K: False
+Page 47: REQUIRED_MINOR_VERSION | REQ: POST request | PERM:  | VSP5K: False
+Page 49: import requests | REQ: GET operation. | PERM:  | VSP5K: False
+Page 51: COPY_GROUP_NAME = "SI_347" | REQ: POST or | PERM:  | VSP5K: False
+Page 53: def check_api_version(api_version, required_major_version, required_minor_version): | REQ: POST request | PERM:  | VSP5K: False
+Page 55: Step 10. Discard the session. | REQ: GET operation. | PERM:  | VSP5K: False
+Page 57: ) | REQ: POST or | PERM:  | VSP5K: False
+Page 60: url = local_storage_api.affected_resource(affected_resource_path) | REQ: GET operation. | PERM:  | VSP5K: False
+Page 61: Step Sample Coding Operation | REQ: POST operation | PERM:  | VSP5K: False
+Page 68: if r.status_code != http.client.OK: | REQ: GET operation. | PERM:  | VSP5K: False
+Page 70: # to confirm job status. | REQ: POST or | PERM:  | VSP5K: False
+Page 74: if r.status_code != http.client.OK: | REQ: DELETE request | PERM:  | VSP5K: False
+Page 77: except requests.ConnectionError: | REQ: GET operation. | PERM:  | VSP5K: False
+Page 79: url = block_storage_api.job(str(job_id)) | REQ: PUT @return: | PERM:  | VSP5K: False
+Page 83: Functions used in the sample coding | REQ:  | PERM:  | VSP5K: True
+Page 85: def file_upload(self): | REQ: POST or | PERM:  | VSP5K: False
+Page 92: You can create an external volume by combining the Simple API and the Detailed API. Follow the flow above to perform the operations. | REQ:  | PERM:  | VSP5K: True
+Page 93: The following API requests can get information about copy pairs: | REQ: POST base-URL/v1/services/storage-cache-service/actions/refresh/invoke | PERM:  | VSP5K: False
+Page 94: When REST API is used for a long period, the following response is returned (VSP E series, VSP G350, G370, G700, G900, VSP F350, F370, F700, F900): | REQ:  | PERM:  | VSP5K: True
+Page 95: Getting a list of QoS groups | REQ: GET base-URL/simple/v1/objects/qos-groups | PERM:  | VSP5K: True
+Page 96: Request line | REQ: GET base-URL/simple/v1/objects/qos-groups/object-ID | PERM:  | VSP5K: True
+Page 97: Body None. | REQ: GET \ | PERM:  | VSP5K: True
+Page 100: Attribute Type Description | REQ: GET \ | PERM:  | VSP5K: True
+Page 102: Attribute Type Description | REQ: GET \ | PERM:  | VSP5K: True
+Page 103: Attribute Type Description | REQ: GET https://192.0.2.100/ConfigurationManager/simple/v1/objects/performances/port-errors | PERM:  | VSP5K: True
+Page 105: Attribute Type Description | REQ: GET https://192.0.2.100/ConfigurationManager/simple/v1/objects/performances/port-errors/CL1-A | PERM:  | VSP5K: True
+Page 108: Attribute Type Description | REQ: GET https://192.0.2.100/ConfigurationManager/simple/v1/objects/performances/all-types-of-volumes | PERM:  | VSP5K: True
+Page 110: Attribute Type Description | REQ: GET https://192.0.2.100/ConfigurationManager/simple/v1/objects/performances/all-types-of-volumes/0 | PERM:  | VSP5K: True
+Page 111: Attribute Type Description | REQ: GET https://192.0.2.100/ConfigurationManager/simple/v1/objects/performances/caches/0 | PERM:  | VSP5K: True
+Page 113: Attribute Type Description | REQ: GET https://192.0.2.100/ConfigurationManager/simple/v1/objects/performances/mps | PERM:  | VSP5K: True
+Page 114: curl -v \ | REQ: GET https://192.0.2.100/ConfigurationManager/simple/v1/objects/performances/mps/3 | PERM:  | VSP5K: False
+Page 115: Attribute Type Description | REQ: POST \ | PERM:  | VSP5K: False
+Page 116: Downloading a configuration report | REQ: POST base-URL/v1/objects/configuration-reports/object-ID/actions/download/invoke | PERM:  | VSP5K: False
+Page 117: } | REQ: GET \ | PERM:  | VSP5K: True
+Page 118: If you perform a Data in Place upgrade while a VSP 5100, 5500, 5100H, 5500H storage system is registered as the remote storage system, perform the following operations | REQ:  | PERM:  | VSP5K: True
+Page 121: Problems related to the synchronization of the date and time between the NTP server and the storage system in REST API A difference of several hours between the storage | REQ: DELETE base-URL/v1/objects/external-parity-groups/object-ID | PERM:  | VSP5K: False
+Page 122: Disconnecting from an external volume | REQ: GET base-URL/v1/objects/external-path-groups | PERM:  | VSP5K: True
+Page 123: Removing a resource from a resource group POST base-URL/v1/objects/resource-groups/object-ID/actions/remove-resource/invoke | REQ: POST base-URL/v1/objects/resource-groups/object-ID/actions/remove-resource/invoke | PERM:  | VSP5K: True
+Page 124: GUM firmware version Types of remote Storage that need to be removed | REQ:  | PERM:  | VSP5K: True
+Page 125: In APIs starting with simple, input values such as parameters are case-sensitive. | REQ: DELETE methods | PERM:  | VSP5K: False
+Page 126: false: Disabled | REQ: GET method | PERM:  | VSP5K: False
+Page 127: SSB1 code | REQ: GET method | PERM:  | VSP5K: False
+Page 132: The error codes are as follows: | REQ: GET method | PERM:  | VSP5K: False
+Page 133: Content of the error message | REQ: GET method | PERM:  | VSP5K: False
+Page 141: (nullable)Error code from the storage system. | REQ: GET method | PERM:  | VSP5K: False
+Page 142: messagestring | REQ: GET method | PERM:  | VSP5K: False
+Page 146: URL where the error occurs | REQ: GET method | PERM:  | VSP5K: False
+Page 147: Body | REQ: GET method | PERM:  | VSP5K: False
+Page 148: Body | REQ: GET method | PERM:  | VSP5K: False
+Page 153: causestring | REQ: GET method | PERM:  | VSP5K: False
+Page 154: messagestring | REQ: GET method | PERM:  | VSP5K: False
+Page 155: If the GET method was used: The obtained information (data object) appears. | REQ: GET method | PERM:  | VSP5K: False
+Page 159: SSB2string | REQ: GET method | PERM:  | VSP5K: False
+Page 160: SSB1string | REQ: GET method | PERM:  | VSP5K: False
+Page 161: (nullable)Error code from the storage system. | REQ: GET method | PERM:  | VSP5K: False
+Page 166: SSB1 code | REQ: GET method | PERM:  | VSP5K: False
+Page 167: Storage system error codes are required for maintenance of the storage system. | REQ: GET method | PERM:  | VSP5K: False
+Page 176: { "errorSource": "example", "messageId": "example", "message": "example", "cause": "example", "solution": "example", "errorCode": { "SSB1": | REQ: GET method | PERM:  | VSP5K: False
+Page 177: Storage system error codes are required for maintenance of the storage system. | REQ: GET method | PERM:  | VSP5K: False
+Page 181: If the GET method was used: The obtained information (data object) appears. | REQ: GET method | PERM:  | VSP5K: False
+Page 182: SSB2 code | REQ: GET method | PERM:  | VSP5K: False
+Page 187: causestring | REQ: GET method | PERM:  | VSP5K: False
+Page 188: application/json | REQ: GET method | PERM:  | VSP5K: False
+Page 193: (nullable)Error code from the storage system. | REQ: GET method | PERM:  | VSP5K: False
+Page 194: messagestring | REQ: GET method | PERM:  | VSP5K: False
+Page 199: SSB2string | REQ: GET method | PERM:  | VSP5K: False
+Page 200: { "errorSource": "example", "messageId": "example", "message": "example", "cause": "example", "solution": "example", "errorCode": { "SSB1": | REQ: GET method | PERM:  | VSP5K: False
+Page 201: (nullable)Error code from the storage system. | REQ: GET method | PERM:  | VSP5K: False
+Page 210: The error codes are as follows: | REQ: GET method | PERM:  | VSP5K: False
+Page 211: Content of the error message | REQ: GET method | PERM:  | VSP5K: False
+Page 217: (nullable)Error code from the storage system. | REQ: GET method | PERM:  | VSP5K: False
+Page 218: Message ID | REQ: GET method | PERM:  | VSP5K: False
+Page 219: Total number of data items in the storage system | REQ: GET method | PERM:  | VSP5K: False
+Page 224: errorSourcestring | REQ: GET method | PERM:  | VSP5K: False
+Page 225: If the POST method was used: The execution results (statusResource) appear. | REQ: POST method | PERM:  | VSP5K: False
+Page 226: { "partialSuccessResponses": [ { "statusResource": "example" } ], "errorResponses": [ { "errorSource": "example", "messageId": "example", | REQ: GET method | PERM:  | VSP5K: False
+Page 230: Storage system error codes are required for maintenance of the storage system. | REQ: GET method | PERM:  | VSP5K: False
+Page 231: Content of the error message | REQ: GET method | PERM:  | VSP5K: False
+Page 235: Message ID | REQ: GET method | PERM:  | VSP5K: False
+Page 236: statusResourcestring | REQ: GET method | PERM:  | VSP5K: False
+Page 237: If an API function for operating multiple resources is run, and if partial information is obtained or if part of the operation is successful, the following attribute appears: | REQ: GET method | PERM:  | VSP5K: False
+Page 249: The error codes are as follows: | REQ: GET method | PERM:  | VSP5K: False
+Page 250: (nullable) Cause of the error | REQ: GET method | PERM:  | VSP5K: False
+Page 254: M9MG: VSP E790H | REQ:  | PERM:  | VSP5K: True
+Page 257: solutionstring | REQ: GET method | PERM:  | VSP5K: False
+Page 258: URL where the error occurs | REQ: GET method | PERM:  | VSP5K: False
+Page 262: RESPONSE | REQ: GET method | PERM:  | VSP5K: False
+Page 263: SSB2string | REQ: GET method | PERM:  | VSP5K: False
+Page 270: If an API function for operating multiple resources is run, and if partial information is obtained or if part of the operation is successful, the following attribute appears: | REQ: GET method | PERM:  | VSP5K: False
+Page 271: SSB1 code | REQ: GET method | PERM:  | VSP5K: False
+Page 275: (nullable)Error code from the storage system. | REQ: GET method | PERM:  | VSP5K: False
+Page 276: (nullable) Solution to the error | REQ: GET method | PERM:  | VSP5K: False
+Page 282: Not acceptable | REQ: GET method | PERM:  | VSP5K: False
+Page 283: RESPONSE | REQ: GET method | PERM:  | VSP5K: False
+Page 288: errorSourcestring | REQ: GET method | PERM:  | VSP5K: False
+Page 289: Service Unavailable | REQ: GET method | PERM:  | VSP5K: False
+Page 293: errorCodeobject | REQ: GET method | PERM:  | VSP5K: False
+Page 294: solutionstring | REQ: GET method | PERM:  | VSP5K: False
+Page 296: Only the most critical error is returned. | REQ: GET method | PERM:  | VSP5K: False
+Page 300: The error codes are as follows: | REQ: GET method | PERM:  | VSP5K: False
+Page 301: (nullable) Cause of the error | REQ: GET method | PERM:  | VSP5K: False
+Page 305: Content of the error message | REQ: GET method | PERM:  | VSP5K: False
+Page 306: errorResponsesarray | REQ: GET method | PERM:  | VSP5K: False
+Page 307: If the GET method was used: The obtained information (data object) appears. | REQ: GET method | PERM:  | VSP5K: False
+Page 311: SSB2 code | REQ: GET method | PERM:  | VSP5K: False
+Page 312: SSB1 code | REQ: GET method | PERM:  | VSP5K: False
+Page 316: SSB1 code | REQ: GET method | PERM:  | VSP5K: False
+Page 317: (nullable) Cause of the error | REQ: GET method | PERM:  | VSP5K: False
+Page 320: errorSourcestring | REQ: GET method | PERM:  | VSP5K: False
+Page 321: If the POST method was used: The execution results (statusResource) appear. | REQ: POST method | PERM:  | VSP5K: False
+Page 322: If the POST or PATCH method was used: The execution results (statusResource) appear. | REQ: POST or | PERM:  | VSP5K: False
+Page 327: Content of the error message | REQ: GET method | PERM:  | VSP5K: False
+Page 328: Message ID | REQ: GET method | PERM:  | VSP5K: False
+Page 329: partialSuccessResponses | REQ: GET method | PERM:  | VSP5K: False
+Page 333: If the GET method was used: The obtained information (data object) appears. | REQ: GET method | PERM:  | VSP5K: False
+Page 334: SSB2 code | REQ: GET method | PERM:  | VSP5K: False
+Page 341: Internal Server Error | REQ: GET method | PERM:  | VSP5K: False
+Page 342: Content of the error message. | REQ: GET method | PERM:  | VSP5K: False
+Page 343: Message ID | REQ: GET method | PERM:  | VSP5K: False
+Page 348: (nullable) Solution to the error | REQ: GET method | PERM:  | VSP5K: False
+Page 349: (nullable) Cause of the error | REQ: GET method | PERM:  | VSP5K: False
+Page 351: "totalCount": 0, "hasNext": false }, "errorResponses": [ { "errorSource": "example", "messageId": "example", "message": "example", "cause": | REQ: GET method | PERM:  | VSP5K: False
+Page 355: SSB2 code | REQ: GET method | PERM:  | VSP5K: False
+Page 356: SSB2 code | REQ: GET method | PERM:  | VSP5K: False
+Page 361: (nullable)Error code from the storage system. | REQ: GET method | PERM:  | VSP5K: False
+Page 362: messagestring | REQ: GET method | PERM:  | VSP5K: False
+Page 366: The error codes are as follows: | REQ: GET method | PERM:  | VSP5K: False
+Page 367: Content of the error message | REQ: GET method | PERM:  | VSP5K: False
+Page 371: URL where the error occurs | REQ: GET method | PERM:  | VSP5K: False
+Page 372: again. | REQ: GET method | PERM:  | VSP5K: False
+Page 376: messageIdstring | REQ: GET method | PERM:  | VSP5K: False
+Page 377: If an API function for operating multiple resources is run, and if partial information is obtained or if part of the operation is successful, the following attribute appears: | REQ: GET method | PERM:  | VSP5K: False
+Page 380: Message ID | REQ: GET method | PERM:  | VSP5K: False
+Page 381: messageIdstring | REQ: GET method | PERM:  | VSP5K: False
+Page 382: Message ID | REQ: GET method | PERM:  | VSP5K: False
+Page 387: RESPONSE | REQ: GET method | PERM:  | VSP5K: False
+Page 388: SSB2 code | REQ: GET method | PERM:  | VSP5K: False
+Page 392: The error codes are as follows: | REQ: GET method | PERM:  | VSP5K: False
+Page 393: Content of the error message | REQ: GET method | PERM:  | VSP5K: False
+Page 397: The error codes are as follows: | REQ: GET method | PERM:  | VSP5K: False
+Page 398: (nullable)Error code from the storage system. | REQ: GET method | PERM:  | VSP5K: False
+Page 399: (nullable)Error code from the storage system. | REQ: GET method | PERM:  | VSP5K: False
+Page 404: SSB1 code | REQ: GET method | PERM:  | VSP5K: False
+Page 405: Storage system error codes are required for maintenance of the storage system. | REQ: GET method | PERM:  | VSP5K: False
+Page 410: (nullable)Error code from the storage system. | REQ: GET method | PERM:  | VSP5K: False
+Page 411: messagestring | REQ: GET method | PERM:  | VSP5K: False
+Page 415: messageIdstring | REQ: GET method | PERM:  | VSP5K: False
+Page 416: Total number of snapshot schedule logs | REQ: GET method | PERM:  | VSP5K: False
+Page 417: (nullable)Error code from the storage system. | REQ: GET method | PERM:  | VSP5K: False
+Page 422: causestring | REQ: GET method | PERM:  | VSP5K: False
+Page 423: messagestring | REQ: GET method | PERM:  | VSP5K: False
+Page 424: messagestring | REQ: GET method | PERM:  | VSP5K: False
+Page 426: -H "Authorization: [[apiKey]]" \ | REQ: POST /v1/objects/servers, | PERM:  | VSP5K: False
+Page 429: solutionstring | REQ: GET method | PERM:  | VSP5K: False
+Page 430: causestring | REQ: GET method | PERM:  | VSP5K: False
+Page 435: Unsupported Media Type | REQ: GET method | PERM:  | VSP5K: False
+Page 436: { "partialSuccessResponses": [ { "statusResource": "example" } ], "errorResponses": [ { "errorSource": "example", "messageId": "example", | REQ: GET method | PERM:  | VSP5K: False
+Page 438: array[createServerParam] | REQ: POST /v1/objects/servers, | PERM:  | VSP5K: False
+Page 441: The error codes are as follows: | REQ: GET method | PERM:  | VSP5K: False
+Page 442: Message ID | REQ: GET method | PERM:  | VSP5K: False
+Page 446: SSB1 code | REQ: GET method | PERM:  | VSP5K: False
+Page 447: The error codes are as follows: | REQ: GET method | PERM:  | VSP5K: False
+Page 452: If an API function for operating multiple resources is run, and if partial information is obtained or if part of the operation is successful, the following attribute appears: | REQ: GET method | PERM:  | VSP5K: False
+Page 453: Storage system error codes are required for maintenance of the storage system. | REQ: GET method | PERM:  | VSP5K: False
+Page 458: Body | REQ: GET method | PERM:  | VSP5K: False
+Page 459: Service Unavailable | REQ: GET method | PERM:  | VSP5K: False
+Page 463: The error codes are as follows: | REQ: GET method | PERM:  | VSP5K: False
+Page 464: errorCodeobject | REQ: GET method | PERM:  | VSP5K: False
+Page 466: CURLOPT_POSTFIELDS => "{\"nickname\":\"string\",\"osType\":\"string\",\"osTypeOptions\":[255]}", CURLOPT_HTTPHEADER => [ "Accept-Language: | REQ: POST /v1/objects/servers, | PERM:  | VSP5K: False
+Page 469: Message ID | REQ: GET method | PERM:  | VSP5K: False
+Page 470: URL where the error occurs | REQ: GET method | PERM:  | VSP5K: False
+Page 471: Gateway Timeout | REQ: GET method | PERM:  | VSP5K: False
+Page 475: If the GET method was used: The obtained information (data object) appears. | REQ: GET method | PERM:  | VSP5K: False
+Page 476: If the POST or PATCH method was used: The execution results (statusResource) appear. | REQ: POST or | PERM:  | VSP5K: False
+Page 481: errorSourcestring | REQ: GET method | PERM:  | VSP5K: False
+Page 482: If the POST method was used: The execution results (statusResource) appear. | REQ: POST method | PERM:  | VSP5K: False
+Page 483: { "partialSuccessResponses": [ { "statusResource": "example" } ], "errorResponses": [ { "errorSource": "example", "messageId": "example", | REQ: GET method | PERM:  | VSP5K: False
+Page 487: SSB2 code | REQ: GET method | PERM:  | VSP5K: False
+Page 488: SSB1 code | REQ: GET method | PERM:  | VSP5K: False
+Page 492: The error codes are as follows: | REQ: GET method | PERM:  | VSP5K: False
+Page 493: Content of the error message | REQ: GET method | PERM:  | VSP5K: False
+Page 497: SSB2 code | REQ: GET method | PERM:  | VSP5K: False
+Page 498: SSB1 code | REQ: GET method | PERM:  | VSP5K: False
+Page 499: SSB1 code | REQ: GET method | PERM:  | VSP5K: False
+Page 504: (nullable) Solution to the error | REQ: GET method | PERM:  | VSP5K: False
+Page 505: (nullable) Cause of the error | REQ: GET method | PERM:  | VSP5K: False
+Page 510: RESPONSE | REQ: GET method | PERM:  | VSP5K: False
+Page 511: SSB2 code | REQ: GET method | PERM:  | VSP5K: False
+Page 515: (nullable)Error code from the storage system. | REQ: GET method | PERM:  | VSP5K: False
+Page 516: messagestring | REQ: GET method | PERM:  | VSP5K: False
+Page 520: errorCodeobject | REQ: GET method | PERM:  | VSP5K: False
+Page 521: (nullable) Solution to the error | REQ: GET method | PERM:  | VSP5K: False
+Page 522: (nullable) Solution to the error | REQ: GET method | PERM:  | VSP5K: False
+Page 527: If an API function for operating multiple resources is run, and if partial information is obtained or if part of the operation is successful, the following attribute appears: | REQ: GET method | PERM:  | VSP5K: False
+Page 528: SSB1 code | REQ: GET method | PERM:  | VSP5K: False
+Page 532: (nullable) Cause of the error | REQ: GET method | PERM:  | VSP5K: False
+Page 533: Content of the error message | REQ: GET method | PERM:  | VSP5K: False
+Page 534: If the POST or PATCH method was used: The execution results (statusResource) appear. | REQ: POST or | PERM:  | VSP5K: False
+Page 538: SSB1 code | REQ: GET method | PERM:  | VSP5K: False
+Page 539: solutionstring | REQ: GET method | PERM:  | VSP5K: False
+Page 544: SSB2 code | REQ: GET method | PERM:  | VSP5K: False
+Page 545: SSB1 code | REQ: GET method | PERM:  | VSP5K: False
+Page 547: NUMBER_10: 10 Gbps | REQ: GET The | PERM:  | VSP5K: False
+Page 549: (nullable) Solution to the error | REQ: GET method | PERM:  | VSP5K: False
+Page 550: (nullable) Cause of the error | REQ: GET method | PERM:  | VSP5K: False
+Page 552: If an API function for operating multiple resources is run, and if partial information is obtained or if part of the operation is successful, the following attribute appears: | REQ: GET method | PERM:  | VSP5K: False
+Page 554: portSpeedstring | REQ: GET The | PERM:  | VSP5K: False
+Page 559: SSB1 code | REQ: GET method | PERM:  | VSP5K: False
+Page 560: (nullable)Error code from the storage system. | REQ: GET method | PERM:  | VSP5K: False
+Page 567: SSB2 code | REQ: GET method | PERM:  | VSP5K: False
+Page 568: SSB1 code | REQ: GET method | PERM:  | VSP5K: False
+Page 571: The error codes are as follows: | REQ: GET method | PERM:  | VSP5K: False
+Page 572: errorCodeobject | REQ: GET method | PERM:  | VSP5K: False
+Page 573: solutionstring | REQ: GET method | PERM:  | VSP5K: False
+Page 578: (nullable)Error code from the storage system. | REQ: GET method | PERM:  | VSP5K: False
+Page 579: messagestring | REQ: GET method | PERM:  | VSP5K: False
+Page 583: URL where the error occurs | REQ: GET method | PERM:  | VSP5K: False
+Page 584: Body | REQ: GET method | PERM:  | VSP5K: False
+Page 585: { "errorSource": "example", "messageId": "example", "message": "example", "cause": "example", "solution": "example", "errorCode": { "SSB1": | REQ: GET method | PERM:  | VSP5K: False
+Page 589: (nullable) Solution to the error | REQ: GET method | PERM:  | VSP5K: False
+Page 590: (nullable) Cause of the error | REQ: GET method | PERM:  | VSP5K: False
+Page 594: The error codes are as follows: | REQ: GET method | PERM:  | VSP5K: False
+Page 595: errorCodeobject | REQ: GET method | PERM:  | VSP5K: False
+Page 600: Message ID | REQ: GET method | PERM:  | VSP5K: False
+Page 601: If the GET method was used: The obtained information (data object) appears. | REQ: GET method | PERM:  | VSP5K: False
+Page 606: { "errorSource": "example", "messageId": "example", "message": "example", "cause": "example", "solution": "example", "errorCode": { "SSB1": | REQ: GET method | PERM:  | VSP5K: False
+Page 607: (nullable)Error code from the storage system. | REQ: GET method | PERM:  | VSP5K: False
+Page 612: Body | REQ: GET method | PERM:  | VSP5K: False
+Page 613: Number of objects | REQ: GET method | PERM:  | VSP5K: False
+Page 614: Number of objects | REQ: GET method | PERM:  | VSP5K: False
+Page 620: Body | REQ: GET method | PERM:  | VSP5K: False
+Page 621: Service Unavailable | REQ: GET method | PERM:  | VSP5K: False
+Page 626: SSB2string | REQ: GET method | PERM:  | VSP5K: False
+Page 627: SSB1string | REQ: GET method | PERM:  | VSP5K: False
+Page 628: (nullable) Cause of the error | REQ: GET method | PERM:  | VSP5K: False
+Page 634: SSB2 code | REQ: GET method | PERM:  | VSP5K: False
+Page 635: SSB1 code | REQ: GET method | PERM:  | VSP5K: False
+Page 637: (nullable) IP address of the port of the externally connected storage system | REQ:  | PERM:  | VSP5K: True
+Page 640: SSB1 code | REQ: GET method | PERM:  | VSP5K: False
+Page 641: (nullable) Cause of the error | REQ: GET method | PERM:  | VSP5K: False
+Page 646: causestring | REQ: GET method | PERM:  | VSP5K: False
+Page 647: application/json | REQ: GET method | PERM:  | VSP5K: False
+Page 651: Storage system error codes are required for maintenance of the storage system. | REQ: GET method | PERM:  | VSP5K: False
+Page 652: (nullable) Cause of the error | REQ: GET method | PERM:  | VSP5K: False
+Page 653: errorResponsesarray | REQ: GET method | PERM:  | VSP5K: False
+Page 658: (nullable)Error code from the storage system. | REQ: GET method | PERM:  | VSP5K: False
+Page 659: messagestring | REQ: GET method | PERM:  | VSP5K: False
+Page 663: Message ID | REQ: GET method | PERM:  | VSP5K: False
+Page 664: Whether there is information that has not yet been obtained | REQ: GET method | PERM:  | VSP5K: False
+Page 665: SSB2 code | REQ: GET method | PERM:  | VSP5K: False
+Page 670: (nullable) Cause of the error | REQ: GET method | PERM:  | VSP5K: False
+Page 671: Content of the error message | REQ: GET method | PERM:  | VSP5K: False
+Page 672: If the POST or PATCH method was used: The execution results (statusResource) appear. | REQ: POST or | PERM:  | VSP5K: False
+Page 673: ]); $response = curl_exec($curl); $err = curl_error($curl); curl_close($curl); if ($err) { echo "cURL Error #:" . $err; } else { echo | REQ:  | PERM:  | VSP5K: True
+Page 676: (nullable)Error code from the storage system. | REQ: GET method | PERM:  | VSP5K: False
+Page 677: errorCodeobject | REQ: GET method | PERM:  | VSP5K: False
+Page 678: errorCodeobject | REQ: GET method | PERM:  | VSP5K: False
+Page 680: Specify an unused quorum disk ID. | REQ:  | PERM:  | VSP5K: True
+Page 683: causestring | REQ: GET method | PERM:  | VSP5K: False
+Page 684: application/json | REQ: GET method | PERM:  | VSP5K: False
+Page 686: (nullable) Model of the paired storage systems that share the quorum disk | REQ:  | PERM:  | VSP5K: True
+Page 688: SSB1 code | REQ: GET method | PERM:  | VSP5K: False
+Page 689: Storage system error codes are required for maintenance of the storage system. | REQ: GET method | PERM:  | VSP5K: False
+Page 693: SSB2string | REQ: GET method | PERM:  | VSP5K: False
+Page 694: SSB1string | REQ: GET method | PERM:  | VSP5K: False
+Page 699: { "errorSource": "example", "messageId": "example", "message": "example", "cause": "example", "solution": "example", "errorCode": { "SSB1": | REQ: GET method | PERM:  | VSP5K: False
+Page 700: SSB2 code | REQ: GET method | PERM:  | VSP5K: False
+Page 705: If the GET method was used: The obtained information (data object) appears. | REQ: GET method | PERM:  | VSP5K: False
+Page 706: SSB2 code | REQ: GET method | PERM:  | VSP5K: False
+Page 710: (nullable)Error code from the storage system. | REQ: GET method | PERM:  | VSP5K: False
+Page 711: messagestring | REQ: GET method | PERM:  | VSP5K: False
+Page 716: If the GET method was used: The obtained information (data object) appears. | REQ: GET method | PERM:  | VSP5K: False
+Page 717: SSB2 code | REQ: GET method | PERM:  | VSP5K: False
+Page 720: (nullable) Cause of the error | REQ: GET method | PERM:  | VSP5K: False
+Page 721: errorSourcestring | REQ: GET method | PERM:  | VSP5K: False
+Page 726: SSB2string | REQ: GET method | PERM:  | VSP5K: False
+Page 727: SSB1string | REQ: GET method | PERM:  | VSP5K: False
+Page 728: (nullable) Solution to the error | REQ: GET method | PERM:  | VSP5K: False
+Page 734: URL where the error occurs | REQ: GET method | PERM:  | VSP5K: False
+Page 735: again. | REQ: GET method | PERM:  | VSP5K: False
+Page 742: Not acceptable | REQ: GET method | PERM:  | VSP5K: False
+Page 743: partialSuccessResponsesobject | REQ: GET method | PERM:  | VSP5K: False
+Page 744: (nullable) Solution to the error | REQ: GET method | PERM:  | VSP5K: False
+Page 752: (nullable)Error code from the storage system. | REQ: GET method | PERM:  | VSP5K: False
+Page 753: (nullable) Solution to the error | REQ: GET method | PERM:  | VSP5K: False
+Page 763: import Foundation let request = NSMutableURLRequest(url: NSURL(string: "https://example.com/ConfigurationManager/v1/objects/storages")! as | REQ:  | PERM:  | VSP5K: True
+Page 772: Responses | REQ:  | PERM:  | VSP5K: True
+Page 782: The SSB1 code and SSB2 code of CCI | REQ:  | PERM:  | VSP5K: True
+Page 783: Specifies the maximum wait time until a response is returned when an API request for asynchronous processing is issued. A response is returned when the specified time | REQ:  | PERM:  | VSP5K: True
+Page 865: 0: An error that occurred on the REST API server side | REQ:  | PERM:  | VSP5K: True
+Page 876: W : Warning | REQ:  | PERM:  | VSP5K: True
+Page 891: nnnnnZ | REQ:  | PERM:  | VSP5K: True
+Page 918: Name of the storage system from which audit log files are to be transferred | REQ:  | PERM:  | VSP5K: True
+Page 928: Z | REQ:  | PERM:  | VSP5K: True
+Page 957: Cause of the error | REQ:  | PERM:  | VSP5K: True
+Page 1046: import Foundation let headers = [ "Response-Max-Wait": "SOME_INTEGER_VALUE", "Response-Job-Status": "SOME_STRING_VALUE", "Authorization": | REQ:  | PERM:  | VSP5K: True
+Page 1085: CLPR ID | REQ:  | PERM:  | VSP5K: True

@@ -1,0 +1,1999 @@
+=== Page 90 ===
+Creating V-VOLs for Thin Image S-VOLs
+Depending on the types of pairs with which you are working, there are two options for creating a V-VOL for a Thin
+Image S-VOL. For pairs with the snapshot attribute (snapshot pairs) for which the cascade attribute is enabled
+(cascaded pairs) or for clone pairs, create a DP-VOL. You can use a non-cascaded snapshot tree (using only
+root volumes and leaf volumes) even when you create snapshot pairs that are cascaded. For information about
+creating a DP-VOL, see the Provisioning Guide for your storage system. For snapshot pairs for which the
+cascade attribute is disabled, create a Thin Image V-VOL.
+You must have the Storage Administrator (Provisioning) role.
+Change the pair status of V-VOLs you want the host server to recognize to PSUS or unpaired.
+In CCI, use the raidcom add ldev -pool snap command.
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, and then click Pools.
+2. In the Pools window, in the Pools tab, click Create LDEVs.
+3. In the Create LDEVs window of the Create LDEVs wizard, complete or review the following items, and
+then click Options:
+Provisioning Type
+Confirm that Snapshot is selected.
+Required: Yes
+System Type
+Verify that Open is selected.
+Required: Yes
+Emulation Type
+Confirm that OPEN-V is selected.
+Required: Yes
+Capacity Compatibility Mode (Offset boundary)
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 90/285
+
+=== Page 91 ===
+Specify if you want to offset the specified LDEV capacity by boundary.
+Values: ON or OFF
+Default: OFF
+LDEV Capacity
+Complete the following:
+- Enter the amount of the LDEV capacity you want to create. Then enter a number within the
+range of the figures displayed under the text box. You can enter values up to two decimal places.
+- Click the unit capacity menu to choose the capacity unit, TB, GB, MB, or block.
+Number of LDEVs
+Enter the number of LDEVs you want to create.
+Range: (Shown below the text box.)
+Required: Yes
+LDEV Name
+Enter a name for the V-VOL.
+- For Prefix, enter the case-sensitive alphanumeric characters, which become the fixed characters
+that precede the V-VOL number.
+- For Initial Number, enter the initial number for V-VOL, up to 9 digits. The available numbers are
+assigned to the subsequent LDEV names in ascending order.
+- You can enter up to 32 characters in total for Prefix and Initial Number.
+4. In the Create LDEVs window of the Create LDEVs wizard, complete the following additional items, and
+then click Add:
+Initial LDEV ID
+Confirm that an LDEV identification number has been set. The available numbers are assigned to
+the subsequent LDEV IDs in ascending order. To confirm the used number and unavailable
+number, complete the following steps:
+a. Click View LDEV IDs.
+b. In the View LDEV IDs window, confirm the LDEV ID, and then click Close.
+Initial SSID
+Enter a 4-digit representation of a hexadecimal number. The available numbers are assigned to
+the subsequent SSIDs in ascending order.
+Range: 0004 to FFFE
+Default: 0004
+Complete the following steps to confirm generated SSIDs:
+a. Click View SSIDs.
+b. In the View SSIDs window, confirm the SSID, and then click Close.
+CLPR
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 91/285
+
+=== Page 92 ===
+Select CLPR.
+Required: No
+MP Unit ID
+Select the MP Unit ID to which you want to assign the LDEV. To specify an MP Unit ID, select the
+MP Unit ID. To assign an arbitrary MP Unit ID, click Auto. The MP Unit ID that you can select
+depends on the VSP storage system model.
+Required: No
+The created LDEVs are added to the Selected LDEVs table.
+Note:
+The Provisioning Type, System Type, Emulation Type, LDEV Capacity, and Number of LDEVs fields must
+be set. If these items are not set, you cannot click Add.
+5. Click Finish, and then confirm the settings.
+Note: To continue setting the LU path, click Next.
+For more information about setting the LU path, see the Provisioning Guide for your storage system.
+6. (Optional) To change the settings of the V-VOLs, you can complete the following:
+a. (VSP 5000 series) To select a storage system identifier and edit the SSID properties, click Edit
+SSIDs.
+b. To change the LDEV settings, click Change LDEV Settings.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 92/285
+
+=== Page 93 ===
+c. In the Change LDEV Settings window, change the desired settings, and then click OK:
+d. Click Finish, and then confirm the settings.
+7. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except the following:
+\ / : , ; * ? " < > |
+8. If you want to monitor the task after submitting it, select Go to tasks window for status.
+9. Click Apply to submit the task.
+Related reference
+Sharing Thin Image volumes with Dynamic Provisioning and Dynamic Provisioning for Mainframe in a single
+storage system
+Removing LDEVs from registering tasks
+The LDEVs that are shown in the Selected LDEVs table in the Create LDEVs window are those that are set to be
+registered and created. You can choose to not register the LDEV by removing the LDEV from the registering
+task.
+You must have the Storage Administrator (Provisioning) role.
+In CCI, use the raidcom delete ldev command.
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, and then click Pools.
+2. In the Pools window, click Create LDEVs.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 93/285
+
+=== Page 94 ===
+3. In the Create LDEVs window, in the Selected LDEVs table, complete the following:
+a. Select the check box for the LDEV you want to remove from the registering task, and then click
+Remove.
+b. In the warning message that appears, click OK to confirm that you want to remove the selected
+LDEV.
+4. Click Finish, and then confirm the settings.
+5. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except the following:
+\ / : , ; * ? " < > |
+6. If you want to monitor the task after submitting it, select Go to tasks window for status.
+7. (Optional) To open the next task window, click Next.
+8. To register the settings to the storage system, click Apply.
+The LDEV is removed from the registering task. The LDEV is not registered and created.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 94/285
+
+=== Page 95 ===
+Recognizing devices from the host server
+Complete these steps to restart a host server, such as HP-UX or Solaris, or to run commands to V-VOLs to
+recognize devices from the host server.
+Note: Do not change the volume of the recognized device by the host server to a V-VOL.
+1. Create the Thin Image pairs.
+2. Split the pair to store the snapshot data using one of the available methods.
+3. Ensure that the V-VOL recognized by the host server is in "PSUS" status.
+4. Complete one of the following:
+Boot or reboot the host server.
+Run the command for recognizing devices.
+Related reference
+Workflow for creating and managing Thin Image pairs
+Storing snapshot data or cloning pairs
+Host server stoppages and device recognition issues
+If you boot or reboot host servers, such as HP-UX or Solaris, or if you use the host server to run the read
+command on a V-VOL to recognize a device, keep the following items in mind.
+You cannot change the volume of the device recognized by the host server to a V-VOL.
+Before booting or rebooting the host server or running the command for recognizing devices, complete
+the following:
+1. Create the Thin Image pair.
+2. Store the snapshot data (or clone pairs).
+3. Ensure the V-VOL pair recognized by the host server is in "PSUS" status or an unpaired volume.
+If you do not fulfill all of the conditions listed above, the devices may not be recognized, or failures can occur and
+the host server can stop.
+If you booted or rebooted host servers, or if you used the host server to run the commands to recognize devices
+and the host server was stopped, use the following workflow to run the commands:
+1. Forcibly stop the process of the command and those of its parent process.
+2. Create the Thin Image pair.
+3. Store the snapshot data (or clone pairs).
+4. Rerun the command to recognize devices.
+On the server (including CCI), the emulation type of the V-VOL is shown with a zero (0), such as OPEN-0V. If you
+create a Thin Image pair, specify a volume whose emulation type is shown with a zero (0) for the S-VOL, such as
+OPEN-0V.
+Using an existing V-VOL as an S-VOL in a clone pair
+If you want to use an existing V-VOL as an S-VOL in an HTI clone pair and the V-VOL has capacity saving
+enabled and has assigned pages, use the following procedure to prepare the V-VOL.
+1. Perform LDEV formatting on the volume you want to use as the S-VOL.
+If you create a pair without performing LDEV formatting, the initialization is performed during the copy
+operation, which might increase the required time for copying or might raise the processor operating rate.
+2. Set the capacity saving mode that you want to use on the S-VOL to the mode that satisfies your user
+requirements.
+Set the post-process mode if the user requirement is to suppress the impact on the I/O
+performance.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 95/285
+
+=== Page 96 ===
+Using this mode, the S-VOL requires the pool capacity to be as large as the P-VOL because
+capacity saving is performed after the pair is created.
+Set the inline mode if the user requirement is to suppress the required pool capacity.
+The required time for copying might be longer or the processor operating rate might be greater
+than that in the post-process mode. Consider applying the post-process mode to suppress the
+required time or processor operating rate.
+If you use any of the following DKCMAIN firmware versions and create a pair without performing
+LDEV formatting, the post-process mode is applied even if you set the inline mode. Therefore,
+ensure that the pool capacity is as large as the P-VOL.
+VSP 5000 series: Earlier than 90-05-04-xx/xx
+VSP 5000 series: 90-06-01-xx/xx or later, earlier than 90-06-21-xx/xx
+VSP E series: Earlier than 93-04-02-xx/xx
+Changing local replica options that affect Thin Image performance
+You can set the local replica options that affect Thin Image performance using Device Manager - Storage
+Navigator, as described here, or Command Control Interface.
+For details about how to change local replica options using Command Control Interface, see the Command
+Control Interface User and Reference Guide.
+You must have the Storage Administrator (Local Copy) role.
+In CCI, use the raidcom modify local_replica_opt command.
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, and then click Replication.
+2. In the Replication window, click Edit Options > Local Replication.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 96/285
+
+=== Page 97 ===
+3. (VSP 5000 series) In the Edit Local Replica Options window of the Edit Local Replica Options wizard, for
+System Type, confirm that Open is selected.
+Default: Open
+4. In the SI/TI System Options table, select the system option you want to change, and then click Enable or
+Disable.
+For VSP 5000 series
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 97/285
+
+=== Page 98 ===
+5. Click Finish, and then confirm the settings.
+6. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except the following:
+\ / : , ; * ? " < > |
+7. If you want to monitor the task after submitting it, select Go to tasks window for status.
+8. Click Apply to submit the task.
+Workflow for creating and managing Thin Image pairs
+Use this workflow to create and manage Thin Image pairs.
+1. Create the Thin Image pairs (see Workflow for creating and managing Thin Image pairs).
+2. Split the Thin Image pair to store the snapshot data using one of the available methods (see Storing
+snapshot data or cloning pairs).
+3. If a failure occurs and the pair is suspended ("PSUE" status), complete the following:
+a. Recover the data by recovering the Thin Image pair (see Restoring suspended Thin Image pairs).
+b. Restore the pair, which writes snapshot data over the P-VOL (see Restoring Thin Image pairs).
+4. Maintain the Thin Image pair status (see How Thin Image pair status changes).
+5. Delete the Thin Image pairs (see Deleting Thin Image pairs).
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 98/285
+
+=== Page 99 ===
+For pairs with the snapshot attribute, create a Thin Image pair to store snapshot data. Note, however, that you
+can create up to 1,024 pairs for a P-VOL. Therefore, you must delete snapshot data or Thin Image pairs that are
+no longer necessary. When you delete a Thin Image pair, snapshot data stored by the pair is also deleted from
+the pool.
+When a failure occurs, if you perform restoration, snapshot data can be overwritten in the P-VOL. If a Thin Image
+pair is already being restored, another Thin Image pair might not be restored.
+For details about operations and statuses for Thin Image pairs, see How Thin Image pair status changes. For
+details about how to create DP pools, see the Provisioning Guide for Open Systems.
+Overview of using CCI to run commands through in-band connections
+Use CCI to run commands through an in-band connection to perform Thin Image tasks. To run the command
+through an in-band connection, reserve a volume for use as a command device.
+If you use CCI to run commands through an out-of-band connection, you do not need to reserve a volume.
+CAUTION:
+For maximum host I/O performance, use CCI to run commands through an in-band connection.
+For more information about reserving a volume for use as a command device, see the Command Control
+Interface User and Reference Guide.
+In the future, pairxx commands and raidcom commands will be merged. Use raidcom commands especially
+when you create a batch job.
+For more information about CCI commands that correspond to actions in the HDvM - SN GUI, see CCI command
+reference for Thin Image.
+Deleting LU paths or namespaces set for Thin Image paired volumes
+The following table outlines the specifications for deleting the last LU path from the Thin Image paired volumes.
+Pair Volume Deleting the last
+specified LU path
+Deleting all LU paths in a batch by specifying
+multiple ports simultaneously
+Thin Image paired volumes with
+the cascade attribute disabled
+Disabled Enabled*
+Thin Image paired volumes with
+the cascade attribute enabled
+Enabled Enabled
+*If you delete all LU paths, the pair cannot be displayed and the pair operations cannot be performed. Set at
+least one LU path to display the pair information and perform the pair operations after deleting all LUN paths.
+The following table lists whether deleting a namespace or an NVM subsystem port is enabled or disabled if a
+Thin Image pair volume is assigned to the namespace for NVMe.
+Pair Volume Deleting a
+namespace
+Deleting all NVM subsystem ports from the NVM
+subsystem containing a namespace
+Thin Image paired volumes with the
+cascade attribute disabled
+Disabled Disabled
+Thin Image paired volumes with the
+cascade attribute enabled
+Enabled Enabled
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 99/285
+
+=== Page 100 ===
+Managing Thin Image Pairs
+You can perform the following tasks on Thin Image pairs:
+Create Thin Image pairs.
+View Thin Image pair status.
+Split Thin Image pairs to store snapshot data.
+Change the Thin Image pair status, if the pair is defined in a consistency group.
+Restore Thin Image pairs.
+Restore suspended Thin Image pairs, if the storage system suspends the pair ("PSUE" status) while you
+are restoring the pair.
+Resynchronize Thin Image pairs.
+Delete Thin Image pairs.
+Workflow for creating and managing Thin Image pairs
+Use this workflow to create and manage a Thin Image pair.
+1. Create the data pool (see Creating Thin Image data pools).
+2. Create the V-VOL for the pair (see Creating V-VOLs for Thin Image S-VOLs).
+3. Create the Thin Image pair in one of the following ways:
+Create the pair using HDvM - SN.
+Create the pair using CCI and assign the pair to a snapshot group.
+4. If you have assigned the pair to a consistency group, split the Thin Image pair using the consistency
+group to store snapshot data.
+5. Delete the snapshot data in one of the following ways.
+Delete the Thin Image pairs (see Deleting Thin Image pairs).
+Delete only the snapshot data (see Resynchronizing Thin Image pairs).
+Workflow for creating Thin Image pairs using Device Manager - Storage Navigator
+In HDvM - SN, the pairs are configured based on the amount of snapshot data corresponding to the P-VOL, or
+the number of S-VOLs that are assigned to snapshot data. Thin Image uses MU numbers 0 to 1,023, and they
+are assigned in the order of 3 to 1,023, followed by 0 to 2.
+The following image shows this configuration.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 100/285
+
+=== Page 101 ===
+Creating Thin Image pairs using HDvM - SN involves the following steps.
+1. Select the P-VOL.
+2. Assign the S-VOL to snapshot data.
+3. Confirm that you want to create the pair.
+Related tasks
+Creating Thin Image pairs using Device Manager - Storage Navigator
+Creating Thin Image pairs using Device Manager - Storage Navigator
+You can create a Thin Image pair and define the pair in a consistency group (CTG). You can create 1,024 Thin
+Image pairs at the same time for VSP 5000 series and 32,768 for VSP E series. To create more than 1,024 (or
+32,768) pairs, repeat this task.
+When you create a pair, you specify the pool to be used. A Thin Image pair consists of a P-VOL and up to 1,024
+S-VOLs. The MU numbers are assigned in the order of 3 to 1,023, followed by 0 to 2. If you use the CCI raidcom
+add snapshot command to create a pair, you can specify the MU number. If you use CCI commands, see Pair
+tasks using CCI or Device Manager - Storage Navigator.
+CAUTION:
+If the host server is down or has failed, a CTG that contains no Thin Image pairs might be created. Under such
+conditions, if you are using CCI to create a pair for CTG pair-split by running the paircreate command, the
+command might be rejected. In this case, look for a CTG in which an error occurred on the Consistency Groups
+tab in the Local Replication window, and then intentionally create a pair in the specified CTG.
+Additionally, if the host server is down or has failed, many CTGs that contain no Thin Image pairs might be
+created and there might not be enough available CTGs. In this case, look for a CTG that contains no Thin Image
+pairs on the Consistency Groups tab in the Local Replication window, and then intentionally create a pair in the
+specified CTG. After that, delete the pair, thereby also deleting the CTG that contains no Thin Image pairs.
+Requirements:
+If you create a Thin Image pair with S-VOLs specified, the P-VOL and S-VOLs you select must be the
+same size in blocks. If the capacity is displayed in GB or TB, a small difference between P-VOL and S-
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 101/285
+
+=== Page 102 ===
+VOL capacity might not be displayed. To view the capacity in blocks, click Options > Capacity Unit > block
+in the Logical Devices window.
+If you select a P-VOL that is already being used as the P-VOL for another Thin Image pair, you must
+specify the same pool for both pairs. For example, if you specify three S-VOLs for one P-VOL, specify the
+same pool for the three Thin Image pairs.
+The value of the T10 PI attribute must be the same for the P-VOL and S-VOL.
+A Thin Image pair cannot be created when the used pool capacity exceeds the warning threshold. In this
+case, increase the pool capacity first, and then create the pair.
+To prevent the Thin Image pairs from being suspended ("PSUE" status), do not create Thin Image pairs
+while you are shutting down the storage system.
+When only the P-VOL capacity of a Thin Image pair has been expanded, a cascaded pair cannot be
+created. Create the cascaded pair after expanding all of the volume capacity used in the pairs.
+You must have the Storage Administrator (Local Copy) role.
+If you are sharing ShadowImage volumes with Thin Image volumes, the SI pair must already exist.
+If you want to use a ShadowImage S-VOL as a Thin Image P-VOL when an available MU number does
+not exist, you must complete the following before creating the pair:
+1. Delete the Thin Image pairs of MU numbers 0 to 2.
+2. Create the ShadowImage pair.
+3. Re-create the Thin Image pair with an MU number of 3 or greater assigned.
+1. In the Explorer pane, click Storage Systems.
+2. Expand the storage system tree, expand Replication, and then click Local Replication.
+3. In the Local Replication window, select a P-VOL on the TI Root Volumes tab or a snapshot group in the
+Snapshot Groups tab, and then click Create TI Pairs.
+4. In Create Pairs using Volumes as Root Volumes or Use Primary Volumes of Thin Image Pairs, select Yes
+or No.
+5. In Select By, select LUN to create a pair by specifying LUN. Select LDEV to create a pair without
+specifying LUN.
+6. From the Available Primary Volumes table, select the LDEV you want to assign as the P-VOL.
+Note: The nondisruptive migration volumes do not appear in the Available Primary Volumes table.
+7. In Cascade, select Enable to create a cascaded pair.
+8. In Pair Type, select Snapshot to create a pair with the snapshot attribute. Select Clone to create cloned
+pairs. Skip to step 11 if you selected No for Create Pairs using Volumes as Root Volumes.
+9. Click Select Pool.
+10. In the Select Pool window, select a pool from the Available Pools table.
+11. Click OK.
+12. For Snapshot Group, select either Create New to assign the pair to a new snapshot group, or Use
+Existing to assign the pair to an existing snapshot group. When you create a Thin Image pair, you must
+assign it to a snapshot group.
+Complete one of the following:
+For Create New, enter values for Number of Snapshot Data per Primary Volume, Prefix, and Initial
+Number, and then select Snapshot Group Configuration.
+When you specify an initial number that was already registered, the smallest available number
+that is the same as or larger than the specified number is automatically set.
+For Use Existing, select Snapshot Group Configuration, and then select the snapshot group to
+which you want to assign the pair from the Available Snapshot Groups table.
+If you select All, enter a value in Number of Snapshot Data per Primary Volume.
+Note: To create pairs and assign the pairs to a snapshot group by using CCI, see Adding Thin Image
+pairs to snapshot or consistency groups using CCI.
+13. Click Add.
+The selected LDEV is moved to the Selected Primary Volumes table.
+14. Click Next.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 102/285
+
+=== Page 103 ===
+15. From the Available LDEVs table, select the LDEV you want to assign as the S-VOL, and then click Set.
+The selected LDEV is displayed in the Secondary Volumes column of the Selected Pairs table.
+Note:
+The nondisruptive migration volumes do not appear in the Available Primary Volumes table.
+If you select a capacity in Capacity, the Available LDEVs and Selected Pairs tables display the
+LDEVs that match the selected capacity.
+If you select a row in the Available LDEVs table and a row in the Selected Pairs table, and then
+click Set, you can configure a pair.
+If you select LDEVs which were assigned to an S-VOL with the Exclude Assigned Volumes check
+box unchecked, you can change the S-VOL to which snapshot data is assigned.
+16. Click Finish, and then confirm the settings.
+17. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except the following:
+\ / : , ; * ? " < > |
+18. If you want to monitor the task after submitting it, select Go to tasks window for status.
+19. Click Apply to submit the task.
+Note: After creating a Thin Image pair, the number of pairs shown in the summary section in the Local
+Replication window and the number of pairs shown in the list in the TI Pairs tab might be different. Wait
+until the configuration information has completed processing. If the numbers of pairs still do not match,
+reload the configuration information (see Reloading Thin Image configuration information).
+Related concepts
+Workflow for creating Thin Image pairs using Device Manager - Storage Navigator
+Related tasks
+Adding Thin Image pairs to snapshot or consistency groups using CCI
+Accelerating the Thin Image pair deletion process
+Related reference
+Create TI Pairs wizard
+Selecting a pool as your primary volume
+You select a pool when you are creating a Thin Image pair if you are not using the P-VOL of a Thin Image pair
+(that is, you have selected No for Use Primary Volumes of Thin Image Pairs in the Create TI Pairs window of the
+Create TI Pairs wizard).
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, expand Replication, and
+then click Local Replication.
+2. In the Local Replication window, select a P-VOL in the TI Root Volumes tab or a snapshot group in the
+Snapshot Groups tab, and then click Create TI Pairs.
+3. In the Create TI Pairs window of the Create TI Pairs wizard, click Select Pool.
+4. In the Select Pool window, from the Available Pools table, select the pool you want to add, and then click
+OK.
+The selected pool is displayed in Select Pool on the Create TI Pairs window.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 103/285
+
+=== Page 104 ===
+Example of creating complex Thin Image pairs
+A complex Thin Image pair is a pair where the P-VOL and S-VOL are not connected one to one. The following is
+an example of how to create Thin Image pairs of different configurations simultaneously in HDvM - SN.
+In this example, one pair of two S-VOLs and another pair of one S-VOL are created simultaneously. Each pair’s
+configuration is specified in the Create TI Pairs window.
+1. In Create Pairs using Volumes as Root Volumes, select Yes.
+2. Select two primary volumes from the Available Primary Volumes table.
+3. In Cascade, select Enable to create a cascaded pair.
+4. In Pair Type, select Snapshot to create a pair with the snapshot attribute. Select Clone to create cloned
+pairs.
+5. Click Select Pool, and then select a pool in the Select Pool window.
+6. Select Create New in Snapshot Group.
+7. Enter 1 for Number of Snapshot Data per Primary Volume.
+8. Select Snapshot Group Configuration.
+9. Enter values for Prefix and Initial Number.
+10. Click Add.
+11. Select No for Create Pairs using Volumes as Root Volumes.
+12. Select a primary volume for which you want to specify two secondary volumes from the Available Primary
+Volumes table.
+13. Select Create New in Snapshot Group.
+14. Enter 1 for Number of Snapshot Data per Primary Volume.
+15. Select Snapshot Group Configuration.
+16. Enter values for Prefix and Initial Number.
+17. Click Add.
+18. Click Next.
+19. Select three secondary volumes in the Assign Secondary Volumes window, and then click Set.
+Reloading Thin Image configuration information
+After creating a Thin Image pair, you can reload the configuration information if data shown in windows are
+different.
+For example, the number of pairs shown in the summary section in the Local Replication window and the number
+of pairs shown in the list in the TI Root Volumes tab can be different.
+1. Wait until the configuration information has completed processing.
+2. If the numbers remain different, click File > Refresh All.
+Pair operations for each consistency group
+To use pairs in a consistency group, use CCI.
+Adding Thin Image pairs to snapshot or consistency groups using CCI
+You can create pairs and define the pairs in a snapshot group. By specifying an option, pairs can also belong to a
+consistency group. This task describes how to do this using CCI.
+Note: If the host is down, the CCI command might be rejected and the pair not defined in the group. In this case,
+you can use Device Manager - Storage Navigator to create the pair and assign it to a group.
+The following is an example of using the raidcom add snapshot command to create a pair specifying the P-VOL
+(LDEV#10:10), the S-VOL (LDEV#20:20) and the pool (SnapPool00) in the snapshot group (db1), and to add the
+pair to the consistency group (CTG):
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 104/285
+
+=== Page 105 ===
+raidcom add snapshot -ldev_id 0x1010 0x2020 -pool SnapPool00 -snapshotgroup db1 -snap_mode
+CTG
+Related tasks
+Creating Thin Image pairs using Device Manager - Storage Navigator
+Workflow for defining Thin Image pairs and defining them in snapshot or
+consistency groups using Device Manager - Storage Navigator
+If you use a CCI command to create a pair that should be a target of the consistency group pair-split, and the
+host is down, the CCI command might be rejected and the pair not defined in the group.
+If the command is rejected, use the following process to define the pair to the consistency group:
+1. View a list of the consistency groups and locate the consistency group to which you want to assign the
+pair.
+For more information about how to view a list of consistency groups, see Viewing the list of consistency
+groups.
+2. Create a pair and define it to a consistency group.
+For more information about how to create pairs and define them in consistency groups, see Creating Thin
+Image pairs using Device Manager - Storage Navigator.
+Related concepts
+Storing snapshot data or cloning pairs
+Workflow for creating groups and storing snapshot data using CCI
+Related tasks
+Creating Thin Image pairs using Device Manager - Storage Navigator
+Storing snapshot data or cloning pairs
+From a P-VOL, a maximum of 1,024 snapshots can be stored or pairs can be cloned. Use one of these two
+methods to store Thin Image snapshot data or clone pairs.
+Split the Thin Image pair.
+For more information about storing snapshot data by splitting pairs, see Splitting Thin Image pairs to store
+snapshot data.
+Split the Thin Image pair within the consistency group using consistency group pair-split. Complete one of
+the following:
+If you are not sharing Thin Image P-VOLs with Universal Replicator or TrueCopy S-VOLs within a
+storage system, see Workflow for storing snapshot data or clone pairs in consistency groups.
+If you are sharing Thin Image P-VOLs with Universal Replicator or TrueCopy S-VOLs within a
+storage system, see Using consistency group pair-split with shared volumes.
+Splitting Thin Image pairs to store snapshot data
+This topic explains how to split pairs. Splitting pairs stores snapshot data.
+A maximum of 1,024 snapshots can be stored or pairs can be cloned from a P-VOL. If you reach the maximum,
+delete the unneeded or unused snapshots.
+Note: If the amount of snapshot data in selected P-VOLs or the total number of pairs in selected snapshot groups
+exceeds 32,768, an error message appears when attempting to perform pair tasks.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 105/285
+
+=== Page 106 ===
+If you use CCI commands, see Pair tasks using CCI or Device Manager - Storage Navigator.
+You must have the Storage Administrator (Local Copy) role.
+The Thin Image pair status must be "PAIR".
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, expand Replication, and
+then click Local Replication.
+2. In the Local Replication window, select a P-VOL in the TI Root Volumes tab or a snapshot group in the
+Snapshot Groups tab.
+3. Click Operate TI Pairs.
+4. In the TI Pairs window, specify the pair you want to split and then click Split Pairs.
+You can specify P-VOLs in Device Manager - Storage Navigator until the total number of snapshots or
+clones reaches 32,768. You can also specify snapshot groups until the total number of pairs reaches
+32,768. For cascaded pairs with layers, start with pairs at the higher layers.
+5. Click Finish, and then confirm the settings.
+6. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except the following:
+\ / : , ; * ? " < > |
+7. If you want to monitor the task after submitting it, select Go to tasks window for status.
+8. Click Apply to submit the task.
+Related tasks
+Resynchronizing Thin Image pairs
+Related reference
+Split Pairs wizard
+Splitting Thin Image pairs to store snapshot data using CCI
+Contain only Thin Image pairs that are either assigned to consistency groups or pairs that are not assigned to
+consistency groups in a group defined by the configuration definition file for CCI.
+To specify more than one consistency group, define the same number of groups using the configuration definition
+file for CCI.
+Run the CCI pairsplit command.
+Workflow for storing snapshot data or clone pairs in consistency groups
+You can split pairs to store snapshot data or clone pairs for a consistency group using CCI (the consistency
+group pair-split function). This process explains how to use CCI’s consistency group pair-split to store snapshot
+data or clone pairs for each consistency group.
+Note: If you cannot change the status of a pair in a Thin Image consistency group, the pairsplit command might
+return the error code EX_EWSTOT (timeout), and end abnormally. For details, see Notes on using Thin Image
+primary volumes as TrueCopy, ShadowImage, or Universal Replicator pair volumes.
+Use the following process to split Thin Image pairs to store snapshot data or clone pairs:
+1. (If the pairs are not created) Create two Thin Image pairs and assign both pairs to the same consistency
+group. To do this, using CCI, run the following raidcom command twice using an option to specify the
+consistency group ID:
+raidcom add snapshot
+A pair is created and defined in a consistency group. This group is the target of the consistency group
+pair-split. The consistency group ID option you specified automatically enables the consistency group
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 106/285
+
+=== Page 107 ===
+pair-split.
+2. Create the pair to store snapshot data for a group. To do this, using CCI, specify the same consistency
+group ID as step 1 to run either of the following raidcom commands:
+raidcom modify snapshot -snapshot_data create
+raidcom modify snapshot -snapshot_data clone
+3. The storage system receives the command. Then it stores the snapshot data for the consistency group
+that is the target of the consistency group pair-split, or clones pairs when a host issues a write request to
+the Thin Image pair's P-VOL that is assigned to the consistency group.
+4. A host issues a write request to the Thin Image pair’s P-VOL that is assigned to the consistency group.
+5. The pairs are split and the snapshot data is stored.
+Related concepts
+Workflow for defining Thin Image pairs and defining them in snapshot or consistency groups using Device
+Manager - Storage Navigator
+Notes on storing snapshot data
+Using consistency group pair-split with shared volumes
+If you are sharing Thin Image P-VOLs with ShadowImage, Universal Replicator, or TrueCopy S-VOLs within a
+storage system, you can use consistency group pair-split to split the pairs that are defined in a consistency group
+to store the snapshot data. Consistency group pair-split maintains consistency for the Thin Image S-VOLs that
+are defined in the consistency group.
+The following figures illustrate these configurations.
+The following figure shows the consistency group pair-split configuration when you are sharing Thin Image P-
+VOLs with Universal Replicator S-VOLs.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 107/285
+
+=== Page 108 ===
+The following figure show the consistency group pair-split configuration when sharing Thin Image P-VOLs with
+TrueCopy S-VOLs.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 108/285
+
+=== Page 109 ===
+The following table explains when you can use consistency group pair-split with shared volumes.
+HTI P-VOL used as Pair status Can you use consistency group
+pair-split?
+UR S-VOL COPY No
+PAIR Yes
+PSUS Yes
+TC S-VOL COPY No
+PAIR Yes
+PSUS Yes
+SI S-VOL COPY No
+PAIR No
+COPY(SP) No
+PSUS(SP) No
+PSUS Yes
+COPY(RS) No
+COPY(RS-R) No
+PSUE No
+You cannot maintain the consistency of Thin Image S-VOLs that are defined in a consistency group in the
+following cases:
+You are sharing a Thin Image P-VOL with ShadowImage, TrueCopy, or Universal Replicator S-VOLs, and
+the statuses of those pairs are not the same.
+You are sharing a Thin Image P-VOL with a Universal Replicator S-VOL and they do not share the same
+journal.
+For more information about Universal Replicator, see the Hitachi Universal Replicator User Guide.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 109/285
+
+=== Page 110 ===
+Related concepts
+Notes on storing snapshot data
+Restoring Thin Image pairs
+Restoring a Thin Image pair overwrites the existing P-VOL data with the differential data on the S-VOL.
+Restoration of a Thin Image pair may end abnormally in either of the following conditions:
+You are storing snapshot data for a consistency group that already includes the pair.
+You are using the P-VOL of the pair as the P-VOL of another Thin Image pair and you are storing
+snapshot data for a consistency group including the latter pair.
+For Thin Image pairs where the cascade attribute is enabled, the information displayed in Synchronization Rate
+(%) of the View Pair Synchronization Rate window, or the information displayed by the raidcom get snapshot
+command varies depending on the pair status. For details, see View Pair Synchronization Rate window.
+CAUTION:
+Failures can occur while restoring Thin Image pairs, which suspends the pairs ("PSUE" status).
+For more information about restoring suspended Thin Image pairs, see Restoring suspended Thin Image pairs.
+The amount of time required for restoration depends on the following, even if the pair synchronization rate is 100
+percent:
+The amount of capacity the pool is using.
+The number of pairs being resynchronized concurrently.
+For Thin Image pairs where the cascade attribute is enabled, the information displayed in Synchronization Rate
+(%) of the View Pair Synchronization Rate window, or the information displayed by the raidcom get snapshot
+command varies depending on the pair status. For details, see View Pair Synchronization Rate window.
+Note: The pair synchronization rate may not change when you view the rate while restoring the Thin Image pair.
+To view the up-to-date rate, wait until the task has completed.
+For more information about monitoring the pair synchronization rates, see Viewing pair synchronization rates.
+Note: If the amount of snapshot data in selected P-VOLs or the total number of pairs in selected snapshot groups
+exceeds 32,768, an error message appears when attempting to perform pair tasks.
+If you use CCI commands, see Pair tasks using CCI or Device Manager - Storage Navigator.
+You must have the Storage Administrator (Local Copy) role.
+The Thin Image pair must be split ("PSUS" status).
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, expand Replication, and
+then click Local Replication.
+2. In the Local Replication window, select a P-VOL in the TI Root Volumes tab or a snapshot group in the
+Snapshot Groups tab.
+3. Click Operate TI Pairs.
+4. In the TI Pairs window, select the pairs you want to resynchronize, and then click Resync Pairs. You can
+specify P-VOLs until the number of snapshots or clones reaches 32,768. You can also specify snapshot
+groups until the number of pairs reaches 32,768. For cascaded pairs with layers, specify pairs at the
+lowest layer, and then higher layers.
+5. For Resync Type, select Reverse Copy (Secondary > Primary) for a full restoration of P-VOL data from
+the S-VOL.
+6. Click Finish, and then confirm the settings.
+7. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except the following:
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 110/285
+
+=== Page 111 ===
+\ / : , ; * ? " < > |
+8. If you want to monitor the task after submitting it, select Go to tasks window for status.
+9. Click Apply to submit the task.
+The Thin Image pair is restored ("PAIR" status).
+Related concepts
+Thin Image pair restoration
+Related reference
+Resync Pairs wizard
+Failure during Thin Image pair restore
+If a failure occurs while restoring Thin Image pairs, the pairs are suspended.
+During a failure, the storage system does the following:
+Blocks and suspends the Thin Image pair ("PSUE" status), including pairs that have snapshot data in the
+pool.
+Writes data to the Thin Image pair volumes.
+Exceeds the data pool capacity of snapshot data.
+If a failure occurs, delete the unneeded snapshot data by restoring the suspended pairs.
+Restoring suspended Thin Image pairs
+When pairs are suspended ("PSUE" status) after a failure occurs, they need to be restored.
+Note: You can only restore one Thin Image pair at a time.
+1. Delete the snapshot data by resynchronizing the pair.
+2. Complete one of the following:
+Overwrite the backup data to the P-VOL.
+Format the P-VOL.
+For more information about overwriting backup data to the P-VOL or formatting LDEVs, see the
+Provisioning Guide for your storage system.
+Related concepts
+Related tasks
+Resynchronizing Thin Image pairs
+Thin Image pair resynchronization
+Resynchronizing a Thin Image pair updates the S-VOL with the differential data and deletes the replaced data,
+the data in the pool. Resynchronizing a pair maintains the relationship between the P-VOL and S-VOLs.
+The amount of time required for resynchronization depends on the following, even if the pair resynchronization
+rate is 100 percent:
+The amount of capacity the pool is using.
+The number of pairs being resynchronized concurrently.
+Pair resynchronization methods
+You can forward or reverse resynchronize Thin Image pairs. A forward resynchronization resynchronizes the S-
+VOL from the P-VOL. A reverse resynchronization restores the P-VOL from the S-VOL.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 111/285
+
+=== Page 112 ===
+Forward resynchronization
+You can use the Normal Copy (Primary > Secondary) method to forward resynchronize pairs.
+This method performs a full forward resynchronization of data from the P-VOL to the S-VOL. The differential data
+is copied to the S-VOL.
+Reverse resynchronization
+You can use the Reverse Copy (Secondary > Primary) method to restore pairs.
+This method performs a full restoration of P-VOL data from the S-VOL.
+Resynchronizing Thin Image pairs
+You can resynchronize Thin Image pairs that you have split or that the storage system has suspended.
+Resynchronizing pairs does the following:
+Updates the S-VOL so that it is again paired with the P-VOL.
+Frees up the P-VOL’s snapshot differential data for that P-VOL to reuse.
+Note: If the amount of snapshot data in selected P-VOLs or the total number of pairs in selected snapshot groups
+exceeds 32,768, an error message appears when attempting to perform pair tasks.
+You must have the Storage Administrator (Local Copy) role.
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, expand Replication, and
+then click Local Replication.
+2. In the Local Replication window, select a P-VOL in the TI Root Volumes tab or a snapshot group in the
+Snapshot Groups tab.
+3. Click Operate TI Pairs.
+4. In the TI Pairs window, select the pair you want to resynchronize, and then click Resync Pairs.
+5. For Resync Type, select Normal Copy (Primary > Secondary) for full forward resynchronization of data
+from the P-VOL to the S-VOL.
+6. Click Finish, and then confirm the settings.
+7. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except the following:
+\ / : , ; * ? " < > |
+8. If you want to monitor the task after submitting it, select Go to tasks window for status.
+9. Click Apply to submit the task.
+The Thin Image pair is resynchronized ("PAIR" status).
+Related concepts
+Workflow for creating groups and storing snapshot data using CCI
+Related tasks
+Splitting Thin Image pairs to store snapshot data
+Related reference
+Resync Pairs wizard
+Assigning MU numbers to deleted snapshot data
+Use this process to assign an MU number to deleted snapshot data.
+1. Resynchronize the pair using forward resynchronization.
+2. Store the data for the Thin Image pair.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 112/285
+
+=== Page 113 ===
+Related concepts
+Storing snapshot data or cloning pairs
+Related tasks
+Resynchronizing Thin Image pairs
+Deleting snapshot data
+After writing data to a Thin Image pair volume, if the capacity of the snapshot data exceeds the pool capacity, the
+Thin Image pair changes to the PSUE status (indicating a failure occurred). In the PSUE status, the snapshot
+data is lost which makes it inaccessible. In this case, you cannot create a new Thin Image pair, and you must
+delete the snapshot data that is no longer necessary.
+You can delete the snapshot data in either of these two ways. You must have the Storage Administrator (Local
+Copy) role.
+Delete the Thin Image pairs
+Deleting Thin Image pairs deletes the snapshot data stored in a pool and cancels the relationship
+between the P-VOL and the S-VOL.
+Delete the snapshot data only
+To delete snapshot data only, use the Resync Pairs window to delete snapshot data or restore Thin
+Image pairs. If you only delete snapshot data, the relationship between the P-VOL and the S-VOL is
+maintained. If you only delete snapshot data, you can assign the MU numbers of the snapshot data you
+deleted when you store snapshot data of the Thin Image pair later.
+For details about the Resync Pairs window, see Restoring Thin Image pairs or Deleting Thin Image pairs.
+Note: Even if some Thin Image pairs that are created in a snapshot tree or if snapshot data only is deleted, the
+amount of used pool capacity is not reduced because the pages allocated as the snapshot data in the pool are
+not released. The pages that are not released are reused when you create new snapshot data. To reduce the
+amount of used pool capacity, you must defrag the snapshot data area, or delete all Thin Image pairs created in
+the snapshot tree.
+When you delete snapshot data, the pair status changes to PAIR. Even if you update the primary volume from
+the host, the snapshot data is no longer stored. To resume storing snapshot data, split the Thin Image pair again.
+The amount of time required for deleting snapshot data depends on the following, even if the pair synchronization
+ratio is 100 percent:
+The amount of pool capacity a pair is using.
+The number of pairs being operated concurrently.
+The pair synchronization rate shows the rate that S-VOL data matches that of the next generation of the S-VOL.
+If the S-VOL is the latest one, the synchronization rate is computed by comparing the S-VOL with the P-VOL.
+For the Thin Image pair where the cascade attribute is enabled, the information displayed in Synchronization
+Rate (%) of the View Pair Synchronization Rate window in HDvM - SN, or the raidcom get snapshot command in
+CCI varies depending on the pair status.
+Deleting Thin Image pairs
+Delete Thin Image pairs when you do not need them or when you want to delete snapshot data using the Delete
+Pairs window in HDvM - SN, or the corresponding CCI command.
+When you delete a pair, the P-VOL and the S-VOL change to SMPL(PD) and they are unpaired. When volumes
+are unpaired, they are not displayed in the main window. After the deletion, you can use the unpaired volumes in
+other pairs. You cannot create pairs in the SMPL(PD) status, and you cannot allocate an S-VOL to snapshot
+data, or cancel or change the allocation. To shorten the time in the SMPL(PD) status, delete snapshot data if any,
+and delete pairs after the pair status changes to PAIR. When you set a snapshot group, if all pairs in a snapshot
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 113/285
+
+=== Page 114 ===
+group are unpaired, the snapshot group is automatically removed. Make sure that the snapshot group is removed
+before starting another pair task.
+All snapshot data in a P-VOL must be deleted for there to be a decrease in the pool usage rate and an increase
+in unused capacity.
+The amount of time required for deletion depends on the following, even if the pair resynchronization rate is 100
+percent:
+The amount of pool capacity a pair is using.
+The number of pairs being operated concurrently.
+The pair synchronization rate shows the rate that S-VOL data matches that of the next generation of the S-VOL.
+If the S-VOL is the latest one, the synchronization rate is computed by comparing the S-VOL with the P-VOL.
+For a Thin Image pair where the cascade attribute is enabled, the information displayed in Synchronization Rate
+(%) of the View Pair Synchronization Rate window in Device Manager - Storage Navigator, or the information
+displayed by the raidcom get snapshot command in CCI, varies depending on the pair status. For details, see
+View Pair Synchronization Rate window.
+If you cannot delete Thin Image pairs with Device Manager - Storage Navigator, you can use the raidcom delete
+snapshot -range tree command to forcibly delete all Thin Image cascaded pairs in a snapshot tree. For details
+about CCI commands, see Pair tasks using CCI or Device Manager - Storage Navigator and the Command
+Control Interface Command Reference.
+If forcible deletion of all Thin Image pairs in a snapshot tree is not complete 10 minutes after the command is
+issued, the pair deletion might have been interrupted due to contention with processing of changing storage
+system configuration. In this case, run the command again to forcibly delete all Thin Image pairs in the snapshot
+tree.
+Note: After deleting a Thin Image pair, the number of pairs shown in the summary section in the Local Replication
+window and in the list on the TI Root Volumes tab can be different. Wait until the configuration has completed
+processing. If the numbers do not match, reload the configuration information (see Reloading Thin Image
+configuration information).
+Note: If the amount of snapshot data in selected P-VOLs or the total number of pairs in selected snapshot groups
+exceeds 37,768, an error message appears when attempting to perform pair tasks.
+If you use CCI commands, see Pair tasks using CCI or Device Manager - Storage Navigator.
+You must have the Storage Administrator (Local Copy) role.
+The Thin Image pair must be suspended ("PSUE" status), paired ("PAIR" status), or split ("PSUS" status).
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, expand Replication, and
+then click Local Replication.
+2. In the Local Replication window, select a P-VOL in the TI Root Volumes tab or a snapshot group in the
+Snapshot Groups tab.
+3. Click Operate TI Pairs.
+4. In the TI Pairs window, select the pair you want to delete, and then click More Actions > Delete Pairs.
+You can specify P-VOLs in Device Manager - Storage Navigator until the total number of snapshots or
+clones reaches 32,768. In addition, you can specify snapshot groups until the total number of pairs
+reaches 32,768. For cascaded pairs with layers, specify pairs at the lowest layer, and then higher layers.
+5. Click Finish, and then confirm the settings.
+6. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except the following:
+\ / : , ; * ? " < > |
+7. If you want to monitor the task after submitting it, select Go to tasks window for status.
+8. Click Apply to submit the task.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 114/285
+
+=== Page 115 ===
+The pair deletion process begins ("SMPL(PD)" status), and then the pair is deleted.
+Related tasks
+Recovering blocked pools
+Accelerating the Thin Image pair deletion process
+You can shorten the time that a Thin Image pair is in the process of being deleted ("SMPL(PD)" status). If the pair
+status is "SMPL(PD)", you cannot recreate a Thin Image pair, and you cannot assign an S-VOL to snapshot data,
+release an assignment, or change an assignment.
+1. Delete the snapshot data by resynchronizing the pair.
+This puts the pair in "PAIR" status.
+2. Delete the pair.
+Related tasks
+Resynchronizing Thin Image pairs
+Removing Thin Image snapshot groups
+You can remove snapshot groups by deleting all of the pairs in the group. Remove snapshot groups before
+performing the next pair task.
+Note: You can use HDvM - SN only to reference consistency and snapshot groups and to remove snapshot
+groups. You cannot use HDvM - SN to delete consistency groups.
+Delete all of the Thin Image pairs that are assigned to the snapshot group.
+Defragmenting a snapshot data area
+After a Thin Image pair is deleted, restored, or resynchronized, or snapshot data is deleted, some areas that
+store unnecessary data exist in the snapshot data area. These data areas are referred to as garbage. Garbage
+can be reused only when snapshot data is stored in the same snapshot tree, and it cannot be used for other
+purposes.
+The defrag function consolidates the areas being used to return the pages that store only garbage data to
+unallocated pages.
+Important: SVOS RF 9.4 defragmentation commands only support VSP 5000 series storage.
+The following are the effects of defragmentation:
+The free space of the pool increases.
+The released pages can be used for other purposes.
+You can specify the root volume and start the defragmentation process (defrag processing). The defrag
+processing is performed for the snapshot data area, and the processing finishes when the amount of the
+remaining garbage becomes less than 1 GB.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 115/285
+
+=== Page 116 ===
+Defragmenting using CCI
+You can efficiently use the storage system capacity by regularly defragmenting the storage devices. It is best to
+perform defragment operations after deleting, restoring, or resynchronizing many Thin Image pairs and after
+deleting snapshot data.
+You can use CCI to regularly perform defrag operations. For example, you can define CCI commands as a batch
+job and execute the batch job by using the job scheduler. Even if a defrag operation is stopped before it
+completes, the free capacity of the pool increases as much as the capacity of the pages that were returned to the
+unallocated state. Because you can stop the defrag operation at a specified time (for example, by using the job
+scheduler), you can plan the defrag operations during a time period when there are few business activities.
+Note that Storage Navigator cannot be used for defrag operations.
+The following table lists and describes the CCI commands for defrag operations. For details about CCI
+commands, see the Command Control Interface Command Reference.
+Operation CCI command Description
+Starting a defrag
+operation
+(Starting deletion of the
+snapshot garbage
+data)
+raidcom modify snapshot
+-snapshot_data delete_garbag
+e
+You can specify the root volume, and then start
+the defrag processing. The snapshot data area
+is defragged. This command can be executed
+for every HTI pair regardless of its attribute
+(cascade or clone).
+If the amount of the remaining garbage
+becomes less than 1 GB, the defrag processing
+automatically finishes.
+Caution: The defrag processing might finish
+even when the amount of the remaining
+garbage is 1 GB or more. You can reduce the
+amount of the remaining garbage to less than 1
+GB by performing a defrag operation again.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 116/285
+
+=== Page 117 ===
+Operation CCI command Description
+Stopping a defrag
+operation
+(Stopping deletion of
+the snapshot garbage
+data)
+raidcom modify snapshot
+-snapshot_data stop_deleting
+_garbage
+You can specify the root volume, and then stop
+the defrag processing.
+If the amount of garbage becomes less than 1
+GB, the defrag processing automatically
+finishes. The user can also instruct to stop the
+defrag processing. Even when the defrag
+processing is stopped by user instruction, the
+free capacity of the pool increases as much as
+the capacity of the pages that were returned to
+the unallocated state.
+Viewing the garbage
+information and the
+execution status of the
+defrag processing
+(deletion processing of
+the snapshot garbage
+data)
+raidcom get ldev
+You can specify the root volume, and then
+collect the following information items:
+[SNAP_GARBAGE(MB)]: The amount of
+garbage (MB). You cannot collect
+information of the amount of garbage
+during defrag processing. Collect
+information of the amount of garbage
+before the defrag processing starts or
+after the defrag processing finishes.
+[DELETING_SNAP_GARBAGE]: The
+execution status of the defrag
+processing
+[DELETING_SNAP_GARBAGE(%)]:
+The progress of the defrag processing
+(%)
+Execution status of the defrag processing
+The following table lists and describes the execution statuses of the defrag processing (deletion processing of
+the snapshot garbage data) that can be collected by using the raidcom get ldev command and indicates
+whether defrag operations are enabled in each execution status.
+Execution status Description Whether defrag operations are enabled
+Start operation Stop operation
+NONE No defrag processing has been executed. Yes No execution
+PROCESSING The defrag processing is being executed.
+Even when the defrag processing pauses
+as described in the following topic, the
+execution status indicates PROCESSING.
+No execution Yes
+STOPPING The defrag processing is being stopped (in
+transition from PROCESSING to NONE).
+No No execution
+Legend:
+Yes: The defrag operation is enabled.
+No execution: The defrag operation is available and the command successfully ends, but the
+processing is not executed.
+No: The defrag operation is disabled.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 117/285
+
+=== Page 118 ===
+Reviewing defrag processing behaviors
+Before defragmenting, review the conditions related to defragmentation during a heavy storage system load,
+when Thin Image pair operations are in progress, when the storage system is powered on or off, and when the
+defrag process is stopped.
+Defrag processing during a heavy system load
+If the load placed on the storage system becomes high, the defrag processing automatically pauses to suppress
+the influence on the host server’s I/O performance. When the load becomes low, the defrag processing resumes.
+The defrag processing pauses when either of the following conditions exist:
+MP usage rate. The usage rate of the owner MP unit for the root volume being defragged is 50% or
+higher.
+Write pending rate. The write pending rate of the CLPR to which the root volume being defragged
+belongs is 30% or higher.
+Defrag processing and Thin Image pair operations
+The Thin Image pair operations in the snapshot tree that are being defragged are available even during
+the defrag processing, but the defrag processing pauses if a pair is resynchronized, restored, or deleted.
+Also, the defrag processing pauses when cloning is completed. The defrag operation resumes when the
+pair operation finishes. After a paused defrag process resumes, the progress of the defrag processing
+returns to 0%.
+If you start defrag processing while a pair operation is underway for the snapshot tree to be defragged,
+the defrag processing starts after the pair operation finishes.
+Defrag processing and powering on or off the storage system
+If the storage system power is turned off, the defrag processing pauses. When the power is turned on, the defrag
+processing resumes.
+Stopping the defrag processing
+If either of the following operations is performed during the defrag processing, the storage system stops the
+defrag processing:
+All pairs are deleted in the snapshot tree to be defragged.
+The local replication is initialized.
+Assigning secondary volumes to Thin Image pair snapshot data
+You can assign secondary volumes to Thin Image snapshot data.
+Assigning secondary volumes to snapshot data after creating new Thin
+Image pairs
+You can assign an S-VOL to snapshot data after creating a new Thin Image pair.
+Note: If the amount of snapshot data in selected P-VOLs or the total number of pairs in selected snapshot groups
+exceeds 32,768, an error message appears when attempting to perform pair tasks.
+If you use CCI commands, see Pair tasks using CCI or Device Manager - Storage Navigator.
+You must have the Storage Administrator (Local Copy) role.
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, expand Replication, and
+then click Local Replication.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 118/285
+
+=== Page 119 ===
+2. In the Local Replication window, select a P-VOL in the TI Root Volumes tab or a snapshot group in the
+Snapshot Groups tab.
+3. Click Operate TI Pairs.
+4. In the TI Pairs window, click Create TI Pairs.
+You can specify P-VOLs in Device Manager - Storage Navigator until the total number of snapshots or
+clones reaches 32,768. In addition, you can specify snapshot groups until the total number of pairs
+reaches 32,768.
+5. In Use Primary Volumes of Thin Image Pairs, or Create Pairs using Volumes as Root Volumes, select Yes
+or No.
+6. In Select By, select LUN to create a pair by specifying LUN. Select LDEV to create a pair without
+specifying LUN.
+7. From the Available Primary Volumes table, select the LDEV you want to assign as the P-VOL.
+Note: The nondisruptive migration volumes do not appear in the Available Primary Volumes table.
+8. In Cascade, select Enable to create a cascaded pair.
+9. In Pair Type, select Snapshot to create a pair with the snapshot attribute. Select Clone to create a cloned
+pair. If you selected No for Create Pairs using Volumes as Root Volumes, go to step 13.
+10. Click Select Pool.
+11. In the Select Pool window, select a pool from the Available Pools table.
+12. Click OK.
+13. For Snapshot Group, select either Create New to assign the pair to a new snapshot group, or Use
+Existing to assign the pair to an existing snapshot group. When you create a Thin Image pair, you must
+assign it to a snapshot group.
+Complete one of the following:
+For Create New, enter values for Number of Snapshot Data per Primary Volume, Prefix, and Initial
+Number, and then select Snapshot Group Configuration.
+When you specify an initial number that was already registered, the smallest available number
+that is the same as or larger than the specified number is automatically set.
+For Use Existing, select Snapshot Group Configuration, and then select the snapshot group to
+which you want to assign the pair from the Available Snapshot Groups table. If you select All,
+enter a value in Number of Snapshot Data per Primary Volume.
+Note: To create pairs and assign the pairs to a snapshot group by using CCI, see Adding Thin Image
+pairs to snapshot or consistency groups using CCI.
+14. Click Add.
+The selected LDEV is moved to the Selected Primary Volumes table.
+15. Click Next.
+16. From the Available LDEVs table, select the LDEV you want to assign as the S-VOL, and then click Set.
+The selected LDEV is displayed in the Secondary Volumes column of the Selected Pairs table.
+Note:
+The nondisruptive migration volumes do not appear in the Available Primary Volumes table.
+If you select a capacity in Capacity, the Available LDEVs and Selected Pairs tables display the
+LDEVs that match the selected capacity.
+If you select a row in the Available LDEVs table and a row in the Selected Pairs table and then
+click Set, you can configure a pair.
+17. Click Finish, and then confirm the settings.
+18. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except the following:
+\ / : , ; * ? " < > |
+19. If you want to monitor the task after submitting it, select Go to tasks window for status.
+20. Click Apply to submit the task.
+Related reference
+Create TI Pairs window
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 119/285
+
+=== Page 120 ===
+Assigning secondary volumes to snapshot data of existing Thin Image
+pairs
+You can assign an S-VOL to snapshot data of an existing Thin Image pair. You cannot simultaneously specify
+and operate on both a Thin Image pair and a Thin Image Advanced pair. Specify one or the other pair.
+Note: If the amount of snapshot data in selected P-VOLs or the total number of pairs in selected snapshot groups
+exceeds 32,768, an error message appears when attempting to perform pair tasks.
+If you use CCI commands, see Pair tasks using CCI or Device Manager - Storage Navigator.
+You must have the Storage Administrator (Local Copy) role.
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, expand Replication, and
+then click Local Replication.
+2. In the Local Replication window, select a P-VOL in the TI Root Volumes tab or a snapshot group in the
+Snapshot Groups tab.
+3. Click Operate TI Pairs.
+4. In the TI Pairs window, click More Actions > Assign Secondary Volumes.
+You can specify P-VOLs in Device Manager - Storage Navigator until the total number of snapshots or
+clones reaches 32,768. In addition, you can specify snapshot groups until the total number of pairs
+reaches 32,768.
+5. From the Available LDEVs table, select the LDEV you want to assign as the S-VOL, and then click Set.
+The selected LDEV is displayed in the Secondary Volumes column of the Selected Pairs table.
+Note:
+The nondisruptive migration volumes do not appear in the Available Primary Volumes table.
+If you select a capacity in Capacity, the Available LDEVs and Selected Pairs tables display the
+LDEVs that match the selected capacity.
+If you select a row in the Available LDEVs table and a row in the Selected Pairs table and then
+click Set, you can configure a pair.
+6. Click Finish, and then confirm the settings.
+7. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except the following:
+\ / : , ; * ? " < > |
+8. If you want to monitor the task after submitting it, select Go to tasks window for status.
+9. Click Apply to submit the task.
+Related reference
+Assign Secondary Volumes window
+Releasing assignment of secondary volumes from Thin Image pair snapshot data
+You can release the assignment of S-VOLs from snapshot data of Thin Image pairs.
+Note: If the amount of snapshot data in selected P-VOLs or the total number of pairs in selected snapshot groups
+exceeds 32,768, an error message appears when attempting to perform pair tasks.
+If you use CCI commands, see Pair tasks using CCI or Device Manager - Storage Navigator.
+You must have the Storage Administrator (Local Copy Pair Unmap) role.
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, expand Replication, and
+then click Local Replication.
+2. In the Local Replication window, select a P-VOL in the TI Root Volumes tab or a snapshot group in the
+Snapshot Groups tab.
+3. Click Operate TI Pairs.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 120/285
+
+=== Page 121 ===
+4. In the TI Pairs window, select the S-VOL pairs you want to delete, and then click More Actions > Remove
+Secondary Volumes.
+5. In the Remove Secondary Volumes window, confirm the settings.
+6. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except the following:
+\ / : , ; * ? " < > |
+7. If you want to monitor the task after submitting it, select Go to tasks window for status.
+8. Click Apply to submit the task.
+Related reference
+Remove Secondary Volumes window
+Changing assignment of secondary volumes to Thin Image pair snapshot data
+You can change S-VOLs that are assigned to snapshot data. You cannot simultaneously specify and operate on
+both a Thin Image pair and a Thin Image Advanced pair. Specify one or the other pair.
+Note: If the amount of snapshot data in selected P-VOLs or the total number of pairs in selected snapshot groups
+exceeds 32,768, an error message appears when attempting to perform pair tasks.
+If you use CCI commands, see Pair tasks using CCI or Device Manager - Storage Navigator.
+You must have the Storage Administrator (Local Copy) role.
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, expand Replication, and
+then click Local Replication.
+2. In the Local Replication window, select a P-VOL in the TI Root Volumes tab or a snapshot group in the
+Snapshot Groups tab.
+3. Click Operate TI Pairs.
+4. In the TI Pairs window, click More Actions > Assign Secondary Volumes.
+5. From the Available LDEVs table, select the LDEV you want to assign as the S-VOL, and then click Set.
+The selected LDEV is displayed in the Secondary Volumes column of the Selected Pairs table.
+Note:
+The nondisruptive migration volumes do not appear in the Available Primary Volumes table.
+If you select a capacity in Capacity, the Available LDEVs and Selected Pairs tables display the
+LDEVs that match the selected capacity.
+If you select a row in the Available LDEVs table and a row in the Selected Pairs table and then
+click Set, you can configure a pair.
+If you select LDEVs that were assigned to an S-VOL with the Exclude Assigned Volumes check
+box unchecked, the S-VOL to which snapshot data is assigned can be changed.
+(VSP 5000 series) If you want to change an S-VOL of a Thin Image Advanced pair to an S-VOL
+that is already assigned to a different pair, select the S-VOL that is already assigned to the same
+P-VOL from the Available LDEVs table. For the Thin Image Advanced pair, the S-VOL cannot be
+changed between different P-VOLs.
+6. Click Finish, and then confirm the settings.
+7. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except the following:
+\ / : , ; * ? " < > |
+8. If you want to monitor the task after submitting it, select Go to tasks window for status.
+9. Click Apply to submit the task.
+Related reference
+Assign Secondary Volumes window
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 121/285
+
+=== Page 122 ===
+Monitoring and maintaining Thin Image
+When needed, you can view summary and detailed Thin Image pair information, consistency groups, and
+licenced capacity, and you can manage pools, virtual volumes, and other information for your environment.
+Monitoring pair information
+Viewing summary replication information
+You can view summary replication information in the Replication window. This window shows the summary
+section at the top of the window and the Replica LDEVs tab at the bottom.
+From this window you can perform the following tasks:
+Open the window from which you can view local replication summary information.
+Open the window from which you can set the system options that affect performance in Thin Image.
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, and then click Replication.
+2. In the summary section in the Replication window, view the following information:
+Licensed CapacityThe used and licensed capacity of each software application.
+Number of Replica LDEVsThe number of LDEVs used for replication.
+Number of FCv2/FCSE Relationships(VSP 5000 series) The number of FCv2 and FCSE
+relationships that are in use.
+Number of Differential TablesThe number of differential tables that are in use and the differential
+table limit in the storage system. This number does not include the number of differential tables
+that FCv2/FCSE Relationships use.
+Note: Thin Image does not use differential tables.
+3. In the Replica LDEVs tab, view the following information:
+LDEV IDThe selected LDEV's identification number. Click the ID to open the LDEV Properties
+window. Use this window to search for pool information.
+LDEV NameThe selected LDEV's name.
+Emulation Type(VSP 5000 series) The selected LDEV's emulation type.
+CapacityThe selected LDEV's capacity.
+Copy TypeThe copy type for the pair you selected.
+Values:
+- TI: HTI pair
+HTI, SI, SIz, TC, TCz, UR, URz, and GAD volume status:
+- Primary: P-VOL
+- Secondary: S-VOL
+FCv2 and FCSE volume status (VSP 5000 series):
+- S-Normal: The source volume in the normal status. S means a source volume.
+- T-Normal: The target volume in the normal status. T means a target volume.
+- ST-Normal: The normal volume which is set for the source volume and the target volume.
+- S-Failed, S-Full, S-Full & Failed: The source volume in the abnormal status.
+- T-Failed, T-Full, T-Full & Failed: The target volume in the abnormal status.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 122/285
+
+=== Page 123 ===
+- ST-Failed, ST-Full, ST-full & Failed: The abnormal volume which is set for the source volume
+and the target volume.
+If you have not configured a pair, a hyphen (-) is displayed.
+4. (Optional) To download table information to a file, click Export.
+Related tasks
+Changing local replica options that affect Thin Image performance
+Viewing local replication summary information
+Viewing Thin Image pair task history
+Related reference
+Replication window
+Viewing local replication summary information
+You can view summary local replication information, such as the number of pairs for each software application
+you are using, in the summary section of the Local Replication window of HDvM - SN.
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, expand Replication, and
+then click Local Replication.
+2. In the summary section of the Local Replication window, view the following information:
+Number of Pairs
+The number of pairs for each local replication software application type. The total number of pairs
+is shown on the Total line.
+Default: ShadowImage, ShadowImage for Mainframe, and Thin Image
+Number of Consistency Groups
+The number of consistency groups that are in use and the consistency groups limit in the storage
+system.
+Snapshot Estimated Manageable Capacity
+The Thin Image pair’s estimated manageable capacity, which is the estimated pair capacity that
+you can create using the remaining shared memory capacity. This value varies depending on the
+number of Thin Image P-VOLs you add or delete and the number of Thin Image pairs you create.
+If the value is less than 128.00 TB, the 
+  icon is shown.
+Note: This value is a rough estimation and changes as you add and delete Thin Image pool-VOLs
+or pairs. This value does not guarantee that the Thin Image pairs of the indicated capacity have
+been successfully created.
+Number of Pair Tables
+The number of pair tables. This number varies depending on the combination of software
+applications you are using.
+Values:
+- SI/SIMF/Volume Migration: The number of SI, SIz, and Volume Migration pair tables in use, and
+the SI, SIz, and Volume Migration pair table limit in the storage system.
+- HTI: The number of HTI pair tables in use and the HTI pair table limit in the storage system.
+Number of Differential Tables
+The number of differential tables that are in use and the differential table limit in the storage
+system. This number does not include the number of differential tables that FCv2/FCSE
+Relationships use.
+Note: Differential tables are not used in Thin Image.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 123/285
+
+=== Page 124 ===
+Viewing the number of pairs
+You can view the number of pairs.
+You must have the Storage Administrator (Local Copy) role.
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, expand Replication, and
+then click Local Replication.
+2. In the summary section in the Local Replication window, for Number of Pairs, view the number of pairs.
+Related tasks
+Viewing local replication summary information
+Viewing the list of primary volumes
+You can view the list of primary volumes.
+You must have the Storage Administrator (Local Copy) role.
+In CCI, use the raidcom get snapshot command to view the list of pairs.
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, expand Replication, and
+then click Local Replication.
+2. In the Local Replication window, select the TI Root Volumes tab.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 124/285
+
+=== Page 125 ===
+3. In the TI Root Volumes tab, view the list of Thin Image primary volumes.
+Viewing pair properties
+You can view pair properties and confirm the status of a volume in the View Pair Properties window.
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, expand Replication, and
+then click Local Replication.
+2. In the Local Replication window, select a P-VOL in the TI Root Volumes tab or a snapshot group in the
+Snapshot Groups tab.
+3. Click Operate TI Pairs.
+4. In the TI Pairs window, select the pair you want to monitor, and then click More Actions > View Pair
+Properties.
+Related reference
+View Pair Properties window
+Thin Image pair status definitions
+The P-VOL and V-VOL access columns in the following table indicate whether the volumes accept read/write.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 125/285
+
+=== Page 126 ===
+For more information about the corresponding CCI pair command results, see CCI pair command results.
+The following table describes the Thin Image pair status definitions, the S-VOL access for the status, and the
+corresponding status that is shown in CCI.
+Pair status Description S-VOL access Status shown
+in CCI
+SMPL(PD) The pair is in the process of being deleted. You cannot
+perform pair tasks when the pair is in this status, and you
+cannot assign an S-VOL to snapshot data, release an
+assignment, or change an assignment. When the process
+completes, volumes are unpaired.
+Read/write
+disabled.
+SMPL1
+SMPP
+(VSP 5000
+series)
+The cascaded pair or the pair with the clone attribute is in
+the process of being deleted. You cannot perform pair
+tasks when the pair is in this process. When the process
+completes, volumes are unpaired.
+Read/write
+disabled.
+SMPL1
+COPY The storage system has accepted the paircreate CCI
+command.
+The P-VOL accepts read/write operations, but the S-VOLs
+do not accept read/write operations.
+Read/write
+disabled.
+COPY
+PAIR The volumes are paired.
+The S-VOL does not accept read/write operations.
+Read/write
+disabled.
+PAIR
+PFUL While the volumes are paired ("PAIR" status), you
+exceeded the data pool depletion threshold.
+Read/write
+disabled.
+PFUL
+PFUS While the pair is split ("PSUS" status), you exceeded the
+data pool warning threshold.
+Read/write
+enabled.
+PFUS
+PSUS The pair with the snapshot attribute is split.
+The S-VOL can accept read/write operations. The storage
+system records differential data between the P-VOL and S-
+VOLs so that you can immediately resynchronize the pair.
+Read/write
+enabled. Can
+be mounted.
+PSUS for P-
+VOLs
+SSUS for S-
+VOLs
+PSUS(SP)
+(VSP 5000
+series)
+The pair with the clone attribute is split. The S-VOL accepts
+read/write operations.
+Read/write
+enabled. Can
+be mounted.
+PSUP
+COPY(DC) Indicates that the DiffClone pair used in the VASA
+environment is being differentially copied.
+Read/write
+disabled
+CYPD
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 126/285
+
+=== Page 127 ===
+Pair status Description S-VOL access Status shown
+in CCI
+RCPY A Reverse Copy is in progress. The S-VOL does not
+accept read/write operations2. The starting time of the copy
+depends on the number of pairs in your storage system.
+Only S-VOL differential data is copied to the P-VOL. The
+Update Copy operation is not performed during Reverse
+Copy or Quick Restore.
+Read/Write
+disabled.
+RCPY
+PSUE The pair is suspended.
+The system accepts read/write operations for the P-VOL,
+but it does not accept read/write operations for the S-VOL.
+Read/Write
+disabled.
+PSUE
+Notes:
+1. SMPL/SMPP is displayed if the -key opt option is specified for the raidcom get snapshot command. SMPP
+appears when cascaded or cloned pairs are being deleted.
+2. Starting time of the copy depends on numbers of pairs and your system environment.
+Viewing pair synchronization rates
+You can check the percentage of data that is synchronized between the P-VOL and S-VOLs. The Thin Image
+synchronization rate shows the rate that S-VOL data matches that of the next new generation of the S-VOL. If the
+S-VOL is the latest one, the synchronization rate is computed by comparing the S-VOL with the P-VOL.
+The synchronization rate is a rough value, and can have a large margin of error. If the P-VOL is written to in the
+configuration of multiple generation (the configuration between the P-VOL and S-VOLs is 1:N), the
+synchronization rates for only the S-VOL of the newest generation decrease. If the S-VOL is written to, only the
+synchronization rates of the written generation decrease.
+The following figure shows how to monitor the synchronization rates.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 127/285
+
+=== Page 128 ===
+Note: During the Thin Image pair restoration process, the pair synchronization rate may not be up to date. The
+task must complete for the rate to be up to date.
+For the Thin Image pair where the cascade attribute is enabled, the information displayed in Synchronization
+Rate (%) of the View Pair Synchronization Rate window varies depending on the pair status.
+For more information about restoring Thin Image pairs, see Restoring Thin Image pairs.
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, expand Replication, and
+then click Local Replication.
+2. In the Local Replication window, select a P-VOL in the TI Root Volumes tab or a snapshot group in the
+Snapshot Groups tab.
+3. Click Operate TI Pairs.
+4. In the TI Pairs window, select the pair for which you want to monitor synchronization rates, and then click
+More Actions > View Pair Synchronization Rate.
+5. To check a pair's status and ensure the data is current, click Refresh.
+The latest synchronization rates are shown.
+Note: While the TI pair is being restored, the rate might not change. When the restoration completes, the
+pair synchronization is updated to 100%. For Thin Image pairs of which cascaded pairs are enabled,
+information displayed in Synchronization Rate of the View Pair Synchronization Rate window varies
+depending on the pair status.
+Related reference
+View Pair Synchronization Rate window
+Monitoring consistency groups
+Viewing the number of consistency groups
+You can view the number of consistency groups that are in use in HDvM - SN. CCI does not have a command to
+perform this task.
+Navigate to one of the following windows:
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 128/285
+
+=== Page 129 ===
+Local Replication window.
+For more information about how to view this information on this window, see Viewing local replication
+summary information.
+Consistency Group Properties window.
+For more information about viewing this information on this window, see Viewing consistency group
+properties.
+Related reference
+Local Replication window
+Consistency Group Properties window
+Viewing the list of consistency groups
+You can view the list of consistency groups in HDvM - SN. CCI does not have a command to perform this task.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 129/285
+
+=== Page 130 ===
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, expand Replication, and
+then click Local Replication.
+2. In the Local Replication window, select the Consistency Groups tab.
+A list of consistency groups is shown in the Local Replication window, in the Consistency Groups tab.
+Related tasks
+Viewing local replication summary information
+Related reference
+Local Replication window
+Viewing consistency group properties
+You can view properties of a consistency group using the Consistency Group Properties window in HDvM - SN.
+CCI does not have a command to perform this task.
+You must have the Storage Administrator (Local Copy) role.
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, expand Replication, and
+then click Local Replication.
+2. In the Local Replication window, select the Consistency Groups tab.
+3. In the Consistency Groups tab, click the CTG ID for the consistency group for which you want to view
+properties.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 130/285
+
+=== Page 131 ===
+4. In the Consistency Group Properties window, view the following consistency group properties:
+CTG IDThe consistency group identification number.
+StatusThe consistency group status.
+Values:
+- SI Used: SI is using the consistency group.
+- SIMF Used (RAID Manager): (VSP 5000 series) SIz is using the consistency group and CCI is
+managing the consistency group.
+- SIMF Used (PPRC/BCM): (VSP 5000 series) SIz is using the consistency group and PPRC and
+Business Continuity Manager are managing the consistency group.
+- TI Used: HTI is using the consistency group.
+- Mainframe Reserved: (VSP 5000 series) PPRC and Business Continuity Manager are using the
+consistency group.
+- Free: The consistency group is not being used and is not reserved.
+- (Changing...): The status is in the process of changing.
+Number of PairsThe number of pairs that are assigned to the consistency group.
+Related reference
+Consistency Group Properties window
+Viewing Thin Image pair task history
+You can review task history, including which tasks you have performed on a pair, in the History window in HDvM -
+SN. You can use audit logs to check the Thin Image pair task history. For details, see Hitachi Audit Log User
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 131/285
+
+=== Page 132 ===
+Guide.
+The VSP 5000 series storage system saves a history of the last 1,024,000 Thin Image pair tasks. You can view a
+maximum of 16,384 pair tasks on each page. If there are more than 16,384 pair tasks available to view, you can
+view them on the next page. To view the next page, click the right arrow at the top of the page.
+For VSP E series, you can view a maximum of the latest 8,192 pair tasks in the History window.
+Note: If you use 1,000 or more pairs concurrently, some operation history might not be recorded.
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, and then click Replication.
+2. In the Replication window, click View History > Local Replication.
+3. In the History window, for Copy Type, select TI as the copy type for the pair you selected.
+For more information about the values for Copy Type, see History window.
+4. In the TI History table, view the following information:
+Date and TimeThe date and time you performed the task.
+LDEV IDThe primary/source volume's LDEV identification number.
+Provisioning TypeThe P-VOL’s provisioning type.
+Values:
+- Basic: Internal volume
+- DP: DP-VOL
+- External: External volume
+Secondary VolumeInformation about the S-VOL.
+Mirror UnitThe mirror unit number.
+Pool IDThe pool identification number.
+Description CodeThe code for the type of task you performed.
+DescriptionThe description of the task you performed.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 132/285
+
+=== Page 133 ===
+Related reference
+History window
+Thin Image task code definitions
+The following table lists codes for certain types of tasks (and the descriptions associated with those tasks), that
+are contained in the TI History table.
+Description Code Description Explanation
+2001 PAIR The volumes are paired. The pair has been
+created.
+2011 PSUS The pair was split.
+2013 PSUS START The pair starts.
+2014 PSUS END The pair ended normally.
+2020 SMPL START The pair deletion starts.
+2021 SMPL END The pair deletion ended normally.
+2030 COPY(RS-R) START The pair is in the process of being restored.
+2031 COPY(RS-R) END The pair was restored.
+2032 COPY(RS-R) ENDED ABNORMAL The pair restoration process has failed.
+2040 INITIALIZE START Initialization processing starts.
+2041 INITIALIZE END Initialization processing ended.
+2042 INITIALIZE ENDED ABNORMAL Initialization processing ended abnormally.
+2050 COPY(RS) START The pair is in the process of being resynchronized.
+2051 COPY(RS) END The pair resynchronization ended normally, and the
+snapshot data was deleted.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 133/285
+
+=== Page 134 ===
+Description Code Description Explanation
+2052 COPY(RS) ENDED ABNORMAL The pair resynchronization ended abnormally.
+2070 PSUE(ABNORMAL END) A failure occurred and the pair is suspended. The
+pair status changed to "PSUE".
+2080 ASSIGN SECONDARY VOLUMES An S-VOL is assigned to snapshot data.
+2081 REMOVE SECONDARY VOLUMES The assignment of an S-VOL to snapshot data is
+released.
+2082 REPLACE SECONDARY
+VOLUMES
+The assignment of an S-VOL to snapshot data is
+changed.
+2091 CLONE START Cloning pairs starts.
+2092 CLONE END Cloning pairs ended normally.
+2093 CLONE CANCEL Cloning pairs was interrupted.
+2094 CLONE ENDED ABNORMAL Cloning pairs ended abnormally.
+20A0 DEFRAG START The defrag processing for the snapshot data area
+(deletion of the snapshot garbage data by CCI)
+starts.
+20A1 DEFRAG END The defrag processing for the snapshot data area
+(deletion of the snapshot garbage data by CCI)
+ended normally.
+20A2 DEFRAG CANCEL The defrag processing for the snapshot data area
+(deletion of the snapshot garbage data by CCI)
+was interrupted.
+20A3 DEFRAG ENDED ABNORMAL The defrag processing for the snapshot data area
+(deletion of the snapshot garbage data by CCI)
+ended abnormally.
+20B0 DIFFCLONE START (VSP 5000 series) The DiffClone copy operation
+used in a VASA environment starts.
+20B1 DIFFCLONE END (VSP 5000 series) The DiffClone copy operation
+used in a VASA environment ended normally.
+20B2 DIFFCLONE CANCEL (VSP 5000 series) The DiffClone copy operation
+used in a VASA environment was interrupted.
+20B3 DIFFCLONE ENDED ABNORMAL (VSP 5000 series) The DiffClone copy operation
+used in a VASA environment ended abnormally.
+Viewing licensed capacities
+You can view the licensed capacities using the Replication window in HDvM - SN.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 134/285
+
+=== Page 135 ===
+You must have the Storage Administrator (Local Copy) role.
+In CCI, use the raidcom get license command.
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, and then click Replication.
+2. View a list of licensed capacity in the summary section of the Replication window.
+Viewing the number of cache management devices
+You can view the current number of cache management devices that are available and in use and the maximum
+amount of cache management devices you can create in the storage system in the View Management Resource
+Usage window in HDvM - SN.
+For more information, see the View Management Resource Usage window in the Provisioning Guide for your
+storage system.
+Note: CCI does not have a command to perform this task.
+From the Actions menu, select View Management Resource Usage.
+Managing pools
+Use Thin Image to manage pools, such as monitoring information about a selected pool (for example, the LDEV
+ID and Used Pool Capacity), viewing used pool capacity by pool or by the Thin Image pair's root volume, viewing
+the progress of rebalancing the pool usage rates among parity groups, increasing pool volume by adding pool-
+VOLs to a pool, decreasing the pool volume, and monitoring the pool usage rate.
+Monitoring pool information
+You can monitor pool information, such as used pool capacity, in the Summary section of the Pools window and
+in the Primary Volumes tab of the selected pool window.
+You can monitor pool information in the Primary Volumes tab of the selected pool window.
+You must have the Storage Administrator (Provisioning) role.
+In CCI, use the raidcom get pool command or the raidcom get snap_pool command
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, and then click Pools.
+2. In the Pools window, in the Pools tab, select the pool name for the pool you want to monitor.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 135/285
+
+=== Page 136 ===
+3. In the selected pool window, in the Primary Volumes tab, view the following information about the
+selected pool:
+LDEV IDShows the combination of the LDKC, CU, and LDEV. Clicking the ID opens the LDEV
+Properties window. Use this window to search for P-VOL information.
+LDEV NameShows the LDEV name.
+StatusFor more information about this item, see the Provisioning Guide for your storage system.
+Used Pool CapacityShows the used pool capacity.
+Pool Usage(%)Shows the pool usage rate.
+Number of PathsShows the number of alternate paths.
+CLPRShows the identifier and name of the CLPR in ID:CLPR format.
+Pool Management TaskShows the pool management task being performed on the pool.
+Virtual Storage MachineShows information about the virtual storage machine.
+4. (Optional) To export the information in the table, click Export.
+Related tasks
+Editing the data pool warning threshold
+Viewing used pool capacity
+You can view used pool capacity by pool or by the Thin Image pair's root volume.
+Viewing used capacity by pool
+You can view used pool capacity by pool.
+For more information, see the Pools window in the Provisioning Guide for your storage system.
+You must have the Storage Administrator (Provisioning) role.
+In CCI, use the raidcom get pool command or the raidcom get snap_pool command
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 136/285
+
+=== Page 137 ===
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, and then click Pools.
+2. View the used capacity of the pool in the Used column of the Pools tab.
+Viewing the used capacity of the physical capacity by pool
+You can view the used capacity of the physical capacity by the pool.
+For more information, see the Pools window in the Provisioning Guide for your storage system.
+You must have the Storage Administrator (Provisioning) role.
+In CCI, use the raidcom get pool command or the raidcom get snap_pool command.
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, and then click Pools.
+2. View the used capacity of the pool in the Physical Capacity column of the Pools tab. This column is not
+displayed by default. To see this column, add this using the Column Settings window.
+Viewing used pool capacity by Thin Image pair's root volume
+You can view used capacity of the pool which has the Thin Image pool type by checking the Thin Image pair's
+root volume.
+For more information, see the volume tabs on the Pools window in the Provisioning Guide for your storage
+system.
+You must have the Storage Administrator (Provisioning) role.
+In CCI, use the raidcom get snap_pool command.
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, and then click Pools.
+2. In the Pools table, click the name of the pool for which you want to see the used capacity.
+3. Select the TI Root Volumes tab.
+The used pool capacity of each root volume (used capacity of the pool which has the Thin Image pool type)
+appears in the Used or Used Pool Capacity column, depending on your storage system.
+Viewing formatted pool capacity and pool usage rates
+You can view the progress of rebalancing the pool usage rates among parity groups using the View Pool
+Management Status window.
+For more information about the formatted pool capacity and pool usage rates, and the View Pool Management
+Status window, see the Provisioning Guide for your storage system.
+You must have the Storage Administrator (Provisioning) role.
+In CCI, use the raidcom get pool command.
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, and then click Pools.
+2. In the Pools window, in the Pools tab, select the check box for the pool for which you want to view
+capacity from the list, and then click More Actions > View Pool Management Status.
+3. In the View Pool Management Status window, view the following items:
+Capacity
+Used/TotalThe formatted pool capacity.
+FreeThe pool usage rate.
+4. Click Close.
+Related tasks
+Editing the data pool warning threshold
+Increasing pool capacity
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 137/285
+
+=== Page 138 ===
+Adding pool-VOLs to a pool increases, or expands, the pool’s capacity. Check the pool’s available capacity and
+expand the pool as needed.
+Use the following formula to calculate the pool capacity:
+Pool capacity = Total capacity of pool-VOLs in the pool - Management area size of the 
+pool-VOL with the system area
+You can add up to 1,024 pool-VOLs (including volumes already in a pool) to a pool.
+Adding pool-VOLs to pools to expand pool capacity moves data to the added space on a per-page basis, which
+rebalances the usage rate among parity groups of the pool-VOLs.
+CAUTION:
+Moving existing data to the added space on a per-page basis can decrease host I/O performance.
+Note: You can only increase the capacity for one pool at a time.
+You must not be currently decreasing the pool capacity.
+You must have the Storage Administrator (Provisioning) role.
+In CCI, use the raidcom add dp_pool command or the raidcom add snap_pool.
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, and then click Pools.
+2. In the Pools tab, select the check box for the pool to which you want to add a pool-VOL from the list, and
+then click Expand Pool.
+3. In the Expand Pool window of the Expand Pool wizard, click Select Pool VOLs.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 138/285
+
+=== Page 139 ===
+4. In the Select Pool VOLs window, complete the following, and then click OK:
+a. (Optional) To filter rows, in the Available Pool Volumes table, select ON in the Filter component.
+b. (Optional) To select all of the pool-VOLs in the list, in the Available Pool Volumes table, click
+Select All Pages.
+c. (Optional) To specify the capacity unit and the number of rows to display, in the Available Pool
+Volumes table, click Options.
+d. In the Available Pool Volumes table, select the LDEV you want, and then click Add.
+The LDEV is moved to the Selected Pool Volumes table.
+Note: If you are adding an LDEV belonging to a parity group for which accelerated compression is
+enabled, see the related section in the Provisioning Guide for your storage system.
+5. In the Expand Pool window of the Expand Pool wizard, click Finish, and then confirm the settings.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 139/285
+
+=== Page 140 ===
+6. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except the following:
+\ / : , ; * ? " < > |
+7. If you want to monitor the task after submitting it, select Go to tasks window for status.
+8. Click Apply to submit the task.
+Failure of available pool capacity formatting and pool capacity increase
+Pool capacity formatting and increase can fail in some circumstances.
+The following are the circumstances under which the available pool capacity is not formatted and the available
+pool capacity is not increased:
+You are formatting a pool-VOL other than the one that you have selected to format.
+For more information about formatting LDEVs, see the Provisioning Guide for your storage system.
+The pool usage rate has reached the warning threshold (see Editing the data pool warning threshold).
+The I/O loads on the storage system are high.
+One of the following is blocked:
+The selected pool.
+The cache memory.
+The pool-VOLs in the selected pool.
+The external pool-VOLs in the selected pool.
+The access attribute on the pool-VOL in the selected pool has been corrected.
+You are not operating the format function for available pool capacity.
+The following are circumstances under which the formatted pool capacity might decrease:
+New pages are being allocated.
+Correction copy is being executed.
+Decreasing pool capacity
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 140/285
+
+=== Page 141 ===
+You can decrease the pool capacity for up to eight tasks at the same time.
+For more information about decreasing pool capacity, formatting LDEVs, and the Shrink Pool window, see the
+Provisioning Guide for your storage system.
+If processing ends abnormally, check the Tasks window.
+The used capacity of the pool-VOL must be below the pool threshold.
+If you are deleting pool-VOLs with system area, there must be more than 4.2 GB of available capacity.
+You must not be currently performing any of the following tasks:
+Creating a pool.
+Deleting a pool.
+Increasing a pool.
+Deleting a pool-VOL to decrease the pool capacity.
+Recovering a pool.
+Stopping the process of decreasing pool capacity.
+Editing a data pool warning threshold.
+Simultaneously running CCI commands to decrease the pool capacity.
+You must not be maintaining the cache memory.
+The cache memory must be up and running.
+The I/O load to the V-VOL related to the pool must be low.
+In CCI, use the raidcom delete pool command.
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, and then click Pools.
+2. In the Pools tab, click the name of the pool for which you want to decrease capacity.
+3. In the Pool Name window, in the Pool Volumes tab, from the list of volumes, select the check box for the
+pool that contains the pool-VOLs you want to delete to decrease pool capacity, and then click Shrink
+Pool.
+Note: You can select one or more pool volumes.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 141/285
+
+=== Page 142 ===
+4. In the Prediction Result of Shrinking table, confirm the pool capacity, the used pool capacity, and the free
+pool capacity, before and after shrinking.
+5. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except the following:
+\ / : , ; * ? " < > |
+6. If you want to monitor the task after submitting it, select Go to tasks window for status.
+7. Click Apply to submit the task.
+The tiers in pools are deleted and the pool capacity is decreased.
+Stopping the process of decreasing pool capacity
+You can stop the process of decreasing pool capacity.
+For more information about the Stop Shrinking Pools window, see the Provisioning Guide for your storage
+system.
+You must have the Storage Administrator (Provisioning) role.
+In CCI, use the raidcom modify pool -status stop_shrinking command.
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, and then click Pools.
+2. In the Pools tab, click the name of the pool for which you want to stop decreasing capacity.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 142/285
+
+=== Page 143 ===
+3. In the Pool Name window, in the Pool Volumes tab, from the list of volumes, select the check box for the
+pool that contains the pool-VOLs for which you want to stop decreasing pool capacity, and then click Stop
+Shrinking Pool.
+Note: You can select one or more pool volumes.
+4. In the Stop Shrinking Pools window, confirm the settings.
+If you select a row and click Detail, the Pool Properties window will be displayed.
+5. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except the following:
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 143/285
+
+=== Page 144 ===
+\ / : , ; * ? " < > |
+6. If you want to monitor the task after submitting it, select Go to tasks window for status.
+7. Click Apply to submit the task.
+Editing the data pool warning threshold
+You can prevent the pool from reaching full capacity by monitoring the pool usage rate.
+For more information about checking alerts and checking the details of a SIM, see the System Administrator
+Guide for your storage system.
+For more information about SNMP, see the Hitachi Alert Notification Guide.
+You must not be decreasing the pool capacity.
+You must have the Storage Administrator (Provisioning) role.
+In CCI, use the raidcom modify pool -user_threshold command.
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, and then click Pools.
+2. In the Pools tab, from the list of pools, select the check box for the pool with the warning threshold that
+you want to change, and then click More Actions > Edit Pools.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 144/285
+
+=== Page 145 ===
+3. In the Edit Pools window of the Edit Pools wizard, complete the following:
+Warning Threshold
+Enter the data pool warning threshold.
+Range: 20% - 95%, in 1% increments.
+Default: 80%
+CAUTION:
+Excessive pool usage rates (rates over 50%) are rounded down to the closest integer. Therefore,
+excessive pool usage in SIM and SNMP might be reported when the actual pool usage rate exceeds the
+threshold, even though the value shown is only 50%.
+4. Click Finish, and then confirm the settings.
+5. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except the following:
+\ / : , ; * ? " < > |
+6. If you want to monitor the task after submitting it, select Go to tasks window for status.
+7. Click Apply to submit the task.
+Editing pool names
+You can change the properties of a selected pool, such as its name.
+You must have the Storage Administrator (Provisioning) role.
+In CCI, use the raidcom modify pool -pool command.
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, and then click Pools.
+2. In the Pools tab, from the list of pools, select the check box for the pool whose name you want to change,
+and then click More Actions > Edit Pools.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 145/285
+
+=== Page 146 ===
+3. In the Edit Pools window of the Edit Pools wizard, complete the following items for Pool Name:
+Prefix
+Enter the new alphanumeric characters that precede the pool number. This field is case sensitive.
+Initial Number
+Enter the pool’s new initial number, using 9 digits or fewer.
+The character limit for both fields together is 32 alphanumeric characters.
+4. Click Finish, and then confirm the settings.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 146/285
+
+=== Page 147 ===
+5. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except the following:
+\ / : , ; * ? " < > |
+6. If you want to monitor the task after submitting it, select Go to tasks window for status.
+7. Click Apply to submit the task.
+Workflow for recovering blocked pools
+When a pool is blocked, you must recover the pool volume, pool, Thin Image pairs, and then V-VOL in that order.
+This section describes how to recover a blocked pool.
+Recovering blocked pool volumes
+When a pool volume is blocked, contact customer support.
+Recovering the pools
+Recover the pool by using one or both of the following methods:
+Add additional pool-VOLs.
+Decrease the pool usage rate by deleting the P-VOL's snapshot data.
+Recovering Thin Image pairs
+When a pool is blocked, all Thin Image pairs that contain snapshot data of the blocked pool switch to the
+PSUE status. To recover these pairs, delete and then re-create them.
+Related tasks
+Resynchronizing Thin Image pairs
+Deleting Thin Image pairs
+Increasing pool capacity
+Recovering blocked pools
+Recovering blocked pools
+You can recover blocked pools using the Restore Pools window.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 147/285
+
+=== Page 148 ===
+The pool recovery time depends on pool or V-VOL usage and system workload. Calculate roughly 20 minutes of
+recovery time for every 100 TB of pool or V-VOL usage.
+CAUTION:
+Recover blocked pools for disaster recovery purposes only.
+You must have the Storage Administrator (Provisioning) role.
+In CCI, use the raidcom modify pool -status nml command.
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, and then click Pools.
+2. In the Pools tab, from the list of pools, select the check box for the pool that you want to recover, click
+More Actions > Restore Pools, and then confirm the settings.
+3. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except the following:
+\ / : , ; * ? " < > |
+4. If you want to monitor the task after submitting it, select Go to tasks window for status.
+5. Click Apply to submit the task.
+Workflow for decreasing pool capacity
+Use this process to delete pool volumes.
+1. Delete all of the Thin Image pairs.
+2. Delete the pool volumes.
+3. (Optional) Erase data from the volume (volume shredding).
+For more information about volume shredding, see the Hitachi Volume Shredder User Guide.
+Related tasks
+Deleting Thin Image pairs
+Deleting pools
+Deleting pools
+You can delete pools that have a 0% usage rate and that are not assigned for DP-VOLs.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 148/285
+
+=== Page 149 ===
+Deleting a pool blocks its pool-VOLs (LDEVs). To use blocked pool-VOLs, format the volumes.
+Note: If the blocked pool-VOL is an external volume, select Normal Format when formatting the volume.
+When you specify an LDEV belonging to an accelerated compression-enabled parity group by using HDvM - SN
+or CCI to shrink a pool that contains the LDEV, for VSP E series, the pool auto-expansion function of the parity
+group to which the LDEV specified for shrinking the pool belongs is disabled. After the pool is shrunk, if you
+enable the automatically adding pool volumes function in the parity group where the LDEV specified when
+shrinking the pool belongs, disable accelerated compression of the pool first, and then enable it again. If the SIM
+code is 602xxx (where xxx is a pool number) , enable accelerated compression without performing the
+countermeasure for the SIM.
+For more information about DP-VOL requirements, see the Provisioning Guide for your storage system.
+You must have the Storage Administrator (Provisioning) role.
+In CCI, use the raidcom delete pool command.
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, and then click Pools.
+2. In the Pools tab, from the list of pools, select the check box for the pool that you want to delete, and then
+click More Actions > Delete Pools.
+3. In the Delete Pools window of the Delete Pools wizard, click Finish, and then confirm the settings.
+Click Next if you want to perform volume shredding to erase data from the volume.
+For details on volume shredding operations, see the Hitachi Volume Shredder User Guide.
+4. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except the following:
+\ / : , ; * ? " < > |
+5. If you want to monitor the task after submitting it, select Go to tasks window for status.
+6. Click Apply to submit the task.
+Managing virtual volumes
+Editing virtual volume names
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 149/285
+
+=== Page 150 ===
+You can edit a virtual volume’s name and you can view information about LDEVs from the Pools window.
+You must have the Storage Administrator (Provisioning) role.
+In CCI, use the raidcom modify ldev command.
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, and then click Pools.
+2. In the Pools tab, click the name of the pool for which you want to edit virtual volumes.
+3. In the Pool Name window, select the Virtual Volumes tab.
+4. In the Virtual Volumes tab, from the list of volumes, select the check boxes for the V-VOLs you want to
+change, and then click More Actions > Edit LDEVs.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 150/285
+

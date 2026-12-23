@@ -1,0 +1,1249 @@
+=== Page 1 ===
+Thin Image User Guide
+9.8.6
+SVOS
+MK-98RD9020-16
+Last updated: 2023-10-30
+Generated from docs.hitachivantara.com
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 1/285
+
+=== Page 2 ===
+Overview of Thin Image
+With Hitachi Thin Image (HTI), you can perform cost-effective replication by storing the differential data between
+primary volumes (P-VOLs) and secondary volumes (S-VOLs) of virtual volumes (V-VOLs). You can also copy
+data of an entire volume, instead of copying just the differential data, to a volume. By copying the entire volume,
+you can expect a higher performance than by just storing the differential data.
+About Thin Image
+Hitachi Thin Image stores snapshots in a Hitachi Virtual Storage Platform family (VSP family) storage system. If
+the data of the storage system fails, you can restore it using the stored snapshot of the data. Pairs created by
+using Thin Image are called Thin Image pairs in this document.
+To store snapshot data, you create a pair with a logical volume functioning as the P-VOL, and a virtual volume as
+the S-VOL. A pair created to store snapshot data is referred to as a snapshot pair. A snapshot pair displays
+showing the snapshot attribute.
+When you create a Thin Image pair, the status changes to "PAIR" and snapshot data is stored. You can use Thin
+Image to store a maximum of 1,024 snapshots of data (including the number of clones when you clone a
+volume).
+Updating the P-VOL first copies the differential data as snapshot data in pool volumes (pool-VOL), and then
+updates the data. Snapshot data is a copy of differential data in Thin Image P-VOLs. If your storage system
+experiences a data storage failure, you can restore the data using the snapshot data in the pool.
+Splitting a Thin Image pair saves a snapshot and stops the copying of replaced data in the pool.
+The following figure provides a basic illustration of storing snapshot data.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 2/285
+
+=== Page 3 ===
+You can use snapshot data in open-system volumes.
+Related concepts
+How Thin Image uses V-VOLs
+Related tasks
+Splitting Thin Image pairs to store snapshot data
+Workflow for storing Thin Image snapshot data
+Snapshot data is data in the pool, which is replaced data. Use this workflow to store snapshot data in the pool.
+1. Create a Thin Image pair. You can create a pair with the snapshot attribute (snapshot pairs). The pair is in
+"PAIR" status.
+2. The host updates the primary volume.
+3. Split the snapshot pairs. The snapshot data of the primary volume is stored (Snapshot data A in the figure
+below).
+4. The host updates the primary volume again.
+5. Split the snapshot pairs. The updated data in the primary volume is stored as snapshot data (Snapshot
+data B in the following figure). In the event of data corruption, you can recover using this snapshot data.
+The following figure illustrates how data in the pool is replaced.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 3/285
+
+=== Page 4 ===
+Note: Because Snapshot data A and Snapshot data B are handled as a Thin Image S-VOL of a snapshot pair,
+the host can reference the P-VOL, Snapshot data A, and Snapshot data B.
+Components of Thin Image
+Hitachi Thin Image operations involve several components, including pairs, groups, and software applications.
+Thin Image requires Dynamic Provisioning, which is used to access data for open-system servers such as UNIX
+and PC servers in a pool volume through a virtual volume.
+Thin Image components:
+Hitachi Thin Image pairs (clone and snapshot pairs).
+Volume related components (P-VOL, S-VOL, and pools)
+Snapshot tree related components (root volume, node volumes, and leaf volumes)
+Groups:
+Consistency groups
+Snapshot groups
+Software applications for Virtual Storage Platform 5000 series:
+Hitachi Thin Image
+Dynamic Provisioning (HDP)
+Command Control Interface (CCI)
+You can run CCI commands to perform Thin Image tasks (see Pair tasks using CCI or Device Manager -
+Storage Navigator). When using CCI, run commands directly from the host instead of using a
+management client.
+Thin Image pairs
+This table describes Thin Image pairs.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 4/285
+
+=== Page 5 ===
+Type Volume that can be
+used as P-VOL
+Volume that can be
+used as S-VOL
+Cascade capability Description
+Pairs with the
+snapshot attribute Logical
+volume
+(LDEV)
+DP-VOL
+Thin Image V-VOL
+(V-VOL of which
+provisioning type is
+Snapshot in HDvM -
+SN, or V-VOL
+created by the
+raidcom add ldev -
+pool snap command
+in CCI)
+No
+Pairs used to store
+snapshot data.
+DP-VOL Yes
+Pairs used to store
+snapshot data. To
+create a cascaded
+pair with the
+snapshot attribute,
+use a DP-VOL as
+the S-VOL. To use a
+DP-VOL as the S-
+VOL, make sure to
+specify a cascaded
+pair (with the
+cascade attribute
+enabled) regardless
+of whether it is in a
+cascaded
+configuration.
+Pairs with the clone
+attribute Logical
+volume
+(LDEV)
+DP-VOL
+DP-VOL Yes
+Pairs to be cloned.
+Volume components
+To create Thin Image pairs, the following volumes are required.
+Volume type Volumes that can be used Description
+Primary
+Logical volume (LDEV)
+DP-VOL
+P-VOL in a Thin Image pair that
+does not use a DRS-VOL.
+Secondary Thin Image V-VOL (V-VOL of which
+provisioning type is Snapshot in
+HDvM - SN, or V-VOL created by
+raidcom add ldev -pool snap in
+CCI)
+Use this volume to create snapshot
+pairs. Cannot be used for cascaded
+or cloned pairs.
+This volume is required to create a
+pair with the S-VOL specified.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 5/285
+
+=== Page 6 ===
+Volume type Volumes that can be used Description
+DP-VOL
+Use this volume to create cascaded
+or cloned pairs.
+This volume is required to create a
+pair with the S-VOL specified.
+Cloned pairs must be created with
+the S-VOL specified.
+When a DP-VOL is used as an S-
+VOL, you must specify a cascaded
+or cloned pair.
+Pool Logical volume (LDEV) Volumes that configure a pool
+which stores snapshot data.
+Differential data of a P-VOL is
+stored in a pool volume as
+snapshot data.
+Snapshot tree components
+A snapshot tree contains the following volumes.
+Volume type Volumes that can be used Description
+Root
+Logical volume (LDEV)
+DP-VOL
+Volume (P-VOL in an L1 pair) in the
+top layer of a snapshot tree.
+Node DP-VOL
+Volumes located between the root
+volume and leaf volumes.
+S-VOL of the root volume (or
+another node volume), and the P-
+VOL of a leaf volume (or another
+node volume).
+Leaf DP-VOL
+Volumes in the bottom layer of a
+snapshot tree.
+S-VOL of the root volume or a node
+volume, which is not a P-VOL of
+any pair.
+DP-VOLs that can be used for Thin Image pairs
+DP-VOLs can be divided into two types: volumes enabled with capacity saving volumes not enabled with
+capacity saving. For Thin Image pairs, you can use volumes not enabled with capacity saving and volumes
+enabled with capacity saving provided by dedupe and compression.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 6/285
+
+=== Page 7 ===
+DP-VOL type Availability for Thin Image pairs
+Volumes not enabled with capacity saving Available
+Volumes enabled with capacity saving provided by
+dedupe and compression
+Available
+Volumes enabled with capacity saving provided by
+Adaptive Data Reduction (data reduction shared
+volumes)*
+Not available
+* Data reduction shared volumes (DRS-VOLs) are used for Thin Image Advanced pairs. For details about DRS-
+VOLs, see the Provisioning Guide for your storage system.
+Maximum number of Thin Image pairs
+The following list specifies the maximum number of pairs that can be created on each storage system model:
+VSP 5000 series: 1,048,575
+VSP E series: 1,048,575
+Consistency and snapshot groups
+Consistency groups and snapshot groups are groups of pairs for which you can simultaneously perform pair
+tasks on all pairs within the group.
+Use consistency groups to split the Thin Image pairs that are defined in the group. Splitting the pairs using the
+group assures data consistency at the time the storage system receives the request.
+A snapshot group is a group of only Thin Image pairs. Use consistency or snapshot groups to perform Thin
+Image tasks on all of the pairs within the group. You define Thin Image pairs to a snapshot group when you
+create the pairs.
+The following table shows the differences between consistency groups and snapshot groups.
+Item Consistency group Snapshot group
+Pair limit per group 8,192 8,192
+Limit 2,048 2,048
+Data consistency Guaranteed Not guaranteed
+Software application from which you can define pairs HTI, SI, and SIz HTI
+Related concepts
+Workflow for creating groups and storing snapshot data using CCI
+Related tasks
+Adding Thin Image pairs to snapshot or consistency groups using CCI
+Removing Thin Image snapshot groups
+Related reference
+Pair tasks using CCI or Device Manager - Storage Navigator
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 7/285
+
+=== Page 8 ===
+Snapshot trees
+Snapshot trees are Thin Image pair configurations where snapshot data is stored.
+The volume in the top layer of the snapshot tree is the root volume. Volumes in the bottom layer are leaf
+volumes.
+Creating cascaded pairs
+Thin Image S-VOLs can be paired with secondary layer S-VOLs. First layer (L1) S-VOLs can also be paired with
+secondary layer (L2) S-VOLs. A maximum of 64 layers can be created, and a maximum of 1,024 S-VOLs can be
+used for a P-VOL. In this case, the snapshot tree is cascaded.
+L2 to L64 pairs are called cascaded pairs. The following figure illustrates the configuration of cascaded snapshot
+trees.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 8/285
+
+=== Page 9 ===
+The volume in the top layer of the snapshot tree (P-VOL of the L1 pair) is the root volume.
+Volumes between the root and leaf volumes are node volumes.
+Volumes in the bottom layer of the snapshot tree are leaf volumes.
+To create a Thin Image pair that can be used in a cascaded snapshot tree, open the Create TI Pairs window and
+select Enable for Cascade in HDvM - SN or use the raidcom add snapshot -snap_mode cascade command in
+CCI. For details, see Creating Thin Image pairs using Device Manager - Storage Navigator or Adding Thin Image
+pairs to snapshot or consistency groups using CCI.
+When the S-VOL of a Thin Image pair you created for a P-VOL for the first time is a DP-VOL, you can create
+cascaded pairs. If a Thin Image pair whose secondary volume is a Thin Image V-VOL (which has the Snapshot
+provisioning type) is created, remove the pair first, and then create another Thin Image pair whose secondary
+volume is a DP-VOL.
+A snapshot tree can be configured by combining snapshot and cloned pairs. As shown in the following figure, you
+can also cascade pairs that are being cloned, but you can only clone up to three pairs concurrently. The following
+figure shows an example of when pairs that are being cloned are also cascaded.
+In this document, a cascade configuration represents a cascaded snapshot tree using Thin Image. A
+configuration where a P-VOL of a Thin Image pair shares volumes with S-VOLs of other replication software
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 9/285
+
+=== Page 10 ===
+applications is not referred to as a cascade configuration.
+You can use the S-VOL of a cascaded and cloned pair as a new L1 pair of the P-VOL. In this case, the volume is
+the root volume, and a node or leaf volume.
+Volume differences between Thin Image and ShadowImage
+A Thin Image S-VOL (snapshot) contains data stored in the P-VOL and the pool. A ShadowImage S-VOL is
+created by copying all P-VOL data.
+The following table summarizes the volume and other differences between Thin Image and ShadowImage.
+Item Thin Image ShadowImage
+Initial copy
+operation Not required.
+Required.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 10/285
+
+=== Page 11 ===
+Item Thin Image ShadowImage
+Volumes can be copied faster.
+Number of S-
+VOLs per P-VOL
+Up to 1,024 Up to 9
+Capacity
+efficiency
+High. Only differential data is copied from the
+P-VOL.
+Low. The entire P-VOL is copied.
+Operation of
+copied volumes
+Always used with the P-VOL. Can be used separately from the P-VOL.
+P-VOL physical
+failures
+S-VOL data cannot be guaranteed. P-VOL data can be restored using the S-
+VOL.
+S-VOL or pool
+physical failures
+If a physical failure occurs in a pool*, data in
+all S-VOLs that use the pool cannot be
+guaranteed.
+If a physical failure occurs in an S-VOL,
+data in the S-VOL cannot be guaranteed.
+*When a pool is full (the depletion threshold is exceeded in a pool for which the capacity for Thin Image pairs is
+limited), data in all S-VOLs using the pool cannot be guaranteed.
+The following figures explain the relation of data when a failure occurs in the P-VOL.
+Thin Image S-VOLs reference data in the P-VOL. Therefore, if a failure occurs in the P-VOL, data in all S-VOLs
+under the P-VOL is lost.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 11/285
+
+=== Page 12 ===
+ShadowImage S-VOLs retain all P-VOL data. Therefore, if a failure occurs in the P-VOL, data in the S-VOLs is
+not lost.
+The following figure explains the relation of data when a failure occurs in a pool.
+Thin Image S-VOLs reference data in the pool. If the pool cannot be used because a failure occurs in the pool or
+the pool becomes full, data in all S-VOLs that use the pool is lost. In addition, if a pool failure occurs or the pool
+becomes full during restoration, data in the P-VOL which is being restored cannot be used.
+The following figure explains the relation of data when a failure occurs in an S-VOL.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 12/285
+
+=== Page 13 ===
+For ShadowImage, each S-VOL independently retains data. Therefore, only data in the failed S-VOL is affected.
+In addition, if a failure occurs in an S-VOL during restoration, data in the P-VOL which is being restored cannot
+be used.
+Software applications for Thin Image
+A Thin Image installation typically includes the Thin Image software, Dynamic Provisioning software, and CCI.
+Thin Image
+Use the Thin Image software on the Device Manager - Storage Navigator (HDvM - SN) computer that is
+connected to the service processor (SVP) by means of the TCP/IP local area network (LAN).
+If a logical volume assigned as a namespace on the NVM subsystem with the NVMe-oF connection is specified
+as a P-VOL or an S-VOL of a Thin Image pair, CCI must be used. The pair operations cannot be performed from
+HDvM - SN.
+Dynamic Provisioning
+Use the HDP software on the HDvM - SN computer. A user license is required to use HDP.
+Since Thin Image uses a portion of the HDP licensed capacity for its pool capacity, reserve enough HDP licensed
+capacity to run both HDP and Thin Image and to accommodate the Thin Image pairs or pools that you will create.
+Thin Image and HDP pool-VOLs are also referred to as used volumes. The licensed capacity must exceed the
+total capacity of used volumes.
+CCI
+When you use CCI to define multiple Thin Image pairs in a consistency group, you can only specify one
+consistency group for a group defined by the configuration definition file for CCI.
+Note: The configuration definition file for CCI is a group that is not a consistency group.
+If you create a new pair and define the pairs in a consistency group for a group you defined using the
+configuration definition file for CCI, and the pair is already defined in a consistency group, the pair is defined in
+the same consistency group even if you try to create a new pair and assign it to a different consistency group.
+Related tasks
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 13/285
+
+=== Page 14 ===
+Splitting Thin Image pairs to store snapshot data using CCI
+How Thin Image works
+This topic explains how the Thin Image snapshot product works.
+How Thin Image uses pools and pool volumes
+Thin Image stores snapshot data in DP pools (Pool Type: Dynamic Provisioning in HDvM - SN, or pools created
+by the raidcom add dp_pool command and displayed by the raidcom get pool -keyoption in CCI) or Thin Image
+pools (Pool Type: Thin Image in HDvM - SN, or pools created by the raidcom add snap_pool command and
+displayed by the raidcom get pool -key option in CCI). Unless they are defined otherwise, both DP pools and Thin
+Image pools are referred to as "pools". A pool consists of multiple pool volumes (pool-VOLs) which are, as a
+group, the container for the snapshot data.
+You must create pools to use Thin Image. You can create pools and add and delete pool-VOLs from them using
+Thin Image.
+The following figure illustrates the relationship between a Thin Image pair and a pool.
+CAUTION:
+When creating pools, calculate the pool capacity and reserve a sufficient amount of pool capacity. When you
+write data to Thin Image pair volumes and the amount of pool usage exceeds the pool capacity, the Thin Image
+pair is suspended (“PSUE” status), snapshot data is not stored, and you cannot create additional Thin Image
+pairs.
+Related tasks
+Creating Thin Image data pools
+Increasing pool capacity
+Decreasing pool capacity
+Deleting pools
+Restoring suspended Thin Image pairs
+Usage level rebalancing among parity groups
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 14/285
+
+=== Page 15 ===
+If multiple parity groups that contain LDEVs used as pool-VOLs exist, rebalancing can improve biased usage
+rates in parity groups.
+Rebalancing is performed as if each parity group were a single pool-VOL. After rebalancing, the usage rates of
+LDEVs in a parity group may not be balanced, but the usage rate in the entire pool is balanced.
+The usage level among parity groups is automatically rebalanced when expanding or shrinking pool capacity
+operations are in progress.
+If you expand the pool capacity, Dynamic Provisioning moves data to the added space on a per-page basis.
+When the data is moved, the usage rate among parity groups of the pool-VOLs is rebalanced.
+Host I/O performance may decrease when data is moved. If you do not want to have the usage level of parity
+groups automatically balanced, call customer support.
+You can see the rebalancing progress of the usage level among parity groups in the View Pool Management
+Status window in HDvM - SN. In CCI, you can use the raidcom get pool -key command to see if the usage levels
+among parity groups are rebalanced. Dynamic Provisioning automatically stops balancing the usage levels
+among parity groups if the cache memory is not redundant or the pool usage rate reaches up to the threshold.
+Related tasks
+Viewing formatted pool capacity and pool usage rates
+How Thin Image uses V-VOLs
+V-VOLs are virtual volumes that do not have any physical storage space.
+Thin Image uses Thin Image V-VOLs (V-VOLs of provisioning type Snapshot in HDvM - SN, or V-VOLs created
+by the raidcom add ldev -pool snap command in CCI) or DP-VOL as V-VOLs. Thin Image V-VOLs and DP-VOLs
+are referred to as virtual volumes (V-VOLs) in this document. Use DP-VOLs to create cascaded or cloned pairs.
+Use Thin Image V-VOLs to create snapshot pairs. Note that you can use DP-VOLs to cascade snapshot pairs.
+Thin Image uses V-VOLs to access snapshot data from hosts or clone pairs, so if you create clone pairs or use
+snapshot pairs (a pair with the snapshot attribute) to access snapshot data from hosts, then V-VOLs are required
+to create Thin Image pairs or assign an S-VOL to snapshot data. If the storage system or snapshot pair does not
+need to access snapshot data from hosts, V-VOLs are not necessary.
+You can release the V-VOLs that are being used as Thin Image S-VOLs from assignment of snapshot data.
+Released V-VOLs can be assigned to other snapshot data. However, you cannot release allocation of V-VOLs
+used as node volumes to snapshot data or allocate the V-VOL to different snapshot data. Also, you cannot
+release allocation of V-VOLs which are being used for the S-VOL of a clone pair to snapshot data, or allocate it to
+different snapshot data.
+If you release a V-VOL being used as a Thin Image S-VOL from assignment to snapshot data, and then assign
+the V-VOL to different snapshot data, this V-VOL becomes the S-VOL of another pair. Therefore, each time you
+assign a V-VOL to snapshot data, execute the command which allows the host server to recognize the device.
+You cannot release definitions of V-VOLs if the V-VOLs are being used as Thin Image secondary volumes; you
+must first release the Thin Image pairs that are using the V-VOLs.
+How Thin Image pairs are created
+Create Thin Image pairs in the Create TI Pairs window in HDvM - SN, or by using the raidcom add snapshot
+command in CCI.
+When creating a Thin Image pair, you need to specify the pool to be used for the pair. If multiple Thin Image pairs
+share the same primary volume, the pairs must also share the same pool. For example, if you specify three
+secondary volumes for one primary volume, you must specify the same pool for the three Thin Image pairs.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 15/285
+
+=== Page 16 ===
+If you release a Thin Image pair, the volume status becomes SMPL. Immediately after a volume becomes SMPL,
+you cannot use the volume to create a Thin Image pair. If you want to create Thin Image pairs using SMPL
+volumes, you should wait for a while before creating the pairs. The wait time required depends on your system
+environment.
+You can check the status of volumes in the Local Replication window and the View Pair Properties window in
+HDvM - SN, or by using the raidcom get snapshot command in CCI.
+Related tasks
+Creating Thin Image pairs using Device Manager - Storage Navigator
+Viewing pair properties
+Using snapshot pairs (not cascaded)
+The following figure shows how snapshot pairs are used when they are not cascaded.
+Data in the P-VOL is backed up one time every day. The P-VOL can be restored using the S-VOL if a logical
+failure occurs during data update or if there is a virus in the P-VOL.
+Using cascaded pairs
+Distributing data in the P-VOL to multiple users
+Create the same number of leaf volumes as the number of users to whom you want to distribute data. This allows
+you to distribute data in the P-VOL without increasing loads to the P-VOL.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 16/285
+
+=== Page 17 ===
+Distributing updated data in the P-VOL to specified users
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 17/285
+
+=== Page 18 ===
+When you update the P-VOL and want to give it only to the specified users (S-VOLs 5 and 6 in the figure), do the
+following:
+1. Create cascaded pairs, and distribute data in the P-VOL. Assign users to whom you want to distribute the
+updated data, and users to whom you do not want to distribute the updated data to separate node
+volumes.
+2. Delete the pairs in the node volume where you assigned users you do not want to distribute the updated
+data to (S-VOL 1 in the figure).
+3. Update the P-VOL.
+Creating a new distributor with cloned pairs
+1. Create cascaded pairs and distribute data in the P-VOL. Assign the clone attribute to the volume to be a
+new distributor (S-VOL 3 in the figure).
+2. Clone pairs.
+By cloning pairs, S-VOL 3 and S-VOL 1 become unpaired volumes (DP-VOLs) in the same status, and S-VOL 3
+can be a new distributor. As a result, the overhead of the Thin Image pairs can be reduced.
+Workflow for creating groups and storing snapshot data using CCI
+You can use CCI raidcom commands to create a consistency or snapshot group and to split pairs to store the
+snapshot data for the group.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 18/285
+
+=== Page 19 ===
+With Thin Image, ShadowImage, and ShadowImage for Mainframe, you can create up to 2,048 consistency
+groups in Virtual Storage Platform 5000 series.
+The following figure illustrates how snapshot data is stored for a consistency or snapshot group using CCI
+raidcom commands.
+Use the following workflow to create a snapshot group and store volume snapshot data in the group:
+1. Split the pair and store snapshot data for a group. To do this using CCI, run the following raidcom
+command:
+raidcom modify snapshot -snapshot_data create
+2. The host issues a write request to each P-VOL in the group.
+Snapshot data for the volumes are stored.
+A CCI command is used to store snapshot data for a consistency group or a snapshot group. Device Manager -
+Storage Navigator can only be used to reference consistency groups and snapshot groups.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 19/285
+
+=== Page 20 ===
+Related concepts
+Consistency and snapshot groups
+Related tasks
+Creating Thin Image pairs using Device Manager - Storage Navigator
+Removing Thin Image snapshot groups
+Related reference
+Pair tasks using CCI or Device Manager - Storage Navigator
+Methods of storing snapshot data
+The Copy-After-Write (CAW) method is the default method of storing snapshot data. However, if the write
+pending rate (percentage of data waiting to be written in cache memory) is 60% or higher when writing in
+cascaded pairs random access mode, or 30% or higher when writing in sequential access mode, the Copy-On-
+Write (COW) method is used.
+In the CAW method, writing the P-VOL snapshot data changes the status to “write completion”. In the COW
+method, storing the P-VOL snapshot data changes the status to "write completion". The CAW method wait time is
+shorter than that of the COW method.
+Workflow for the CAW method
+The following workflow describes the CAW method and how Virtual Storage Platform 5000 series stores
+snapshot data:
+1. The host writes data to a P-VOL.
+2. The storage system returns the write completion status to the host.
+3. The storage system stores snapshot data for the P-VOL in the background.
+The following figure illustrates the CAW method.
+Workflow for the COW method
+The following workflow describes the COW method and how Virtual Storage Platform 5000 series stores
+snapshot data:
+1. The host writes data to a P-VOL.
+2. The storage system stores snapshot data for the P-VOL.
+3. The storage system returns the write completion status to the host.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 20/285
+
+=== Page 21 ===
+The following figure illustrates the COW method.
+Thin Image pair restoration
+You can use Thin Image to overwrite snapshot data in pools to P-VOLs so that the P-VOL content is returned to
+the condition it was when you stored snapshot data.
+Overwriting snapshot data to P-VOLs is also referred to as restoring Thin Image pairs.
+If data is written to a secondary volume, this particular data (not snapshot data) is overwritten to the primary
+volume when the Thin Image pair is restored.
+If a problem occurs in P-VOL data due to a failure, restoring the pair restores the P-VOL data saved when the
+snapshot data was stored. However, if the pair status is PSUE, the pair cannot be restored.
+The time for restoring a Thin Image pair depends on the following, even if the pair synchronization rate is 100%:
+The amount of pool capacity a pair is using.
+The number of pairs being operated concurrently.
+The pair synchronization rate shows the rate that S-VOL data matches that of the next generation of the S-VOL.
+If the S-VOL is the latest one, the synchronization rate is computed by comparing the S-VOL with the P-VOL.
+For the Thin Image pair where the cascade attribute is enabled, the information displayed in Synchronization
+Rate (%) of the View Pair Synchronization Rate window varies depending on the pair status.
+Related tasks
+Restoring Thin Image pairs
+How Thin Image pair status changes
+The Thin Image pair status changes as you create, split, or perform other pair tasks.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 21/285
+
+=== Page 22 ===
+The following figure illustrates status changes to Thin Image and snapshot pairs.
+The following workflow describes the Thin Image pair status changes:
+1. You choose two volumes that are in SMPL status and are not in use as a Thin Image pair.
+2. You create a pair.
+If the primary volume has not previously been paired with any secondary volume, the pair status changes
+to "COPY" at first, and then to "PAIR" after the pair creation finishes.
+Creation of a Thin Image pair may be time consuming if you create a pair immediately after
+deleting the last snapshot data for the primary volume.
+If the pool threshold is exceeded when the Thin Image pair is in "PAIR" status, the pair status
+changes to "PFUL."
+Thin Image pairs cannot be created when the pool threshold (warning threshold when snapshot
+data is stored in a DP pool) is exceeded or the pool is full.
+3. Snapshot data is stored when you split a pair in "PAIR" status.
+After snapshot data is stored, the pair status is "PSUS." If the pool Warning threshold is exceeded when
+the Thin Image pair is in "PSUS" status, the pair status changes to "PFUS."
+4. If you only want to delete snapshot data but do not want to release the Thin Image pair, you delete the
+snapshot data for the pair in "PSUS" or "PFUS" status.
+5. If you restore a Thin Image pair in "PSUS" status, snapshot data is overwritten to the primary volume.
+The pair status is "COPY(RS-R) or RCPY" when the restore process is in progress. The pair status is
+"PAIR" after the restore process finishes.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 22/285
+
+=== Page 23 ===
+6. The pool can only contain data of predetermined capacity.
+If the total capacity of snapshot data in the pool exceeds the pool capacity, the status of the Thin Image
+pair becomes "PSUE." In addition, the pair status changes to "PSUE" if a failure occurs during the restore
+process or if the pool usage rate reaches 100 percent. Even if the restore process is not in progress, the
+pair status may change to "PSUE" when a failure occurs. When snapshot data is stored in the DP pool,
+the timing of changing to PSUE is determined by the setting in "Suspend TI pairs when the deletion
+threshold is exceeded" in HDvM - SN, or by the setting specified by using the raidcom modify pool -
+suspend_tipair <yes|no> command in CCI. For details, see the Provisioning Guide for your storage
+system.
+Thin Image host access and pair status
+The status of Thin Image (HTI) pairs depends on whether the hosts can read from or write to the Thin Image pair
+P-VOL or S-VOLs.
+The following table explains the host access and pair status for snapshot pairs.
+HTI pair status P-VOL S-VOL
+Read Write Read Write
+SMPL Yes Yes No No
+SMPL(PD) or SMPP Yes Yes No No
+COPY Yes Yes No No
+PAIR/PFUL Yes Yes No No
+PSUS/PFUS Yes Yes Yes1 Yes
+COPY(RS-R) or RCPY Yes2 Yes No No
+PSUE Yes Yes No No
+1: When the cascade attribute is disabled for the pair, access to the S-VOL might not be available if the usage
+rate of the pool to which the P-VOL belongs is 100%.
+2: The data of the S-VOL can be read when pairs are restored.
+Legend
+Yes: Hosts can access the volume
+No: Hosts cannot access the volume
+CAUTION:
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 23/285
+
+=== Page 24 ===
+If a host uses a software application to monitor Thin Image pair volumes other than Thin Image, the S-VOL status
+determines if the software application ends abnormally. For example, if the S-VOLs are in a status other than
+"PSUS" and "PFUS," the host can reject access.
+If a host connects to at least two ports, an abnormality can occur with ports that are not connected to S-VOLs
+rejecting access from hosts. To resolve these issues, close the software application that monitors volumes.
+Workflow for Thin Image pair status changes
+The following figure illustrates status changes to Thin Image cloned pairs.
+The following workflow describes Thin Image pair status changes:
+1. You choose two volumes that are in the SMPL status and are not in use as a Thin Image pair.
+2. You create a pair. If the P-VOL has not previously been paired with any S-VOL, the pair status changes to
+COPY at first, and then to PAIR after the pair creation finishes.
+3. You split a pair. When you split a pair in the PAIR status, the pair status changes to PSUS(SP) or PSUP,
+and copying data is started asynchronously. When the copy operation completes, the pair status changes
+to SMPL(PD) or SMPP. When the pair deletion completes, the pair status changes to SMPL. The S-VOL
+becomes unpaired (a DP-VOL) and can be used as a volume in the same status as the P-VOL.
+Note: If you delete a pair when the pair status is PSUS(SP) or PSUP, copying data stops at the time when
+the pair deletion is accepted, and the status changes to SMPL. If this happens, data in the S-VOL is not
+guaranteed.
+4. The DP pool can only contain data of predetermined capacity. If the total capacity of data in the pool
+exceeds the pool capacity, the status of the Thin Image pair changes to PSUE. In addition, the pair status
+also changes to PSUE if a failure occurs during the process or if the pool usage rate reaches 100
+percent. When snapshot data is stored in the DP pool, the timing of changing to PSUE is determined by
+the setting in "Suspend TI pairs when the deletion threshold is exceeded" in HDvM - SN, or by the setting
+specified by using the raidcom modify pool -suspend_tipair <yes|no> command in CCI. For details, see
+the Provisioning Guide for your storage system.
+5. You delete a pair. When a pair is deleted, the pair status changes to SMPL(PD) or SMPP. After that, it
+changes to SMPL when pair deletion completes.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 24/285
+
+=== Page 25 ===
+Whether the host can read or write data from and to a Thin Image pair P-VOL or S-VOL is determined by the pair
+status. The following table describes whether the host can access volumes, and their cloned pair status.
+Pair status Primary volume Secondary volume
+Read Write Read Write
+SMPL Y Y Y Y
+COPY Y Y N N
+PAIR Y Y N N
+PSUS(SP) or PSUP Y Y Y Y
+SMPL(PD) or SMPP Y Y Y Y
+PSUE Y Y N N
+Copy threshold option and host server I/O performance for Thin Image (SOM 467)
+You can enable the copy threshold option (SOM 467) to help minimize the decline of host server I/O performance
+by lowering the workload on the storage system.
+I/O performance of the host server might be lowered as the workload on the storage system increases. If you
+perform Thin Image restore operations when the workload on the storage system is high, I/O performance of the
+host server is more likely to be lowered because replication processes for the primary volumes are triggered. The
+copy threshold option (SOM 467) can be used to temporarily stop the replication processes triggered by the
+restore operations when the workload on the storage system is high. The copy threshold option (SOM 467) can
+contribute to minimizing the decline in I/O performance of the host server.
+The copy threshold option (SOM 467) is applicable only when the workload on the storage system is excessively
+heavy. If the copy threshold option (SOM 467) is applied, all the replication processes triggered by restore
+operations are stopped.
+Replication processes stopped by the copy threshold option (SOM 467) will be restarted as the workload on the
+storage system is lowered. Enabling the copy threshold option (SOM 467) stops replication processes for Thin
+Image and the following products when the storage system is overloaded.
+Thin Image Advanced
+ShadowImage
+ShadowImage for Mainframe
+Compatible FlashCopy® V2
+Volume Migration V2
+For more information about enabling the copy threshold option (SOM 467), call customer support.
+For more information about Compatible FlashCopy® V2, see the Hitachi Compatible FlashCopy/FlashCopy SE
+User Guide.
+Related concepts
+Thin Image pair restoration
+Copy threshold option for capacity saving
+The copy threshold option for capacity saving enables you to choose whether to slow down copy processing
+performed in the background when the workload on the storage system is high. By using the copy threshold
+option for capacity saving, you can prevent the decline in the host server I/O performances (responses) for virtual
+volumes with capacity saving enabled.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 25/285
+
+=== Page 26 ===
+When this option is set to ON, it can be used to slow down copy processing performed in the background when
+the write pending rate of the MP unit in the CLPR to which the target volume belongs is 35% or higher. Slowing
+down copy processing performed in the background prevents the write pending rate of the target storage system
+from increasing.
+When this option is set to OFF, the copy threshold option (SOM 467) is in effect.
+You can use one of two SOMs to enable the copy threshold option for capacity saving, depending on whether
+you want to enable the function to all of the CLPRs on the storage system or enable the function to individual
+CLPRs on the storage system.
+SOM 1254
+Use this mode to enable the copy threshold option for capacity saving to all CLPRs on the storage
+system.
+SOM 1260
+Use this mode to enable the copy threshold option for capacity saving to an individual CLPR on the
+storage system.
+For more information about the copy threshold option and the workflow, see the copy threshold option topic in the
+Provisioning Guide and SOM 1254 or SOM 1260 in the System Administrator Guide.
+The copy threshold option for capacity saving is available with the following DKCMAIN versions:
+VSP 5000 series
+90-07-03-xx/xx or later, but earlier than 90-08-00-xx/xx
+90-08-02-xx/xx or later
+VSP E series
+93-04-04-xx/xx or later, but earlier than 93-05-00-xx/xx
+93-05-04-xx/xx or later
+Sharing Thin Image volumes with other software applications
+You can create Thin Image (HTI) pairs using pair volumes for other replication software applications, such as
+ShadowImage and TrueCopy. You can also create Thin Image pairs using volumes to which you define attributes
+using Data Retention Utility or CCI even when you use HDvM - SN.
+You can share Thin Image volumes with the following software application volumes:
+Data Retention Utility (VSP 5000 series)
+Volume Migration V2
+ShadowImage (SI)
+TrueCopy (TC)
+Universal Replicator (UR)
+Global-active device (GAD)
+The following table shows when you can share Thin Image pair volumes with other software application volumes.
+If a volume that you share with a Thin Image volume is shown in the table, the pair status determines whether
+you can perform tasks. If the S-VOL is not assigned to snapshot data, you cannot share Thin Image volumes with
+other software applications, because the S-VOL does not exist.
+Note: For node or leaf volumes, see the Used as an HTI S-VOL column instead of the Used as an HTI P-VOL
+column.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 26/285
+
+=== Page 27 ===
+Software application volume type Used as an HTI P-VOL Used as an HTI S-VOL
+SI P-VOL Yes3 No
+SI S-VOL Yes No
+HTI Advanced P-VOL No No
+HTI Advanced S-VOL No No
+TC P-VOL Yes No
+TC S-VOL Yes No
+UR P-VOL Yes No
+UR S-VOL Yes No
+UR journal volume No No
+GAD P-VOL Yes No
+GAD S-VOL Yes No
+GAD volume with reservation attribute No No
+GAD volume for quorum disk No No
+Volume Migration source volume No No
+Volume Migration target volume No No
+Read Only volume1, 4, 6 Yes Yes
+Protect volume1, 4, 6 Yes Yes
+S-VOL Disable volume4, 6 Yes No
+Zero Read Capacity volume2, 5, 6 Yes Yes
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 27/285
+
+=== Page 28 ===
+Software application volume type Used as an HTI P-VOL Used as an HTI S-VOL
+Invisible volume2, 5, 6 Yes Yes
+DP-VOL Yes Yes7
+V-VOL with capacity saving enabled
+Yes Yes8
+Deduplication system data volume
+No No
+1. If you use HDvM - SN to share the volume with other software applications, the pair status determines
+whether you can share the volume.
+2. To share the volume with other software applications, you must use CCI.
+3. You cannot use Quick Restore.
+4. Use the Data Retention Utility (VSP 5000 series) to set this attribute.
+5. CCI is required to set this attribute. For setting the attribute, use the raidvchkset -vg command.
+6. Use the Data Retention Utility (VSP 5000 series) or use the raidvchkdsp 　 -v gfalg command to confirm
+whether this attribute is set to volume.
+7. Can be shared if the pair is cascaded or has the clone attribute.
+8. Can be set on an S-VOL of a cascaded pair or a clone attribute pair. Note that only the clone attribute
+enables capacity saving.
+Sharing Thin Image volumes that have Data Retention Utility access
+attributes
+You can create Thin Image (HTI) pairs using volumes on which you set Data Retention Utility access attributes.
+In addition, you can set any access attribute for virtual volumes of HTI.
+Depending on access attributes of the P-VOL, S-VOL, or pool volume, you cannot perform some pair tasks and
+pool tasks with Thin Image. The Thin Image pair tasks you can perform are different depending on whether you
+assign Data Retention Utility access attributes using CCI or HDvM - SN. The tables below explain whether you
+can perform Thin Image pair tasks and pool tasks on volumes that have access attributes assigned by Data
+Retention Utility. If you release assignment of snapshot data after assigning access attributes to a Thin Image S-
+VOL, the Thin Image tasks you can perform are the same as those that can be performed when the Read/Write
+attribute is assigned to the S-VOL.
+Also, you can assign access attributes to Thin Image P-VOL and S-VOLs. The tables below also explain Thin
+Image pair tasks and pool tasks after access attributes are assigned.
+Access attributes and supported Thin Image pair tasks
+The following table lists the relationship between P-VOL and S-VOL access attributes and Thin Image pair tasks
+when using HDvM - SN to assign Data Retention Utility access attributes.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 28/285
+
+=== Page 29 ===
+Volume access attributes specified for the HTI pair HTI pair task
+P-VOL S-VOL Create, split,
+suspend, Resync
+pair (Normal
+Copy)
+Resync
+(Reverse
+Copy)1
+Delete
+Read/Write Read/Write Yes
+Read Only, Protect, S-VOL
+Disable
+No
+Read Only, Protect, S-VOL
+Disable
+Read/Write Yes No Yes
+Read Only, Protect, S-VOL
+Disable
+No
+1. Reverse Copy does not copy S-VOL access attributes to P-VOLs (see Pair resynchronization methods).
+The following table lists the relationship between P-VOL and S-VOL access attributes and Thin Image pair tasks
+when using CCI to assign Data Retention Utility access attributes.
+Volume access attributes specified for the HTI pair HTI pair task
+P-VOL S-VOL Create, split,
+suspend, Resync
+pair (Normal
+Copy)
+Resync
+(Reverse
+Copy)1
+Delete
+Read/Write, Read Only,
+Protect
+Read/Write, Read Only,
+Protect
+Yes
+S-VOL Disable No
+S-VOL Disable Read/Write, Read Only,
+Protect
+Yes No Yes
+S-VOL Disable No
+1. Reverse Copy does not copy S-VOL access attributes to P-VOLs (see Pair resynchronization methods).
+Access attributes and supported Thin Image pool tasks
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 29/285
+
+=== Page 30 ===
+The following table lists the relationship between P-VOL and S-VOL access attributes specified by Thin Image
+and Thin Image pool tasks when using CCI or HDvM - SN to assign Data Retention Utility access attributes.
+Volume access attributes specified by HTI
+Pool-VOL setting
+Read/Write Yes
+Read Only No
+Protect No
+S-VOL Disable No
+Note: Performing a Thin Image task does not change the volume access attributes.
+Required Thin Image pair status when using Data Retention Utility to assign access
+attributes to some volumes
+The following table shows the Thin Image pair status that is required to use Data Retention Utility to assign
+access attributes to some Thin Image P-VOLs and S-VOLs when also using HDvM - SN to assign Data
+Retention Utility access attributes.
+HTI volume Access attribute to be assigned
+Pair status Volume Read/Write Read Only
+Protect
+S-VOL Disable
+COPY P-VOL Yes Yes
+S-VOL Yes No
+PAIR, PFUL P-VOL Yes Yes
+S-VOL Yes Yes
+PSUS, PFUS P-VOL Yes Yes
+S-VOL Yes Yes
+SMPL(PD) P-VOL Yes Yes
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 30/285
+
+=== Page 31 ===
+HTI volume Access attribute to be assigned
+Pair status Volume Read/Write Read Only
+Protect
+S-VOL Disable
+S-VOL Yes No
+RCPY P-VOL Yes No
+S-VOL Yes No
+PSUE P-VOL Yes Yes
+S-VOL Yes No
+The following table shows the Thin Image pair status that is required to use Data Retention Utility to assign
+access attributes to some Thin Image P-VOLs and S-VOLs when also using CCI to assign Data Retention Utility
+access attributes.
+HTI volume Access attribute to be assigned
+Pair status Volume Read/Write
+Read Only
+Protect
+S-VOL Disable
+COPY P-VOL Yes Yes
+S-VOL Yes No
+PAIR, PFUL P-VOL Yes Yes
+S-VOL Yes Yes
+PSUS, PFUS P-VOL Yes Yes
+S-VOL Yes Yes
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 31/285
+
+=== Page 32 ===
+HTI volume Access attribute to be assigned
+Pair status Volume Read/Write
+Read Only
+Protect
+S-VOL Disable
+SMPL(PD) P-VOL Yes Yes
+S-VOL Yes No
+RCPY P-VOL Yes No
+S-VOL Yes No
+PSUE P-VOL Yes Yes
+S-VOL Yes No
+Sharing Thin Image volumes with Hitachi Volume Migration
+You cannot do the following:
+Perform Thin Image tasks on volumes reserved for Volume Migration without regard to the migration plan
+status.
+Use Thin Image pair volumes or pool-VOLs as volumes reserved for Volume Migration V2.
+For more information about the migration plan status and Volume Migration tasks, see the Hitachi Volume
+Migration User Guide.
+Sharing Thin Image volumes with ShadowImage
+Available Thin Image tasks
+You can share Thin Image (HTI) P-VOLs with ShadowImage (SI) P-VOL and S-VOLs.
+The following table lists the Thin Image tasks you can perform when sharing a Thin Image P-VOL with a
+ShadowImage P-VOL.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 32/285
+
+=== Page 33 ===
+HTI task SI pair status
+COPY(PD)/COPY PAIR COPY(SP)/COPY PSUS(SP)/PSUS PSUS COPY(RS)/COPY COPY(RS-
+R)/RCPY
+PSUE
+Create
+pair
+Yes Yes Yes Yes Yes Yes No Yes
+Store
+snapshot
+data
+Yes Yes Yes Yes Yes Yes No Yes
+Restore
+pair
+No No No No Yes No No Yes
+Delete
+snapshot
+data
+Yes Yes Yes Yes Yes Yes Yes Yes
+Release
+pair
+Yes Yes Yes Yes Yes Yes Yes Yes
+Legend:
+Yes: You can perform the task.
+No: You cannot perform the task (the command is rejected).
+The following table lists the Thin Image tasks you can perform when sharing a Thin Image P-VOL with a
+ShadowImage S-VOL.
+HTI task SI pair status
+COPY(PD)/COPY PAIR COPY(SP)/COPY PSUS(SP)/PSUS PSUS COPY(RS)/COPY COPY(RS-
+R)/RCPY
+PSUE
+Create pair No No No No Yes No No No
+Store
+snapshot
+data
+N/A No No No Yes No No No
+Store
+snapshot
+data for a
+N/A No No No Yes* No No No
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 33/285
+
+=== Page 34 ===
+HTI task SI pair status
+COPY(PD)/COPY PAIR COPY(SP)/COPY PSUS(SP)/PSUS PSUS COPY(RS)/COPY COPY(RS-
+R)/RCPY
+PSUE
+consistency
+group
+Restore
+pair
+N/A No No No Yes No No No
+Delete
+snapshot
+data
+N/A Yes Yes Yes Yes Yes Yes Yes
+Release
+pair
+N/A Yes Yes Yes Yes Yes Yes Yes
+* The SI pair status must be "PSUS" during the period between when you create the HTI pair to store snapshot data and
+when HTI starts to store snapshot data for a consistency group, and when all of the pairs in the consistency group are split
+("PSUS" status). If the SI pair status changes to a status other than "PSUS" while HTI is storing snapshot data for the
+consistency group, the snapshot data consistency cannot be guaranteed.
+Available ShadowImage tasks
+The following table lists the ShadowImage tasks you can perform when sharing a Thin Image P-VOL with a
+ShadowImage P-VOL.
+SI task HTI pair status
+COPY PAIR, PFUL PSUS, PFUS SMPL(PD) RCPY PSUE
+Create pair Yes Yes Yes Yes No Yes
+Create and split pair Yes Yes Yes Yes No Yes
+Split pair Yes Yes Yes Yes No Yes
+Normal Copy Yes Yes Yes Yes No Yes
+Reverse Copy Yes Yes* Yes Yes No Yes
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 34/285
+
+=== Page 35 ===
+SI task HTI pair status
+COPY PAIR, PFUL PSUS, PFUS SMPL(PD) RCPY PSUE
+Quick Restore No No No No No No
+Suspend replication Yes Yes Yes Yes Yes Yes
+Delete pair Yes Yes Yes Yes Yes Yes
+* After the pairsplit command is issued to the Thin Image pair for which a consistency group is specified, verify
+that all pairs in that consistency group become in "PSUS" status or single volumes, and then perform
+ShadowImage operations. If you perform ShadowImage operations without this verification, the consistency of
+Thin Image snapshot data with the P-VOL data at the point in time when the storage system accepted the
+pairsplit command cannot be guaranteed.
+The following table lists the ShadowImage tasks you can perform when sharing a Thin Image P-VOL with a
+ShadowImage S-VOL.
+SI task HTI pair status
+COPY PAIR,
+PFUL
+PSUS,
+PFUS
+SMPL(PD) RCPY PSUE
+Create pair No No No No No No
+Create and split pair No No No No No No
+Split pair Yes Yes1 Yes Yes No Yes
+Normal Copy Yes Yes1 Yes Yes No Yes
+Reverse Copy Yes Yes1 Yes Yes No Yes
+Quick Restore2 No No No No No No
+Suspend replication Yes Yes Yes Yes No Yes
+Delete pair Yes Yes Yes Yes Yes Yes
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 35/285
+
+=== Page 36 ===
+SI task HTI pair status
+COPY PAIR,
+PFUL
+PSUS,
+PFUS
+SMPL(PD) RCPY PSUE
+1. After the pairsplit command is issued to the Thin Image pair for which a consistency group is specified,
+verify that all pairs in that consistency group become in "PSUS" status or single volumes, and then
+perform ShadowImage operations. If you perform ShadowImage operations without this verification, the
+consistency of Thin Image snapshot data with the P-VOL data at the point in time when the storage
+system accepted the pairsplit command cannot be guaranteed.
+2. When a host accesses a Thin Image S-VOL, the storage system needs to return data in theThin Image
+P-VOL. Therefore, the Quick Restore operation (which switches the ShadowImage P-VOL and S-VOL
+(which is the Thin Image P-VOL)) cannot be performed.
+You can perform ShadowImage pair tasks after you store snapshot data, but the consistency of the stored
+snapshot data is not guaranteed.
+Thin Image S-VOLs use the data in the P-VOL. You cannot Quick Restore in ShadowImage.
+For more information about ShadowImage tasks and pair statuses, see the Hitachi ShadowImage® User Guide.
+CAUTION:
+Thin Image uses MU numbers 0 to 1,023, and they are assigned in the order of 3 to 1,023, followed by 0 to 2.
+ShadowImage uses MU numbers 0 to 2. Thin Image cannot use the MU numbers 0 to 2 if you want to share Thin
+Image volumes with ShadowImage.
+To share Thin Image volumes with ShadowImage if Thin Image is using the MU numbers 0 to 2:
+1. Delete the Thin Image pair of the MU number 0 to 2.
+2. Create the ShadowImage pairs and Thin Image pairs.
+Sharing Thin Image volumes with TrueCopy and Universal Replicator
+You can share Thin Image (HTI) P-VOLs with TrueCopy (TC) and Universal Replicator (UR) pair volumes.
+The following tables list the relationship between pair tasks and status.
+The following table lists the Thin Image tasks you can perform when the P-VOL is shared with a TrueCopy or
+Universal Replicator P-VOL.
+HTI task TC/UR status
+COPY PAIR PSUS PSUE Suspending Deleting
+Create pair Yes Yes Yes Yes Yes Yes
+Store snapshot data Yes Yes Yes Yes Yes Yes
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 36/285
+
+=== Page 37 ===
+HTI task TC/UR status
+COPY PAIR PSUS PSUE Suspending Deleting
+Restore pair No No Yes Yes No No
+Delete snapshot data Yes Yes Yes Yes Yes Yes
+Delete pair Yes Yes Yes Yes Yes Yes
+The following table lists the Thin Image tasks you can perform when the P-VOL is shared with a TrueCopy or
+Universal Replicator S-VOL.
+HTI task TC/UR status
+COPY PAIR PSUS PSUE SSWS Suspending Deleting
+Create pair Yes Yes Yes Yes Yes Yes Yes
+Store snapshot data No Yes Yes Yes Yes Yes Yes
+Restore pair* No No No No No No No
+Delete snapshot data Yes Yes Yes Yes Yes Yes Yes
+Delete pair Yes Yes Yes Yes Yes Yes Yes
+*When restoring an HTI pair and you are using the P-VOL as a TC or UR S-VOL, switch tasks to the remote
+storage system using the horctakeover command.
+The following table lists the TrueCopy/Universal Replicator tasks you can perform when the Thin Image P-VOL is
+shared with a TrueCopy or Universal Replicator P-VOL.
+TC/UR task HTI status
+COPY PAIR, PFUL PSUS, PFUS RCPY PSUE
+Create pair Yes Yes Yes No Yes
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 37/285
+
+=== Page 38 ===
+TC/UR task HTI status
+COPY PAIR, PFUL PSUS, PFUS RCPY PSUE
+Split pair Yes Yes Yes N/A Yes
+Resynchronize pair Yes Yes Yes No Yes
+Delete pair Yes Yes Yes Yes Yes
+Switch to remote storage Yes Yes Yes No Yes
+The following table lists the TrueCopy/Universal Replicator tasks you can perform when the Thin Image P-VOL is
+shared with a TrueCopy or Universal Replicator S-VOL.
+TC/UR task HTI status
+COPY PAIR, PFUL PSUS, PFUS RCPY PSUE
+Create pair No No No No No
+Split pair Yes Yes Yes N/A Yes
+Resynchronize pair Yes Yes Yes N/A Yes
+Delete pair Yes Yes Yes N/A Yes
+Switch to remote storage Yes Yes Yes N/A Yes
+*Use a TC/UR S-VOL as an HTI P-VOL.
+Volume backup with Thin Image, TrueCopy, and Universal Replicator in a 3DC multitarget configuration
+workflow
+You can use Thin Image to back up TrueCopy and Universal Replicator volumes on the remote sites in a 3DC
+multitarget configuration.
+The following figure shows how to back up the volumes.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 38/285
+
+=== Page 39 ===
+Pair 1 is a TrueCopy pair.
+Pair 2 is a Universal Replicator pair.
+Pair 3 is a Universal Replicator pair for delta resync.
+Pairs 4, 5, and 6 are Thin Image pairs.
+You must create 3DC multitarget and delta resync pairs (pairs 1, 2, and 3) before creating pairs 5 and 6, but pair
+4 can be created at any time.
+Volume backup with Thin Image and Universal Replicator in a 3DC multitarget configuration workflow
+(Virtual Storage Platform 5000 series) You can use Thin Image to back up Universal Replicator volumes on the
+remote sites in a 3DC multitarget configuration.
+The following figure shows how to back up the volumes.
+Pairs 1 and 2 are Universal Replicator pairs.
+Pair 3 is a Universal Replicator pair for delta resync.
+Pairs 4, 5, and 6 are Thin Image pairs.
+You must create pairs 1 and 2 before creating pairs 5 and 6, but pair 4 can be created at any time.
+Volume backup with Thin Image and Universal Replicator in a 3DC cascade configuration workflow
+(Virtual Storage Platform 5000 series) You can use Thin Image to back up Universal Replicator volumes on the
+remote sites in a 3DC cascade configuration.
+The following figure shows how to back up the volumes.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 39/285
+
+=== Page 40 ===
+Pairs 1 and 2 are Universal Replicator pairs.
+Pair 3 is a Universal Replicator pair for delta resync.
+Pairs 4, 5, and 6 are Thin Image pairs.
+You must create pairs 1 and 2 before creating pairs 5 and 6, but pair 4 can be created at any time.
+Sharing Thin Image volumes with global-active device
+You can use a Thin Image (HTI) P-VOL as a global-active device (GAD) P-VOL or S-VOL.
+The following tables list the relationship between Thin Image tasks and GAD pair status.
+Note: If you share GAD volumes with Thin Image volumes, stop I/O to a volume before storing snapshot data.
+Snapshot consistency cannot be guaranteed if you store snapshot data without stopping I/O to the volume.
+For more information about GAD, see the Global-Active Device User Guide.
+The following table lists the Thin Image tasks you can perform when the P-VOL is shared with a GAD P-VOL.
+GAD status I/O
+mode
+HTI task
+Create pair Store
+snapshot
+data
+Restore
+pair
+Delete
+snapshot
+data
+Delete
+pair
+COPY Mirror
+(RL)
+Yes Yes No Yes Yes
+PAIR Mirror
+(RL)
+Yes Yes No Yes Yes
+PSUS Local Yes Yes Yes Yes Yes
+ 
+Block Yes Yes No Yes Yes
+PSUE Local Yes Yes Yes Yes Yes
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 40/285
+
+=== Page 41 ===
+GAD status I/O
+mode
+HTI task
+Create pair Store
+snapshot
+data
+Restore
+pair
+Delete
+snapshot
+data
+Delete
+pair
+ 
+Block Yes Yes No Yes Yes
+The following table lists the Thin Image tasks you can perform when the P-VOL is shared with a GAD S-VOL.
+GAD status I/O
+mode
+HTI task
+Create pair Store
+snapshot
+data
+Restore
+pair
+Delete
+snapshot
+data
+Delete
+pair
+COPY Block No No No No Yes
+PAIR Mirror
+(RL)
+Yes Yes No Yes Yes
+SSUS Block Yes Yes No Yes Yes
+PSUE Block Yes Yes No Yes Yes
+SSWS Local Yes Yes No Yes Yes
+Storage system configuration with Thin Image and GAD
+Not all storage system configurations are supported when sharing a Thin Image volume with a GAD volume.
+When you create a Thin Image pair using a volume from a GAD pair, the server recognizes the GAD P-VOL and
+S-VOL as a single volume. If you create Thin Image pairs using both the P-VOL and S-VOL of a GAD pair, the
+server recognizes the GAD P-VOL and S-VOL as a single volume being paired with multiple volumes by Thin
+Image.
+Supported configurations
+The following figure shows a supported storage system configuration with a Thin Image pair using a GAD P-VOL.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 41/285
+
+=== Page 42 ===
+The following figure shows a supported storage system configuration with a Thin Image pair using a GAD S-VOL.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 42/285
+
+=== Page 43 ===
+The following figure shows a supported storage system configuration with Thin Image pairs using a GAD P-VOL
+and S-VOL.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 43/285
+
+=== Page 44 ===
+Unsupported configuration
+You cannot create a GAD pair using Thin Image volumes that are already being used as a GAD P-VOL and S-
+VOL. The following figure shows this unsupported storage system configuration.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 44/285
+
+=== Page 45 ===
+Consistency group configuration with Thin Image and GAD
+Not all consistency group configurations are supported when sharing a Thin Image volume with a GAD volume.
+Pairs in a Thin Image consistency group must be in the same storage system. Therefore, if a GAD P-VOL and S-
+VOL are each used in Thin Image pairs, the Thin Image pairs cannot be registered to the same consistency
+group.
+Supported configuration
+The following figure shows a supported consistency group configuration.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 45/285
+

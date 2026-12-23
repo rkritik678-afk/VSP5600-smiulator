@@ -1,0 +1,108 @@
+=== GET /configuration/version | Getting the version information ===
+Permission: None
+Content: get /configuration/version The following request gets information about the version of the REST API. No role is required to run this API request. This API request does not require authorization. Therefore, the Authorization header does not need to be specified.
+
+=== GET /v1/objects/storages | Getting a list of storage systems ===
+Permission: None
+Content: get /v1/objects/storages The following request gets a list of the storage systems that can be operated from the REST API. You can check information about storage systems, such as the storage device ID and the serial number of the storage system.
+
+=== GET /v1/objects/storages/instance | Getting information about a specific storage system ===
+Permission: None
+Content: get /v1/objects/storages/instance The following request gets information about the storage system for which an operation is to be performed.
+
+=== POST /v1/objects/actions/file-upload/invoke | Uploading the files required to set the transfer destination of audit log files or alert notifications ===
+Permission: None
+Content: post /v1/objects/actions/file-upload/invoke The following request uploads the files required to set the transfer destination of audit log files or alert notifications. The files are uploaded from a REST API client to the storage system. In the request header of this API function, specify multipart/form-data for Content-Type. For a list of storage systems that support this API, see Overview of the initial settings of a storage system (on page 1045). If SSL communication is used between the storage system and the syslog server, run this API function to upload the required certificate file to the
+
+=== GET /v1/objects/alert-email-settings/instance | Getting information about the alert notification email settings ===
+Permission: None
+Content: get /v1/objects/alert-email-settings/instance The following request gets information about settings related to the sending of email notifications for the service information messages (SIMs) of storage systems.
+
+=== PATCH /v1/objects/alert-email-settings/instance | Specifying settings for alert notification emails ===
+Permission: None
+Content: patch /v1/objects/alert-email-settings/instance The following request specifies settings related to the sending of email notifications for the service information messages (SIMs) of storage systems. You can specify, in a batch operation, the server that sends the alert notification emails, additional information to be included in each email, and the destination addresses. Note: If you locked any resources of the target storage system by using the REST API, you will not be able to use this API function. In such cases, unlock the resources before running the API function.
+
+=== POST /v1/objects/alert-email-settings/instance/actions/add-recipient-address/invoke | Adding a destination address for alert notification emails ===
+Permission: None
+Content: post /v1/objects/alert-email-settings/instance/actions/add-recipient-address/invoke You can add a destination address for alert notification emails. These notification emails are used to report service information messages (SIMs) of storage systems. This API allows you to add one destination address for alert notification emails at a time. Note: If you locked any resources of the target storage system by using the REST API, you will not be able to use this API function. In such cases, unlock the resources before running the API function.
+
+=== POST /v1/objects/alert-email-settings/instance/actions/remove-recipient-address/invoke | Deleting a destination address for alert notification emails ===
+Permission: None
+Content: post /v1/objects/alert-email-settings/instance/actions/remove-recipient-address/invoke You can delete a destination address for alert notification emails. These notification emails are used to report service information messages (SIMs) of storage systems. This API allows you to delete one destination address at a time. Note: To delete all destination addresses at once, disable the setting for sending alert notification emails. If you locked any resources of the target storage system by using the REST API, you will not be able to use this API function. In such cases, unlock the resources before
+
+=== POST /v1/objects/alert-email-settings/instance/actions/send-email-test/invoke | Sending a test alert notification email ===
+Permission: None
+Content: post /v1/objects/alert-email-settings/instance/actions/send-email-test/invoke The following request sends a test alert notification email to verify that the settings related to the sending of email notifications for the service information messages (SIMs) of storage systems are correctly specified. Note: If you locked any resources of the target storage system by using the REST API, you will not be able to use this API function. In such cases, unlock the resources before running the API function.
+
+=== GET /v1/objects/alert-syslog-settings/instance | Getting information about the transfer destinations of alert notifications ===
+Permission: None
+Content: get /v1/objects/alert-syslog-settings/instance The following request gets information, specified for a storage system, about the settings related to the transfer of alert notifications to the syslog servers. Note: You can use this API function for VSP 5000 series.
+
+=== PATCH /v1/objects/alert-syslog-settings/instance | Specifying the transfer destinations of alert notifications ===
+Permission: None
+Content: patch /v1/objects/alert-syslog-settings/instance The following request specifies settings related to the transfer of alert notifications from a storage system to the syslog servers. Run this API function with https specified as the protocol to be used. Note: You can use this API function for VSP 5000 series. If SSL communication is to be used to transfer alert notifications between syslog servers, upload the necessary certificate files to the storage system before specifying the transfer destinations of alert notifications. If you locked the resources of the target storage system by using the 
+
+=== POST /v1/objects/alert-syslog-settings/instance/actions/send-test/invoke | Sending test messages to the transfer destinations of alert notifications ===
+Permission: None
+Content: post /v1/objects/alert-syslog-settings/instance/actions/send-test/invoke The following request sends test messages to the syslog servers to verify that the settings related to the transfer destinations of alert notifications are correctly specified. Note: You can use this API function for VSP 5000 series. If you locked the resources of the target storage system by using the REST API, you will not be able to use the API function for sending test messages. In such cases, unlock the resources before running the API function.
+
+=== GET /v1/objects/alerts | Getting a list of alert information ===
+Permission: None
+Content: get /v1/objects/alerts The following request gets a list of alerts related to the error information (SIM) of a storage system. [Note] This API request can be used when the storage system is VSP One B85, VSP One B20 series, VSP E series, VSP G350, G370, G700, G900, VSP F350, F370, F700, F900. [Important] If you do not specify the start and count query parameters, the API request lists the 10 alerts from the most recent alert. If you want to get information about other alerts, use start or count.
+
+=== GET /v1/objects/auditlog-syslog-servers/instance | Getting information about the transfer destinations of audit log files ===
+Permission: None
+Content: get /v1/objects/auditlog-syslog-servers/instance The following request gets information, specified for a storage system, about the settings related to the transfer of audit log files to the syslog servers.
+
+=== PATCH /v1/objects/auditlog-syslog-servers/instance | Specifying the transfer destinations of audit log files ===
+Permission: None
+Content: patch /v1/objects/auditlog-syslog-servers/instance The following request specifies settings related to the transfer of audit log files from a storage system to the syslog servers. Run this API function with https specified as the protocol to be used. [Note] If SSL communication is to be used to transfer audit log files between syslog servers, upload the necessary certificate files to the storage system before specifying the transfer destinations of audit log files. If you locked the resources of the target storage system by using the REST API, you will not be able to use the API function for s
+
+=== POST /v1/objects/auditlog-syslog-servers/instance/actions/send-test/invoke | Sending test messages to the transfer destinations of audit log files ===
+Permission: None
+Content: post /v1/objects/auditlog-syslog-servers/instance/actions/send-test/invoke The following request sends test messages to the syslog servers to verify that the settings related to the transfer destinations of audit log files are correctly specified. [Note] If you locked the resources of the target storage system by using the REST API, you will not be able to use the API function for sending test messages. In such cases, unlock the resources before running the API function
+
+=== GET /v1/objects/channel-boards | Getting information about channel boards ===
+Permission: None
+Content: get /v1/objects/channel-boards This request gets information about all channel boards. [Note] You can use this API function for VSP 5000 series. To get up-to-date information, you must run the API request that refreshes the storage system's cache before running this request. For details, see "Updating the cache of storage system configuration information".
+
+=== GET /v1/objects/chap-users | Getting information about CHAP users ===
+Permission: None
+Content: get /v1/objects/chap-users Using the specified port and iSCSI target, the following request gets the CHAP user information that is specified for the iSCSI target. Note that if the iSCSI target name or CHAP user name contains a single-byte space, the CHAP user name cannot be obtained.
+
+=== POST /v1/objects/chap-users | Setting the CHAP user name for the iSCSI target ===
+Permission: None
+Content: post /v1/objects/chap-users The following request sets the CHAP user name for the iSCSI target. Two types of CHAP user names can be set, the CHAP user name of the iSCSI target side and the CHAP user name of the host (iSCSI initiator) that connects to the iSCSI target.
+
+=== DELETE /v1/objects/chap-users/{portId},{hostGroupNumber},{wayOfChapUser},{chapUserName} | Deleting the CHAP user from the iSCSI target ===
+Permission: None
+Content: delete /v1/objects/chap-users/{portId},{hostGroupNumber},{wayOfChapUser},{chapUserName} The following request deletes the CHAP user name specified for the iSCSI target.
+
+=== GET /v1/objects/chap-users/{portId},{hostGroupNumber},{wayOfChapUser},{chapUserName} | Getting information about a specific CHAP user ===
+Permission: None
+Content: get /v1/objects/chap-users/{portId},{hostGroupNumber},{wayOfChapUser},{chapUserName} The following request gets information about the specified CHAP user. Note that if the iSCSI target name or CHAP user name contains a space, the CHAP user name cannot be obtained.
+
+=== PATCH /v1/objects/chap-users/{portId},{hostGroupNumber},{wayOfChapUser},{chapUserName} | Setting a secret for the CHAP user ===
+Permission: None
+Content: patch /v1/objects/chap-users/{portId},{hostGroupNumber},{wayOfChapUser},{chapUserName} The following request sets a secret for the specified CHAP user. If a secret is already set for the specified CHAP user, the current secret is overwritten.
+
+=== GET /v1/objects/clprs | Getting information about CLPRs ===
+Permission: None
+Content: get /v1/objects/clprs Obtain a list of CLPRs. You can obtain information such as the cache capacity, cache usage rate, and resident cache capacity.
+
+=== POST /v1/objects/clprs | Creating a CLPR ===
+Permission: None
+Content: post /v1/objects/clprs Create a CLPR. [Note] If you locked any resources of the target storage system by using the REST API, you will not be able to use this API function. In such cases, unlock the resources before running the API function.
+
+=== DELETE /v1/objects/clprs/{clprId} | Deleting a CLPR ===
+Permission: None
+Content: delete /v1/objects/clprs/{clprId} Delete a CLPR. Before deleting a CLPR, move any resources that are currently allocated to the CLPR to be deleted to other CLPRs. [Note] If you locked any resources of the target storage system by using the REST API, you will not be able to use this API function. In such cases, unlock the resources before running the API function.
+
+=== GET /v1/objects/clprs/{clprId} | Getting information about a specific CLPR ===
+Permission: None
+Content: get /v1/objects/clprs/{clprId} Obtain information about a specific CLPR by specifying the CLPR ID. You can obtain information such as the cache capacity, cache usage rate, and resident cache capacity.
+
+=== PATCH /v1/objects/clprs/{clprId} | Changing the settings of a CLPR ===
+Permission: None
+Content: patch /v1/objects/clprs/{clprId} Change the name, cache size, and other settings of a CLPR. [Note] If you locked any resources of the target storage system by using the REST API, you will not be able to use this API function. In such cases, unlock the resources before running the API function.
+

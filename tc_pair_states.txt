@@ -1,0 +1,1007 @@
+=== PAGE 65 ===
+Figure. Shared SI S-VOL with TC P-VOL
+In this configuration, before creating a TC pair, you must set the SI in the PAIR status, split the SI pair, and then
+set it in the PSUS status. The following table shows possibilities of TC pair operations according to the SI S-
+VOL status.
+SI S-VOL status TC pair operations
+Create Split Resync Delete Switch operations between
+the primary and secondary
+sites (horctakeover)
+COPY(PD)/COPY
+COPY(SP)/COPY
+COPY(RS)/COPY
+No No No Yes No
+PAIR No No No Yes No
+PSUS(SP)/PSUS No No No Yes No
+PSUS
+PSUE
+Yes Yes Yes Yes No
+COPY(RS-
+R)/RCPY
+No No No Yes No
+Status reporting and data currency
+The following table shows the pair status that is reported for different combinations of shared volumes.
+Number of
+TC pairs
+Number of SI S-
+VOLs
+Pair status
+0 0 It does not display in pair list.
+0 1 SI pair status
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 65/255
+
+=== PAGE 66 ===
+Number of
+TC pairs
+Number of SI S-
+VOLs
+Pair status
+0 2 or more SI pair status for the S-VOL with lowest LUN.
+1 0 TC pair status
+1 1 TC pair status
+1 2 or more TC pair status
+TC pair status is reported to the host if you query the TC P-VOL or S-VOL. To obtain the SI pair status,
+query the SI P-VOL pair.
+SI supports multiple S-VOLs for each of its P-VOLs, but when you issue a pair status query, the status
+is returned only for the pair whose S-VOL has the lowest LUN. To check pair status for the other S-
+VOLs, direct a host query to the specific S-VOL using the S-VOL's LUN in the host command.
+Device Manager - Storage Navigator displays the status of all S-VOLs.
+The following table shows when data is current on a shared TC/SI volume based on the pair statuses.
+TC pair status SI pair status
+COPY
+(PD)/COPY
+PAIR COPY
+(SP)/COPY
+PSUS COPY (RS)/COPY,
+COPY(RS-R)/RCPY
+PSUE
+COPY Not Current Not
+Current
+Not
+Current
+Current Not Current Not
+Current
+PAIR Not Current Not
+Current
+Not
+Current
+Current Not Current Not
+Current
+PSUS (Delete
+pair to
+RCU)/PSUE
+(pair suspended-
+error)
+Not Current Current Current Current Current Not
+Current
+Universal Replicator
+TC and Universal Replicator can share the same pair volumes. Using a combined TC and Universal Replicator
+configuration can extend disaster recovery options to a third data center.
+Like TC, a Universal Replicator pair maintains a copy of the production volume in a second location. However,
+unlike TC, the Universal Replicator S-VOL is asynchronous, and the secondary system can be located much
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 66/255
+
+=== PAGE 67 ===
+greater distances from the primary and secondary TC sites.
+Creating both a TC and a Universal Replicator backup ensures that a copy in a third location is available in the
+event that the primary site or one of the systems fails.
+Note: 3DC multi-target configuration and 3DC cascade configuration with TC and UR are supported only by
+VSP E series, VSP G900, and VSP F900.
+Configurations consisting of TC and Universal Replicator pair volumes are covered extensively in the Hitachi
+Universal Replicator User Guide.
+Virtual LUN
+Virtual LUN volumes can be assigned to TC pairs, but there are restrictions.
+The following are restrictions:
+The S-VOL must have the same capacity as the P-VOL.
+When performing Virtual LUN operations on an existing TC P-VOL or S-VOL, you must release the pair
+first to return the volume to SMPL status.
+For more information, see the Provisioning Guide for your storage system.
+Volume Migration
+TC volumes can be used as Volume Migration volumes when pairs are in certain statuses.
+The following table specifies the status when TC volumes can be used.
+Volume/pair status Used as Volume Migration volume?
+P-VOL/S-VOL in COPY status No
+P-VOL/S-VOL in PAIR status Yes
+P-VOL/S-VOL in PSUS status Yes
+Restrictions to using a TrueCopy volume as a Volume Migration
+volume
+There are certain restrictions when a TC volume in PAIR status is used as a Volume Migration volume.
+The following restrictions must be followed:
+Set I/O rates less than 50 IOPS while migrating volumes. If the I/O rate is more than 50 IOPS, volumes
+might not be migrated.
+If a data path failure occurs, remove the failure and then migrate the volume.
+If an external volume or a DP-VOL is used, information from before the volume was migrated is
+displayed in the secondary system Device Manager - Storage Navigator window. If the Volume
+Migration is completed and the TC pair is split and resynchronized, the volume's information is updated.
+Do not migrate a P-VOL and S-VOL at the same time. If you do, a host I/O timeout error can occur.
+Do not change the status of a volume during migration. If you do, the status might not change.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 67/255
+
+=== PAGE 68 ===
+TC configuration
+Configuring TrueCopy requires you to understand and follow a configuration workflow.
+Configuration workflow
+You must have Storage Administrator (Remote Copy) role to perform most TrueCopy operations using Device
+Manager - Storage Navigator.
+Configuration consists of the following operations.
+Check prerequisites for each procedure.
+See Pair and pair volumes planning.
+On the primary and secondary systems, install the data paths. See Data path requirements and
+configurations.
+(VSP 5000 series) On the primary and secondary systems, define the Fibre Channel or iSCSI port
+attribute (Bidirectional) that will be used for TrueCopy operations. See Ports and Defining port attributes
+(VSP 5000 series) for details.
+On the primary system, create the TrueCopy association with the secondary system. See Adding
+remote connections. Remote paths between the systems are added during this procedure.
+(VSP 5000 series) You can also perform these additional procedures prior to the initial copy:
+Add additional remote paths. For instructions, see Configuring additional remote paths.
+Specify the maximum number of volumes to copy at the same time. See Setting the remote replication
+options.
+Specify the number of volumes to copy at the same time. See Setting the remote replication options.
+Unless otherwise stated, this user guide assumes a configuration in which the primary storage system
+connects to the P-VOL and the secondary storage system connects to the S-VOL. The local storage system
+refers to the storage system connected to the management client or CCI. The remote storage system refers to
+the system connected to the local storage system.
+Defining port attributes (VSP 5000 series)
+Bidirectional ports must be set up on the primary and secondary systems for TrueCopy command and data
+transfer.
+Storage Administrator (System Resource Management) is required.
+The number of hosts connected to a Target port must be limited to 128 or fewer to avoid disconnection.
+See Ports for information about Target, and Bidirectional ports.
+If you are changing a Target port to a Bidirectional port, prepare the port for the change as follows:
+Confirm that the port is offline.
+Disconnect the port from the host.
+Remove all channel paths to the port.
+If you are changing a Fibre channel port or iSCSI port from a Bidirectional port to a Target port, prepare
+the port for the change as follows:
+Release all pairs using the ports.
+Delete the paths from the Bidirectional port to the remote storage system.
+Disconnect the connection from the local storage system to the remote storage system. See
+Deleting remote connections.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. In the Storage Systems tree, click Ports/Host Groups/iSCSI Targets.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 68/255
+
+=== PAGE 69 ===
+3. In the Ports/Host Groups/iSCSI Targets window, click the Ports tab, select the port to be changed, and
+click Edit Ports.
+4. In the Edit Ports window, select a Port Attribute: Bidirectional.
+For all other settings, see the Provisioning Guide for Open Systems.
+5. Click Finish.
+6. In the Confirm window, review the settings and enter a task name in the Task Name box.
+7. Click Apply to save your settings.
+Adding remote connections
+You can configure the storage systems for TrueCopy by adding a remote connection from the primary to the
+secondary system.
+Adding the connection and setting up remote paths prepares the systems for TC commands and operations.
+Depending on the system configuration, remote connection from the secondary storage system to the primary
+storage system is also added. For VSP Gx00 models, VSP Fx00 models, and VSP E series, perform this
+procedure in the primary storage system.
+CAUTION:
+Do not add or delete a remote connection or add a remote path at the same time that the SCSI path definition
+function is in use.
+The local and remote systems must be ready for TC operations. See Storage system preparation.
+The data path must be set up. See Data path requirements and configurations.
+(VSP 5000 series) The port attributes on the local and remote systems must be configured for
+TrueCopy. See Defining port attributes (VSP 5000 series).
+The remote system serial number, LDKC, controller ID, path group ID, and port numbers are required.
+One of the fields, Round Trip Time, is covered extensively in Round trip time option.
+Another field, Minimum Number of Paths, is also covered in more detail in Minimum number of remote
+paths option.
+Remote path settings are required to perform TC pair operations and check pair status in Device
+Manager - Storage Navigator. Make sure to complete the procedure. If you cancel remote path settings,
+you will be unable to perform operations and check status.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 69/255
+
+=== PAGE 70 ===
+Operations involving remote paths cannot be performed when changing the firmware. Make sure a
+firmware change completes before beginning operations involving remote paths.
+When using virtual storage machine volumes, make sure to specify the physical serial number of the
+storage system, not the serial number of the virtual storage machine.
+Operations involving remote paths cannot be performed if changing the microcode or firmware is
+interrupted due to an error or operation cancellation. Make sure a microcode or firmware change
+completes before beginning operations involving remote paths.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. In the Storage Systems tree, click Replication > Remote Connections.
+3. In the Remote Connections window, click the Connections (To) tab.
+4. In the Connections (To) tab, click Add Remote Connection.
+5. (VSP 5000 series) In the Add Remote Connection window, select the Connection Type:
+For TC, select System (connects system by system).
+For TCz, select CU (connects CU by CU).
+Note: When using virtual storage machine volumes, make sure to specify the physical serial number of
+the storage system, not the serial number of the virtual storage machine.
+6. In the Remote Storage System box, specify the following:
+a. For Model, select the storage system model and number. Select 8 for VSP 5000 series, 7 for
+VSP G1x00, VSP F1500, 19 for HUS VM, and 18 for VSP E series, VSP Gx00 models and VSP
+Fx00 models, and 6 for VSP.
+HUS VM (19) and VSP E series, VSP Gx00 models and VSP Fx00 models (18) can be selected
+only when System is selected for Connection Type.
+b. For Serial Number, enter one of the following remote storage system serial numbers.
+- VSP 5000 series: 1 to 99999 (5 digits)
+- VSP G1x00, and VSP F1500: 1 to 99999 (5 digits)
+- VSP: 1 to 99999 (5 digits)
+- VSP E series, VSP Gx00 models, and VSP Fx00 models: 400001 to 499999 (6 digits)
+VSP E590, VSP E790: 600001 to 699999 (6 digits)
+- HUS VM: 200001 to 265535 (6 digits)
+Note:
+When using virtual storage machine volumes, make sure to specify the serial number of
+the physical storage system, not the serial number of the virtual storage machine.
+When the remote storage system is VSP 5000 series, specify 5 + serial number (6 digits
+in total) in CCI, or specify the serial number only (5 digits in total) in Device Manager -
+Storage Navigator.
+When the remote storage system is VSP G1x00 or VSP F1500, specify 3 + serial
+number (6 digits in total) in CCI, or specify the serial number only (5 digits in total) in
+Device Manager - Storage Navigator.
+7. In the Remote Paths box, specify the following:
+a. For Path Group ID, select the path group ID (00-FF). A storage system can have a maximum of
+64 registered path group IDs.
+b. For Minimum Number of Paths, select the minimum number of paths between the remote
+storage and local storage system. If the number of paths drops below the minimum, the local
+storage system splits the pair.
+The range is 1-8, and the default is 1.
+c. In the path ports boxes, select the ports used by the remote path.
+You can add more remote paths by clicking the Add Path button. See Configuring additional
+remote paths for more information.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 70/255
+
+=== PAGE 71 ===
+Note: Set 1 for Minimum Number of Paths if the local storage system has a TrueCopy pair that
+contains critical data for disaster recovery. By setting 1, you can continue TrueCopy operation
+even when there is only one path to the remote storage system.
+To maintain high performance operation in the local storage system, set 2 or a greater value (8
+as the maximum number of paths for a path group) for Minimum Number of Paths.
+If the number of paths goes below the minimum number of paths and the TrueCopy pair is split,
+deciding whether to fence the P-VOL of the pair (to reject all write I/Os) is determined according
+to the primary volume fence level.
+8. In Select Type, select the port type.
+9. Select the port to use for the local storage system and the remote storage system. If you selected
+iSCSI for the port type, enter the IP address and the TCP port number for the port of the remote storage
+system. To add a path, click Add Path. If necessary, you can add a path later in the Add Remote Paths
+window.
+10. Click Options to access additional settings, which are optional.
+a. For RIO MIH Time, enter an interval in seconds that, if exceeded, causes the data-transfer
+operation to be reported as failed by the system.
+The range is 10-100 seconds, and the default is 15. RIO MIH (remote I/O missing interrupt
+handler) time is the waiting time from when copy starts until when it ends. This value applies to
+the slots which received the request of copying data between storage systems.
+b. For Round Trip Time, enter a time limit for data copy from P-VOL to S-VOL in ms. The range is
+1-500 ms, and the default is 1.
+11. Click Finish.
+12. In the Confirm window, review the settings and enter a task name in the Task Name box.
+13. Click Apply to save your settings.
+If you selected Go to tasks window for status, the Tasks window is displayed.
+Related reference
+Allowing I/O to the P-VOL after a split: Fence Level options
+Setting the remote replication options
+You can set storage system and CU options for Maximum initial copy activities, Blocked path monitoring, and
+Blocked path SIM monitoring.
+Note: If iSCSI is used in a remote path, the blocked path monitoring remote replica option must be set to at
+least 40 seconds (default). If blocked path monitoring is less than 40 seconds, the path might be blocked due
+to a delay in the network such as many switches in a spanning tree protocol (STP) network or a long distance
+connection.
+You must have the role of Storage Administrator (Remote Copy).
+1. Open the Replication window.
+a. Click Storage Systems, and then expand the Storage Systems tree.
+b. In the Storage Systems tree, click Replication.
+2. In the Replication window, click Edit Options > Remote Replication.
+3. In the Edit Remote Replica Options window, for Copy Type, select TC or TC/TCMF.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 71/255
+
+=== PAGE 72 ===
+4. Change Storage System Options as needed. Settings apply to the storage system.
+a. For Maximum Initial Copy Activities, specify the number of volumes to be copied concurrently
+per initial copy operation.
+The range is from 1 to 512 volumes. The default is 64. The default setting might not limit the
+impact on performance, depending on your number of data paths, pairs, and so on. You should
+consider these factors when making a selection. When you change the maximum initial copy
+activities setting, the new setting applies to pairs created or resynchronized after the setting was
+changed, not to existing pairs.
+If the value is too large, the number of pending processing in a remote storage system
+increases, and the response time of a remote I/O for the update I/O might be affected. For
+example, if you set 64 for Maximum Initial Copy Activities, and register 65 TrueCopy pairs, the
+local storage system starts creating the 64 pairs first. It does not start creating the 65th pair
+before one of the pairs is synchronized.
+b. For Blocked Path Monitoring, enter the number of seconds for the system to monitor blocked
+paths. The range is 2-45 seconds, and the default is 40.
+If all paths become monitored because of path error, an MIH may occur in the host. Therefore,
+the time you specify must be less than the host's MIH timer setting.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 72/255
+
+=== PAGE 73 ===
+c. For Blocked Path SIM Monitoring, enter the number of seconds for the system to monitor SIMs
+reported for blocked paths. The range is from 2 to 100 seconds.
+d. For Services SIM of Remote Copy, specify whether or not services SIMs in the remote CU are
+reported to the host.
+5. Change CU Options as needed. Settings apply to the selected CU only.
+a. Select the CU with the options to be changed, and then click Change CU Options. If you do not
+want to change CU options, click Finish.
+b. In the Change CU Options dialog box, for Maximum Initial Copy Activities, specify the number of
+volumes to be copied concurrently per initial copy operation for the CU. The range is from 1 to
+16 volumes.
+This option is available only when Maximum Initial Copy Activities is Enable.
+c. For Services SIM of Remote Copy, specify whether or not services SIMs in the remote CU are
+reported to the host.
+d. Click OK.
+6. In the Edit Remote Replica Options window, click Finish.
+7. In the Confirm window, review the settings and enter a task name in the Task Name box.
+8. Click Apply to save your settings.
+Completing SIMs for TC (VSP 5000 series)
+When the cause of a SIM for TC has been resolved, you need to complete the SIM by using the Complete
+SIMs (TC) window. Completing the SIM changes the SIM status to Completed and removes the SIM alert from
+the header of the Device Manager - Storage Navigator window.
+Note: Performing this task completes all uncompleted SIMs for both TC and TCz operations. If the cause of
+any of the SIMs has not been resolved, new SIMs will be issued.
+Required role: Storage Administrator (System Resource Management)
+1. Resolve the cause of the SIM.
+2. Open the Complete SIMs (TC) window.
+In Device Manager - Storage Navigator:
+a. From the Device Manager - Storage Navigator menu, click Actions.
+b. Click Remote Replication > Complete SIMs (TC).
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 73/255
+
+=== PAGE 74 ===
+3. If desired, select Go to tasks window for status.
+4. Click Apply.
+If you selected Go to tasks window for status, the Tasks window is displayed.
+TC pair operations
+You perform different tasks on TrueCopy pairs in day to day operations as a Storage Administrator.
+Pair operations workflow
+You must have Storage Administrator (Remote Copy) role to perform TrueCopy operations.
+Basic TrueCopy operations consist of the following operations.
+Check prerequisites for each procedure.
+Always check pair status. Each TrueCopy operation requires the pair to be in a specific status.
+Create a pair, in which the S-VOL becomes a duplicate of the P-VOL.
+Split a pair, which separates the P-VOL and S-VOL and allows read/write access to the S-VOL if
+desired.
+Resynchronize a pair, in which the S-VOL again mirrors the on-going, current data in the P-VOL.
+Delete a pair.
+Disaster recovery procedures are discussed in Disaster recovery.
+Note:
+To perform pair operations or check the pair status in HDvM - SN, LU paths must be established for the
+target volume.
+Pair operations cannot be performed when changing the firmware, nor if firmware changes are
+cancelled. If you start a firmware change, make sure it is complete before performing pair operations.
+Pair operations cannot be performed when changing the firmware, nor if firmware changes are
+cancelled. If you start a firmware change, make sure it is complete before performing pair operations.
+When any of the following conditions occur during TC pair duplication, sometimes the TC pair splits to
+prioritize refresh I/O rather than TC pair duplication.
+- The MP unit processor operation rate which the P-VOL belongs is 70% or higher in the primary
+system.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 74/255
+
+=== PAGE 75 ===
+- Refresh I/O inflow for the P-VOL is large in the primary system.
+- MP unit write-pending which S-VOL belongs is 65% or higher in the secondary system.
+When creating or resynchronizing TC pairs, be aware of the load of the storage systems at each site.
+Checking pair status
+Every TrueCopy operation requires that the pairs have a specific status. Before performing any operation,
+check the pair status.
+The prerequisite information for each operation includes the pair status requirements for the operation.
+To view pair status or review status definitions, see Monitoring pair status and license capacity.
+Creating pairs
+You create TrueCopy pairs to maintain an up-to-date copy of data in a volume.
+When you create a pair, the initial copy operation copies all data in the P-VOL to the S-VOL. The P-VOL
+remains available to the host for I/O operations during the initial copy operation.
+Required role: Storage Administrator (Remote Copy)
+Required status: Both volumes must be simplex (unpaired).
+The initial copy must be performed from the primary system.
+S-VOLs must be offline to all hosts.
+(VSP 5000 series) Ports must be configured for TrueCopy. See Defining port attributes (VSP 5000
+series) for more information.
+The primary and secondary systems must be configured for TrueCopy. See Adding remote connections
+for more information.
+The logical devices on the primary and secondary storage systems must be defined and formatted prior
+to pairing.
+The P-VOL capacity and S-VOL capacity must be the same (same number of blocks). To view the
+capacity in blocks, click Options > Capacity Unit > block in the Logical Devices window. If the capacity
+is displayed in GB or TB, a slight difference in P-VOL and S-VOL capacity might not be displayed.
+Stop Performance Monitor before the initial copy to avoid overloading with TCP/IP traffic.
+During this operation, you select P-VOLs and S-VOLs by port ID, Host Group ID or iSCSI Target ID,
+LUN, CU, and/or LDEV numbers.
+During this operation, you can specify multiple P-VOLs to be paired, but only one S-VOL. To plan how
+the system assigns subsequent S-VOLs, see Pair volume requirements and recommendations.
+During this operation, you can specify whether to fence the P-VOL when an error occurs. This is
+discussed in detail in Allowing I/O to the P-VOL after a split: Fence Level options.
+During this operation, you can specify the priority for initial copy operations. When performing more
+initial copy operations than specified for Maximum Initial Copy Activities (during configuration), see
+Initial copy priority option and scheduling order.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. In the Storage Systems tree, click Replication > Remote Replication.
+3. In the Remote Replication window, select the TC Pairs tab and click Create TC Pairs.
+4. (VSP 5000 series) In the Create TC Pairs window, for Copy Type, select TrueCopy.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 75/255
+
+=== PAGE 76 ===
+5. For Remote Storage System, select the following:
+The Model/Serial Number and Path Group ID of the secondary system.
+For Path Group ID, select the path group ID.
+6. (VSP Gx00 modelsand VSP Fx00 models, VSP E series) In the Primary Volume Selection box, for
+Selection Object, select the port type for the local storage system.
+7. In the Primary Volume Selection box, for LU Selection, select the Port ID and Host Group Name or
+iSCSI Target Alias. Selecting Any places all LUNs within the specified port in the Available LDEVs table.
+No further action is required at this time.
+Note: Available LDEVs limitations:
+When using a virtual storage machine and VSP F1500, Available LDEVs displays physical
+LDEV information, not virtual.
+(VSP 5000 series) Nondisruptive migration volumes do not display in Available LDEVs.
+Note: When using virtual storage machine volumes, make sure to specify the physical serial number of
+the storage system, not the serial number of the virtual storage machine.
+8. In the Secondary Volume Selection box, specify the following:
+a. For Base Secondary Volume, select the initial S-VOL's Port ID, Host Group ID/iSCSI Target ID,
+and LUN ID. If you are selecting only one P-VOL, this LU is the secondary volume. If you select
+multiple P-VOLs for pairing, this LUN is the base S-VOL that is assigned to the first P-VOL and
+from which subsequent S-VOL LUNs are assigned to the list of P-VOLs.
+CAUTION:
+In VSP, LUN IDs are displayed in hexadecimal numbers. In VSP 5000 series, LUN IDs display
+in decimal or hexadecimal numbers. If you have selected the decimal notation, when assigning
+an S-VOL in a VSP storage system, make sure to convert the hexadecimal LUN ID number to
+decimal.
+b. For Selection Type, select the method for assigning S-VOLs when multiple primary volumes are
+selected.
+For Interval, specify an interval the system skips between secondary system LU
+numbers.
+For Relative Primary Volume, the system assigns secondary system LU numbers based
+on proximity to P-VOL LU numbers.
+9. Click Options to define the following optional settings:
+a. For Primary Volume Fence Level, specify whether the primary system allows or rejects write
+operations to the P-VOL when the pair is split due to an error.
+Data: The P-VOL cannot be written to.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 76/255
+
+=== PAGE 77 ===
+Status: The P-VOL can be written to if the primary system can change the S-VOL status
+to Suspend. If the primary system is not able to change the S-VOL status to Suspend,
+the P-VOL cannot be written to.
+Never: The P-VOL can always be written to.
+b. For Initial Copy Type, specify whether to copy data from P-VOL to S-VOL during the operation.
+Entire Volume creates the pair and copies data to the S-VOL. (Default).
+None creates the pair but data is not copied to the S-VOL. This requires that data in the
+P-VOL and S-VOL are already identical.
+c. For Copy Pace, specify the number of tracks to be copied per remote I/O during the operation.
+The default is 15 (fast copy pace). For OPEN-V, to change the copy pace, enter a number from
+1 to 4. This option affects performance as follows:
+The speed of 1 is a slow copy pace, and is used to reduce impact on host I/O.
+The speeds of 2 and 3 are a medium copy pace.
+The speed of 4 is a fast copy pace, and the host I/O performance might be degraded.
+(VSP 5000 series) Other than OPEN-V, to change the copy pace, enter a number from 1 to 15.
+The speeds of 1 to 5 are a slow copy pace, and are used to reduce impact on host I/O.
+The speeds of 6 to 10 are a medium copy pace.
+The speeds of 11 to 15 are a fast copy pace, and the host I/O performance might be
+degraded.
+d. For Initial Copy Priority, specify the scheduling order for the initial copy operation. The range is
+1-256, and the default is 32.
+If you perform initial copy operation over the number of times set for Maximum Initial Copy
+Activities in the Edit Remote Replica Options window, you can set the order (priority) for the
+additional initial copy operations.
+The initial copy priority is determined within the range of the number of initial copy operations
+performed concurrently. Because of this, the additional initial copy operations are not performed
+until the first batch completes.
+If a time-out error occurs during this operation, the order specified in Initial Copy Priority may
+not run as expected. A time-out error can occur because of the CU configuration or data path
+error. Review the error, delete the pair with an error, and then retry the operation.
+10. Back again in the Primary Volume Selection box, select the primary volume to be copied first and click
+Add. The volume and pair information moves to the Selected Pairs table.
+In the Selected Pairs table, you can change pair options by selecting it and clicking Change Settings.
+Remove a pair by selecting it and clicking Remove.
+11. Click Finish.
+12. In the Confirm window, review the settings and enter a task name in the Task Name box.
+13. Click Apply to save your settings.
+Splitting pairs
+You split TrueCopy pairs when you migrate data, when you recover data, or when you perform tasks on
+TrueCopy pairs, like assigning pairs to consistency groups.
+Splitting pairs suspends data copying to the S-VOL.
+When you split a pair, the following occurs:
+I/O writes from the host continue to the P-VOL, but stop to the S-VOL.
+Any current update copy operation completes to the S-VOL, ensuring data consistency to the point of
+the split operation.
+Pair status changes to PSUS.
+The primary system records the updated tracks to the P-VOL that occur after the split as differential
+data. This data is copied to the S-VOL when the pair is resynchronized.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 77/255
+
+=== PAGE 78 ===
+(VSP Gx00 modelsand VSP Fx00 models, VSP E series) To access an S-VOL of which write option is
+enabled, the pair must be split.
+(VSP Gx00 modelsand VSP Fx00 models, VSP E series) When a pair is split, the secondary storage
+system completes pending copy operation before changing the pair status to ensure pair
+synchronization.
+You can set an option to block updates to the P-VOL while the pair is split. This results in the P-VOL
+and S-VOL staying synchronized.
+Another option is to enable system write to the S-VOL from a host. The secondary system records the
+updated tracks as differential bitmaps. When the pair is resynchronized, the secondary system sends
+the differential bitmaps to the primary system, which merges all differential bitmaps to determine which
+tracks are out-of-sync.
+Required role: Storage Administrator (Remote Copy)
+Required status: Pair status must be COPY or PAIR
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. In the Storage Systems tree, click Replication > Remote Replication.
+3. In the Remote Replication window, click the TC Pairs tab, and then select the pair to be split.
+4. In the TC Pairs tab, click Split Pairs.
+5. In the Split Pairs window, ensure that the pair to be split appears in the Selected Pairs table.
+6. For Secondary Volume Write, specify whether the host can write to the S-VOL while the pair is split.
+Enable accepts host read and write I/Os to the S-VOL. Note the following:
+- If you plan to resynchronize the pair after the S-VOL has been written to while split, you must
+select Depends on Primary Volume Fence Level for the Primary Volume Write option, below.
+This ensures that P-VOL and S-VOL bitmaps are merged when the pair is resynchronized.
+- If you specify Enable for this option, and also need the P-VOL to continue accepting host I/O,
+make sure to select Depends on Primary Volume Fence Level for Primary Volume Write.
+Enable is only available when performing the split operation from the pair's primary storage
+system.
+Disable (default) causes the host read and write I/Os to be rejected by the S-VOL while the pair
+is split.
+7. For Primary Volume Write, specify whether writing to the P-VOL is enabled while the pair is split.
+Depends on Primary Volume Fence Level: Writing to the P-VOL is based on fence level
+specified during the Create Pairs operation. This is the default.
+Disable: Write I/Os to the P-VOL are rejected regardless of the fence level. Select this option to
+maintain synchronization of the P-VOL and S-VOL. Do not select this option if the P-VOL is
+necessary for host system operations.
+Disable is only available when performing the split operation from the pair's primary storage
+system.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 78/255
+
+=== PAGE 79 ===
+Note: When the pair must be split and its P-VOL is required for system operations, you must select
+Depends on Primary Volume Fence Level, so that the P-VOL continues to accept I/Os.
+8. Click Finish.
+9. In the Confirm window, review the settings and enter a task name in the Task Name box.
+10. Click Apply to save your settings.
+After the pair is split, make sure that the TrueCopy pair is displayed correctly (in the PSUS status) in the
+Remote Replication window.
+To check the pair split operation status, click the update button at the upper right corner of the Device
+Manager - Storage Navigator main window to update the information in the Remote Replication
+window, or view the detailed status information in the View Pair Properties (Remote) window.
+Resynchronizing pairs
+You resynchronize TrueCopy pairs when you recover data from a disaster or when you perform tasks on
+TrueCopy pairs, like assigning pairs to consistency groups.
+While a TrueCopy pair is split, the primary system does not perform update copy operations to the S-VOL.
+Resynchronizing the pair updates the S-VOL with differential data accumulated since the split, so that its data
+is again identical with the P-VOL's data. Update copy operations begin again to the S-VOL.
+When resynchronizing, TrueCopy pairs can be migrated to global-active device. For details, see the Global-
+Active Device User Guide.
+Required role: Storage Administrator (Remote Copy)
+Required status: Both volumes must be suspended (PSUS or PSUE).
+This operation is performed from the primary system only.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. In the Storage Systems tree, click Replication > Remote Replication.
+3. In the Remote Replication window, click the TC Pairs tab, and then select the pair to be
+resynchronized.
+4. In the TC Pairs tab, click Resync Pairs.
+5. In the Resync Pairs window, ensure that the pair to be resynchronized appears in the Selected Pairs
+table.
+6. For Primary Volume Fence Level, specify whether the primary system rejects write operations to the P-
+VOL when the pair is split due to an error.
+Status: The P-VOL cannot be written to only if the primary system is not able to change S-VOL
+status to Suspend.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 79/255
+
+=== PAGE 80 ===
+Never: The P-VOL can always be written to.
+Data: The P-VOL cannot be written to when the update copy fails.
+For more information, see Allowing I/O to the P-VOL after a split: Fence Level options.
+7. For Copy Pace, specify the number of tracks to be copied per remote I/O during the operation. The
+default is 15 (fast copy pace). This option affects performance as follows:
+For OPEN-V, to change the copy pace, enter a number from 1 to 4.
+The speed of 1 is a slow copy pace, and is used to reduce impact on host I/O.
+The speeds of 2 and 3 are a medium copy pace.
+The speed of 4 is a fast copy pace, and the host I/O performance might be degraded.
+(VSP 5000 series) Other than OPEN-V, to change the copy pace value, enter a number from 1
+to 15.
+The speeds of 1 to 5 are a slow copy pace, and are used to reduce impact on host I/O.
+The speeds of 6 to 10 are a medium copy pace.
+The speeds of 11 to 15 are a fast copy pace, and the host I/O performance might be
+degraded.
+8. For Copy Priority, enter the priority, or scheduling order, for the resync operation. You can set priority
+from 1 to 256. The default is 32. For details about priority, see Initial copy priority option and scheduling
+order.
+9. Click Finish.
+10. In the Confirm window, review the settings and enter a task name in the Task Name box.
+11. Click Apply to save your settings.
+After the pair is resynchronized, make sure that the TrueCopy pair is displayed correctly (in the PAIR
+status) in the Remote Replication window.
+To check the pair resynchronization operation status, click the update button at the upper right corner of
+the Device Manager - Storage Navigator main window to update the information in the Remote
+Replication window, or view the detailed status information in the View Pair Properties window.
+Deleting pairs
+You delete a TrueCopy pair when you no longer need an up-to-date remote copy of the data or if you are
+recovering data from a disaster.
+Deleting a TrueCopy pair deletes the TC relationship, but not the volumes or their data. The following happens
+when you delete a TrueCopy pair:
+When it is no longer necessary to maintain a remote copy of the P-VOL, delete a pair from the primary
+system only. All update operations are stopped and pair status for both the P-VOL and S-VOL changes
+to unpaired.
+When a pair is deleted, the primary system continues to accept write I/O to the former P-VOL but does
+not keep track of the updates.
+Delete a pair from the secondary system only for disaster recovery purposes. When you do this, the
+secondary system changes the S-VOL pair status to unpaired, the primary system detects that the S-
+VOL status is unpaired and then changes the P-VOL status to PSUS (Delete pair to RCU).
+To restart a pair that was deleted from the secondary system, you must delete the pair from the primary
+system and then create the pair from the primary system.
+Note: When you delete a pair from the secondary system, make sure that the S-VOL and P-VOL are identical,
+including the volume labels. Take all necessary steps to prevent system problems due to duplicate volumes.
+Required role: Storage Administrator (Remote Copy)
+1. Click Storage Systems, and then expand the Storage Systems tree.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 80/255
+
+=== PAGE 81 ===
+2. In the Storage Systems tree, click Replication > Remote Replication.
+3. In the Remote Replication window, click the TC Pairs tab, and then select the pair or pairs to be
+deleted.
+4. In the Delete Pairs window, ensure that the pairs to be deleted appear in the Selected Pairs table.
+5. For Delete Mode, specify one of the following:
+Normal: Deletes the pair only if the primary system can change both P-VOL and S-VOL to
+unpaired volumes.
+Force: Forcibly deletes pairs even when the primary system cannot communicate with the
+secondary system.
+Releases the host waiting for the I/O completion signal from the local storage system which
+cannot communicate with the remote storage system, and then allows host operations to
+continue.
+6. Click Finish.
+7. In the Confirm window, review the settings and enter a task name in the Task Name box.
+8. Click Apply to save your settings.
+After the pair is deleted, make sure that the TrueCopy pair is not displayed in the Remote Replication
+window.
+To check the pair deletion operation status, click the update button at the upper right corner of the
+Device Manager - Storage Navigator main window to update the information in the Remote Replication
+window, or view the detailed status information in the View Pair Properties (Remote) window.
+Monitoring and maintaining the TC
+system
+You perform some maintenance tasks in response to conditions discovered during system monitoring. You can
+also change certain settings as needed to meet changing operational requirements.
+Monitoring pair status and license capacity
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 81/255
+
+=== PAGE 82 ===
+You should monitor the TrueCopy system frequently to keep track of and maintain the copy pairs.
+The following are a couple of examples of when you would check the status of a pair:
+Check the status before performing a pair operation. Each operation requires a specific status or set of
+statuses.
+Check status to see that pairs are operating correctly and that data is updated from P-VOLs to S-VOLs
+in PAIR status, or that differential data management is performed in Split status. Pair status changes
+when an operation is performed.
+You can check the TC pair status by HDvM - SN or CCI. Monitoring should be repeated frequently. Email
+notifications of problems can be set up using HDvM - SN or Maintenance Utility.
+To perform this task in CCI, use the pairdisplay command or the pairevtwait command.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. In the Storage Systems tree, click Replication > Remote Replication.
+3. In the Remote Replication window, click the TC Pairs tab, and then locate the pair volume with the
+status you want to review.
+4. In the TC Pairs tab, click More Actions > View Pair Properties and review Status.
+For more information, see Pair status definitions.
+To monitor license capacity, see the Summary area in the Replication window.
+How pair status changes
+The primary system changes and maintains the status of the P-VOL and is responsible for keeping the P-VOL
+and its S-VOL synchronized. The secondary system maintains the status of the S-VOL.
+The primary system can change the status of the P-VOL and S-VOL.
+The secondary system can change the status of the S-VOL but not the P-VOL. When an operation is
+performed from the secondary system, the primary system detects a status change in the S-VOL and
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 82/255
+
+=== PAGE 83 ===
+then changes the P-VOL status accordingly.
+The status indicates the state of the volume or pair:
+When volumes are not assigned to TrueCopy, these are unpaired volumes (SMPL).
+When an initial copy operation starts pair creation, the primary system changes the status of the
+P-VOL and S-VOL to COPY. When the initial copy operation is complete, the primary system
+changes the status of both volumes to PAIR.
+When you split a pair, the system changes the status of the P-VOL and S-VOL to PSUS.
+When a pair is suspended due to an error condition in the primary system, the primary system
+changes the P-VOL and S-VOL status to PSUE, if possible.
+When a pair is deleted from the primary system, that system changes the status of the P-VOL
+and S-VOL to SMPL.
+When a pair is deleted from the secondary system, that system changes the S-VOL status to
+SMPL, and the primary system detects the pair release (when the path is in normal status) and
+changes the P-VOL status to PSUS.
+Pair status definitions
+Both Device Manager - Storage Navigator and CCI pair status names appear in the Status column, except
+when the names are the same. When they are the same, the CCI status does not appear.
+The following table shows both types of status names and their descriptions. In some cases, a particular status
+has no exact parallel status in the other interface. This is noted.
+When checking the pair status, click Refresh to display the latest information. The P-VOL access and S-VOL
+access columns in the following table indicate whether the volumes accept read/write.
+HDvM - SN status CCI status Description P-VOL
+access
+S-VOL
+access
+Unpaired in HDvM - SN SMPL This volume is not currently
+assigned to a TrueCopy pair.
+Read/Write Read/Write
+ COPY* COPY The initial copy operation for
+this pair is in progress. This
+pair is not yet synchronized.
+Read/Write Read Only
+ PAIR PAIR The pair is
+synchronized
+Updates from the
+host to the P-VOL
+are duplicated in the
+S-VOL.
+Read/Write Read Only
+ PSUS
+(pair suspended-split)
+(See also Split types.)
+SSUS, PSUS The pair was split by
+a user or deleted
+from the secondary
+system.
+The pair is not
+synchronized.
+Read/Write Read only
+if
+Secondary
+Volume
+Write
+option is
+disabled.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 83/255
+
+=== PAGE 84 ===
+HDvM - SN status CCI status Description P-VOL
+access
+S-VOL
+access
+When you split the
+pair in the primary
+system, that system
+changes the status of
+the P-VOL and S-
+VOL to this status.
+In this status,
+updates to the S-
+VOL stop. The
+storage system
+keeps track of
+updates to the P-
+VOL in order to
+update the S-VOL
+when the pair is
+resynchronized.
+CCI also shows the
+P-VOL in this status.
+When you split the
+pair in the secondary
+system, that system
+changes the status of
+the S-VOL to this
+status. The primary
+system detects this
+and changes the P-
+VOL to this status.
+CCI shows the S-
+VOL status as SSUS.
+When you release
+the pair in the
+secondary system,
+that system changes
+the S-VOL status to
+SMPL . The primary
+system detects this
+and changes the P-
+VOL to this status.
+The pair must be
+released from the
+primary system in
+order to change P-
+VOL status to SMPL.
+CCI PSUS status
+indicates that
+although the paired
+status is retained, the
+Read/Write
+if
+Secondary
+Volume
+Write
+option is
+enabled.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 84/255
+
+=== PAGE 85 ===
+HDvM - SN status CCI status Description P-VOL
+access
+S-VOL
+access
+user split the pair.
+This status is only for
+the P-VOL. While the
+pair is split, the
+storage system
+keeps track of
+updates to the P-
+VOL in the differential
+bitmaps.
+PSUE
+(pair suspended-error)
+(See also Split types.)
+PSUE The primary or
+secondary system
+splits the pair due to
+an error.
+If the primary system
+cannot keep the pair
+synchronized for any
+reason, it changes
+the status of the P-
+VOL and S-VOL (if
+possible) to this
+status.
+The pair is not
+synchronized.
+CCI PSUE indicates
+that although the
+paired status is
+retained, updates to
+the S-VOL is sopped
+due to an error
+status. CCI PSUE is
+PSUS (SSUS)
+caused by an internal
+error.
+(VSP Gx00 models,
+VSP Fx00 models,
+and VSP E series) A
+user deleted the pair
+from the secondary
+system.
+(VSP Gx00 models,
+VSP Fx00 models,
+and VSP E series)
+An error occurred in
+the secondary
+system or the
+secondary volume, or
+during an update
+copy of TrueCopy.
+Read/Write.
+Read only
+if Primary
+Volume
+Fence
+Level is
+Data.
+Read Only
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 85/255
+
+=== PAGE 86 ===
+HDvM - SN status CCI status Description P-VOL
+access
+S-VOL
+access
+(VSP Gx00 models,
+VSP Fx00 models,
+and VSP E series)
+Communication with
+the secondary
+system was disabled.
+- SSWS
+CCI SSWS status
+indicates that the pair
+status is retained.
+The P-VOL and the
+S-VOL of the pair is
+switched and then
+they are
+resynchronized
+(horctakeover).
+* When the pair status is COPY, neither cache nor shared memory can be added to or removed from the
+storage system. When either of these tasks is to be performed, wait until the pair status changes to PAIR, or
+split the TC pair, and then resynchronize when the cache or shared memory operation is completed.
+Split types
+This topic discusses pairs that are split by user operation (PSUS), and pairs that are suspended by the system
+because of failure (PSUE).
+You can split a pair when the initial copy operation is complete.
+You must split a pair to access a volume which has the Secondary Volume Write option
+enabled.
+To synchronize data of the primary and secondary sites after the split, complete the update copy
+operation before splitting a pair.
+Pairs are split by the primary system only, for any of the following reasons:
+You released the pair from the secondary system.
+An error condition related to the secondary system, the S-VOL, or an update-copy operation.
+The primary system cannot communicate with the secondary system.
+Split types appear in the Status field on the View Pair Properties window. The following table describes the split
+types.
+Split type Volume
+applies to
+Description
+Primary Volume by
+Operator
+P-VOL The user split the pair from the primary system specifying Disable for
+Primary Volume Write. The S-VOL split type is by MCU.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 86/255
+
+=== PAGE 87 ===
+Split type Volume
+applies to
+Description
+Secondary Volume
+by Operator
+P-VOL
+S-VOL
+The user split the pair from the primary or secondary system
+specifying Depends on Primary Volume Fence Level for Primary
+Volume Write.
+by MCU S-VOL The secondary system received a request from the primary system to
+split the pair. The P-VOL split type is Primary Volume by Operator or
+Secondary Volume by Operator.
+Release pair to RCU P-VOL The primary system detected that the S-VOL status changed to SMPL
+because you released the pair from the secondary system. The pair
+cannot be resynchronized because the S-VOL does not have the
+PSUE/PSUS status.
+by RCU P-VOL
+S-VOL
+The primary system detected an error condition at the secondary
+system (RCU), that caused the primary system to split the pair. The S-
+VOL split type is Secondary Volume Failure.
+Secondary Volume
+Failure
+P-VOL
+S-VOL
+The primary system detected an error during communication with the
+secondary system, or an error during update copy. In this case, the S-
+VOL split type is usually Secondary Volume Failure. This split type is
+also used when the number of paths falls below the minimum number
+of paths setting on the Add Remote Connection window.
+MCU IMPL P-VOL
+S-VOL
+The primary system could not find valid control information in its
+nonvolatile memory during IMPL. This condition occurs only if the
+primary system is without power for more than 48 hours (that is,
+power failure and fully discharged backup batteries).
+Initial Copy Failed P-VOL
+S-VOL
+The pair was split before the initial copy operation was complete. The
+data on the S-VOL is not identical to the data on the P-VOL.
+System behavior
+Note the following behaviors for split pairs:
+The primary system stops performing update operations to the S-VOL. It may or may not continue
+accepting write I/Os to the P-VOL depending on the P-VOL fence level setting.
+If an update fails, the primary system reports a unit check and notifies the host that Write fails. This
+ensures that both the host system and application program regard the write operation to the P-VOL as
+failed.
+If the primary system accepts subsequent write I/Os for a split P-VOL, the system records the updated
+data in the P-VOL tracks as differential data. When a split pair is resynchronized, the primary system
+copies the out of sync P-VOL tracks to the S-VOL as differential data.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 87/255
+
+=== PAGE 88 ===
+Monitoring TC pair synchronization rate
+You can check on the percentage of synchronized data between the P-VOL and S-VOL.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. In the Storage Systems tree, click Replication > Remote Replication.
+3. In the Remote Replication window, click the TC Pairs tab, and then select the pair whose rate you want
+to display.
+4. In the TC Pairs tab, click More Actions > View Pair Synchronization Rate. Click Refresh to display the
+latest synchronization rate.
+Monitoring TC operations history
+In HDvM - SN, you can review the history of operations for a pair, including the operation's description, date
+and time it took place, primary and secondary system information, and other details.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. In the Storage Systems tree, click Replication.
+3. In the Replication window, click View History > Remote Replication.
+4. In the History window, for Copy Type, select TC. The Description column displays operations, which are
+explained below.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 88/255
+

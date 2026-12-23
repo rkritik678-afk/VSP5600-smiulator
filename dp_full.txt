@@ -1,0 +1,2681 @@
+=== PAGE 206 ===
+Before you use active flash, the Dynamic Provisioning, and Dynamic Tiering software must be installed on the
+storage system. For this, you will need to purchase the Storage Virtualization Operating System (SVOS)
+license and the Dynamic Tiering and active flash license. You will need the Dynamic Tiering and active flash
+licenses for the total capacity of the pool with the tier function enabled.
+If the DP-VOLs of Dynamic Provisioning or Dynamic Tiering are used for the primary volumes and secondary
+volumes of ShadowImage, TrueCopy, Universal Replicator, Volume Migration, global-active device, or Thin
+Image, you will need the ShadowImage, TrueCopy, Universal Replicator, Volume Migration, global-active
+device, and Thin Image licenses for the total pool capacity in use.
+If you expand a Dynamic Provisioning pool that contains Thin Image pairs and snapshot data, the licensed
+capacity for both Dynamic Provisioning and Thin Image is required.
+If you exceed the licensed capacity, you will be able to use the additional unlicensed capacity for 30 days. For
+more information about temporary license capacity, see the System Administrator Guide.
+Pool specifications and requirements
+A pool is a set of volumes reserved for storing Dynamic Provisioning write data.
+Items Requirements
+Pool capacity Calculate pool capacity using this formula:
+Capacity of the pool (MB) = total-number-of-pages * 42 - 
+4200.
+4200 in the formula is the management area size of the pool-VOL with
+System Area.
+Total number of pages = Σ(floor(floor(pool-VOL number of 
+blocks / 512) / 168)) for each pool-VOL.
+floor( ): Truncates the value calculated from the formula in parentheses
+after the decimal point (that is, round down to nearest whole number).
+However, the capacity of a pool is 3.9 GB to 4.0 GB, and the upper limit
+of total capacity of all pools is 16.6 PB on each storage system if
+shared memory is installed.
+Because pools are limited to 1024 pool-VOLs, and pool-VOLs (LDEVs)
+are limited to 2.99TiB when created on internal storage (4 TiB when
+external), pools made from internal pool-VOLs are limited to 2.99PiB.
+If you operate a pool without monitoring the free space, then ensure
+that the total DP-VOLs capacity remains smaller than the pool capacity.
+Maximum number of pool-VOLs From 1 to 1,024 volumes (per pool).
+A volume can be registered as a pool-VOL to one pool only.
+Maximum number of pools Up to a total of 128 pools per storage system. The 128 pools include
+these pool types:
+Dynamic Provisioning (including Dynamic Tiering)
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 206/779
+
+=== PAGE 207 ===
+Items Requirements
+Dynamic Provisioning for Mainframe (including Dynamic Tiering
+for Mainframe)
+Thin Image
+Pool IDs (0 to 127) are assigned as pool identifiers. The maximum
+number is 29 pools if a pool containing a DP-VOL with deduplication
+and compression enabled or a DRS-VOL is included.
+Increasing capacity You can increase pool capacity dynamically. Best practice is to add
+pool-VOLs to increase capacity by one or more parity groups.
+Reducing capacity You can reduce pool capacity by removing pool-VOLs.
+Deleting You can delete pools that are not associated with any DP-VOLs or with
+any Thin Image pairs or Thin Image snapshot data.
+Subscription limit 0 through 65534 (%).
+You can set the subscription limit to Unlimited by leaving this field
+blank. Set the subscription limit to Unlimited only when you create the
+pool in either of these conditions:
+The pool contains virtual volumes (V-VOLs) with accelerated
+compression enabled.
+The pool contains parity groups with accelerated compression
+enabled.
+Thresholds
+Warning Threshold: You can set the value between 1% and
+100%, in 1% increments. The default is 70%.
+Depletion Threshold: You can set the value between the
+Warning Threshold and 100%, in 1% increments. The default is
+80%.
+If the pool used-capacity is equal to or greater than the warning
+threshold or the depletion threshold, a service information message
+(SIM) is issued by the storage system.
+Thresholds cannot be defined for a pool with data direct mapping
+enabled.
+Data allocation unit 42 MB
+The 42-MB page corresponds to a 42-MB continuous area of the DP-
+VOL. Pages are allocated for the pool volumes only when data has
+been written to the area of the DP-VOL.
+Tier
+(Dynamic Tiering and active flash)
+Defined based on the media type (see Drive type for a Dynamic Tiering
+tier, below). Maximum 3 tiers.
+Maximum capacity of each tier
+(Dynamic Tiering and active flash)
+4.0 PB (Total capacity of the tiers must be within 4.0 PB
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 207/779
+
+=== PAGE 208 ===
+Pool auto expansion: specifications and requirements
+This table lists the specifications and requirements for pools for which the pool auto expansion function (also
+called the automatically adding pool volumes function) is enabled.
+Item Requirement
+Target pool A pool comprised of pool volumes assigned to accelerated
+compression-enabled parity groups.
+In addition, if no SSID is allocated to the CU of the LDEV ID to be
+added, an SSID is automatically assigned in descending order.
+Pool volumes to be added The system adds LDEVs that are created in a physical area and
+extended area of an accelerated compression-enabled parity group.
+LDEV IDs are automatically assigned in a descending order in a
+resource group to which the initial pool volumes belong.
+In addition, if no SSID is allocated to the CU of the LDEV ID to be
+added, an SSID is automatically assigned in descending order.
+Capacity of pool volume to be
+added
+The smallest of one of these capacities is added:
+2.99 TB
+Free space
+Timing for adding pool volumes The system automatically adds pool volumes if the accelerated
+compression-enabled parity group meets this condition:
+Logical-free-space < Physical-free-space + 2.99 TB
+Pool capacity monitoring The system monitors pools every 10 seconds.
+Related reference
+Pool specifications and requirements
+Pool-VOL requirements
+Pool-VOLs make up a DP pool.
+Item Requirements
+Volume type Logical volume (LDEV)
+While pool-VOLs can coexist with other volumes in the same parity
+group, for best performance:
+Pool-VOLs for a pool should not share a parity group with other
+volumes.
+Pool-VOLs should not be located on concatenated parity groups.
+Pool-VOLs cannot be used for any other purpose. For instance, you
+cannot specify these volumes as pool-VOLs:
+Volumes used by ShadowImage, Volume Migration, TrueCopy,
+global-active device, or Universal Replicator
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 208/779
+
+=== PAGE 209 ===
+Item Requirements
+Volumes already registered in Thin Image, Dynamic
+Provisioning, or Dynamic Tiering pools
+Volumes used as Thin Image P-VOLs or S-VOLs
+Volumes reserved by Data Retention Utility
+Data Retention Utility volumes with a protect, read-only, or S-
+VOL disable attribute
+LDEVs whose status is other than Normal, Correction Access, or
+Copying
+Command devices
+Quorum disks used by global-active device
+This volume cannot be specified as a pool-VOL for Dynamic Tiering:
+An external volume with the data direct mapping attribute
+enabled.
+If the following conditions are met, pool-VOLs can be LDEVs created
+from the parity group with accelerated compression enabled:
+All LDEVs created from one parity group must be applied to one
+pool.
+The subscription limit of the pool must be Unlimited.
+RAID level for a Dynamic
+Provisioning pool
+You can use one of these RAID levels:
+RAID 1 (2D+2D, or concatenated 2 of 2D+2D)
+RAID 5 (3D+1P, 4D+1P, 6D+1P, 7D+1P, concatenated 2 of
+7D+1P, or concatenated 4 of 7D+1P)
+RAID 6 (6D+2P, 12D+2P, or 14D+2P)
+Pool-VOLs of RAID 5, RAID 6, RAID 1, and external volumes can
+coexist in the same pool. For pool-VOLs in the same pool:
+It is best practice to use RAID 6 for pool-VOLs, especially for a
+pool where the recovery time of a pool failure due to a drive
+failure is not acceptable.
+Pool-VOLs of different drive types with different RAID levels can
+coexist in the same pool. It is best practice to set one RAID level
+for pool-VOLs. If you register pool-VOLs with multiple RAID
+levels to the same pool, the I/O performance depends on the
+RAID levels of pool-VOLs to be registered. In that case, note the
+I/O performance of the drives.
+RAID level for a Dynamic Tiering
+pool
+You can use one of these RAID levels:
+RAID 1 (2D+2D, or concatenated 2 of 2D+2D)
+RAID 5 (3D+1P, 4D+1P, 6D+1P, 7D+1P, concatenated 2 of
+7D+1P, or concatenated 4 of 7D+1P)
+RAID 6 (6D+2P, 12D+2P, or 14D+2P)
+Pool-VOLs of RAID 5, RAID 6, RAID 1, and external volumes can
+coexist in the same pool. For pool-VOLs in the same pool:
+It is best practice to use RAID 6 for pool-VOLs, especially for a
+pool where the recovery time of a pool failure due to a drive
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 209/779
+
+=== PAGE 210 ===
+Item Requirements
+failure is not acceptable.
+Pool-VOLs of different drive types with different RAID levels can
+coexist in the same pool. Set one RAID level for pool-VOLs. If
+you register pool-VOLs with multiple RAID levels to the same
+pool, the I/O performance depends on the RAID levels of pool-
+VOLs to be registered. In that case, note the I/O performance of
+the drives.
+Because the speed of RAID 6 is slower than other RAID levels,
+tiers that use other RAID levels should not be placed under a tier
+that uses RAID 6.
+Data drive type for a Dynamic
+Provisioning pool
+All drive types can coexist in the same pool with the following
+considerations. If you want to create a DRS-VOL, a pool must only be
+configured with SSD, FMD, or DC2.
+Caution:
+Pools should be built from pool-VOLs of the same capacity, type,
+and RAID level. If multiple pool-VOLs with different drive types
+are registered in the same pool, the I/O performance depends
+on the drive type of the pool-VOL to which the page is assigned.
+Therefore, if different drive types are registered in the same
+pool, ensure that the required I/O performance is not degraded
+by using less desirable drive types.
+If multiple data drives coexist in the same pool, avoid using data
+drives that are different capacities.
+Data drive type for a Dynamic
+Tiering or active flash pool
+Dynamic Tiering supports all drive types.
+If active flash is used, SSD and FMD drives must be installed in
+advance.
+If an LDEV created on an SCM drive is used as a pool-VOL, the LDEV
+can be combined with an LDEV whose drive type is SSD/NVMe or SSD,
+FMD/NVMe.
+An LDEV created on an SCM drive cannot be added to an active flash
+pool.
+If multiple data drives coexist in the same pool, it is best practice not to
+use data drives that are the same types and different capacity sizes.
+Volume capacity Internal volume: From 8 GB to 2.9 TB
+External volume: From 8 GB to 4 TB
+External volume with the data direct mapping attribute: From 8 GB to
+256 TB
+LDEV format The LDEV format operation can be performed on pool-VOLs only when
+all of these conditions are satisfied:
+There are no DP-VOLs defined for the pool, or all DP-VOLs
+defined for the pool are blocked.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 210/779
+
+=== PAGE 211 ===
+Item Requirements
+The pool does not contain any Thin Image pairs or snapshot
+data.
+Path definition You cannot specify a volume with a path definition as a pool-VOL.
+Related reference
+About pool-VOLs
+Interoperability of DP-VOLs and pool-VOLs
+DP-VOL requirements
+Items Requirements
+Volume type DP-VOL (V-VOL)
+The LDEV number is handled in the same way as for normal volumes.
+Emulation type
+OPEN-V
+Maximum number of DP-VOLs Up to 63,232 per pool. Any number of available DP-VOLs can be
+associated with a pool.
+For a pool with data direct mapping enabled: up to 1,023 per
+pool
+For a pool with Deduplication enabled, 32,579 is the maximum
+number of DP-VOLs whose Capacity Saving is set to
+Compression or Deduplication and Compression.
+For a pool with Deduplication disabled, 32,639 is the maximum
+number of DP-VOLs whose Capacity Saving is set to
+Compression.
+For a pool with Deduplication enabled, 21,719 is the maximum
+number of DRS-VOLs whose Capacity Saving is set to
+Compression or Deduplication and Compression.
+For a pool with Deduplication disabled, 21,759 is the maximum
+number of DRS-VOLs whose Capacity Saving is set to
+Compression.
+Up to 63,232 volumes per system.
+For a pool with data direct mapping enabled: up to 1,023 per
+pool
+For a pool with deduplication enabled, 32,579 is the maximum
+number of DP-VOLs whose Capacity Saving is set to
+Compression or Deduplication and Compression.
+For a pool with deduplication disabled, 32,639 is the maximum
+number of DP-VOLs whose Capacity Saving is set to
+Compression.
+For a pool with Deduplication enabled, 21,719 is the maximum
+number of DRS-VOLs whose Capacity Saving is set to
+Compression or Deduplication and Compression.
+For a pool with Deduplication disabled, 21,759 is the maximum
+number of DRS-VOLs whose Capacity Saving is set to
+Compression.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 211/779
+
+=== PAGE 212 ===
+Items Requirements
+If external volumes and V-VOLs are used, the total number of external
+volumes and V-VOLs must be 63,232 or fewer.
+Volume capacity
+The volume capacity range per volume is from 46.87 MB to 256 TB. For
+DP-VOLs with data direct mapping enabled, the capacity range is from
+8 GB to 256 TB.
+TB: 0.01 to 256 (For DP-VOLs with data direct mapping
+enabled, the capacity range is from 0.01 TB to 256 TB)
+GB: 0.04 to 262,144 (For DP-VOLs with data direct mapping
+enabled, the capacity range is from 8 GB to 262,144 GB.)
+MB: 46.87 to 268,435,456 (For DP-VOLs with data direct
+mapping enabled, the capacity range is from 8,192 MB to
+268,435,456 MB.)
+Blocks: 96,000 to 549,755,813,888 (For DP-VOLs with data
+direct mapping enabled, the capacity range is from 16,777,216
+blocks to 549,755,813,888 blocks.)
+Total maximum volume capacity of 16.6 PB per storage system.
+Path definition Available
+LDEV format
+Available. Quick Format is not available.
+System option mode (SOM) 867 ON: When you format an LDEV on a
+DP-VOL, the capacity mapped to the DP-VOL is released to the pool as
+free space.
+When you format a DP-VOL, the storage system releases the allocated
+page area in the DP-VOL. The quick format operation cannot be
+performed. If the LDEV format is applied to V-VOLs that are enabled for
+full allocation, the used capacity of the pool is not changed before the
+LDEV format is applied.
+Caution:
+For a DP-VOL with deduplication and compression enabled, a
+deduplication system data volume whose capacity saving status is
+Failed cannot be formatted.
+Related concepts
+About DP-VOLs
+Related tasks
+Creating DP-VOLs
+Related reference
+Interoperability of DP-VOLs and pool-VOLs
+Deduplication system data volume specifications and requirements
+This table lists the requirements for the deduplication system data volume (fingerprint).
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 212/779
+
+=== PAGE 213 ===
+Item Description
+Volume type DP-VOL (V-VOL).
+When DP-VOLs using deduplication and compression are created, the
+deduplication system data volumes are automatically created.
+Emulation type OPEN-V
+Number per pool
+24 deduplication system data volumes (fingerprint) are associated with
+a pool.
+DRD-VOLs and deduplication system data volumes that belong to the
+same pool must belong to the same CLPR.
+Volume capacity
+1.7 TB
+Cache management devices
+1 deduplication system data volume (fingerprint) uses 1 cache
+management device.
+Path definition Cannot be defined.
+LDEV format Cannot be performed.
+This table lists the requirements for the deduplication system data volume (data store).
+Item Description
+Volume type DP-VOL (V-VOL). When DP-VOLs using deduplication and
+compression are created, the deduplication system data volumes (data
+store) are automatically created.
+Emulation type OPEN-V
+Number per pool
+24 deduplication system data volumes (data store) are associated with
+a pool.
+Volume capacity
+From 5.98TB to 42.7 TB
+The DSD-VOL capacity has no impact on the DP-VOL capacity
+available to the host, which is described in the previous table.
+The subsequent table describes the maximum capacity of deduplication
+system data volumes (data store) for a pool and a storage system.
+The capacity size when the volumes are initially created is the same
+with the total capacity of pool volumes in a pool. When the pool
+operation starts, the total capacity of the 4 deduplication system data
+volumes (data store) automatically expands to the same size of the total
+pool volumes capacity. However, you can also manually expand
+capacities of these volumes.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 213/779
+
+=== PAGE 214 ===
+Item Description
+Cache management devices
+Number of cache management devices that are used for 1 deduplication
+system data volume is from 4 to 30.
+Path definition Cannot be defined.
+LDEV format Can be performed for LDEVs that are initialized of the duplicated data in
+a pool.
+This table lists the maximum capacity of deduplication system data volumes (data store) for a pool and a
+storage system.
+Added shared
+memories
+Maximum capacity of deduplication system data
+volumes (data store) for a pool (PB)
+Maximum capacity of
+deduplication system
+data volumes (data
+store) for a pool (PB)
+Base Smaller capacity of the following:
+1.0
+Total capacity of pool volumes in a pool
+1.1
+Extension 1 Smaller capacity of the following:
+1.0
+Total capacity of pool volumes in a pool
+2.0125
+Extension 2 Smaller capacity of the following:
+1.0
+Total capacity of pool volumes in a pool
+3.125
+Extension 3 Smaller capacity of the following:
+1.0
+Total capacity of pool volumes in a pool
+4.15
+Related tasks
+Initializing all deduplication-enabled DP-VOLs in a pool
+Pool capacity consumed by metadata
+When you use capacity saving, these capacities are consumed for the pool capacity:
+Used capacity of the pool consumed by user data
+Used capacity of the pool consumed by garbage data
+Used capacity of the pool consumed by metadata
+Metadata for the compression function: When the compression function is enabled, 2% of the total used
+capacity of the compression-enabled DP-VOLs is consumed as the metadata for the compression function.
+The capacity of the metadata for the compression function is added to the used capacity of the pool. To view
+the used capacity of the pool, see Pool Capacity (Used/Total) in the Pools window. To view the system data
+capacity for a pool, see System Data in the Pools window. The system data capacity indicates the total
+capacity of meta data and garbage data.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 214/779
+
+=== PAGE 215 ===
+Metadata for the deduplication function: When the deduplication function is enabled, 3% of the total used
+capacity of the deduplication-enabled DP-VOLs is consumed as the metadata for the deduplication function. To
+view the capacity of the metadata for the deduplication function, see the capacity of the deduplication system
+data volumes (finger print). The capacity of the metadata of the deduplication function is added to the used
+capacity of the pool. To view the used capacity of the pool, see Pool Capacity (Used/Total) in the Pools window.
+To view the system data capacity for a pool, see System Data in the Pools window. The system data capacity
+indicates the total capacity of meta data and garbage data.
+Verification of the capacity saving effect with HDvM - SN or Command Control Interface
+You can verify the capacity saving effect for each pool. The first table lists items that indicate the saving effects
+in pools. The second table lists items that indicate the saving effects in the entire storage system. If the pool is
+used in a Thin Image Advanced pair, the capacity saving effects include an S-VOL and snapshot data of the
+Thin Image Advanced pair with capacity saving enabled.
+Item in the Pools window Command item Description
+Category or Item Item Command Item
+Pool Used raidcom get pool
+-key basic
+(Not Available) Pool used capacity. As
+for CCI, a free capacity
+(ACT_AV(MB)) is
+displayed.
+Used (%) U(%) Pool used capacity rate
+Data Volumes
+Used Capacity
+(None) raidcom get pool
+-key total_saving
+DATAVOL_USED(BLK) Total used capacity of
+DP-VOLs
+Saving Effect
+(Capacity saving
+affected by the
+capacity saving
+function and the
+accelerated
+compression
+function.)
+Saving Ratio SES(%) Ratio of the pool used
+capacity (#1) against the
+total used capacity of
+DP-VOLs (#3).
+Saving SE_SAVING(BLK) Saved capacity (= the
+total used capacity of
+DP-VOLs (#3) - the pool
+used capacity (#1))
+Software Saving
+(Saving affected
+by the capacity
+saving function)
+Saving Ratio raidcom get pool
+-key
+software_saving
+PLS(%) The saved ratio with the
+capacity saving function.
+Compression
+Ratio
+(Not Available) The saved ratio with the
+compression function.
+As for CCI, a data
+capacity before
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 215/779
+
+=== PAGE 216 ===
+Item in the Pools window Command item Description
+Category or Item Item Command Item
+compression
+(PRE_CMP_USED(BLK))
+is displayed.
+Deduplication
+Ratio
+The deduplication ratio
+with the deduplication
+function.
+As for CCI, a data
+capacity before
+deduplication
+(PRE_DDP_USED(BLK))
+is displayed.
+Saving PL_SAVING(BLK) The saved capacity with
+the capacity saving
+function.
+(=Compression (#10) +
+Deduplication (#11) +
+Reclaim (#12) - System
+Data (#13))
+Compression CMP(BLK) The saved capacity with
+the compression
+function.
+Deduplication DDP(BLK) Deduplicated capacity
+Reclaim RECLAIM(BLK) The reclaimed capacity.
+System Data SYSTEM(BLK) The system data capacity
+(= Meta data capacity +
+Garbage data capacity).
+Used (Pre
+Processed
+Data)
+PL_PRE_USED(BLK) The data capacity before
+performing of the
+capacity saving function.
+FMD Saving
+(Saving affected
+by the accelerated
+Compression
+Ratio
+raidcom get pool
+-key fmd
+(Not Available) The saved ratio with the
+accelerated compression
+function.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 216/779
+
+=== PAGE 217 ===
+Item in the Pools window Command item Description
+Category or Item Item Command Item
+compression
+function)
+As for CCI, a zero pages
+reclaimed data capacity
+before performing of the
+accelerated compression
+function deduplication
+(FMD_LOG_USED(BLK))
+is displayed.
+Saving
+  
+The saved capacity with
+the accelerated
+compression function.
+Compression
+  
+The compressed
+capacity with the
+accelerated compression
+function.
+Reclaim
+  
+The reclaimed capacity
+with the accelerated
+compression function.
+FMD Capacity Used
+raidcom get pool
+-key fmd FMD_ACT_USED(BLK) The used capacity after
+compressed with FMD.
+Logical FMD
+Capacity
+Used
+raidcom get pool
+-key fmd FMD_PLV_USED(BLK) The used capacity before
+compressed with FMD.
+Item Description
+Internal / External This item switches the displayed items.
+Total: Displays information on both the internal volumes and the external
+volumes.
+Internal Only: Displays information on only the internal volumes.
+External Only: Displays information on only the external volumes.
+Open/Mainframe This item switches the displayed capacity units.
+Total: Displays all the open-systems, mainframe-systems and multi-platform
+volumes
+Open Only: Displays only open-systems volumes
+Mainframe Only: Displays mainframe-systems and multi-platform volumes.
+Capacity Unit This item switches the displayed units of the capacity.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 217/779
+
+=== PAGE 218 ===
+Item Description
+Appropriate: Displays the capacity in appropriate unit depending on the capacity
+of each item.
+TB/GB/MB: Displays the capacity of the specified unit.
+Physical Summary This item displays the capacity of physical logical devices and the number of devices.
+The information for open systems and mainframe systems is different. For details about
+this item, see the Physical Summary table.
+Virtual Summary This item displays capacity of virtual logical devices and the number of devices. The
+information for open systems and mainframe systems is different. For details about this
+item, see the table below about virtual summary.
+Total Efficiency This field is blank if the calculation for items below is not complete. A hyphen (-) is
+displayed if the information is not valid. For details, see the Provisioning Guide.
+Total Efficiency: Displays the ratio of the total saving effect achieved by
+accelerated compression, capacity saving (compression and deduplication),
+snapshot, and Hitachi Dynamic Provisioning. The ratio of the system data is not
+included.
+Data Reduction: Displays the data reduction ratio before and after performing
+the accelerated compression function and the capacity saving function
+(compression and deduplication). The ratio of the system data is not included.
+Software Saving: Displays the capacity reduction ratio for data which is before
+and after performing the capacity saving function. The ratio of the system data is
+not included.
+Compression: Displays the capacity compression ratio for data which is
+before and after performing the capacity saving function.
+Deduplication: Displays the capacity deduplication ratio for data which is
+before and after performing the capacity saving function.
+Pattern Matching: Displays the capacity reduction ratio for data before
+and after performing pattern matching of the capacity saving function.
+FMD Saving: Displays the capacity reduction ratio for data which is before and
+after performing the accelerated compression function. The ratio of the system
+data is not included.
+Compression: Displays the capacity compression ratio for data which is
+before and after performing the accelerated compression function.
+Pattern Matching: Displays the capacity reduction ratio for data before
+and after performing pattern matching of the accelerated compression
+function.
+Snapshot: Displays the efficiency ratio achieved by snapshot. The ratio of the
+system data is not included.
+Provisioning: Displays the efficiency ratio achieved by Hitachi Dynamic
+Provisioning. The ratio of the system data is not included.
+Date and time for calculation: The start date and time and the end date and time
+for the calculation are displayed within the square brackets.
+Note: The date and time in the square brackets are the system date and time (date,
+time, and timezone) of the storage system. For Last Updated in HDvM - SN, the date
+and time based on the system date and time (date, time, and timezone) of the SVP are
+displayed. Therefore, if the settings of the system date and time for the storage system
+and the ones for the SVP are different, the date and time in the square brackets in this
+window and the date and time displayed for Last Updated are also different.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 218/779
+
+=== PAGE 219 ===
+Item Description
+Total Saving
+(Software
+Deduplication,
+Software
+Compression,
+FMD
+Compression)
+Total Saving: Displays the ratio and capacity reduced by the capacity saving function
+against all data in a storage system.
+When you use the capacity saving function, the saving ratio is calculated against
+metadata, garbage data, and parity data generated by the storage system in addition to
+user data. If the amount of used data volume before the capacity saving function is
+executed is smaller than the used pool capacity, a value which is invalid and smaller
+than the actually saved capacity might be displayed as the saved capacity.
+Software Deduplication: Displays the ratio reduced by the deduplication function against
+all data in a storage system.
+Software Compression: Displays the ratio reduced by the software compression
+function against all data in a storage system.
+FMD Compression: Displays the ratio reduced by the FMD compression function
+against all data in a storage system.
+Total DP
+Subscription Rate
+This item displays the ratio of virtual logical device capacity to physical logical device
+capacity in the pool volume of Dynamic Provisioning.
+For a Dynamic Provisioning pool in which Thin Image pairs are created, the virtual
+logical device capacity includes the snapshot data capacity.
+Total Number of
+LDEVs
+The number of LDEVs. The information displayed in this field depends on the type of
+system. See the following table.
+Related reference
+Pool capacity consumed by metadata
+V-VOL page reservation requirement
+The V-VOL full allocation is performed in a range less than the depletion threshold size of the pool. If the
+capacity of V-VOLs is larger than the depletion threshold size, the full allocation operation is rejected.
+CAUTION:
+The page reservation function is not supported by the following pools. To prevent data writing from being
+disabled due to pool overflow, you must monitor the free area of these pools frequently.
+Pools that contain pool volumes belonging to a parity group with accelerated compression enabled
+Pools with capacity saving enabled
+Use the following formula to calculate the reserved page capacity for each pool. In the formula, the value
+enclosed in ceiling( ) must be rounded up to the nearest whole number.
+Reserved capacity for each pool [block] =
+ceiling(CV-capacity-of-V-VOL [block] / 86016) * 86016 + ceiling(CV-capacity-of-V-VOL [blo
+ck] /
+6442082304) * 4 * 86016 - used-capacity-of-V-VOL [block]
+Related reference
+Operating system and file system capacity
+Operating system and file system capacity
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 219/779
+
+=== PAGE 220 ===
+When initializing a DP-VOL, operating systems and file systems will consume some Dynamic Provisioning pool
+space. Some combinations initially take up little pool space, while other combinations take as much pool space
+as the virtual capacity of the DP-VOL.
+This table shows the effects of some combinations of operating system and file system capacity. For more
+information, contact your service representative.
+OS File System Metadata Writing Pool Capacity Consumed
+Windows Server
+2003, Windows
+Server 2008,
+Windows Server
+2012*
+NTFS Writes metadata to first
+block.
+Effective reduction of pool capacity:
+Small (one page)
+If file update is repeated, allocated
+capacity increases when files are
+updated (overwritten). Therefore,
+the effectiveness of reducing the
+pool capacity consumption
+decreases.
+Linux, Linux XFS Writes metadata in
+Allocation Group Size
+intervals.
+Effective reduction of pool capacity:
+Depends upon allocation group
+size.
+The amount of pool space
+consumed will be approximately
+[DP-VOL Size] × [42 MB/Allocation
+Group Size].
+Ext2
+Ext3
+Writes metadata in 128-MB
+increments.
+Effective reduction of pool capacity:
+About 33% of the size of the DP-
+VOL.
+The default block size for these file
+systems is 4 KB. This results in 33%
+of the DP-VOL acquiring DP pool
+pages. If the file system block size
+is changed to 2 KB or less than the
+DP-VOL Page consumption
+becomes 100%.
+Solaris UFS Writes metadata in 52-MB
+increments.
+No effective reduction of pool
+capacity.
+Size of DP-VOL.
+VxFS Writes metadata to the first
+block.
+Effective reduction of pool capacity:
+Small (one page).
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 220/779
+
+=== PAGE 221 ===
+OS File System Metadata Writing Pool Capacity Consumed
+AIX ® JFS Writes metadata in 8-MB
+increments.
+No effective reduction of pool
+capacity.
+Size of DP-VOL.
+If you change the Allocation Group
+Size settings when you create the
+file system, the metadata can be
+written to a maximum interval of 64
+MB. Approximately 65% of the pool
+is used at the higher group size
+setting.
+JFS2 Writes metadata to the first
+block.
+Effective reduction of pool capacity:
+Small (one page).
+VxFS Writes metadata to the first
+block.
+Effective reduction of pool capacity:
+Small (one page).
+HP-UX JFS (VxFS) Writes metadata to the first
+block.
+Effective reduction of pool capacity:
+Small (one page).
+HFS Writes metadata in 10-MB
+increments.
+No effective reduction of pool
+capacity.
+Size of DP-VOL.
+* In a Windows environment, both Normal Format and Quick Format are commonly used. In this
+environment, Quick Format consumes less thin provisioning pool capacities than Normal Format:
+On Windows Server 2008 and Windows Server 2012, using Normal Format issues write commands
+to the overall volume (for example, overall "D" drive). When Write commands are issued, pages
+corresponding to the overall volume are allocated, so pool capacities corresponding to the ones of the
+overall volume are consumed. In this case, the thin provisioning advantage of reducing capacities is
+lost.
+Quick Format issues write commands only to management information (for example, index
+information). Therefore, pages corresponding to the management information areas are allocated, but
+the capacities are smaller than the ones consumed by Normal Format.
+Related reference
+V-VOL page reservation requirement
+Use of Dynamic Provisioning and Dynamic Tiering with other software products
+There are a number of restrictions and limitations for using Dynamic Provisioning or Dynamic Provisioning with
+other software products. Certain operations are not supported.
+CAUTION:
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 221/779
+
+=== PAGE 222 ===
+Do not use a DP-VOL whose capacity saving status is Rehydrating (disabling the capacity saving setting is in
+process) as a secondary volume in the following software products. The processing for disabling the capacity
+saving setting and the copy processing run simultaneously, and therefore longer times are required for
+disabling the capacity saving setting and the copy processing to complete. And the processor utilization ratio
+might increase:
+TrueCopy pair
+Universal Replicator pair
+Global-active device pair
+Thin Image pair
+Thin Image Advanced pair
+Interoperability of DP-VOLs and pool-VOLs
+DP-VOLs and pool-VOLs can be used in conjunction with other software products with certain limitations and
+restrictions. The following table lists the software products and indicates the operations that are permitted and
+not permitted for each product.
+Software product (user
+guide)
+Permitted Not permitted
+Accelerated compression
+Creating DP-VOLs from
+accelerated compression-
+enabled parity groups.
+Creating pool-VOLs from
+accelerated compression-
+enabled parity groups.
+Quick Formatting on an LDEV in
+the accelerated compression-
+enabled parity group, external
+volumes, DP-VOLs, or journal
+volumes of Universal Replicator.
+Performing operations on LDEVs
+with accelerated compression
+enabled using Data Retention
+Utility, LUN Manager, LUN
+Security, Volume Migration, or
+Volume Shredder.
+Using a normal LDEV with
+accelerated compression enabled
+as a P-VOL or S-VOL of a global-
+active device pair, a
+ShadowImage pair, a Thin Image
+pair, a TrueCopy pair, or a
+Universal Replicator pair.
+Using a normal LDEV with
+accelerated compression enabled
+as a target volume used by
+Volume Migration.
+Capacity saving
+Enabling capacity saving
+on DP-VOLs.
+Enabling capacity saving
+on pool.
+Enabling capacity saving
+on a DP-VOL from a pool
+The V-VOL full allocation function
+using Dynamic Provisioning.
+The ShadowImage quick restore
+function.
+Performing operations on a
+deduplication system data volume
+using Data Retention Utility, LUN
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 222/779
+
+=== PAGE 223 ===
+Software product (user
+guide)
+Permitted Not permitted
+with Universal Volume
+Manager pool-VOLs.
+Manager, LUN Security, or
+Volume Shredder.
+Using a deduplication system data
+volume as a P-VOL or S-VOL of a
+global-active device pair, a
+ShadowImage pair, a Thin Image
+pair, a TrueCopy pair, or a
+Universal Replicator pair.
+Using a DP-VOL with capacity
+saving enabled (DRD volume) as
+a journal volume using Universal
+Replicator.
+Setting the data direct mapping
+attribute on a DP-VOL with
+capacity saving enabled (DRD
+volume) using Universal Volume
+Manager.
+Using capacity saving on a
+deduplication system data volume
+used by Volume Migration.
+Deleting the DP-VOL used by
+Volume Migration or Volume
+Shredder with capacity saving
+enabled (DRD volume).
+Initializing duplicated data for the
+pool containing the DP-VOL used
+by Volume Migration or Volume
+Shredder with capacity saving
+enabled (DRD volume).
+Performing operations on a DP-
+VOL with capacity saving enabled
+(DRD volume) using Volume
+Shredder.
+Data Retention Utility
+(Provisioning Guide)
+Performing operations on DP-
+VOLs.
+Performing operations on DP
+pool-VOLs.
+Performing operations on an
+external volume with data direct
+mapping enabled.
+Performing operations on LDEVs
+with accelerated compression
+enabled.
+Performing operations on a
+deduplication system data
+volume.
+Global-active device
+(Global-Active Device User
+Using a DP-VOL as a
+global-active device
+Using a DP-VOL as a quorum
+disk.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 223/779
+
+=== PAGE 224 ===
+Software product (user
+guide)
+Permitted Not permitted
+Guide) primary volume (P-VOL) or
+secondary volume (S-
+VOL).
+Expanding the capacity of
+a DP-VOL used in global-
+active device.
+Using a pool-VOL as a P-VOL or
+S-VOL of a global-active device
+pair.
+Using an external volume with
+data direct mapping enabled as a
+quorum disk.
+Using a DP-VOL with data direct
+mapping enabled as a quorum
+disk.
+Using a normal LDEV with
+accelerated compression enabled
+as a P-VOL or S-VOL of a global-
+active device pair.
+Using a deduplication system data
+volume as a P-VOL or S-VOL of a
+global-active device pair.
+LUN Manager (Provisioning
+Guide)
+LUN Security (Provisioning
+Guide)
+Performing operations on DP-
+VOLs.
+Performing operations on DP
+pool-VOLs.
+Performing operations on an
+external volume with data direct
+mapping enabled.
+Performing operations on LDEVs
+with accelerated compression
+enabled.
+Performing operations on a
+deduplication system data
+volume.
+ShadowImage (Hitachi
+ShadowImage® User
+Guide)
+Using a DP-VOL as a
+ShadowImage primary
+volume (P-VOL) or
+secondary volume (S-
+VOL).
+If a pool contains both the
+P-VOL and S-VOL of a pair
+and deduplication is
+enabled for the pool, only
+one copy of the P-VOL
+data is saved physically
+due to deduplication of the
+P-VOL and S-VOL data. If
+you want to protect the P-
+VOL data, use separate
+pools for the P-VOL and S-
+VOL.
+Using a pool-VOL as a
+ShadowImage P-VOL or S-VOL.
+Using a normal LDEV with
+accelerated compression enabled
+as a P-VOL or S-VOL of a
+ShadowImage pair.
+Reclaiming zero pages of a DP-
+VOL if the status is other than
+PSUS.
+Using a deduplication system data
+volume as a ShadowImage P-
+VOL or S-VOL.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 224/779
+
+=== PAGE 225 ===
+Software product (user
+guide)
+Permitted Not permitted
+Expanding the capacity of
+a DP-VOL used in
+ShadowImage.
+Reclaiming zero pages (the
+pair status must be PSUS).
+Thin Image (Hitachi Thin
+Image User Guide)
+Using a DP-VOL as a Thin
+Image primary or
+secondary volume.
+Expanding the capacity of
+a DP-VOL used in Thin
+Image.
+Using a DP-VOL as a Thin Image
+pool-VOL.
+Using a Dynamic Provisioning,
+Dynamic Tiering, or active flash
+pool-VOL as a Thin Image primary
+volume or secondary volume.
+Using a Dynamic Provisioning,
+Dynamic Tiering, or active flash
+pool-VOL, or SCM LDEV as a
+Thin Image pool-VOL.
+Reclaiming zero pages of Thin
+Image secondary volumes with
+the cascade attribute disabled.
+Reclaiming zero pages of Thin
+Image secondary volumes with
+the cascade and clone attributes
+enabled.
+Reclaiming zero pages can be
+performed for other types of
+secondary volumes. Reclaiming
+zero pages can also be performed
+for Thin Image primary volumes.
+Using an external volume with
+data direct mapping enabled as a
+Thin Image primary volume,
+secondary volume, or pool-VOL.
+Using a normal LDEV with
+accelerated compression enabled
+as a primary volume or secondary
+volume of a Thin Image pair.
+Using a deduplication system data
+volume as a primary volume or
+secondary volume of a Thin
+Image pair.
+Using a DRS-VOL as a primary or
+secondary volume, or a pool
+volume in Thin Image.
+Thin Image Advanced
+(Hitachi Thin Image
+Advanced User Guide)
+Using a DSR-VOL as a
+primary or secondary
+volume of a Thin Image
+Advanced pair.
+Creating a DRS-VOL in a
+Dynamic Tiering pool, an active
+flash pool, or a Thin Image pool.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 225/779
+
+=== PAGE 226 ===
+Software product (user
+guide)
+Permitted Not permitted
+Expanding the capacity of
+a DSR-VOL used in a Thin
+Image Advanced pair.
+Reclaiming zero pages of a
+DSR-VOL used in a Thin
+Image Advanced pair.
+Using a DRS-VOL as a pool
+volume.
+Using a DRS-VOL in a pool
+configured with HDD.
+Adding a pool-VOL created in
+HDD to a pool that includes DRS-
+VOL.
+Using an external volume with
+data direct mapping enabled as a
+primary or secondary volume of a
+Thin Image Advanced pair
+Using a deduplication system data
+volume as a primary or secondary
+volume of a Thin Image Advanced
+pair.
+TrueCopy (Hitachi
+TrueCopy® User Guide)
+Using a DP-VOL as a
+TrueCopy primary volume
+(P-VOL) or secondary
+volume (S-VOL).
+For disaster recovery (DR)
+operations, apply the same
+capacity saving setting to
+the P-VOL and S-VOL of
+the pair by assuming
+failover.
+Expanding the capacity of
+a DP-VOL used in
+TrueCopy.
+Using a pool-VOL as a TrueCopy
+P-VOL or S-VOL.
+Using a normal LDEV with
+accelerated compression enabled
+as a P-VOL or S-VOL of a
+TrueCopy pair.
+Using a deduplication system data
+volume as a TrueCopy P-VOL or
+S-VOL.
+Universal Replicator (Hitachi
+Universal Replicator User
+Guide)
+Using a DP-VOL as a
+Universal Replicator
+primary volume (P-VOL),
+secondary volume (S-
+VOL), or journal volume.
+The journal volume must
+be an OPEN-V emulation
+DP-VOL.
+For disaster recovery (DR)
+operations, apply the same
+capacity saving setting to
+the P-VOL and S-VOL of
+the pair by assuming
+failover.
+Expanding the capacity of
+a DP-VOL used as a P-
+Using a DP-VOL as a journal
+volume that has a mainframe
+emulation type.
+Using a DP pool-VOL as a
+Universal Replicator P-VOL, S-
+VOL, or journal volume.
+Reclaiming zero pages of a DP-
+VOL used by a journal volume.
+Using an external volume with
+data direct mapping enabled as a
+journal volume.
+Using a DP-VOL with data direct
+mapping enabled as a journal
+volume.
+Using a DP-VOL with capacity
+saving enabled (DRD volume) as
+a journal volume.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 226/779
+
+=== PAGE 227 ===
+Software product (user
+guide)
+Permitted Not permitted
+VOL or a S-VOL in
+Universal Replicator.
+Using a normal LDEV with
+accelerated compression enabled
+as a P-VOL, S-VOL, or a journal
+volume of a Universal Replicator
+pair.
+Using a deduplication system data
+volume (DSD volume) as a P-
+VOL, S-VOL, or journal volume of
+a Universal Replicator pair.
+Universal Volume Manager
+(Hitachi Universal Volume
+Manager User Guide)
+Using Universal Volume Manager
+volumes as pool-VOLs.
+Increasing the capacity of a DP-
+VOL that is mapped to the
+Universal Volume Manager. If you
+try to increase the capacity of a
+DP-VOL with the conventional
+LDEV operation, the capacity of
+the DP-VOL will not be changed.
+In this case, remove the mapping
+between the DP-VOL and
+Universal Volume Manager,
+increase the capacity of the
+external volume used as a pool-
+VOL, and then perform the
+mapping between the DP-VOL
+and Universal Volume Manager
+again.
+Setting the data direct mapping
+attribute on a DP-VOL with
+capacity saving enabled (DRD
+volume).
+Enabling capacity saving on a DP-
+VOL from a pool with Universal
+Volume Manager pool-VOLs.
+Virtual LUN (Provisioning
+Guide for Open Systems)
+Registering Virtual LUN volumes in
+Dynamic Provisioning pools.
+Performing Virtual LUN operations on
+volumes that are already registered in a
+DP pool.
+Virtual Partition Manager
+(Performance Guide)
+Performing operations on DP-
+VOLs and pool-VOLs.
+DRD-VOLs and deduplication system
+data volumes that belong to the same
+pool but belong to different CLPRs.
+Volume Migration
+(For details, contact
+customer support.)
+Using a DP-VOL as a migration
+source or a migration target.
+The maximum capacity of a DP-
+VOL used as a migration source or
+Using on pool-VOLs.
+Increasing the capacity of DP-
+VOL used by Volume Migration.
+Reclaiming zero pages of V-VOL
+used by Volume Migration.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 227/779
+
+=== PAGE 228 ===
+Software product (user
+guide)
+Permitted Not permitted
+target is the same as the maximum
+capacity of a DP-VOL.
+Migrating a DP-VOL or a DP-VOL
+with capacity saving enabled
+(DRD-VOL) to a DRS-VOL by
+using Volume Migration.
+Using on an external volume with
+data direct mapping enabled.
+Using an external volume with
+data direct mapping enabled as a
+target volume.
+Performing operations on LDEVs
+with accelerated compression
+enabled.
+Using a normal LDEV with
+accelerated compression enabled
+as a target volume.
+Using on a deduplication system
+data volume.
+Deleting the DP-VOL used by
+Volume Migration with capacity
+saving enabled (DRD volume).
+Initializing duplicated data for the
+pool containing the DP-VOL used
+by Volume Migration with capacity
+saving enabled (DRD volume).
+Volume Shredder (Hitachi
+Volume Shredder User
+Guide)
+Use on DP-VOLs. Using on pool-VOLs.
+Performing operations on an
+LDEV that has accelerated
+compression enabled.
+Increasing the capacity of DP-
+VOL used by Volume Shredder.
+Reclaiming zero pages of V-VOL
+used by Volume Shredder.
+Performing operations on a DP-
+VOL with capacity saving enabled
+(DRD volume).
+Performing operations on a
+deduplication system data
+volume.
+Deleting the DP-VOL used by
+Volume Shredder with capacity
+saving enabled (DRD volume).
+Initializing duplicated data for the
+pool containing the DP-VOL used
+by Volume Shredder with capacity
+saving enabled (DRD volume).
+Related reference
+Pool-VOL requirements
+DP-VOL requirements
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 228/779
+
+=== PAGE 229 ===
+Preparing to create a pair that uses a capacity saving-enabled DP-VOL
+with an assigned page as a secondary volume
+If you use a capacity saving-enabled DP-VOL whose page is already assigned as a secondary volume at the
+pair creation in the following software products, make sure to run this procedure before the pair creation. For a
+Thin Image Advanced pair, make sure to also run this procedure before the secondary volume assignment.
+TrueCopy pair
+Universal Replicator pair
+Global-active device pair
+Thin Image pair
+Thin Image Advanced pair
+CAUTION:
+Do not use a DP-VOL whose capacity saving status is Rehydrating (disabling the capacity saving setting is in
+process) as a secondary volume in the software products above. The processing for disabling the capacity
+saving setting and the copy processing run simultaneously, and longer times are required for disabling the
+capacity saving setting and the copy processing to complete, and the processor utilization ratio might increase.
+1. Format an LDEV on a volume used as a secondary volume.
+CAUTION:
+If you create a pair without the LDEV formatting, the copy processing is performed while initializing,
+which might increase the copy processing time or the processor availability ratio.
+2. Configure the inline mode or post-process mode setting on the volume used as the secondary volume
+according to the following user requirements.
+The post-process mode setting on the secondary volume of a Thin Image Advanced pair is not required
+because the root volume settings for the Thin Image Advanced pair apply.
+User requirements Mode Restrictions
+Mitigating the impact
+on I/O performance
+Post-
+process
+mode
+The capacity saving processing is performed after the pair
+creation. Therefore, the same pool capacity as the primary volume
+is required for the secondary volume.
+Reducing the
+required pool
+capacity
+Inline
+mode
+The copy processing time and the processor availability ratio might
+increase compared to post-process mode. If you want to prevent
+the increases, consider applying post-process mode.
+Caution: If you create a pair without the LDEV formatting with the
+following DKCMAIN microcode versions, post-process mode
+applies even if inline mode is set. Therefore, the same pool
+capacity as the primary volume is required.
+Earlier than 90-05-04-xx/xx
+90-06-01-xx/xx or later, but earlier than 90-06-21-xx/xx
+ShadowImage pair status for reclaiming zero pages
+You can use this table to determine whether reclaiming zero pages is possible for a particular pair status.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 229/779
+
+=== PAGE 230 ===
+Pair status Reclaim zero pages from Hitachi
+Device Manager - Storage
+Navigator
+Reclaim zero pages from
+Command Control Interface
+SMPL, status of an unpaired
+volume
+Enabled Enabled
+COPY(PD)/COPY Disabled Disabled
+PAIR Disabled Disabled
+COPY(SP) Disabled Disabled
+PSUS(SP)/PSUS Disabled Disabled
+PSUS Enabled Enabled
+COPY(RS)/COPY Disabled Disabled
+COPY(RS-R)/RCPY Disabled Disabled
+PSUE Disabled Disabled
+Related reference
+Interoperability of DP-VOLs and pool-VOLs
+TrueCopy
+You can use Dynamic Provisioning, Dynamic Tiering, or active flash in combination with TrueCopy to replicate
+V-VOLs.
+This figure shows the interaction when the TrueCopy primary volume and secondary volume are also V-VOLs.
+TrueCopy P-VOL TrueCopy S-VOL Explanation
+DP-VOLs DP-VOLs Supported
+DP-VOLs Normal (ordinary) volumes* Supported
+Normal (ordinary) volumes* DP-VOLs Supported.
+Note that this combination
+consumes the same amount of
+pool capacity as the original
+normal volume (primary volume).
+* Normal volumes include the internal volumes and external volumes that are mapped to the volumes of the
+external storage system using Universal Volume Manager.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 230/779
+
+=== PAGE 231 ===
+You cannot specify a Dynamic Provisioning or Dynamic Tiering pool-VOL as a primary volume or secondary
+volume.
+Related reference
+Interoperability of DP-VOLs and pool-VOLs
+Global-active device
+You can use Dynamic Provisioning, Dynamic Tiering, or active flash in combination with global-active device to
+replicate V-VOLs.
+This figure shows the interaction when the global-active device primary volume and secondary volume are also
+V-VOLs.
+Global-active device P-VOL Global-active device S-VOL Explanation
+DP-VOLs DP-VOLs Supported
+DP-VOLs Normal (ordinary) volumes* Not supported
+Normal (ordinary) volumes* DP-VOLs Not supported
+* Normal volumes include the internal volumes and external volumes that are mapped to the volumes of the
+external storage system using by Universal Volume Manager.
+You cannot specify a Dynamic Provisioning or Dynamic Tiering pool-VOL as a primary volume or secondary
+volume. For more information, see the Global-Active Device User Guide.
+Related reference
+Interoperability of DP-VOLs and pool-VOLs
+Universal Replicator
+You can use Dynamic Provisioning, Dynamic Tiering, or active flash in combination with Universal Replicator to
+replicate DP-VOLs.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 231/779
+
+=== PAGE 232 ===
+This table lists the supported Universal Replicator and Dynamic Provisioning, Dynamic Tiering volume
+combinations.
+Universal Replicator
+P-VOL
+Universal Replicator
+S-VOL
+Universal Replicator
+journal volume
+Explanation
+DP-VOLs DP-VOLs DP-VOL that has the
+OPEN-V emulation
+type2
+Supported
+DP-VOLs Normal (ordinary)
+volumes1
+DP-VOL that has the
+OPEN-V emulation
+type2
+Supported
+Normal (ordinary)
+volumes1*
+DP-VOLs DP-VOL that has the
+OPEN-V emulation
+type2
+Supported.
+Note that this combination
+consumes the same amount of
+pool capacity as the original
+normal volume (primary volume).
+Notes:
+1. Normal volumes include the internal volumes and external volumes that are mapped to the volumes
+of the external storage system using Universal Volume Manager. For more information about external
+volumes, see the Hitachi Universal Volume Manager User Guide.
+2. DP-VOL that has a mainframe emulation type cannot be used.
+You cannot specify a Dynamic Provisioning or Dynamic Tiering pool-VOL as a primary volume, secondary
+volume, or journal volume.
+Related reference
+Interoperability of DP-VOLs and pool-VOLs
+ShadowImage
+You can use Dynamic Provisioning, Dynamic Tiering, or active flash in combination with ShadowImage to
+replicate DP-VOLs.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 232/779
+
+=== PAGE 233 ===
+This table lists the interaction when the ShadowImage primary volume and secondary volume are also DP-
+VOLs.
+ShadowImage P-VOL ShadowImage S-VOL Explanation
+DP-VOLs DP-VOLs Supported
+DP-VOLs Normal (ordinary) volumes* Supported.
+The Quick Restore function is
+unavailable.
+Normal (ordinary) volumes* DP-VOLs Supported.
+Note that this combination
+consumes the same amount of
+pool capacity as the normal
+volume.
+The Quick Restore function is
+unavailable.
+* Normal volumes include the internal volumes and external volumes that are mapped to the volumes of the
+external storage system using Universal Volume Manager.
+You cannot specify a Dynamic Provisioning or Dynamic Tiering pool-VOL as a primary volume or secondary
+volume.
+Volume Migration
+You can use Dynamic Provisioning or Dynamic Tiering in combination with Volume Migration to migrate DP-
+VOLs.
+This figure shows the interaction when the Volume Migration source volume and target volume are also DP-
+VOLs.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 233/779
+
+=== PAGE 234 ===
+Volume Migration source
+volume
+Volume Migration target volume Explanation
+DP-VOLs DP-VOLs Supported
+DP-VOLs Normal (ordinary) volumes* Supported
+Normal (ordinary) volumes* DP-VOLs Supported.
+Note that this combination
+consumes the same amount of
+pool capacity as the normal
+volume.
+*Normal volumes include the internal volumes and external volumes that are mapped to the volumes of the
+external storage system by Universal Volume Manager.
+You cannot specify a Dynamic Provisioning or Dynamic Tiering pool-VOL as a Volume Migration source volume
+and target volume.
+If you specify the DP-VOL as the source volume, you must not specify the DP-VOL that uses the same pool of
+the source volume.
+ShadowImage
+Universal Replicator
+Related reference
+Interoperability of DP-VOLs and pool-VOLs
+Interoperability restrictions for Thin Image
+When you are using Thin Image and Dynamic Provisioning or Dynamic Provisioning for Mainframe in the same
+storage system, these interoperability restrictions apply:
+The maximum total number of pools per storage system, including Thin Image and Dynamic
+Provisioning (including a pool for Dynamic Tiering or active flash), and Dynamic Provisioning for
+Mainframe (including a pool for Dynamic Tiering for Mainframe or active flash for mainframe, is 128.
+Dynamic Tiering pool (including a pool for active flash), and Dynamic Provisioning for Mainframe pool
+(including a pool for Dynamic Tiering for Mainframe or active flash for mainframe) cannot be used in
+Thin Image. A Thin Image pool cannot be used in Dynamic Provisioning or Dynamic Provisioning for
+Mainframe.
+A Thin Image pool-VOL cannot be shared with Dynamic Provisioning (including a pool for Dynamic
+Tiering or active flash), and Dynamic Provisioning for Mainframe (including a pool for Dynamic Tiering
+for Mainframe or active flash for mainframe).
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 234/779
+
+=== PAGE 235 ===
+A Thin Image pool cannot be used in Thin Image Advanced.
+Related reference
+Interoperability of DP-VOLs and pool-VOLs
+Virtual Partition Manager CLPR setting
+If DP-VOLs and pool-VOLs related to the same pool are assigned to a CLPR, the DP-VOLs and pool-VOLs in
+the same pool should be assigned to the same CLPR.
+For details about CLPRs, see the Performance Guide.
+Related reference
+Interoperability of DP-VOLs and pool-VOLs
+Dynamic Provisioning workflow
+This diagram shows the workflow for setting up Dynamic Provisioning on the storage system.
+Use Device Manager - Storage Navigator or Command Control Interface to create pools and DP-VOLs.
+Related concepts
+Dynamic Provisioning overview
+Dynamic Tiering and active flash
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 235/779
+
+=== PAGE 236 ===
+Hitachi Dynamic Tiering (HDT) simplifies storage administration by automatically optimizing data placement in
+1, 2, or 3 tiers of storage that can be defined and used within a single virtual volume. Tiers of storage can be
+made up of internal or external (virtualized) storage, and use of HDT can lower capital costs. Simplified and
+unified management of HDT allows for lower operational costs and reduces the challenges of ensuring that
+applications are placed on the appropriate classes of storage.
+About tiered storage
+In a tiered storage environment, storage tiers can be configured to accommodate different categories of data. A
+tier is a group of storage media (pool volumes) in a DP pool. Tiers are determined by a single storage media
+type. A storage tier can be one type of data drive, including SSD, SCM, FMD, HDD, or external volumes. Media
+of high-speed performance make up the upper tiers. Media of low-speed response become the lower tiers. Up
+to a maximum of three tiers can coexist in each Dynamic Tiering pool.
+Categories of data may be based on levels of protection needed, performance requirements, frequency of use,
+and other considerations. Using different types of storage tiers helps reduce storage costs and improve
+performance.
+Because assigning data to particular media may be an ongoing and complex activity, Dynamic Tiering software
+automatically manages the process based on user-defined policies.
+As an example of the additional implementation of tiered storage, tier 1 data (such as mission-critical or
+recently accessed data) might be stored on expensive and high-quality media such as double-parity RAIDs
+(redundant arrays of independent disks). Tier 2 data (such as financial or seldom-used data) might be stored
+on less expensive storage media.
+Related concepts
+Multi-tier pool
+Tier monitoring and data relocation
+Dynamic Tiering uses tiers to manage data storage. It classifies the specified drives in the pool into tiers
+(storage hierarchy). Up to three tiers can be defined in a pool depending on the processing capacity of the data
+drives. Tiering allocates more frequently accessed data to the upper tier and less frequently accessed data,
+stored for a long period of time, to the lower tier.
+Related reference
+Tier monitoring and relocation cycles
+Tier relocation process workflow
+Tier relocation rules, restrictions, and guidelines
+Multi-tier pool
+With Dynamic Tiering, you can enable the Multi-Tier pool option for an existing pool. The default is to allow tier
+relocation for each DP-VOL. Only the DP-VOLs for which tier relocation is enabled are subject to calculation of
+the tier range value, and tier relocation will be performed on them. If tier relocation is disabled for all DP-VOLs
+in a pool, tier relocation is not performed.
+This figure illustrates the relationship between multi-tier pool and tier relocation.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 236/779
+
+=== PAGE 237 ===
+Example of adding a tier
+If the added pool-VOL is a different media type, then a new tier is created in the pool. The tier is added to the
+appropriate position according to its performance. This figure illustrates the process of adding a tier.
+Example of deleting a tier
+If a tier no longer has any pool-VOLs when you delete them, the tier is deleted from the pool. This figure
+illustrates deleting a tier.
+Related concepts
+About tiered storage
+Tier relocation process workflow
+The term tier relocation refers to the process of determining the appropriate storage tier and migrating the
+pages to that tier. This figure shows the tier relocation process.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 237/779
+
+=== PAGE 238 ===
+Explanation of the tier relocation process:
+1. Allocate pages and map them to DP-VOLs
+Pages are allocated and mapped to DP-VOLs on an on-demand basis. Page allocation occurs when a
+write is performed to an area of any DP-VOL that does not already have a page mapped to that
+location. Normally, a free page is selected for allocation from an upper tier with a free page. If the
+capacity of the upper tier is insufficient for the allocation, the pages are allocated to the nearest lower
+tier. A DP-VOL set to a tier policy is assigned a new page that is based on the tier policy setting. The
+relative tier for new page allocations can be specified during operations to create and edit LDEVs. If the
+capacity of all the tiers is insufficient, an error message is sent to the host.
+2. Gather I/O load information of each page
+Performance monitoring gathers monitoring information of each page in a pool to determine the
+physical I/O load per page in a pool. I/Os associated with page relocation, however, are not counted.
+3. Create frequency distribution graph
+The frequency distribution graph, which shows the relationship between I/O counts (I/O load) and
+capacity (total number of pages), is created.
+You can use the Tier Properties window to view this graph. The vertical scale of the graph indicates
+ranges of I/Os per hour, and the horizontal scale indicates a capacity that received the I/O level. Note
+that the horizontal scale is accumulative.
+CAUTION:
+When the number of I/Os is counted, the number of I/Os satisfied by cache hits are not counted.
+Therefore, the number of I/Os counted by performance monitoring is different from the number of I/Os
+from the host. The number of I/Os per hour is shown in the graph. If the monitoring time is less than an
+hour, the number of I/Os shown in the graph might be higher than the actual number of I/Os.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 238/779
+
+=== PAGE 239 ===
+Monitoring modes of Period or Continuous influence the values shown on the performance graph.
+Period mode reports the most recent completed monitor cycle I/O data on the performance graph.
+Continuous mode reports a weighted average of I/O data that uses recent monitor cycle data, along
+with historical data on the performance graph.
+4. Determine the tier range values
+The page is allocated to the appropriate tier according to performance monitoring information. The tier
+is determined as follows.
+a. Determine the tier boundary
+The tier range value of a tier is calculated using the frequency distribution graph. This acts as a
+boundary value that separates tiers.
+The pages of higher I/O load are allocated to the upper tier in sequence. Tier range is defined
+as the lowest I/Os per hour (IOPH) value at which the total number of stored pages matches the
+capacity of the target tier (less some buffer percentage) or the IOPH value that will reach the
+maximum I/O load that the tier should process. The maximum I/O load that should be targeted
+to a tier is the limit performance value, and the rate of I/O to the limit performance value of a tier
+is called the performance utilization percent. A performance utilization of 100% indicates that the
+target I/O load to a tier is beyond the forecasted limit performance value.
+CAUTION:
+The limit performance value is proportional to the capacity of the pool volumes used in the tier.
+The total capacity of the parity group should be used for a pool to further improve the limit
+performance.
+b. Determine the tier delta values
+The tier range values are set as the lower limit boundary of each tier. The delta values are set
+above and below the tier boundaries (+10 to 20%) to prevent pages from being migrated
+unnecessarily. If all pages subject to tier relocation can be contained in the upper tier, both the
+tier range value (lower limit) and the delta value will be zero.
+c. Determine the target tier of a page for relocation.
+The IOPH recorded for the page is compared against the tier range value to determine the tier
+to which the page moves.
+5. Migrate the pages
+The pages are moved to the appropriate tier. After migration, the page usage rates are averaged out in
+all tiers. I/Os that occur in the page migration are not monitored.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 239/779
+
+=== PAGE 240 ===
+Related concepts
+Tier monitoring and data relocation
+Related tasks
+Enabling or disabling tier relocation of a DP-VOL
+Related reference
+Monitoring modes
+Monitor and tier relocation information in HDvM - SN
+Monitor and tier relocation information using CCI
+External volumes in tiers
+Tier Properties window
+Tier monitoring and relocation cycles
+Performance monitoring and tier relocation can be set to execute in one of two execution modes: Auto or
+Manual. You can set up execution modes, or switch between modes by using either Hitachi Device Manager -
+Storage Navigator or Command Control Interface.
+In Auto execution mode, monitoring and relocation are continuous and automatically scheduled. In Manual
+execution mode, these operations are initiated manually:
+Start monitoring
+Stop monitoring and recalculate tier range values
+Start relocation
+Stop relocation
+In both execution modes, relocation of data is automatically determined based on monitoring results. The
+settings for these execution modes can be changed nondisruptively while the pool is in use.
+Related concepts
+Tier monitoring and data relocation
+Tier relocation in a pool containing compressed and deduplicated data
+Related reference
+Tier relocation rules, restrictions, and guidelines
+Auto execution mode
+Manual execution mode
+Use of Dynamic Tiering for tuning
+Auto execution mode
+Auto execution mode performs monitoring and tier relocation based on information collected by monitoring at a
+specified constant frequency: every 0.5, 1, 2, 4, or 8 hours. All Auto execution mode cycle frequencies have a
+starting point at midnight (00:00). For example, if you select a 1 hour monitoring period, the starting times
+would be 00:00, 01:00, 02:00, 03:00, and so on.
+As shown in the following table, the 24-hour monitoring cycle allows you to specify the times of day to start and
+stop performance monitoring. The 24-hour monitoring cycle does not have to start at midnight. Tier relocation
+begins at the end of each cycle, after the monitoring finish time shown in this table.
+Monitoring cycle (hours) Start Times Finish Times
+0.5 0.5 hours from 00:00 AM. For
+example, 00:00, 00:30, and 01:00
+0.5 hours after the start time
+1 1 hour from 00:00 AM. For
+example, 00:00, 01:00, and 02:00
+1 hour after the start time
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 240/779
+
+=== PAGE 241 ===
+Monitoring cycle (hours) Start Times Finish Times
+2 2 hours from 00:00 AM. For
+example, 00:00, 02:00, and 04:00
+2 hours after the start time
+4 4 hours from 00:00 AM. For
+example, 00:00, 04:00, and 08:00
+4 hours after the start time
+8 8 hours from 00:00 AM. For
+example, 00:00, 08:00, and 16:00
+8 hours after the start time
+24 (monitoring time period can be
+specified)
+Specified time Specified time
+If the setting of the monitoring cycle is changed, performance monitoring begins at the new start time. The
+collection of monitoring information and tier relocation operations already in progress are not interrupted when
+the setting is changed.
+In Auto execution mode, the collection of monitoring data and tier relocation operations is performed in parallel
+in the next cycle. Data from these parallel processes are stored in two separate fields.
+Data while monitoring is in progress in the next cycle.
+Fixed monitoring information used in the tier relocation.
+Example 1
+If the monitoring cycle is changed from 1 hour to 4 hours at 01:30 AM, the collection of monitoring information
+and tier relocation in progress at 01:30 AM continues. At 02:00 AM and 03:00 AM, however, monitoring
+information is not collected and tier relocation is not performed. From 04:00 AM, the collection of monitoring
+information and tier relocation operations are started again. These operations are then performed at 4-hour
+intervals.
+Example 2
+If the monitoring cycle is changed from 4 hours to 1 hour at 01:30 AM, the collection of monitoring information
+and tier relocation in progress at 01:30 AM continues. From 04:00 AM, the collection of monitoring information
+and tier relocation operations are started again. These operations are then performed at 1-hour intervals.
+Example 3 (Using a 24-hour cycle)
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 241/779
+
+=== PAGE 242 ===
+If you set the monitoring period to 05:00 - 04:59, the monitoring calculations and relocation begin after 04:59. If
+you set the monitoring period to 09:00-17:00, the monitoring calculations and relocation begin after 17:00.
+Monitoring calculations only consider the I/O usage between the start and end of the monitoring period.
+Related reference
+Manual execution mode
+Execution modes when using Command Control Interface
+Execution modes when using Hitachi Device Manager - Storage Navigator
+Manual execution mode
+You can start and stop performance monitoring and tier relocation at any time. You should keep the duration of
+performance monitoring to less than 7 days (168 hours). If performance monitoring exceeds 7 days, then
+monitoring stops automatically.
+Manual execution mode starts and ends monitoring and relocation at the time the command is issued. You can
+use scripts, which provide flexibility to control monitoring and relocation tasks based on a schedule for each
+day of the week.
+In Manual execution mode, the next monitoring cycle can be started with the collection of monitoring data and
+tier relocation operations performed in parallel. Data from these parallel processes are stored in two separate
+fields.
+Data while monitoring is in progress in the next cycle
+Fixed monitoring information used in the tier relocation
+This figure shows the collection of monitoring data to tier relocation workflow in Manual execution mode.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 242/779
+
+=== PAGE 243 ===
+Example 1
+If the second collection of the monitoring information is finished during the first tier relocation, the latest
+monitoring information is the second collection. In that case, the first collection of monitoring information is
+referenced only after the first tier relocation has completed.
+Example 2
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 243/779
+
+=== PAGE 244 ===
+When tier relocation is performed with the first collection of monitoring information, the second collection of
+monitoring information can be performed. However, the third collection cannot be started. Because only two
+fields are used to store collected monitoring information, the third collection cannot be overwritten.
+In that case, the third collection of the monitoring information is started after the first tier relocation is stopped
+or tier relocation has completed.
+The collection of the monitoring information is not started under these conditions as well:
+When the second tier relocation is performed, the fourth collection of monitoring information cannot be
+started.
+When the third tier relocation is performed, the fifth collection of monitoring information cannot be
+started.
+If such conditions exist, two cycles of monitoring information cannot be collected continuously while tier
+relocation is performed.
+This figure shows the third collection of monitoring information while tier relocation is performed.
+Related reference
+Auto execution mode
+Execution modes when using Hitachi Device Manager - Storage Navigator
+Tier relocation in a pool containing compressed and deduplicated data
+When the configuration of a pool is changed, data is moved between tiers due to tier relocation. When a
+Dynamic Tiering pool contains data for which the capacity saving function is enabled, you must consider the
+effect of the pool configuration change on the size of the data in the pool. In certain cases, adding capacity to a
+pool can cause the total usable capacity of the pool to decrease.
+If the total capacity of the bottom tier of a pool decreases, the capacity to which capacity saving processing can
+be applied decreases, and the total usable capacity of the pool might decrease. Therefore, if you are planning
+to expand or shrink a Dynamic Tiering pool that contains data for which capacity saving is enabled, you must
+consider the data size that will increase when compressed or deduplicated data is expanded due to tier
+relocation.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 244/779
+
+=== PAGE 245 ===
+Capacity of the pool might decrease, as shown in the following example.
+Before the tier configuration change:
+The compression function is in use in a Dynamic Tiering pool that has a total capacity of 6 TB and two
+tiers.
+Tier 1: Tier 1 has a total capacity of 1 TB and is full.
+Tier 2: Tier 2 has a total capacity of 5 TB. The free capacity in tier 2 is 2 TB. The used capacity
+in tier 2 is 3 TB, and 3 TB of the used capacity is compressed data. The data size before
+compression is 6 TB.
+After the tier configuration change:
+The tier configuration of the pool is then changed to three tiers by expanding the pool, so that the total
+capacity becomes 8 TB.
+Tier 1: Tier 1 has a total capacity of 1 TB and is full.
+Tier 2: Tier 2 has a total capacity of 5 TB and is full. The used capacity that is extended is 6 TB,
+and 1 TB of the used capacity that cannot be stored in tier 2 is relocated to tier 3.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 245/779
+
+=== PAGE 246 ===
+Tier 3: Tier 3 has a total capacity of 2 TB. The used capacity is 0.5 TB after compression (1 TB
+before compression), and the free capacity is 1.5 TB.
+In this example, the free capacity of the pool decreased from 2 TB to 1.5 TB after the pool configuration was
+changed.
+Note: You cannot add a new bottom tier to expand a Dynamic Tiering pool that contains data for which the
+capacity saving function is enabled.
+The following tables show the effect of pool configuration changes on the total usable capacity of the pool.
+For a pool with 1 tier:
+Operation Target tier Effect on capacity-
+saving-enabled data
+Considerations
+Expand pool (expand the
+same tier)
+Expand tier 1 (of 1) The status of the
+compressed and
+deduplicated data does
+not change.
+None
+Expand pool (add a tier) Add a new top tier. The compressed and
+deduplicated data that will
+move to the upper tier is
+expanded.
+The added capacity might
+not cause the total free
+capacity to increase.
+Shrink pool (shrink the
+same tier)
+Shrink tier 1 (of 1) The status of the
+compressed and
+deduplicated data does
+not change.
+None
+For a pool with 2 tiers:
+Operation Target tier Effect on capacity-
+saving-enabled data
+Considerations
+Expand pool (expand the
+same tier)
+Expand tier 1 of 2 The compressed and
+deduplicated data that will
+move to the upper tier is
+expanded.
+The added capacity might
+not cause the total free
+capacity to increase.
+Expand tier 2 of 2 The status of the
+compressed and
+deduplicated data does
+not change.
+None
+Expand pool (add a tier) Add a new top tier. The compressed and
+deduplicated data that will
+move to the upper tier is
+expanded.
+The added capacity might
+not cause the total free
+capacity to increase.Add a new middle tier.
+Shrink pool (shrink the
+same tier)
+Shrink tier 1 of 2 The status of the
+compressed and
+deduplicated data does
+not change.
+None
+Shrink tier 2 of 2
+Shrink pool (delete a tier) Delete tier 1 of 2
+Delete tier 2 of 2
+For a pool with 3 tiers:
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 246/779
+
+=== PAGE 247 ===
+Operation Target tier Effect on capacity-
+saving-enabled data
+Considerations
+Expand pool (expand the
+same tier)
+Expand tier 1 of 3 The compressed and
+deduplicated data that will
+move to the upper tier is
+expanded.
+The added capacity might
+not cause the total free
+capacity to increase.Expand tier 2 of 3
+Expand tier 3 of 3 The status of the
+compressed and
+deduplicated data does
+not change.
+None
+Expand pool (add a tier) Add a new top tier. The status of the
+compressed and
+deduplicated data does
+not change.
+The added capacity might
+not cause the total free
+capacity to increase.Add a new middle tier.
+Shrink pool (shrink the
+same tier)
+Shrink tier 1 of 3 The status of the
+compressed and
+deduplicated data does
+not change.
+None
+Shrink tier 2 of 3
+Shrink tier 3 of 3
+Shrink pool (delete a tier) Delete tier 1 of 3 The status of the
+compressed and
+deduplicated data does
+not change.
+None
+Delete tier 2 of 3
+Delete tier 3 of 3
+Related reference
+Tier monitoring and relocation cycles
+Tier relocation rules, restrictions, and guidelines
+Rules
+Performance monitoring, using both Auto and Manual execution modes, observes the pages that were
+allocated to DP-VOLs prior to the start of the monitoring cycle and the new pages allocated during the
+monitoring cycle. Pages that are not allocated during performance monitoring are not candidates for tier
+relocation.
+Tier relocation can be performed concurrently on up to eight pools. If more than eight pools are
+specified, relocation of the ninth pool starts after relocation of any of the first eight pools has completed.
+If Auto execution mode is specified, performance monitoring might stop about one minute before to one
+minute after the beginning of the next monitor cycle start time.
+The amount of relocation varies per cycle. In some cases, the cycle might end before all relocation can
+be handled. If tier relocation does not finish completely within the cycle, relocation to appropriate pages
+is executed in the next cycle.
+Calculating the tier range values is influenced by the capacity allocated to DP-VOLs with relocation
+disabled and the buffer reserve percentages.
+While a pool-VOL is being deleted, tier relocation is not performed. After the pool-VOL deletion is
+completed, tier relocation starts.
+Frequency distribution is unavailable when there is no data provided by performance monitoring.
+While the frequency distribution graph is being created or the tier range values are being calculated, the
+frequency distribution graph is not available. The time required for determining the tier range values
+varies depending on the number of DP-VOLs and total capacity. The maximum time is about 20
+minutes.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 247/779
+
+=== PAGE 248 ===
+To balance the usage levels of all parity groups, rebalancing might be performed after several tier
+relocation operations. If rebalancing is in progress, the next cycle of tier relocation might be delayed.
+Performance monitoring or tier relocation conditions
+The following table lists monitoring and execution conditions and specifies the data collection status, fixed
+monitoring status, and tier relocation operations for each condition. The latest fixed monitoring information is
+referenced when tiers are relocated.
+Monitoring
+information or
+execution
+conditions
+Status of data
+collection in
+progress
+Status of fixed
+monitoring
+information used in
+tier relocation
+Tier relocation
+operations Solutions
+Unallocated pages. Pages are not
+monitored.
+No monitoring
+information about
+pages.
+Tiers of the pages
+are not relocated.
+Unnecessary. After
+the pages are
+allocated, monitoring
+and relocation are
+performed
+automatically.
+Zero data is
+discarded during data
+monitoring.
+Monitoring on
+pages is reset.
+Only monitoring
+information about
+pages is invalid.
+Tiers of the pages
+are not relocated.
+Unnecessary. After
+the pages are
+allocated, monitoring
+and relocation are
+performed
+automatically.
+V-VOL settings do not
+allow tier relocation.
+Volume is
+monitored.
+Monitoring
+information about
+the volume is valid.
+If the tier
+relocation setting
+is being disabled
+at the
+performance
+monitoring finish
+time, tiers of the
+volume are not
+relocated.
+N/A
+When V-VOLs are
+deleted.
+Volume is not
+monitored.
+Only monitoring
+information about
+the volume is invalid.
+Tier relocation of
+the volume is
+suspended.
+N/A
+When execution
+mode is changed to M
+anual from Auto or
+vice versa.
+Suspended. Monitoring
+information collected
+before suspension is
+valid.
+Suspended. Collect the monitoring
+information again if
+necessary.1
+When the power
+switch is power ON or
+OFF.
+Monitoring is
+suspended by
+powering OFF and
+is not resumed
+even after
+powering ON.1
+Monitoring
+information collected
+during the previous
+cycle is continuously
+valid.
+Tier relocation is
+suspended by
+powering OFF
+and is resumed
+after powering
+ON.
+Collect the monitoring
+information again if
+necessary.1
+When Volume
+Migration is
+performed.
+The monitoring
+information of the
+volume is not
+collected at the
+Monitoring
+information is invalid
+and the volumes
+Tier relocation to
+volumes is
+suspended.
+Collect the monitoring
+information again if
+necessary.1
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 248/779
+
+=== PAGE 249 ===
+Monitoring
+information or
+execution
+conditions
+Status of data
+collection in
+progress
+Status of fixed
+monitoring
+information used in
+tier relocation
+Tier relocation
+operations Solutions
+When Quick
+Restore of
+ShadowImage
+is performed.
+present moment.
+In the next
+monitoring period,
+the monitoring
+information will be
+collected.
+need to be
+monitored.
+S-VOL of these
+products when the
+initial copy operation
+is performed:
+TrueCopy
+Global-active
+device
+Universal
+Replicator
+Monitoring
+information is
+collected
+continuously, but
+the monitoring of
+the volumes is
+reset.2
+No effect on the
+fixed monitoring
+information. The
+monitoring
+information collected
+during the previous
+cycle continues to be
+valid.
+Tier relocation to
+volumes is
+suspended.
+Collect the monitoring
+information again if
+necessary.1
+When the
+number of
+tiers
+increases by
+adding pool-
+VOLs.
+When the
+pool-VOLs of
+the tiers are
+switched by
+adding pool-
+VOLs.3
+When tier
+rank of the
+external
+LDEV is
+changed.
+Continued. Fixed monitoring
+information is invalid
+because the
+monitoring
+information was
+discarded. If
+monitoring is set to
+the continuous
+mode, weighted data
+calculated by using
+the monitoring
+information in past
+periods is also
+discarded.
+Suspended. Relocate tiers again.1
+When pool-VOLs are
+deleted.
+Continued. Monitoring
+information is invalid
+temporarily. The
+monitoring
+information is
+calculated again
+after deleting pool-
+VOLs.4
+Deleting the pool-
+VOL stops the tier
+relocation. The
+process resumes
+after the pool-
+VOL is deleted.
+N/A
+When cache is
+blocked.
+Continued. No effect on the
+fixed monitoring
+information. The
+monitoring
+Suspended.5 After recovering the
+faulty area, relocate
+tiers again.1
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 249/779
+
+=== PAGE 250 ===
+Monitoring
+information or
+execution
+conditions
+Status of data
+collection in
+progress
+Status of fixed
+monitoring
+information used in
+tier relocation
+Tier relocation
+operations Solutions
+information collected
+during the previous
+cycle continues to be
+valid.
+When an LDEV is
+blocked (pool-VOL or
+V-VOL).
+Continued. No effect on the
+fixed monitoring
+information. The
+monitoring
+information collected
+during the previous
+cycle continues to be
+valid.
+Suspended.5 After recovering the
+faulty area, relocate
+tiers again.1
+When the used
+capacity exceeds
+99% of the pool
+capacity during
+relocation in a pool
+for which capacity
+saving is disabled.
+Continued. No effect on the
+fixed monitoring
+information. The
+monitoring
+information collected
+during the previous
+cycle continues to be
+valid.
+Temporarily
+suspended5. The
+relocation
+continues if the
+used capacity
+decreases to less
+than 98%.
+Add pool-VOLs, then
+collect monitoring
+information and
+relocate tiers again.1
+When the used
+capacity exceeds the
+value of [Depletion
+threshold(%) - 1(%)]
+of the pool capacity
+during relocation in a
+pool for which
+capacity saving is
+enabled.
+Continued. No effect on the
+fixed monitoring
+information. The
+monitoring
+information collected
+during the previous
+cycle continues to be
+valid.
+Temporarily
+suspended5. The
+relocation
+continues if the
+used capacity
+decreases to less
+than [Depletion
+threshold(%) -
+2(%)].
+Add pool-VOLs, then
+collect monitoring
+information and
+relocate tiers again.1
+When execution
+mode is Auto and the
+execution cycle ends
+during tier relocation.
+At the end time of
+execution cycle,
+data monitoring
+stops.
+The monitoring
+information collected
+before monitoring
+performance stops is
+valid.
+Suspended.5 Unnecessary. The
+relocation is
+performed
+automatically in the
+next cycle.
+When execution
+mode is Manual and
+7 days elapse after
+monitoring starts.
+Suspended. The monitoring
+information collected
+before suspension is
+valid.
+Continued. Collect the monitoring
+information again if
+necessary.1
+Notes:
+1. The execution mode is Auto or the script is written in Manual execution mode, information is
+monitored again, and tiers are relocated automatically.
+2. All pages of the S-VOLs are not allocated, and the monitoring information of the volume is reset. After
+the page is allocated to the new page, the monitoring information is collected.
+3. Example: Pool-VOLs of HDD/15 krpm are added to this Configuration 1:
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 250/779
+
+=== PAGE 251 ===
+Monitoring
+information or
+execution
+conditions
+Status of data
+collection in
+progress
+Status of fixed
+monitoring
+information used in
+tier relocation
+Tier relocation
+operations Solutions
+Configuration 1 (before change): Tier 1 is SSD or FMD, Tier 2 is HDD/10 krpm, and Tier 3 is
+HDD/7.2 krpm.
+Configuration 2 (after change): Tier 1 is SSD or FMD, Tier 2 is HDD/15 krpm, and Tier 3 is
+HDD/10 krpm and HDD/7.2 krpm.
+4. The monitoring information status is changed from invalid or FMD (INV) to calculating (PND). After
+completion of calculating, the monitor information status changes from calculating (PND) to valid
+(VAL).
+5. The SIM code 641xxx is displayed if "Notify an alert when tier relocation is suspended by system" is
+enabled on the Edit Advanced System Settings window.
+Related concepts
+Tier monitoring and data relocation
+Related tasks
+Enabling or disabling tier relocation of a DP-VOL
+Related reference
+Tier monitoring and relocation cycles
+Buffer area of a tier
+Dynamic Tiering uses buffer percentages to reserve pages for new page assignments and allow the tier
+relocation process. Areas necessary for processing these operations are distributed corresponding to settings
+used by Dynamic Tiering. This item describes how processing takes place to handle the buffer percentages.
+Buffer space: This table shows the default rates (rate to capacity of a tier) of buffer space used for tier
+relocation and new page assignments, listed by drive type.
+Drive type Buffer area for tier
+relocation
+Buffer area for new
+page assignment
+Total
+SCM 2% 0% 2%
+SSD or FMD 2% 0% 2%
+HDD/15 krpm 2% 8% 10%
+HDD/10 krpm 2% 8% 10%
+HDD/7.2 krpm 2% 8% 10%
+Non-SSD 2% 8% 10%
+New page assignment: New pages are assigned based on a number of optional settings. Pages are then
+assigned to the next lower tier, leaving a buffer area (2% per tier by default) for tier relocation. After 98% of
+capacity of all tiers is assigned, the remaining 2% of the buffer space is assigned from the upper tier. The buffer
+space for tier relocation is 2% in all tiers.
+This figure shows the workflow of a new page assignment.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 251/779
+
+=== PAGE 252 ===
+For a pool comprised of pool volumes from parity groups with accelerated compression enabled, the capacity
+of the parity group equivalent to 20% of the FMD tier is used as the compression buffer area. When free space
+other than the FMD tier is not available, pages are assigned to this buffer area just before the capacity
+depletes.
+Related tasks
+Changing buffer space for new page assignment setting
+Related reference
+New page assignment tier
+External volumes in tiers
+If you use external volumes as pool-VOLs, you can put the external volumes in tiers by setting the External
+LDEV Tier Rank for the external volumes. The External LDEV Tier Rank consists of these three types: High,
+Middle, and Low. These examples describe how tiers may be configured:
+Example 1: Configuring tiers by using external volumes only
+Tier 1: External volumes (High)
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 252/779
+
+=== PAGE 253 ===
+Tier 2: External volumes (Middle)
+Tier 3: External volumes (Low)
+Example 2: Configuring tiers by combining internal volumes and external volumes
+Tier 1: Internal volumes (SSD)
+Tier 2: External volumes (High)
+Tier 3: External volumes (Low)
+You can set the external LDEV tier rank when creating the pool, changing the pool capacity, or using the Edit
+External LDEV Tier Rank window. This table explains the performance priority (from the top) of data drives.
+Priority Data drive type
+1 SCM
+2 SSD, FMD, or NVMe
+3 HDD/15 krpm
+4 HDD/10 krpm
+5 HDD/7.2 krpm
+6 External volume* (High)
+7 External volume* (Middle)
+8 External volume* (Low)
+* Displays as External Storage in Drive Type/Interface/RPM in the Create Pools window.
+Note: NVMe SSD, SAS SSD, and FMD are all treated as the same tier when in the same Dynamic Tiering pool.
+However, with SCM in Dynamic Tiering, the only supported configuration is SCM in the upper tier and NVMe
+SSD in the lower tier (that is, only two tiers and no SAS or external media in the pool with SCM).
+Reserved pages for relocation operation: A small percentage of pages, normally 2, are reserved per tier to
+allow relocation to operate. These are the buffer spaces for tier relocation.
+Tier relocation workflow: Tier relocation is performed taking advantage of the buffer space allocated for tier
+relocation. Tier relocation is also performed to secure the space reserved in each tier for new page
+assignment. The area is called the buffer space for new page assignments. When tier relocation is performed,
+Dynamic Tiering reserves buffer spaces for relocation and new page assignment.
+During relocation, a tier might temporarily be assigned over 98% of capacity, or well under the allowance for
+the buffer areas.
+Related reference
+Tier relocation process workflow
+Edit External LDEV Tier Rank window
+Execution modes for tier relocation
+Performance monitoring and tier relocation can be set to execute in one of two execution modes: Auto or
+Manual. You can set up execution modes, or switch between modes by using either Hitachi Device Manager -
+Storage Navigator or Command Control Interface.
+Execution modes when using Hitachi Device Manager - Storage Navigator
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 253/779
+
+=== PAGE 254 ===
+Auto execution mode
+In Auto execution mode, the system automatically and periodically collects monitoring data and performs tier
+relocation. You can select an auto execution cycle of 0.5, 1, 2, 4, or 8 hours, or a specified time.
+This figure shows tier relocation processing in a 2-hour Auto execution mode:
+Manual execution mode
+In Manual execution mode, you can manually collect monitoring data and relocate a tier. You can issue these
+commands manually:
+1. Start monitoring.
+2. Stop monitoring.
+3. Perform tier relocation.
+This figure shows tier relocation processing in Manual execution mode:
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 254/779
+
+=== PAGE 255 ===
+Notes on performing monitoring
+You can collect the monitoring data even while performing the relocation.
+After stopping the monitoring, the tier range is automatically calculated.
+The latest available monitoring information, which is collected just before the relocation is performed, is
+used for the relocation processing.
+When the relocation is performed, the status of the monitor information must be valid.
+Related reference
+Auto execution mode
+Manual execution mode
+Monitor and tier relocation information in HDvM - SN
+Hitachi Device Manager - Storage Navigator (HDvM - SN) displays this information about monitor and tier
+relocation.
+Field Windows Details
+Monitoring Status
+Pools window
+Pool Volumes tab
+View Pool Management Status
+window
+Displays the status of pool monitoring.
+In Progress: The monitoring is
+being performed.
+During Computation: The
+calculating is being processed.
+Other than these cases, a - (hyphen) is
+displayed.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 255/779
+
+=== PAGE 256 ===
+Field Windows Details
+Recent Monitor
+Data Pools window
+Pool Volumes tab
+Displays the latest monitoring data.
+If the monitoring data exists, the
+monitoring period of time is
+displayed.
+Example: 2010/11/15 00:00 -
+2010/11/15 23:59
+If the monitoring data is being
+obtained, only the starting time is
+displayed.
+Example: 2010/11/15 00:00 -
+If the latest monitoring data does
+not exist, a - (hyphen) is displayed.
+Pool Management
+Task Pools window
+Pool Volumes tab
+Displays the pool management task being
+performed to the pool.
+Waiting for Relocation: The tier
+relocation process is waiting.
+Relocating: The tier relocation
+process is being performed.
+For details about the relocation progress
+rate, check the tier relocation log.
+Pool Management
+Task
+(Status/Progress)
+View Pool Management Status window Displays the status of the pool
+management task being performed, each
+V-VOL progress ratio in the pool and its
+average.
+Waiting for Relocation: The tier
+relocation process is waiting.
+Relocating: The tier relocation
+process is being performed.
+For details about the relocation progress
+rate, check the tier relocation log.
+Relocation Result
+Pools window
+Pool Volumes tab
+View Pool Management Status
+window
+Displays the status of the tier relocation
+processing.
+In Progress: The status of Pool
+Management Task is Waiting for 
+Relocation or Relocating.
+Completed: The tier relocation
+operation is not in progress, or the
+tier relocation is complete.
+Uncompleted (n% relocated): The
+tier relocation is suspended at the
+indicated percentage progression.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 256/779
+
+=== PAGE 257 ===
+Field Windows Details
+- (hyphen): The pool is not a
+Dynamic Tiering or Dynamic
+Tiering for Mainframe pool.
+Relocation Speed
+Pools window
+View Pool Management Status
+window
+Create Pools window
+Edit Pools window
+Start Tier Relocation window
+Stop Tier Relocation window
+Displays the tier relocation speed settings.
+1(Slowest)
+2(Slower)
+3(Standard)
+4(Faster)
+5(Fastest)
+Relocation Priority
+Pool Volumes tab
+View Pool Management Status
+window
+Displays the relocation priority.
+Prioritized: The priority is set to V-
+VOL.
+Blank: The priority is not set to V-
+VOL.
+- (hyphen): V-VOL is not a
+Dynamic Tiering V-VOL, or the tier
+relocation function is disabled.
+Performance Graph Tier Properties window The performance graph for the available
+monitor information is displayed in the Tier
+Properties window.
+Related reference
+Tier relocation process workflow
+Pools window
+View Pool Management Status window
+Create Pools window
+Edit Pools window
+Start Tier Relocation window
+Stop Tier Relocation window
+Tier Properties window
+Tier relocation log file contents
+Execution modes when using Command Control Interface
+Manual execution mode
+In manual execution mode, you can manually collect monitoring data and relocate a tier. You can execute
+commands to do the following:
+1. Start monitoring.
+2. Stop monitoring.
+3. Perform tier relocation.
+This figure shows tier relocation processing when in manual execution mode:
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 257/779
+
+=== PAGE 258 ===
+Notes on performing monitoring
+You can collect the monitoring data even while performing the relocation.
+After stopping the monitoring, the tier range is automatically calculated.
+The latest available monitoring information, which is collected just before the relocation is performed, is
+used for the relocation processing.
+When the relocation is performed, the status of the monitor information must be valid.
+Related reference
+Manual execution mode
+Monitor and tier relocation information using CCI
+To view the monitoring information and tier relocation information, execute the raidcom get dp_pool
+command with the -key opt option specified. For details, see the Command Control Interface Command
+Reference.
+These items are displayed:
+STS: This item displays the operational status of the performance monitor and the tier relocation.
+STP: The performance monitor and the tier relocation are stopped.
+RLC: The performance monitor is stopped. The tier relocation is operating.
+MON: The performance monitor is operating. The tier relocation is stopped.
+RLM: The performance monitor and the tier relocation are operating.
+DAT: This item displays the status of the monitor information.
+VAL: Valid.
+INV: Invalid.
+PND: Being calculated.
+R(%): This item displays the progress percentage of tier relocation.
+0 to 99: Shows one of these statuses.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 258/779
+
+=== PAGE 259 ===
+When the value of STS is RLC or RLM: Relocation is in progress.
+When the value of STS is STP or MON: Relocation is suspended at the indicated
+percentage progression.
+100: Shows if the relocation operation is not in progress, or the relocation is complete.
+Related reference
+Tier relocation process workflow
+Relocation speed
+Based on the number of the parity groups that constitute a pool, the page relocation speed function adjusts the
+number of V-VOLs for which tier relocation can be performed at one time. Tier relocation can be performed on
+as many as 32 V-VOLs in a storage system at once.
+The function can be set to 1(Slowest), 2(Slower), 3(Standard), 4(Faster), and 5(Fastest). The default is
+3(Standard). If you want to perform tier relocation at high speed, use the 5(Fastest) setting. If you set a speed
+that is slower than 3(Standard), the load to data drives is low when tier relocation is performed.
+After changing the setting, the relocation speed does not change, and the data drive load may not change in
+these cases:
+The number of parity groups is very few.
+The number of V-VOLs associated with the pool is very few.
+Tier relocations are being performed on the multiple pools.
+Related tasks
+Changing relocation speed
+Monitoring modes
+When you create or edit a pool, you set the Dynamic Tiering monitoring mode: Period mode, or Continuous
+mode. When you change the monitoring mode, the new monitoring setting becomes effective when the next
+monitoring period starts.
+Period mode
+When Period mode is enabled, tier range values and page relocations are determined based solely on the
+monitoring data from the last complete cycle. Relocation is performed according to any changes in I/O loads.
+However, if the I/O loads vary greatly, relocation might not finish in one cycle.
+Continuous mode (default)
+When Continuous mode is enabled, the weighted average efficiency is calculated by weighting the latest
+monitoring information and the collected monitoring information in the past cycles. By performing the tier
+relocation based on the weighted average efficiency, even if a temporary decrease or an increase of the I/O
+load occurs, unnecessary relocation can be avoided.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 259/779
+
+=== PAGE 260 ===
+Cautions when using monitoring modes
+When Continuous monitoring mode is used, best practice is to collect monitoring information using
+these execution modes:
+Auto execution mode
+Manual execution mode with collecting the periodic monitoring information by defining a script
+using CCI
+If Manual execution mode is used without scripts, Continuous monitoring mode can be set. However, in
+this case, unexpected results might be calculated because the weighted average efficiency is
+calculated based on very different duration (short and long) periods information obtained in the past
+cycles.
+When Continuous monitoring mode is used, the frequency distributions are displayed for each pool and
+V-VOL calculated by using the monitor value on which the weighted calculation is done.
+These calculated values are the predictive values for the next cycle after successfully relocating all
+pages. Therefore, these values might differ from an actual monitoring result when they are displayed.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 260/779
+

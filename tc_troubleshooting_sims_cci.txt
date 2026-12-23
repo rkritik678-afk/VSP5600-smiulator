@@ -1,0 +1,1503 @@
+=== PAGE 122 ===
+12. At the primary system, create TrueCopy pairs(VSP 5000 series) or set TrueCopy pairs to the original
+direction (VSP G/F350, G/F370, G/F700, G/F900, VSP E series) .
+If all P-VOL and S-VOL are synchronized, you can use None for the Initial Copy Type option in HDvM -
+SN, or execute the paircreate command in CCI by specifying the -nocopy option. If P-VOL and S-VOL
+are not fully synchronized, use Entire Volume for Initial Copy Type.
+If a failure occurs after the one volume capacity of a TC pair can be expanded, the swap resync
+operation of the TC pair cannot be performed because the capacity of both the volumes is not the
+same. Make sure to expand the other volume capacity so that the capacity of both the volumes is the
+same, and then retry the operation.
+13. Vary the primary system and P-VOLs online, and start host operations.
+Transferring operations back to the primary site if pairs were not
+deleted
+1. At the primary site, bring up the host. Make sure that TC components are operational.
+2. Run the CCI pairresync -swaps command to the S-VOL.
+If the pair data flow is already set in the opposite direction and the pair is in PAIR or COPY status, the
+pairresync -swaps needs not to be run.
+If a failure occurs after the one volume capacity of a TC pair can be expanded, the swap resync
+operation of the TC pair cannot be performed because the capacity of both the volumes is not the
+same. Make sure to expand the other volume capacity so that the capacity of both the volumes is the
+same, and then retry the operation.
+3. At the secondary system, halt host operations and vary the P-VOL (old S-VOL) offline. This maintains
+synchronization of the pairs.
+4. Run the horctakeover command to the P-VOL.
+If a failure occurs after the one volume capacity of a TC pair can be expanded, the swap resync
+operation of the TC pair cannot be performed because the capacity of both the volumes is not the
+same. Make sure to expand the other volume capacity so that the capacity of both the volumes is the
+same, and then retry the operation.
+5. Verify the primary system and P-VOLs online, and start host operations at the primary site.
+Troubleshooting TrueCopy
+When issues occur with TrueCopy, there are a number of different troubleshooting options you can try.
+Device Manager - Storage Navigator error codes and messages
+Error messages are displayed on the Device Manager - Storage Navigator computer or the management client
+when error conditions occur during TrueCopy operations. The message describes the error and provides a part
+code and error code.
+The error message might also include an SVP error code. If you need to contact customer support, report the
+error codes. See the Hitachi Device Manager - Storage Navigator Messages for a list of the error codes.
+General troubleshooting
+The following table provides a list of general error conditions and provides recommended action for each
+condition.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 122/255
+
+=== PAGE 123 ===
+Error Corrective action
+The Device Manager -
+Storage Navigator
+computer or management
+client hangs, or TrueCopy
+operations do not function
+properly.
+Make sure that the problem is not being caused by the computer or
+Ethernet hardware or software, and restart the computer. Restarting the
+Device Manager - Storage Navigator computer or management client
+does not affect storage system operations.
+Make sure that all TrueCopy requirements and restrictions are met (for
+example, same LU type).
+Make sure that the primary and secondary systems and data paths are
+powered on and fully operational (NVS, cache).
+Check all input values and parameters to make sure that you entered
+the correct information about the Device Manager - Storage Navigator
+computer (for example, remote storage system S/N and ID, path
+parameters, P-VOL and S-VOL IDs).
+An initiator channel-
+enabled LED indicator (on
+the control panel) is off or
+flashing.
+Contact customer support.
+The pairs or paths to the
+remote system or to the
+secondary storage system
+are not displaying correctly.
+Make sure that the correct CU is selected.
+A TrueCopy error message
+is displayed on the Device
+Manager - Storage
+Navigator computer or
+management client.
+Resolve the error, and then try the TrueCopy operation again.
+The remote system or
+secondary storage system
+path status is not normal.
+Check the path status (View Remote Connection Properties window of HDvM -
+SN, or the raidcom get rcu command of CCI ), and see Remote path status
+problems.
+Pair status is PSUE. See Split pair problems.
+The paircreate or
+pairresync operation
+resulted in a timeout error.
+Hardware failure: If the timeout error was caused by a hardware failure,
+a SIM is generated. If this occurs, call service personnel, and then retry
+TrueCopy operations after the problem is fixed.
+Heavy workload: If no SIM was generated, wait 5 or 6 minutes then
+check the pair's status.
+- If status changed correctly, the failed operation completed after the
+timeout message was issued.
+- If the pair status did not change as expected, heavy workload might
+have prevented the operation from being completed. Retry the operation
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 123/255
+
+=== PAGE 124 ===
+Error Corrective action
+when the system has a lighter workload.
+A communication error may have occurred between the Device Manager
+- Storage Navigator computer or management client and SVP. See the
+System Administrator Guide for your storage system for information and
+instructions.
+There is a pinned track on
+a TrueCopy volume.
+See Pinned track recovery for more information.
+Monitoring data is not
+updated though the
+Monitoring Switch option is
+set to Enable.
+Because the time setting of SVP is changed, the monitoring data might not be
+updated. Disable Monitoring Switch, and then enable again. For more
+information about Monitoring Switch, see the Performance Guide of your
+storage system.
+A pair cannot be created or
+resynchronized.
+Check if the controller board is blocked on the primary storage system. Restore
+the blocked controller board, and then retry the operation.
+Remote path status problems
+Problems that you might encounter with remote path status are displayed by Device Manager - Storage
+Navigator. By understanding the displayed status, you can take the appropriate corrective action.
+The following table provides a list of remote path status problems.
+Path status Description Corrective action
+Normal This remote path has been
+successfully established
+and can be used for
+TrueCopy copy activities.
+None required.
+Initialization Failed The link initialization
+procedure to the remote
+storage system failed
+because the physical path
+connection was missing
+between the local and
+remote storage system or
+between the local storage
+system and the switch.
+Make sure that the local and remote storage
+systems or the local storage system and the
+switch are physically and correctly connected.
+Make sure that you entered the correct remote
+storage system S/N, model name, and local and
+remote storage system port numbers.
+Make sure that topologies (Fabric, FC-AL, Point-
+to-point) for the local and remote storage system
+ports are configured correctly.
+Communication Time
+Out
+Communication between
+the local and remote
+storage systems timed out.
+Make sure the remote storage system is powered
+on and that NVS and cache are fully functional.
+Make sure that network relay devices are
+properly configured and functional. This includes
+cables, connectors, switches, extender devices,
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 124/255
+
+=== PAGE 125 ===
+Path status Description Corrective action
+communication lines, and all other devices
+connected to the extenders.
+Port Rejected The local or remote
+storage system rejected
+the logical path link control
+function because all logical
+path resources in the local
+or remote storage system
+are used for other
+connections.
+Delete all remote paths not in use in the Remove
+Remote Paths wizard of HDvM - SN, or by the
+raidcom delete rcu_path command of CCI.
+(VSP 5000 series) Make sure that all local and
+remote storage system ports are properly
+configured as Bidirectional ports. If necessary,
+change to the correct port attribute.
+Remove all remote storage systems currently not
+in use in the Remove Remote Connection
+window of HDvM - SN, or by the raidcom delete
+rcu command of CCI.
+Serial Number
+Mismatch
+The primary storage
+system's S/N does not
+match the specified S/N.
+Make sure that you entered the correct remote
+storage system S/N and model name, and local
+and remote storage system port numbers.
+Make sure that topologies (Fabric, FC-AL, Point-
+to-point) for the local and remote storage system
+ports are configured correctly.
+Make sure that data path relay equipment is
+properly configured and functional. This includes
+cables, connectors, switches, extender devices,
+communication lines, and all other devices
+connected to the extenders.
+Invalid Port The specified local storage
+system port is in the
+following status:
+Not mounted.
+(VSP 5000 series)
+The port attribute is
+not Bidirectional.
+A remote path is
+already added.
+(VSP 5000 series) Make sure the correct port on
+the local storage system is installed or set to the
+initiator attribute.
+Make sure that no two paths between local and
+remote storage system ports have the same
+settings.
+Make sure that you entered the correct remote
+storage system S/N and model name, and local
+and remote storage system port numbers.
+Make sure that topologies (Fabric, FC-AL, Point-
+to-point) for the local and remote storage system
+ports are configured correctly.
+Make sure that data path relay equipment is
+properly configured and functional. This includes
+cables, connectors, switches, extender devices,
+communication lines, and all other devices
+connected to the extenders.
+Pair-Port Number
+Mismatch
+The specified port in the
+remote storage system is
+physically disconnected
+Make sure that you specified the correct remote
+storage system port number. Correct the port
+number if necessary.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 125/255
+
+=== PAGE 126 ===
+Path status Description Corrective action
+from the local storage
+system.
+Make sure that the cables between the local and
+remote storage system ports and between the
+remote storage system and the switch are
+connected correctly.
+Make sure that the topology settings (Fabric, FC-
+AL, point-to-point) of the local and remote
+storage system ports are correct.
+Pair-Port Type
+Mismatch (VSP 5000
+series)
+The specified remote
+storage system port is not
+configured as a
+Bidirectional port.
+Make sure that the remote storage system port is
+configured as a Bidirectional port.
+Communication
+Failed
+The local storage system
+connected to the remote
+storage system
+successfully, but logical
+communication timeout
+occurred.
+Make sure that the remote storage system port
+and the relay equipment are configured correctly.
+Make sure that data path relay equipment is
+properly configured and functional. This includes
+cables, connectors, switches, extender devices,
+communication lines, and all other devices
+connected to the extenders.
+In Progress Remote paths are being
+created or deleted.
+(VSP 5000 series) The
+port attribute is being
+changed.
+Wait until processing is completed.
+Path Blockade Blockaded due to continual
+path or link failure.
+See the corrective actions for the other path blockade
+issues.
+The local storage system
+port does not work.
+Repair the port on the local storage system, and then
+restore the path if this problem occurs again after the
+repair.*
+The remote storage
+system port does not work.
+Repair the port on the remote storage system, and then
+restore the path if this problem occurs again after the
+repair.*
+The path relay equipment
+does not work.
+Repair the path relay equipment, and then restore the
+remote path if this problem occurs again after the repair.*
+The connection cable is
+physically broken.
+Replace the broken cable, and then restore the remote
+path if this problem occurs again after the replacement.*
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 126/255
+
+=== PAGE 127 ===
+Path status Description Corrective action
+Program Error A program error is
+detected.
+Restore the remote path.*
+* To restore a remote path, it might be necessary to delete and then add the path again.
+To delete the remote system or path, see Deleting remote connections or Deleting remote paths. To re-
+register, see Adding remote connections. If you cannot restore the path after performing these operations,
+contact customer support.
+Split pair problems
+Problems that you might encounter with split pairs are displayed by Device Manager - Storage Navigator. By
+understanding the displayed pair status, you can take the appropriate corrective action.
+The following table provides a list of split pair problem types.
+Pair status/split
+type
+Applies
+to
+Description Corrective action
+PSUE/by RCU) P-VOL The primary system detected
+an error condition at the
+secondary system, which
+caused the primary system to
+split the pair. The S-VOL split
+type is S-VOL Failure.
+Clear the error condition at the secondary
+system or S-VOL, and then resynchronize the
+pair from the primary system in the Resync
+Pairs window of HDvM - SN, or by the
+pairresync command of CCI.
+If you need to access the S-VOL to clear the
+error conditions, release the pair from the
+secondary system. After you clear the error
+conditions from S-VOL, re-create the pair.
+PSUE/Secondary
+Volume Failure
+P-VOL The primary system detected
+an error during communication
+with the secondary system, or
+detected an I/O error during
+update copy. In this case, the
+split type for the S-VOL is
+usually S-VOL Failure.
+Check the path status in the Remote
+Connections window of HDvM - SN, or by the
+raidcom get rcu command of CCI. If errors
+occurred on the path, clear the error
+conditions.
+Clear any error conditions at the
+secondary system or S-VOL, and
+then resynchronize the pair from the
+primary system.
+If you need to access the S-VOL to
+clear the error conditions, release the
+pair from the secondary system. After
+you clear the error conditions,
+recreate the pair.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 127/255
+
+=== PAGE 128 ===
+Pair status/split
+type
+Applies
+to
+Description Corrective action
+PSUE/MCU
+IMPL
+P-VOL,
+S-VOL
+The primary system could not
+find valid control information in
+its nonvolatile memory during
+the IMPL procedure. This error
+occurs only if the system is
+without power for more than 48
+hours (for example, power
+failure or fully discharged
+batteries).
+Resynchronize the pair from the primary
+system. An entire initial copy operation will be
+performed in response to the pairresync
+request.
+PSUE/Initial
+Copy Failed
+P-VOL,
+S-VOL
+The primary system split this
+pair during the initial copy
+operation. The data on the S-
+VOL is not identical to the data
+on the P-VOL.
+Release the pair from the primary system.
+Clear all error conditions on the primary
+system, P-VOL, secondary system, and S-
+VOL. Resume the initial copy operation.
+Troubleshooting using CCI
+When an error occurs in pair operations using CCI, you can identify the cause of the error by referring to the
+CCI operation log file.
+The CCI operation log file is stored in the following directory by default:
+/HORCM/log*/curlog/horcmlog_HOST/horcm.log
+where:
+* is the instance number.
+HOST is the host name.
+Example:
+Error codes appear on the right of the equal symbol (=).
+SSB2 error codes when SSB1 = 2E31/B901/B90A/B90B/B912/D004
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 128/255
+
+=== PAGE 129 ===
+Error code
+(SSB2)
+Description
+4A96 The pair cannot be created because CLPR to which the specified P-VOL belongs
+and CLPR for the registered consistency group are different.
+4B02 (VSP 5000
+series)
+A pair cannot be resynchronized because the request was for a consistency group
+without the open or mainframe consistency attribute defined from Business
+Continuity Manager.
+4BB2 The paircreate (Time Stamp mode) was rejected because the specified volume is
+already used in Compatible XRC.
+9100 The command cannot be executed because the user authentication is not
+performed.
+B920 The pair cannot be created because the system identifier is not correct.
+B923 (VSP G/F350, G/F370, G/F700, G/F900, VSP E series) The consistency group
+paircreate or pairresync was rejected because supported and unsupported software
+is used in the DKC.
+(VSP 5000 series) The command was rejected because supported microcode and
+non-supported microcode co-exist in DKC after receiving consistency group
+definition direction which is configured from several storage systems for pair
+creation and pair resync request.
+B927 You cannot run the following operations to a pair in a 2DC configuration:
+Swap Suspend
+Takeover
+B928 The pair cannot be created because the mirror ID is invalid.
+B929 The pair operation was rejected because the microcode or firmware is being
+replaced.
+B92A The pair cannot be created because the specified volume is a command device.
+B934 The pair cannot be created because TC is not installed.
+B935 S-VOL hide mode is not supported.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 129/255
+
+=== PAGE 130 ===
+Error code
+(SSB2)
+Description
+B936 The required shared memory for operating TrueCopy is not installed.
+B93B The specified volume is a P-VOL. The pair cannot be released because the P-VOL
+is specified as an S-VOL.
+B941 The specified volume is an S-VOL. The pair cannot be released because the S-VOL
+is specified as a P-VOL.
+B945 The command was rejected because the volume is unpaired.
+B952 The specified LU is not defined. The DKC configuration might have been changed.
+Restart CCI.
+B97B The operation cannot run because pair status is either PSUS (by user) or PSUE
+(because of failure).
+B97C The command was rejected because the volume is unpaired.
+B990 The pair cannot be created because the consistency group ID is greater than is
+allowed.
+If this error occurred when you did not specify the consistency group ID, contact
+customer support.
+B994 The Swap Resync operation cannot be performed because the S-VOL is not in
+PSUS or SSWS status. (Swap Resync resynchronizes differential data when the S-
+VOL is swapped for the P-VOL.)
+B998 The pair cannot be created because the secondary system path setting is invalid.
+B99B The pair cannot be created because TC Asynchronous is not supported.
+B9BD The DKC LDEV configuration might have been changed while starting CCI. Restart
+CCI.
+B9C0 The resource of the command device has run out. In Hitachi Device Manager -
+Storage Navigator, set the command device to OFF, then to ON.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 130/255
+
+=== PAGE 131 ===
+Error code
+(SSB2)
+Description
+C162 The pair cannot be resynchronized because the pair was not in the PSUS or PSUE
+status.
+C16B The pair cannot be created because the S-VOL is not available.
+C184 A request for a pairsplit -S operation was rejected because the status change of the
+S-VOL failed.
+C189 A request for a pairsplit -S operation was rejected because the pair status was
+invalid.
+C18A A request for a pairsplit -S operation was rejected because the status of the volume
+is being changed or the group contains a pair of which status is being changed.
+C194 The pair cannot be split because the S-VOL pair status was in transition.
+C195 A request for a pairsplit -r operation was rejected because the pair status was
+already PSUS or PSUE.
+C198 The group includes no pair that can be split.
+C199 A request for a pairsplit -r operation was rejected because the status of the volume
+is being changed or the group contains a pair of which status is being changed.
+C1BE The pair's status cannot be changed during the power-on processing of the DKC.
+C1D6 The command was rejected because it was issued to a non-TC pair volume.
+C211 The command was rejected because the specified volume is a P-VOL. If the error
+occurs when the volume is unpaired, select the volume in Device Manager -
+Storage Navigator, release the pair using the Force Delete Pairs (TC Pairs) window,
+and then run the command again.
+C212 The command was rejected because the specified volume is an S-VOL. If the error
+occurs when the volume is unpaired, select the volume in Device Manager -
+Storage Navigator, release the pair using the Force Delete Pairs (TC Pairs) window,
+and then run the command again.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 131/255
+
+=== PAGE 132 ===
+Error code
+(SSB2)
+Description
+C214 The command was rejected because the secondary system is not registered, or the
+registered secondary system information is invalid.
+C215 The command was rejected because an internal logical error has occurred.
+C218 The command was rejected because the pair status is invalid.
+C21A The command was rejected because the P-VOL status is other than PSUS or
+PSUE.
+C21C The command was rejected because the secondary system is not registered, or the
+registered secondary system information is invalid.
+C22A The command was rejected because the pair was deleted on a volume other than
+P-VOL.
+C22C The command was rejected because the volume is unpaired.
+C22D The command was rejected because the specified volume is the volume other than
+the P-VOL.
+C22E The command was rejected because the pairsplit command specifying -P option
+(write protection of P-VOL) was issued to a volume whose status is not PAIR.
+C233 The command was rejected because the S-VOL status is unpaired.
+C234/C235/C236/C237 The command was rejected because an internal logical error has occurred.
+C238 The command was rejected because the specified volume is the volume other than
+the P-VOL.
+C239 The command was rejected because the pair was resynchronized on a volume
+whose status is other than PSUS or PSUE.
+C23A The command was rejected because an internal logical error has occurred.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 132/255
+
+=== PAGE 133 ===
+Error code
+(SSB2)
+Description
+C23B The command was rejected because the volume is unpaired.
+C23C The command was rejected because the volume status is other than PAIR or
+COPY.
+C23D The command was rejected because the command for TC asynchronous was
+issued to the TC volume.
+C267 The pair cannot be created because the command was issued to the command
+device.
+C271 The command was rejected because the specified consistency group ID is invalid.
+C28B The command was rejected because the horctakeover command was issued to a
+volume whose status is not SSWS.
+C28C The command was rejected because the secondary system is not registered, or the
+registered secondary system information is invalid.
+C28D There is no volume to which the horctakeover command can run.
+C28E The command was rejected because an internal logical error has occurred.
+C297 The command was rejected because the specified volume is used as an S-VOL.
+C2A0 The pair cannot be created because the capacity that is used by software products
+other than TC exceeds license capacity.
+C2A1 The command was rejected because an internal logical error has occurred.
+C2A3 The pair cannot be created because the used capacity exceeds the license
+capacity.
+C2B3 The command was rejected because DP-VOL capacity is being changed.
+C2B4 The command was rejected because an internal logical error has occurred.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 133/255
+
+=== PAGE 134 ===
+Error code
+(SSB2)
+Description
+C2B5 The pair cannot be created because the TC P-VOL is being initialized by
+ShadowImage.
+C2B6 The command was rejected because releasing pages in DP-VOL is in progress.
+C300 A copy pair associated with UR cannot be created because the Remote Replication
+Extended program product is not installed on the primary system.
+C301 A copy pair associated with UR cannot be created because the Remote Replication
+Extended program product is not installed on the secondary system.
+C304 The pair cannot be created because the S-VOL is a DP-VOL.
+C305 The pair cannot be created because the capacity that is used by TC in the
+secondary system exceeds license capacity. Check license capacity, including for
+related software products.
+C30D The volume in the secondary system or another volume that belongs to the same
+group is changing to SMPL, PSUS, or PSUE status. Retry the operation after
+approximately 5 minutes.
+C312 The P-VOL is not in unpaired status.
+C313 The P-VOL is not in PSUS or PSUE.
+C314 The P-VOL is not in unpaired status.
+C315 The P-VOL includes PIN data.
+C316 The P-VOL is in the process of drive copy for failure assistance.
+C317 The P-VOL is in the process of drive copy for an SVP request.
+C318 The P-VOL is terminating the copy task.
+C319 The P-VOL is in the process of correction copy.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 134/255
+
+=== PAGE 135 ===
+Error code
+(SSB2)
+Description
+C31A The P-VOL is in the process of correction access.
+C31B A request for creating or resynchronizing TC pairs was received, but the command
+was rejected because the physical volume with the specified P-VOL is blocked.
+C31C The P-VOL is blocked and cannot be accessed.
+C31D The P-VOL is being formatted.
+C31E The P-VOL is read only.
+C320 The number of remote paths between primary and secondary systems is 0 (not
+specified).
+C321 The number of remote paths between primary and secondary systems is smaller
+than the minimum required.
+C322 The DKC type of the primary system does not support TC.
+C324 The secondary system's sequence number is invalid.
+C327 The pair cannot be created because the P-VOL is not available for remote copy.
+C328 The track formats of the P-VOL and the S-VOL do not match.
+C32A The S-VOL is protected by Data Retention Utility.
+C32B The P-VOL is protected by Data Retention Utility.
+C32C The S-VOL is protected by Data Retention Utility.
+C32D The S-VOL is protected by Data Retention Utility.
+C32E A request for a paircreate operation was rejected because the specified secondary
+system is an unsupported product.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 135/255
+
+=== PAGE 136 ===
+Error code
+(SSB2)
+Description
+C32F The number of P-VOL cylinders in the TC volume is not equal to or smaller than the
+number of S-VOL cylinders.
+C330
+The pair cannot be created or resynchronized because of one of the following:
+P-VOL and S-VOL capacities are not the same.
+(VSP 5000 series) The S-VOL is in a LUSE configuration.
+C332 S-VOL cache is disabled.
+C333 (VSP 5000
+series)
+S-VOL DFW is disabled.
+C335 The S-VOL is the TC asynchronous P-VOL.
+C336 The S-VOL includes PIN data.
+C337 The S-VOL is in reserve status.
+C338 Copy pair cannot be created because of the either of the following reasons:
+The S-VOL is requesting intervention, protected, or cannot be used.
+The S-VOL is configured as the S-VOL or reserved volume of
+ShadowImage, reserved volume of Volume Migration, or the volume of UR
+pair.
+C339 The S-VOL is not available.
+C33A A request for a paircreate operation was rejected because the secondary system is
+not supported by TC.
+C33B The corresponding volume cannot be specified as an S-VOL because the volume is
+used as another pair's S-VOL.
+C33C A request for a paircreate operation was rejected because the specified S-VOL was
+not mounted.
+C33E The pair cannot be created because the S-VOL is not installed or is blocked (DEV
+NOT READY status).
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 136/255
+
+=== PAGE 137 ===
+Error code
+(SSB2)
+Description
+C33F The corresponding volume cannot be specified as an S-VOL because the volume is
+already specified as a TC pair volume.
+C35C The P-VOL is not accessible.
+C370 There are fewer paths than the required minimum number because a path failure
+occurred or an invalid path was specified.
+C371 The process that is performed after the copying process of Volume Migration in the
+S-VOL is in progress. Try again in a few minutes.
+C372 The process that is performed after the copying process of Volume Migration in the
+P-VOL is in progress. Try again in a few minutes.
+C373 A request for a paircreate operation was rejected because the specified S-VOL is a
+ShadowImage for Mainframe reserved volume.
+C379 The minimum number of paths that need to be set is not met because a path failure
+occurred or an invalid path was specified.
+C37A An internal error occurred.
+C37B The S-VOL is not available.
+C37E The S-VOL cache is disabled.
+C37F (VSP 5000
+series)
+The S-VOL DFW is disabled.
+C380 The primary system cache is in transition to blockage on one side.
+C381 The primary system cache is in the process of being restored.
+C382 The primary system cache is either in transition to blockage on one side or in the
+process of being restored on one side.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 137/255
+
+=== PAGE 138 ===
+Error code
+(SSB2)
+Description
+C388 The pair cannot be created because the emulation type is not available for the
+specified volume.
+C38B The secondary system is already used by TC.
+C38D The S-VOL is not available.
+C38E The S-VOL is a device which is not supported by TC.
+C390 The S-VOL status is not PSUS or PSUE.
+C391 The S-VOL cannot be copied.
+C392 The volume cannot be used as an S-VOL because it is in reserve status, is already
+being used by TC, or is being used by UR.
+C393 The S-VOL includes PIN data.
+C395 The pair cannot be created or resynchronized because the specified S-VOL is
+blocked, physical volume with the S-VOL is blocked, correction access is in
+progress, or other reasons.
+C398 The pair cannot be created because the emulation type is not available for the
+specified volume.
+C39B An internal error occurred.
+C39E The pair cannot be created because the capacity of the P-VOL exceeded the
+maximum volume capacity allowed to create a TC pair.
+C39F The pair cannot be created because the capacity of the S-VOL exceeded the
+maximum volume capacity allowed to create a TC pair.
+C3A0 The P-VOL is a device not supported by TC.
+C3A8 The device type combination between the P-VOL and S-VOL is invalid.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 138/255
+
+=== PAGE 139 ===
+Error code
+(SSB2)
+Description
+C3AA The secondary system's cache is blocked on one side.
+C3AB The secondary system's cache is blocked on one side.
+C3AC TC is not supported for this controller emulation type of the secondary system.
+C3AD The secondary system capacity exceeds the license capacity.
+C3AE TC is not installed on the secondary system.
+C3AF The DKC type of the secondary system is not supported by TC.
+C3B1 The number of paths is smaller than the required minimum number of paths.
+C3B3 An internal error occurred.
+C3B5 The configuration combination of P-VOL and S-VOL is invalid
+C3B6 The TC P-VOL is an SI pair volume.
+C3B7 The TC S-VOL is an SI pair volume.
+C3B8 An internal error occurred.
+C3B9 The pair cannot be created for one of the following reasons:
+LUN is not defined for the S-VOL.
+(VSP 5000 series) The S-VOL is a mainframe volume.
+(VSP 5000 series) The S-VOL is an intermediate volume.
+(VSP 5000 series) The emulation type is not supported for the S-VOL.
+C3BC TC is not installed on the secondary system.
+C3BE The following volumes cannot be specified as a TC P-VOL:
+SI S-VOL not in PSUS status
+SI P-VOL in the process of reverse copy
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 139/255
+
+=== PAGE 140 ===
+Error code
+(SSB2)
+Description
+C3BF An SI S-VOL, SI reserved volume, or SI P-VOL in the process of reverse copy
+cannot be specified as a TC S-VOL.
+C3C7 A request for a paircreate operation was rejected because the specified volume was
+already part of a TC or UR pair (including journal volumes).
+C3CA The S-VOL is reserved, or a secondary system, S-VOL, or the path between
+primary system and secondary system is in the busy status.
+C3CD The TC S-VOL is an SI pair volume.
+C3D2 The DKC type of the secondary system is not supported by TC.
+C3D4 A pair cannot be created because the P-VOL is being used by Volume Migration.
+C3D6 The specified S-VOL is unavailable because the connecting port cannot recognize
+it.
+C3D7 The pair status of secondary system's S-VOL is invalid.
+C3D8 The pair cannot be created because the volume specified for the S-VOL is a system
+volume.
+C3D9 The pair operation cannot be performed if the TC P-VOL or the TC S-VOL meets
+any of the following conditions:
+The volume is a DP-VOL, and paired using a reserved volume of an SI, Thin
+Image, or (VSP 5000 series) Copy-on-Write Snapshot pair, or Volume
+Migration.
+The volume is a DP-VOL and its capacity is being expanded, or pages are
+being released.
+The capacity of the P-VOL and the S-VOL is not the same
+The volume is being initialized by SI
+C3DB S-VOL pair status is not PSUS or PSUE.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 140/255
+
+=== PAGE 141 ===
+Error code
+(SSB2)
+Description
+C4DE The pair cannot be created because the remote path between the primary and
+secondary storage systems is not valid.
+C4FC The required amount of shared memory for the operation is not installed in the
+secondary system.
+CB12 TC, TCz, and UR, URz cannot be mixed in the consistency group.
+CB19 The secondary system consistency group cannot be deleted because reversing the
+P-VOL and S-VOL using the horctakeover command failed.
+CB1A Deletion of the secondary system consistency group was abnormally terminated
+because reversing the P-VOL and S-VOL using the horctakeover command failed.
+CB1D No dummy volume can be created in the S-VOL.
+CB1F The secondary system does not support TC.
+CB20 In referring to the function bit, the system information reference function was
+abnormally terminated.
+CB21 In a Pairresync operation, all difference setting was abnormally terminated.
+CB23 An internal error occurred.
+CB5D The command was rejected because after receiving pair creation request, since it is
+connected to old model, specified P-VOL became out of support.
+CB60 TC is not installed in the secondary system.
+CB66 The TC pair cannot be created or resynchronized because the differential bitmap
+area is not available due to one of the following reasons:
+Free area for shared memory in the secondary system is insufficient.
+Free area for Dynamic Provisioning pool specified as the S-VOL is
+insufficient.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 141/255
+
+=== PAGE 142 ===
+Error code
+(SSB2)
+Description
+CB67 An additional shared memory is not installed in the secondary system.
+CB68 The pair cannot be created or resynchronized because the free area for shared
+memory in the primary system is insufficient and the differential bitmap area cannot
+be reserved.
+CB69 The pair cannot be created because the number of pairs exceeds the maximum
+number that can be created in a single consistency group.
+CB6E The paircreate operation cannot run because the P-VOL is a volume in a storage
+system from another company.
+CB71 The paircreate operation cannot run because the P-VOL is a migration volume in a
+storage system from another company.
+CB73 The paircreate operation cannot run because the S-VOL is a migration volume in a
+storage system from another company.
+CB75 The device is not recognized correctly.
+CB76 The paircreate operation cannot run because the paths are specified per storage
+system.
+CB77 The used capacity of the Data Retention Utility software product on the secondary
+system exceeds the license capacity.
+CB78 The paircreate operation cannot run because the specified S-VOL is defined as the
+command device.
+CB7E A request for a paircreate operation was rejected because the specified S-VOL
+belongs to a different CLPR than the registered consistency group's CLPR.
+CB9E A request for a paircreate operation was rejected in the secondary system due to
+one of the following reasons:
+(VSP 5000 series)The function for defining the same consistency group for
+open and mainframe systems is not supported.
+The function for defining a consistency group that contains multiple pairs of
+storage systems is not supported.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 142/255
+
+=== PAGE 143 ===
+Error code
+(SSB2)
+Description
+The function for defining a consistency group for open systems is not
+supported.
+CBD7 The storage system is in internal processing. Try the operation again.
+CBD8 A pair cannot be created because the specified P-VOL is one of the following:
+A journal volume used for UR.
+A UR secondary volume that is not suspended.
+CBDA The paircreate operation cannot run because the used capacity of Data Retention
+Utility on the secondary system exceeds the license capacity.
+CBDC A request for creating a TC pair was received in the TC-UR combination status.
+However, the command was rejected because the mirror ID of UR was 0.
+CBDD In configuring a TC-UR multi-target configuration, a request for a TC paircreate
+operation was rejected because the UR pair was in the process of copying.
+CBDE The paircreate operation cannot run because the P-VOL is used by Thin Image.
+CBDF The paircreate operation cannot run because the S-VOL is used by Thin Image or
+(VSP 5000 series) Copy-on-Write Snapshot.
+CBE0 The paircreate operation cannot run because the P-VOL is a Thin Image virtual
+volume.
+CBE1 The paircreate operation cannot run because the S-VOL is a Thin Image or (VSP
+5000 series) Copy-on-Write Snapshot virtual volume.
+CBE2 The paircreate operation cannot run because the P-VOL is a Dynamic Provisioning
+or Thin Image pool-VOL.
+CBE3 The paircreate operation cannot run because the S-VOL is a Dynamic Provisioning,
+Thin Image, or (VSP 5000 series) Copy-on-Write Snapshot pool-VOL.
+CBE7 65,280 pairs or more cannot be created in one storage system.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 143/255
+
+=== PAGE 144 ===
+Error code
+(SSB2)
+Description
+CBEB The pair cannot be created because the specified P-VOL is being shredded by
+Volume Shredder.
+CBEC The pair cannot be created because the specified S-VOL is being shredded by
+Volume Shredder.
+CBED The paircreate operation cannot run because of one of the following reasons:
+The specified S-VOL is the volume for a UR S-VOL.
+The specified S-VOL is the volume for a UR journal volume.
+An attempt was made to create the 2DC or 3DC configuration using the
+specified S-VOL, but a storage system that does not support 2DC or 3DC is
+included in the configuration.
+CBEE The request for a paircreate operation was rejected because the specified P-VOL is
+already paired for either of the following purposes:
+P-VOL for the differential data resync in UR.
+P-VOL for the primary site in the 3DC multi-target configuration with three
+UR sites.
+CBF3 The pair was not created because the specified P-VOL is either of the following:
+An external volume mapped for moving data online
+An external volume of which data direct mapping attribute is enabled
+CBF4 (VSP 5000
+series)
+The pair cannot be created because the S-VOL is used as the external volume
+mapped for online data migration.
+CBF7 An attempt was made to create the 2DC or 3DC configuration using the specified P-
+VOL, but the paircreate operation cannot run because a storage system that does
+not support the 2DC or 3DC configuration is included.
+CBF8 The pair cannot be created due to either of the following reasons:
+The microcode or firmware version of the primary or secondary system does
+not support the connection to a remote storage system.
+The primary or secondary system is a model that does not support the
+connection to a remote storage system.
+CBFC The pair cannot be created because the consistency group ID is not within the
+supported range.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 144/255
+
+=== PAGE 145 ===
+Error code
+(SSB2)
+Description
+CBFF The pair cannot be created because the remote path between the primary and
+secondary systems is not valid.
+FD01 The pair cannot be created because no virtual LDEV ID is specified for the volume
+specified as the S-VOL.
+FD02 The pair cannot be created because no virtual LDEV ID is specified for the volume
+specified as the P-VOL.
+FD03 The pair cannot be created because the specified virtual information does not
+match the virtual information registered in the secondary storage system.
+FD04 The specified secondary storage system does not support global storage
+virtualization.
+FD05 The specified primary storage system does not support global storage virtualization.
+FD06 (VSP 5000
+series)
+The pair cannot be created because the volume specified as the P-VOL is used as
+an external volume for nondisruptive migration and also used as a volume for a
+Volume Migration pair.
+FD07 The pair cannot be created because volume specified as P-VOL is used by GAD
+pair.
+FD08 The pair cannot be created because volume specified as S-VOL is used by GAD
+pair.
+FD09 The pair cannot be created because volume specified as P-VOL is a GAD reserve
+volume.
+FD0A The pair cannot be created because volume specified as S-VOL is a GAD reserve
+volume.
+FD0B The internal process to secure tier memory difference has timed out for the
+specified P-VOL. This might happen if there is a large load on the HDD, cache
+memory, and MP unit. Try to identify the specific problem using performance
+monitoring tools. If that is not possible, wait for about 5 minutes and retry the
+operation. If the retry fails, contact customer support.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 145/255
+
+=== PAGE 146 ===
+Error code
+(SSB2)
+Description
+FD0C The pair cannot be created or resynchronized because the differential bitmap area
+cannot be reserved due to one of the following reasons:
+Free area for shared memory in the primary system is insufficient.
+Free area for Dynamic Provisioning pool specified as the P-VOL is
+insufficient.
+FD0E Internal processing is being processed in the specified S-VOL. Try again after a
+while.
+FD0F The pair was not created because the data direct mapping attribute of the specified
+P-VOL is enabled, and the function of R-DKC for mapping external volumes larger
+than 4 TB is not supported.
+FD10 The pair cannot be created. The T10 PI attribute setting of the primary volume and
+that of the secondary volume are different.
+SSB2=B992 error codes when SSB1 = B901 or B90A
+Error Code
+(SSB1)
+Error Code
+(SSB2)
+Description
+B901 B992 Pair cannot be created because DKC type does not support TC Asynchronous.
+B90A B992 Consistency group information cannot be retrieved because TC or UR is not
+installed.
+SSB2 error codes when SSB1 = B90B
+Error Code
+(SSB1)
+Error Code
+(SSB2)
+Description
+B90B B9E0 The command was rejected because the function for deleting pairs forcibly is
+not supported.
+SSB2 error codes when SSB1 = B912
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 146/255
+
+=== PAGE 147 ===
+Error Code
+(SSB1)
+Error Code
+(SSB2)
+Description
+B912 B96D The command was rejected because the volume status is SMPL.
+Service information messages (SIMs)
+The storage system generates a service information message (SIM) to notify users of a possible service
+requirement. The SVP reports all SIMs related to TrueCopy operations.
+SIMs are classified according to the following severities: service, moderate, serious, or acute.
+All SIMs are recorded on the SVP or storage system and displayed in the Alert tab of the Device Manager -
+Storage Navigator Storage System window.
+For more information, see the System Administrator Guide.
+During TrueCopy operations, the primary and secondary system generate a service SIM when P-VOL or S-
+VOL pair status changes for any reason, including normal status transitions (for example, COPY to PAIR).
+SIMs generated by the primary system include the P-VOL device ID (byte 13).
+SIMs generated by the secondary system include the S-VOL device ID (byte 13).
+If SNMP is installed and operational on the storage system, each SIM results in an SNMP trap being sent to
+the appropriate hosts.
+For further information about SNMP operations and SIMs, see the System Administrator Guide, Hitachi Alert
+Notification Guide, SIM Reference Guide, or contact customer support.
+Pinned track recovery
+Use this procedure to ensure the pair's data integrity while recovering the pinned track.
+1. Connect to the primary system of the pair containing a volume with the pinned track.
+2. Release the pair that contains the volume with the pinned track.
+3. Perform your usual procedure for recovering data from a pinned track. See the pinned track recovery
+procedures for your OS, or contact customer support in recovering the pinned track.
+4. Recreate the pair from Create TC Pairs Window. Make sure to use Entire Volume in the Initial Copy
+Type option.
+TC CLI reference
+Commands and options for configuring, operating, monitoring, and maintaining TrueCopy pairs, and for
+working with consistency groups, are provided for CCI.
+Configuration commands and options
+The following table lists the TrueCopy configuration operations and provides the CCI commands and options
+for each operation.
+For information about CCI commands, see the Command Control Interface Command Reference.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 147/255
+
+=== PAGE 148 ===
+Operation Option Available in
+HDvM - SN?
+CCI
+command and options
+Edit Ports (VSP 5000
+series)
+Port Attribute Yes raidcom modify port
+-port_attribute port attribute
+Add Remote
+Connection
+Connection Type (VSP
+5000 series)
+Yes none
+Remote Storage
+System
+Yes raidcom add rcu
+-rcu serial# mcu# rcu# id
+Remote Paths Yes raidcom add rcu
+-cu_free serial# id pid
+RIO MIH Time Yes raidcom modify rcu
+-rcu_option mpth rto rtt[fzd|fze]
+Edit Remote Replica
+Options
+Copy Type Yes none
+Maximum Initial Copy
+Activities
+Yes raidcom modify remote_replica_opt
+-copy_activity number of activities
+Blocked Path
+Monitoring
+Yes raidcom modify remote_replica_opt
+Pair operation commands and options
+The following table lists the TrueCopy pair operations and provides the CCI commands and options for each
+operation.
+Operation Option Available in
+HDvM - SN?
+CCI
+command and options
+Create Pairs Copy Type Yes paircreate
+none
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 148/255
+
+=== PAGE 149 ===
+Operation Option Available in
+HDvM - SN?
+CCI
+command and options
+LU Selection Yes paircreate
+none
+CTG ID Yes paircreate
+-f[g] fence [CTG ID]
+Initial Copy Type Yes paircreate
+[-nocopy]
+Initial Copy Priority Yes paircreate
+none
+None (VSP 5000
+series)
+Yes paircreate
+-nomsg
+Split Pairs Secondary Volume
+Write
+Yes pairsplit
+-rw
+Resync Pairs (VSP
+5000 series)
+none Yes pairresync
+-nomsg
+Resync Pairs (VSP
+G/F350, G/F370,
+G/F700, G/F900,
+VSP E series)
+none Yes pairresync
+none
+Delete Pairs none Yes pairsplit -S
+Consistency group commands and options
+The following table lists the TrueCopy consistency group operations and provides the CCI commands and
+options for each operation.
+Note: Consistency group commands are not available from HDvM - SN.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 149/255
+
+=== PAGE 150 ===
+Operation CCI
+command name
+Reserve CTGs paircreate
+-f[g] fence[CTG ID]
+Add pair to the CTG paircreate
+-f[g] fence[CTG ID]
+Split pairs in CTG (no reservation time) pairsplit
+-S*
+Resync pairs in CTG pairresync
+-f[g] fence[CTG ID]
+Delete pairs in CTG pairsplit
+-S
+* If you want to split multiple pairs simultaneously, the pairs must be part of the same consistency group.
+Monitoring commands and options
+The following table lists the TrueCopy monitoring operations and provides the CCI commands and options for
+each TC operation.
+Operation Options Available in
+HDvM - SN?
+CCI
+command and options
+View Pair Properties none Yes pairdisplay
+-m mode
+View Pair
+Synchronization
+Rate
+none Yes pairdisplay
+-m mode
+View Remote
+Connection
+Properties
+none Yes pairdisplay
+-m mode
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 150/255
+
+=== PAGE 151 ===
+Maintenance commands and options
+The following table lists the TrueCopy maintenance operations and provides the CCI commands and options
+for each operation.
+Operation Options Available in HDvM -
+SN?
+CCI
+command and options
+Edit Pair Options none Yes pairresync
+Edit Remote Connection
+Options
+RIO MIH Time Yes raidcom modify rcu
+-rcu_option
+Add Remote Paths none Yes raidcom add rcu_path
+Remove Remote Paths none Yes raidcom delete rcu_path
+Remove Remote
+Connections
+none Yes raidcom delete rcu
+Parameter range for CCI options
+The following table shows the range of parameters that can be set for CCI options. For details about CCI
+commands, see the Command Control Interface Command Reference.
+Parameter Range
+Mirror ID (MU#) VSP 5000 series: 0 to 3
+VSP E series, VSP F350, F370, F700, F900, VSP G350, G370,
+G700, G900: 0
+CTG ID VSP 5000 series, VSP E series, VSP F900, VSP G900, : 0 to
+255
+VSP E590, VSP E790, VSP F350, VSP F370, VSP F700, VSP
+G350, VSP G370, VSP G700: 0 to 127
+Path group ID VSP 5000 series: 0 to 63
+VSP E series, VSP F350, F370, F700, F900, VSP G350, G370,
+G700, G900: 0 to 255
+TC GUI reference
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 151/255
+
+=== PAGE 152 ===
+As a reference, you can view Device Manager - Storage Navigator windows and fields used for TrueCopy.
+Important: Procedures in this manual are tailored to the Device Manager - Storage Navigator (HDvM - SN)
+GUI. When using this GUI, "Local Storage System" is displayed for the system you have accessed on the
+HDvM - SN server.
+Therefore, if you access the secondary site's HDvM - SN server, the GUI displays information for the pair's
+secondary (remote) system under "Local Storage System", and the GUI identifies the storage system
+connected to the accessed storage system as the "Remote Storage System".
+In this manual, the term "primary storage system" and "primary system" refer to the storage system in which
+the primary volume (P-VOL) is located, and the terms "secondary storage system" and "secondary system"
+refer to the storage system in which the secondary volume (S-VOL) is located, unless otherwise noted.
+Replication window
+Use this window to view information about pairs and pair volumes.
+In this topic, you can view the following tables.
+Summary section
+Replica LDEVs tab
+Summary section
+Item Description
+Licensed Capacity
+(Used/Licensed)
+Used capacity and licensed capacity for each local and remote replication
+program product.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 152/255
+
+=== PAGE 153 ===
+Item Description
+Number of Replica LDEVs Number of LDEVs used in replication.
+Number of FCv2/FCSE
+relationships (VSP 5000 series)
+Number of Compatible FlashCopy® V2 and Compatible FlashCopy® SE
+relationships.
+Number of differential tables The number and the maximum number of differential tables that are
+already used in local replication.
+The number of differential tables that are already used in remote
+replication is not included.
+Differential tables will not be used for the following operations. Therefore,
+number of differential tables will not change when you execute the
+following operations.
+SI pair operations for a DP-VOL that exceeds 4 TB.
+TI pair operations.
+(VSP 5000 series) SIz pair operations for a DP-VOL that exceeds
+262,668 cylinders.
+(VSP 5000 series) Compatible FlashCopy® V2 or Compatible
+FlashCopy® SE relationship operations.
+View History - Local Replication Opens the History window for local replication.
+View History - Remote
+Replication
+Opens the History window for remote replication.
+Edit Options - Local Replication Opens the Edit Local Replica Options window.
+Edit Options - Remote
+Replication
+Opens the Edit Remote Replica Options window.
+Edit Options - SCP Time (VSP
+5000 series)
+Opens the Edit SCP Time window.
+Replica LDEVs tab
+Item Description
+LDEV ID LDEV identifier. Clicking the link opens the LDEV Properties window.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 153/255
+
+=== PAGE 154 ===
+Item Description
+LDEV Name LDEV name.
+Emulation Type (VSP 5000
+series)
+LDEV's emulation type.
+Capacity LDEV's capacity.
+Copy Type Copy and volume type of the pair.
+SI-L1: ShadowImage L1 pair
+SI-L2: ShadowImage L2 pair
+(VSP 5000 series) SIMF: ShadowImage for Mainframe pair
+TI: Thin Image
+(VSP 5000 series) FCv2: Compatible FlashCopy® V2 relationship
+(VSP 5000 series) FCSE: Compatible FlashCopy® SE
+relationship
+TC: TrueCopy pair
+(VSP 5000 series) TCMF: TrueCopy for Mainframe pair
+UR: Universal Replicator pair
+(VSP 5000 series) URMF: Universal Replicator for Mainframe pair
+GAD: global-active device pair
+Volume types (SI, TI, SIMF, TC, UR, TCMF, URMF, GAD)
+Primary: Primary volume
+Secondary: Secondary volume
+Volume types (FCv2, FCSE)
+S indicates the source volume and T indicates the target volume:
+S-Normal: Normal source volume
+T-Normal: Normal target volume
+ST-Normal: Normal volumes set for both the source and target
+volumes
+S-Failed, S-Full, S-Full & Failed: Abnormal source volume
+T-Failed, T-Full, T-Full & Failed: Abnormal target volume
+ST-Failed, ST-Full, ST-Full & Failed: Abnormal volume set for both
+the source and target volumes.
+A hyphen (-) is displayed if no pair is set.
+Virtual Storage Machine* Information about the LDEV's virtual storage machine and about the
+LDEV.
+Model type/Serial number: Model type and serial number.
+LDEV ID: Virtual LDEV identifier of the volume.
+Device Name: Virtual device name of the volume, in the format:
+virtual emulation type/number of virtual LUSE volumes/virtual
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 154/255
+
+=== PAGE 155 ===
+Item Description
+CVS attribute
+Only attributes that are specified are displayed.
+If the virtual CVS attribute is specified, "CVS" is displayed
+at the end of the device name.
+A blank indicates that no values are specified.
+SSID: Virtual SSID of the volume. A blank indicates that no virtual
+SSID is specified.
+Export Opens the window for exporting the table information.
+* This item does not appear in the window by default. To display this item, change the Column Settings option
+for the table.
+Remote Replication window
+Use this window to view information about remote replication pairs and mirrors UR / URz only.
+Summary section
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 155/255
+
+=== PAGE 156 ===
+Item Description
+Number of Pairs Number of pairs for each remote replication product and the total of all
+pairs.
+Number of Mirrors (VSP 5000 series)
+Open: Number of mirrors for open systems
+Mainframe: Number of mirrors for mainframe systems
+Total: Total number of mirrors
+TC Pairs tab
+Only the pairs to which the volumes of the local storage system are allocated for each user are displayed.
+Item Description
+Local Storage System Information about volumes in the accessed storage system.
+LDEV ID: LDEV identifier. Click to open the LDEV Properties
+window.
+LDEV Name: LDEV name.
+Port ID: Port identifier. TC only. A hyphen (-) is displayed for
+TrueCopy for Mainframe pairs.
+Host Group Name/iSCSI Target Alias: Host group name or iSCSI
+target alias. TC only. A hyphen (-) is displayed for TrueCopy for
+Mainframe pairs.
+iSCSI Target Name: Volume's iSCSI target name. TC only. A
+hyphen (-) is displayed for TrueCopy for Mainframe pairs.
+LUN ID: LUN identifier. TC only. A hyphen (-) is displayed for
+TrueCopy for Mainframe pairs.
+Pair Position: Whether the volume is a primary or secondary
+volume.
+Provisioning Type1: Provisioning type of the volume.
+(VSP 5000 series) Emulation Type1: Emulation type of the
+volume.
+(VSP Gx00 modelsand VSP Fx00 models, VSP E series)
+Attribute1: Volume's LDEV attribute.
+Capacity1: Capacity of the volume.
+CLPR1: CLPR ID of the volume.
+Encryption1: Encryption information
+Enabled: Encryption of the parity group to which the LDEV
+belongs is enabled, or a V-VOL is associated with a pool
+in which a pool volume has encryption enabled.
+Disabled: Encryption of the parity group to which the
+LDEV belongs is disabled, or a V-VOL is associated with a
+pool in which a pool volume has encryption disabled.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 156/255
+
+=== PAGE 157 ===
+Item Description
+Mixed: The pool to which the LDEV belongs contains two
+or more of the following:
+Volume for which encryption is enabled
+Volume for which encryption is disabled
+External volume
+Note: Encryption of data is not ensured in an LDEV with
+the Mixed encryption status. To manage data encryption,
+use an LDEV in which Encryption is Enabled or Disabled.
+For an external volume or migration volume, a hyphen (-) is
+displayed.
+For DP-VOL's, the pool to which the LDEV belongs is an external
+volume or blocked.
+Capacity Saving1: Information on the capacity saving function.
+Compression: The compression function is used.
+Deduplication and Compression: The deduplication
+function and the compression function are used.
+Disabled: The capacity saving function is not used.
+T10 PI1: T10 PI attribute of the volume.
+Enabled: T10 PI attribute of the volume is enabled.
+Disabled: T10 PI attribute of the volume is disabled.
+A hyphen (-) is displayed if the emulation type is other than
+OPEN-V.
+Virtual storage machine1: Virtual storage machine's model type
+and serial number.
+Virtual LDEV ID1: Virtual LDEV identifier of the volume.
+Virtual Device Name1: Virtual device name of the volume, in the
+format: virtual emulation type/number of virtual LUSE
+volumes/virtual CVS attribute
+Only attributes that are specified are displayed.
+If the virtual CVS attribute is specified, "CVS" is displayed
+at the end of the device name.
+A blank indicates no values are specified.
+Virtual SSID1: Virtual SSID of the volume. A blank indicates that
+no virtual SSID is specified.
+Copy Type (VSP 5000 series) TC: TrueCopy
+TCMF: TrueCopy for Mainframe
+Status Pair status. In Storage Navigator, the pair status is displayed as pair-
+status-in-Storage Navigator/pair-status-in-CCI-or-Business-Continuity-
+Manager. If the pair status in Device Manager - Storage Navigator and
+the pair status in CCI or Business Continuity Manager are the same, the
+pair status in CCI or Business Continuity Manager is not displayed.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 157/255
+
+=== PAGE 158 ===
+Item Description
+Processing Status The processing status for a pair volume is displayed.
+Expanding: The capacity of a TC pair volume is being expanded.
+If the volume capacity is not being expanded, or if V-VOLs other than DP-
+VOLs are used as pair volumes, this field remains blank.
+Remote Storage System Information about volumes in the storage system connected to the
+accessed system.
+Model / Serial Number: Remote system's model and serial
+number.
+(VSP 5000 series) SSID: Remote system's SSID number. TCz
+only.
+LDEV ID: LDEV identifier.
+Port ID: Port identifier when specifying an LDEV ID at pair
+creation. Note that this field does not change if the remote system
+path settings are changed. TC only. A hyphen (-) is displayed for
+TrueCopy for Mainframe pairs.
+Host Group ID/iSCSI Target ID: Host group identifier or iSCSI
+target identifier when specifying an LDEV ID at pair creation. Note
+that this field does not change even if the remote system path
+settings are changed. TC only. A hyphen (-) is displayed for
+TrueCopy for Mainframe pairs.
+LUN ID: LUN identifier. TC only. A hyphen (-) is displayed for
+TrueCopy for Mainframe pairs.
+Virtual storage machine1: Virtual storage machine's model type
+and serial number.
+Virtual LDEV ID1: Virtual LDEV identifier of the volume.
+Path Group ID Path group identifier.
+Update Type1 One of the following:
+Sync: It is a TC or TCMF pair which is not assigned to
+consistency group.
+Sync (Specified CTG): It is a TC or TCMF pair created by
+specifying consistency group.
+CTG ID1 Pair's consistency group identifier.
+CTG Utilization1 Whether the consistency group is shared by multiple storage systems.
+Single: The consistency group consists of a single pair of primary
+and secondary storage systems.
+Multi: The consistency group consists of multiple storage systems.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 158/255
+
+=== PAGE 159 ===
+Item Description
+Preserve Mirror Status1 (VSP
+5000 series)
+- (hyphen): Indicates that it is a Preserve Mirror status without any
+problem or it is not a Preserve Mirror pair.
+Withdrawn: Indicates that pair volume data does not match due to
+suspending copy of Compatible FlashCopy® V2.
+Fence Level1 Specified P-VOL fence level.
+Host I/O Time Stamp Transfer1
+(VSP 5000 series)
+Whether the host time stamp is transferred to an S-VOL.
+Create TC Pairs Opens the Create TC Pairs window.
+Split Pairs Opens the Split Pairs window.
+Resync Pairs Opens the Resync Pairs window.
+View Pair Synchronization Rate2 Opens the View Pair Synchronization Rate window when the pair's
+primary system is accessed.
+View Pair Properties2 Opens the View Pair Properties window.
+View Remote Connection
+Properties2
+Opens the View Remote Connection Properties window.
+Edit Pair Options2 Opens the Edit Pair Options window.
+Delete Pairs2 Opens the Delete Pairs window.
+Export2 Opens the window for exporting the table information.
+Notes:
+1. This item does not appear in the window by default. To display this item, change the Column Settings
+option for the table.
+2. This item is displayed when you select More Actions.
+UR Pairs tab
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 159/255
+
+=== PAGE 160 ===
+Only the pairs to which the volumes of the local storage system are allocated for each user are displayed.
+Item Description
+Local Storage System Information about volumes in the accessed storage system.
+LDEV ID: LDEV identifier. Clicking the link opens the LDEV
+Properties window.
+LDEV Name: LDEV name.
+Port ID: Port identifier. UR only. A hyphen (-) is displayed for URz
+pairs.
+Host Group Name/iSCSI Target Alias: Host group name or iSCSI
+target alias. UR only. A hyphen (-) is displayed for URz pairs.
+iSCSI Target Name: iSCSI target name. UR only. A hyphen (-) is
+displayed for URz pairs.
+LUN ID: LUN identifier. UR only. A hyphen (-) is displayed for URz
+pairs.
+Pair Position: Whether the volume is a primary or secondary
+volume.
+Journal ID: Journal identifier.
+Mirror ID: Mirror identifier.
+SLU ID: For an LDEV with the SLU attribute, the SLU ID is
+displayed. For an LDEV with other than the SLU attribute, a
+hyphen (-) is displayed. If the SLU ID is not set, a question mark
+(?) is displayed.
+Provisioning Type1: Provisioning type of the volume.
+(VSP 5000 series) Emulation Type1: Emulation type of the
+volume.
+(VSP G/F350, G/F370, G/F700, G/F900, VSP E series) Attribute1:
+Volume's LDEV attribute.
+Capacity1: Capacity of the volume.
+CLPR1: CLPR ID of the volume.
+Encryption1: Encryption information
+Enabled: Encryption of the parity group to which the LDEV
+belongs is enabled, or a V-VOL is associated with a pool
+in which a pool volume has encryption enabled.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 160/255
+

@@ -1,0 +1,2194 @@
+=== PAGE 120 ===
+AL or point-to-point should be used. Some fabric switches require you to specify point-to-point to get the
+system running.
+The combination of the topology specified in Connection Type and the port speed specified in Port Speed is
+restricted. For details, see Available data-transfer speeds for FC ports.
+Related tasks
+Setting the Fibre Channel topology
+Related reference
+Example of FC-AL and point-to-point topology
+Example of FC-AL and point-to-point topology
+Related tasks
+Setting the Fibre Channel topology
+Related reference
+Fibre Channel topology
+Setting the Fibre Channel topology
+Use this procedure to set the topology (FC-AL or P-to-P) of a Fibre Channel port. If you do not use a fabric
+switch, specify either FC-AL or P-to-P according to the settings of the server host.
+CAUTION:
+This task cannot be performed if at least one of the following conditions is met:
+Host I/O processing is being performed.
+Hosts are in reserved (mounted) status.
+When a port has a path defined for an LDEV with the GAD reserve attribute and you need to change
+the transfer speed, the operation might fail if you configure more than one port at a time. For ports that
+have a path defined for an LDEV with the GAD reserve attribute, perform this operation on one port at a
+time.
+Note: Some fabric switches require that you specify point-to-point topology. If you enable a fabric switch, check
+the documentation for the fabric switch to determine whether your switch requires point-to-point topology.
+The Storage Administrator (Provisioning) role is required to perform this task.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. Click Ports/Host Groups/iSCSI Targets.
+3. In the Ports/Host Groups/iSCSI Targets window, click the Ports tab.
+4. Select the desired port name, and then click Edit Ports.
+5. In the Edit Ports window, under Connection Type, select FC-AL or P-to-P.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 120/779
+
+=== PAGE 121 ===
+Note: For direct attachment at 16 Gbps or higher, use point-to-point topology, not FC-AL.
+6. Click Finish.
+7. In the confirmation window:
+a. Confirm the settings.
+b. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except these:
+\ / : , ; * ? " < > |
+c. If you want to view the list of tasks for the storage system after clicking Apply, select Go to tasks
+window for status.
+8. Click Apply to submit the task.
+Related reference
+Fibre Channel topology
+Example of FC-AL and point-to-point topology
+Edit Ports window
+Ports/Host Groups/iSCSI Targets window
+Configuring hosts
+When provisioning your system, configure hosts using LUN Manager. You can manage hosts and modify the
+host configuration when the system is in operation.
+To manage hosts and modify the host configuration:
+1. Identify the desired host mode.
+2. Review the applicable host mode options (HMOs).
+3. Determine which HMOs are needed.
+4. Set host modes and HMOs for the storage system.
+Host modes and host mode options for host-facing host ports
+The following table lists the host modes and host mode options (HMOs) you can set on your storage system
+host-facing ports. Carefully review and determine which host modes you will set when configuring your storage
+system, and observe all cautions and restrictions for the host modes. The host mode and host mode options
+must be set on the host-facing port before the host is connected to that port. If you change the host mode or
+HMOs after the host is connected, you must reboot the host (server) for the new settings to be recognized.
+You can use the following host modes and host mode options when the operation mode of the port is SCSI
+mode. For details about the host modes and the host mode options available when the operation mode of the
+port is the NVMe mode, see Host modes and host mode options available for NVMe over FC.
+Host mode When to select this host mode
+00 Standard When registering Red Hat Linux server hosts or IRIX server hosts in the host
+group.*
+HMOs specific to this host mode: 68, 88, 91, 122, 131
+HMOs available to this host mode: 2, 7, 13, 22, 25, 39, 71, 78, 80, 96, 97, 113
+01 (Deprecated)
+VMware
+Do not select this host mode. Select host mode 21 VMware Extension instead.
+HMOs specific to this host mode: 54, 63, 68, 88, 110, 114, 122
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 121/779
+
+=== PAGE 122 ===
+Host mode When to select this host mode
+HMOs available to this host mode: 2, 7, 13, 22, 25, 39, 71, 78, 80, 96, 97, 113
+03 HP When registering HP-UX server hosts in the host group.
+HMOs specific to this host mode: 12, 33, 43, 60, 88
+HMOs available to this host mode: 2, 7, 13, 22, 25, 39, 71, 78, 80, 96, 97, 113
+05 [OpenVMS] When registering OpenVMS server hosts in the host group.
+HMOs specific to this host mode: 33
+HMOs available to this host mode: 2, 7, 13, 22, 25, 39, 71, 78, 80, 96, 97, 113
+07 [Tru64] When registering Tru64 server hosts in the host group.
+HMOs available to this host mode: 2, 7, 13, 22, 25, 39, 71, 78, 80, 96, 97, 113
+09 Solaris When registering Solaris server hosts in the host group.
+HMO specific to this host mode: 88
+HMOs available to this host mode: 2, 7, 13, 22, 25, 39, 71, 78, 80, 96, 97, 113
+0A [NetWare] When registering NetWare server hosts in the host group.
+HMOs available to this host mode: 2, 7, 13, 22, 25, 39, 71, 78, 80, 96, 97, 113
+0C (Deprecated)
+Windows
+Do not select this host mode. Select host mode 2C Windows Extension instead.
+HMOs specific to this host mode: 6, 40, 73, 88, 105, 110, 114, 122
+HMOs available to this host mode: 2, 7, 13, 22, 25, 39, 71, 78, 80, 96, 97, 113
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 122/779
+
+=== PAGE 123 ===
+Host mode When to select this host mode
+0F AIX When registering AIX ® server hosts in the host group.
+HMOs specific to this host mode: 15, 88
+HMOs available to this host mode: 2, 7, 13, 22, 25, 39, 71, 78, 80, 96, 97, 113,
+124
+When host mode 0F AIX ® is set, NACA ( Normal Auto Contingent Allegiance) is
+enabled automatically. To ensure that the host responds correctly to a port with
+host mode 0F AIX enabled:
+1. Shut down the host to be connected to the port.
+2. Set the host mode on the port to 0F AIX, and enable the desired HMOs.
+3. Connect the cables from the host to the port.
+4. Boot the host.
+Caution: If the host mode of a port is changed to 0F AIX and the host had already
+recognized the Inquiry response for an LDEV on the port before host mode 0F AIX
+was set, the host might experience loss of device access (LDEV or LU). The host
+must be rebooted after the host mode is changed to 0F AIX to recognize the
+change in the response to the standard inquiry.
+21 VMware Extension When registering VMware server hosts in the host group.*
+HMOs specific to this host mode: 54, 63, 68, 82, 83, 88, 110, 114, 122
+HMOs available to this host mode: 2, 7, 13, 22, 25, 39, 71, 78, 80, 96, 97, 113
+2C Windows Extension When registering Windows server hosts in the host group.*
+HMOs specific to this host mode: 6, 40, 73, 88, 105, 110, 114, 122
+HMOs available to this host mode: 2, 7, 13, 22, 25, 39, 71, 78, 80, 96, 97, 113
+*Use host mode 21 only for VMware server hosts (Hypervisor host accessing VMFS formatted datastores,
+not Raw Device Mapping (RDM) disks. But when the (Linux-based OS or Windows) Virtual Machine host
+directly recognizes and manages the I/O stack on LUs by RDM (Raw Device Mapping), then the disk should
+only be assigned a host mode that is the same as the operating system of the virtual machine, even when
+running on VMware Hypervisor.
+Unreliable access, errors, and performance problems will result if vCenter maps an RDM disk to a virtual
+machine that is part of a VMware host group with VMware host mode configured. This is because Windows
+and Linux use SCSI-3 version protocol and VMware uses SCSI-4 version protocol.
+Linux-based OS (such as Red Hat Linux) or Windows Virtual Machine (VM) server hosts that use virtual
+disks and not RDM do not need any host group mapping because they are dependent on the VMware
+Hypervisor host for creating a virtual disk (VMDK file) from the VMFS file system residing on a Hypervisor-
+only datastores, because the VM disk files are ultimately VMware VMFS file system files and not actual
+disks.
+To add VMware Hypervisor (not virtual machine) hosts to one host group, you must set this host mode and
+these HMOs for the host group:
+Host mode: 21 VMware Extension
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 123/779
+
+=== PAGE 124 ===
+Host mode When to select this host mode
+Host mode options: 2, 22, 25, 54, 63, 68, and 110 (for details, contact customer support)
+Restrictions for VMware server hosts added to the host group:
+Do not attempt to set Windows or Linux HMO functions on a VMware Hypervisor, they cannot be used by
+VMware:
+Thin Provisioning
+Offloaded Data Transfer (ODX)
+The above functions are handled by the HMO 54 and 63 in the VMware host group instead.
+Related tasks
+Changing the name, host mode, or host mode options of a host group
+Creating a host group and registering hosts in the host group
+Related reference
+Host mode options for host-facing ports
+Host mode options for host-facing ports
+This table lists the host mode options (HMOs) that you can enable for each host group. Enable the appropriate
+HMOs for each host group according to the host mode and your operational environment.
+HMO Function Host mode Description
+2 Test Unit Ready
+(TUR) response
+Any Purpose: By default, Reservation Conflict is returned for
+Test Unit Ready run from host without the PERSISTENT
+GROUP RESERVATION key setting.
+In the following conditions, Good Status is expected.
+When this HMO is enabled, the storage system will switch
+Test Unit Ready response to Good Status from
+Reservation Conflict.
+Use this HMO when any of the following conditions is met:
+Windows Server Failover Clustering (WSFC) is
+used.
+Microsoft Failover Cluster (MSFC) is used.
+Linux with cluster configuration is used.
+Symantec Cluster Server (previously known as
+Veritas Cluster Server (VCS)) is used.
+The response for SPC-3 (Good Status) is required.
+6 TPRLO 0C
+[(Deprecated)
+Windows] or 2C
+[Windows
+Extension]
+Purpose: By default, PRLO is returned for TPRLO,
+however, LOGO might be expected under the following
+conditions.
+When this HMO is enabled, the storage system will switch
+the TPRLO response to LOGO from PRLO.
+Use this HMO when all these conditions are satisfied:
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 124/779
+
+=== PAGE 125 ===
+HMO Function Host mode Description
+An Emulex host bus adapter is used in a Windows
+environment.
+The mini-port driver is used.
+TPRLO=2 is specified for the mini-port driver
+parameter of the host bus adapter.
+7 Automatic
+recognition function
+of LUN
+Any Purpose: By default, Unit Attention response is not
+returned when adding an LUN using a host group.
+However, in some cases, the host may expect Unit
+Attention.
+When this HMO is enabled, the storage system will return
+the Unit Attention response.
+Use this HMO when you want the Unit Attention (UA)
+response to be returned at SCSI path change (sense
+code: REPORTED LUNS DATA HAS CHANGED).
+Note: If the UA response occurs frequently and the load
+on the host becomes high, the data transfer cannot be
+started on the host side and timeout might occur.
+12 No display for ghost
+LUN
+03 [HP] Use this HMO when you want to suppress creation of
+device files for devices to which paths are not defined.
+13 SIM report at link
+failure
+Any Use this HMO when you want SIMs (SIM=2194XX) to be
+issued when the number of link failures detected between
+FC ports (such as SSB=B65C and DDA1) exceeds the
+threshold.
+Notes:
+1. Enable HMO 13 only when requested to do so.
+2. When you use this HMO, set this HMO on the host
+group 0 of the target port.
+15 HACMP/PowerHA® 0F [AIX] Use this HMO when HACMP* or PowerHA® is used.
+* HACMP 4.5 version 4.5.0.13 or later, HACMP 5.1
+version 5.1.0.4 or later, or HACMP 5.2 or later.
+22 Improves Mode
+Sense command
+response for a
+reserved volume
+Any Purpose: By default, Reservation Conflict is returned to
+the Mode Sense command from the host without the
+PERSISTENT GROUP RESERVATION key setting.
+In the following condition, GOOD status is expected when
+a reserved volume receives the Mode Sense command
+from a node that is not reserving this volume.
+When this HMO is enabled, the storage system will switch
+the Mode Sense command response to Good status from
+Reservation Conflict.
+Use this HMO when any of these conditions is satisfied:
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 125/779
+
+=== PAGE 126 ===
+HMO Function Host mode Description
+Veritas Cluster Server is used.
+An OS or middleware that supports SPC-4 is used.
+A single-site or GAD dual-site Clustered VMDK
+configuration is used.
+25 Support SPC-3
+behavior on
+Persistent
+Reservation
+Any Purpose: By default, Reservation Conflict is returned for
+PERSISTENT RESERVE OUT (Service Action =
+REGISTER AND IGNORE EXISTING KEY) command if
+there is no registered key to be deleted.
+In the following conditions, Good Status (SPC-3 response)
+is expected.
+When this HMO is enabled, the storage system will switch
+this command response to Good Status from Reservation
+Conflict.
+Use this HMO when one of these conditions is satisfied:
+Windows Server Failover Clustering (WSFC) is
+used.
+Microsoft Failover Cluster (MSFC) is used.
+Symantec Cluster Server (previously known as
+Veritas Cluster Server (VCS)) is used.
+There is no registered key to be deleted when
+running the PERSISTENT RESERVE OUT
+command.
+Note: Host types other than above listed in Special
+Direction expect the response when the option is set to
+OFF.
+33 Set/Report Device
+Identifier enable
+03 [HP] or 05
+[OpenVMS]
+Use this HMO when all these conditions are satisfied:
+If you assign a nickname to a device, you want to
+enable the required commands.
+You want to set UUIDs to identify logical volumes
+from the host.
+Note: When this HMO is enabled in the host mode 05
+[OpenVMS], make sure to set a UUID.
+39 Change the nexus
+specified in the
+SCSI Target Reset
+Any Use this HMO when you want to enable the host to set
+these ranges on all initiators in the host group, not only
+the initiator that issues the job resetting when receiving
+Target Reset, such as in the IBM SVC connection
+environment:
+Range of job resetting.
+Range of UAs (Unit Attentions) defined.
+40 V-VOL expansion 0C
+[(Deprecated)
+Windows] or 2C
+Purpose: This HMO is used to control whether UA is
+returned to the host when a command from the host is
+received for the LU whose capacity has been expanded.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 126/779
+
+=== PAGE 127 ===
+HMO Function Host mode Description
+[Windows
+Extension]
+Use this HMO when you want to automate recognition of
+the DP-VOL capacity after increasing the DP-VOL
+capacity.
+Note: This option is applied when UA returning to the host
+is required after the DP-VOL capacity is expanded.
+43 Queue Full
+Response
+03 [HP] Use this HMO when the command queue is full in your
+storage system connected to an HP-UX host, and you
+want to respond Queue Full (instead of Busy) from the
+storage system to the host.
+54 (VAAI) Support
+Option for the
+EXTENDED COPY
+command
+01 [(Deprecated)
+VMware] or 21
+[VMware
+Extension]
+Purpose: This HMO enables the XCOPY command to be
+used.
+When this HMO is enabled, the VENDOR SPECIFIC
+EXTENDED COPY command that the VAAI (vStorage
+APIs for Array Integration) function of VMware ESX/ESXi
+4.1 or later issues to the storage system is available.
+Notes:
+1. The HMO is set to ON only when a VMware server
+of ESX/ESXi 4.1 or later using the VAAI (vStorage
+APIs for Array Integration) function is connected.
+2. If the HMO is not applied, the VMware support
+function, Cloning file blocks, cannot be used.
+3. When the VMware ESX/ESXi 4.x server is
+connected, set HMO 54 to ON. HMO 63 is not
+necessary.
+4. When the ESXi 5.x or ESXi 6.x server is
+connected, set both HMO 54 and HMO 63 to ON.
+5. After setting HMO 54 to ON, perform an operation
+(such as a server reboot) leading to reissuing the
+INQUIRY command from the host.
+60 LUN0 Change
+Guard
+03 [HP] Use this HMO when HP-UX 11.31 is used, and you want
+to suppress the addition or deletion of LUN 0.
+63 (VAAI) Support
+Option for vStorage
+APIs based on T10
+standards
+01 [(Deprecated)
+VMware] or 21
+[VMware
+Extension]
+Purpose: This HMO enables the use of VAAI, which
+complies with SCSI T10.
+Use this HMO when you connect the storage system to
+VMware ESXi 5.0 or later and use the VAAI function for
+iSCSI T10.
+Notes:
+1. After setting this HMO, perform the operation,
+such as the server reboot that reissues the
+INQUIRY command on the host side.
+2. When ESXi 5.x or later is connected, set both
+HMO 54 and HMO 63 to ON.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 127/779
+
+=== PAGE 128 ===
+HMO Function Host mode Description
+68 Support Page
+Reclamation for
+Linux
+00 [Standard],
+01 [(Deprecated)
+VMware], or 21
+[VMware
+Extension]
+Purpose: When this HMO is enabled, the storage system
+will change the response that Linux OS can issue the
+WriteSame command to use the Page Reclamation
+function.
+Use this HMO when using the Page Reclamation function
+with a Linux host.
+Notes:
+1. The option is applied when Dynamic Provisioning
+is used by Linux 2.6.33 or higher.
+2. After setting HMO 68 to ON, perform the operation
+(such as a server reboot) that reissues the
+INQUIRY command from the host.
+71 Change the Unit
+Attention for Blocked
+Pool-VOLs
+Any Purpose: There is a possibility to prevent a device file
+from being blocked while a DP pool is blocked.
+Use this HMO when a device file is blocked while a DP
+pool is blocked.
+Note:
+This option is applied if switching sense key/sense code
+returned as a response to Check Condition when a
+read/write I/O is received while a DP pool is blocked can
+prevent a device file from being blocked, and therefore the
+extent of impact can be reduced on host side.
+73 Support Option for
+WS2012
+0C
+[(Deprecated)
+Windows] or 2C
+[Windows
+Extension]
+Purpose: Use this HMO if all the following functions
+provided by Windows Server 2012 (WS2012) or later are
+used with a Windows OS host running WS2012 or later:
+Thin Provisioning function
+OS Offloaded Data Transfer (ODX) function
+Use a combination of this HMO and HMO 114 when a
+VXIO driver with Veritas InfoScale 8.0 or later is used on
+the Windows OS host.
+Notes:
+1. After setting HMO 73 to ON, perform an operation
+(such as a server reboot) that reissues the
+INQUIRY command on the host side.
+2. This HMO is related to HMO 110. For behaviors
+when both of the options are set to ON, contact
+customer support.
+When both options are set to ON, the setting of
+HMO 73 is prioritized over that of HMO 110.
+78 The non-preferred
+path option
+Any Purpose: To prevent the decrease of the response time of
+the host I/O using Hitachi Dynamic Link Manager (HDLM).
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 128/779
+
+=== PAGE 129 ===
+HMO Function Host mode Description
+Use this HMO if the following conditions are met:
+Global-active device is used in the configuration
+with the data centers (Metro configuration).
+HDLM is used as the alternative path software.
+Notes:
+1. The option is applied when GAD is used in HDLM
+environment built between long distance data
+centers. The option is only set to host groups of
+cross paths.
+2. If this HMO is set on the wrong host group, load
+balance of HDLM with the option set cannot be
+performed intended operations, which may cause
+a performance issue.
+80 Multi Text OFF Any By using the iSCSI interface, if the storage system
+connects with the host of which OS is not supported of the
+Multi Text function. For instance, connecting the storage
+system and the host of RHEL5.0 which does not support
+the Multi Text-function.
+82 Discovery CHAP
+Mode
+21 [VMware
+Extension]
+Select this option when the CHAP authentication is
+performed at the time of the discovery login in the iSCSI
+connection environment.
+For instance: When the CHAP authentication is performed
+at the time of the discovery login in the iSCSI environment
+of the VMware host and storage system
+83 Report iSCSI Full
+Portal List Mode
+21 [VMware
+Extension]
+Use this HMO when all these conditions are met:
+Configuring alternate paths between the VMware
+host and storage system.
+Waiting for replying of the target information from
+the ports other than ports of discovery login.
+Notes:
+When this HMO is enabled, the same iSCSI target
+name and the same target number as the iSCSI
+target that receives the Send Target request are
+reported as the targets. For the target information
+that requires a portal list report, make sure that the
+iSCSI target name and the target number match
+with those of the iSCSI target under the port that
+receives the Send Target request.
+Set this HMO on all targets that require reporting.
+88 Nondisruptive
+migration (NDM)
+and global-active
+device (GAD)
+00 [Linux], 01
+[(Deprecated)
+VMware], 03
+[HP], 09
+[Solaris], 0C
+Use this HMO when converging multiple host-target ports
+used in the migration source storage system on one host
+group of the migration target storage system by enabling
+path definition from the host group to LDEVs of multiple
+virtual storage machines.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 129/779
+
+=== PAGE 130 ===
+HMO Function Host mode Description
+[(Deprecated)
+Windows], 0F
+[AIX], 21
+[VMware
+extension], 2C
+[Windows
+extension]
+Enabled: LUN path definition is enabled.
+Disabled: LUN path definition is disabled.
+This HMO setting is not supported when the HDLM or
+VxVM DMP multipath software is used.
+Notes:
+1. Apply this HMO when all the following conditions
+are met:
+- You are using the NDM or GAD function to
+migrate volumes in multiple migration source
+storage systems that use the same server.
+- You need to converge target ports used on the
+migration target storage system.
+- Host mode 00, 01 03, 09, 0C, 0F, 21, or 2C is
+used.
+2. Do not apply this HMO to host groups without the
+specified host modes enabled. Applying this HMO
+to host groups with other host modes can cause
+the following problems:
+- Path addition from the server to the migration
+target storage system might fail.
+- Display of devices that the server recognizes
+might be invalid.
+3. When using VMware NMP, use the same LUN# for
+the migration source and migration target.
+4. If an LUN path is defined from the host group to an
+LDEV defined in a virtual storage machine
+different from the one to which the host group
+belongs, this HMO cannot be set to OFF.
+91 Disable I/O wait for
+OpenStack Option
+00 [Standard] Use this HMO when manually creating host groups or
+iSCSI targets that are used as the I/O data paths for
+OpenStack.
+96 Change the nexus
+specified in the
+SCSI Logical Unit
+Reset
+Any Use this HMO when you want to enable the host to set
+these ranges on all initiators in the host group, not only
+the initiator that issues the job resetting when receiving an
+LU Reset, such as in the IBM SVC connection
+environment:
+Range of job resetting.
+Range of UAs (Unit Attentions) defined.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 130/779
+
+=== PAGE 131 ===
+HMO Function Host mode Description
+97
+Proprietary
+ANCHOR command
+support
+00 [Standard] Do not enable HMO 97 when connecting with Hitachi NAS
+Platform (HNAS). This setting does not enable any HNAS
+functionality at this time.
+Note: This HMO was intended to be used only for NAS but
+was never implemented in NAS software, and therefore it
+is currently not supported by NAS and should not be used.
+105 Task Set Full
+response in the
+event of I/O
+overload
+0C
+[(Deprecated)
+Windows] or 2C
+[Windows
+Extension]
+Use this HMO when you want to return Task Set Full
+response from the storage system to the host when an
+overload of I/Os occurs on the storage system.
+110 ODX support for
+WS2012
+01 [(Deprecated)
+[VMware], 21
+[VMware
+Extension], 0C
+[(Deprecated)
+Windows] or 2C
+[Windows
+Extension]
+Purpose: This HMO is used to enable the Windows Server
+2012 Offloaded Data Transfer (ODX) function to work.
+Use this HMO when ODX provided by Windows Server
+2012 or later is used, in the environment with which the
+WS2012 or later host connects.
+Notes:
+1. After setting HMO 110 to ON, perform an
+operation (such as a server reboot) leading to
+reissuing the INQUIRY command from the host.
+2. When VMware and Linux servers, or VMware and
+Windows servers are added to the same host
+group, select VMware Extension for the host mode
+and then set the option to ON.
+3. This HMO is related to HMO 73. For behaviors
+when both of the options are set to ON, contact
+customer support.
+When both options are set to ON, the setting of
+HMO 73 is prioritized over that of HMO 110.
+113 iSCSI CHAP
+Authentication Log
+Any Use this HMO when the result of the CHAP authentication
+is output to the audit log (DKC).
+Notes:
+1. When you use this HMO, set this HMO on the host
+group 0.
+2. The setting of this HMO applies to all iSCSI targets
+on the port. Therefore, set this HMO only in iSCSI
+target 00 of the port.
+114 Automatic
+asynchronous
+reclamation on ESXi
+6.5 or later
+01 [(Deprecated)
+[VMware], 21
+[VMware
+Extension], 0C
+[(Deprecated)
+Windows], or 2C
+If either of the following conditions is met:
+Use a combination of this HMO and HMO 63 when
+connecting to VMware ESXi 6.5 or later, and when
+using the zero data page reclamation function
+which is performed automatically if files on the
+VMFS (Virtual Machine File System) are deleted.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 131/779
+
+=== PAGE 132 ===
+HMO Function Host mode Description
+[Windows
+Extension]
+Use a combination of this HMO and HMO 73 when
+a VXIO driver with Veritas InfoScale 8.0 or later is
+used on the Windows OS host.
+Notes:
+1. The option is applied to use Auto UNMAP with
+ESXi6.5 or later.
+2. After setting HMO 114 to ON, perform an
+operation (such as a server reboot) leading to
+reissuing the INQUIRY command from the host
+side.
+122 TASK SET FULL
+response after
+reaching QoS upper
+limit
+01 [(Deprecated)
+VMware], 21
+[VMware
+Extension], 0C
+[(Deprecated)
+Windows], 2C
+[Windows
+Extension], or 00
+[Standard]
+Use this HMO when a Windows/Linux/VMware host is
+connected, and when the QoS upper limit is reached, if
+you want to return a TASK SET FULL response to the host
+in order not to retain an I/O inside the storage system.
+Note: If this option is set for a host other than a
+Windows/Linux/VMware host, an I/O might not be issued
+from the host.
+124 Guaranteed
+response during
+controller failure
+0F [AIX] Use this HMO when connecting to an AIX™ host and
+using HDLM-EX as the alternative path software.
+Note: If this option is set for a configuration other than the
+AIX™ host and HDLM-EX, an I/O might not be issued
+from the host.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 132/779
+
+=== PAGE 133 ===
+HMO Function Host mode Description
+131 WCE bit OFF mode 00 [Standard] Purpose: This HMO is used to change the WCE (Write
+Cache Enable) bit in Cache Mode page (08h) of the Mode
+Sense command to OFF "Write Cache Disabled", which is
+returned to the host.
+Use this HMO when an I/O performance problem occurs
+while Oracle ASM is used in Linux environment.
+Notes:
+1. The option is applied when an I/O performance
+issue occurs while Oracle ASM is used in a Linux
+environment. In other environments than Linux,
+the behavior when the option is used is not
+guaranteed.
+2. This option is related to system option mode
+(SOM) 779.
+3. After setting this HMO to ON, perform an operation
+(such as server reboot) by which the INQUIRY
+command is run again on the host side.
+4. With the support for this HMO, only the outside I/F
+is changed, but there is no change in cache used
+internally in the storage system. (because the
+cache in the storage system is equal to non-
+volatile memory by battery).
+Related tasks
+Changing the name, host mode, or host mode options of a host group
+Creating a host group and registering hosts in the host group
+Related reference
+Host modes and host mode options for host-facing host ports
+Replication port host mode options
+The following host mode options should only be set on the host group configured on ports designated for
+replication. When applied to the host group of ports designated for replication, these HMOs will cause a link
+down and up event. Therefore, it is recommended to apply these HMOs prior to putting the link in production.
+Furthermore, all supported VSP 5000 series operating systems can send traffic through the designated
+replication link when these HMOs are enabled on the host group of the designated replication ports. Ensure
+that the desired HMOs are set on the host group of both the source and the destination designated replication
+group.
+To keep the configuration simple, administrators are advised to simply set these HMOs on the default host
+group of the ports designated for replication and to keep LUN security turned off. If you must enable LUN
+security, then you must create an arbitrary host group on the designated replication port, register the WWPN of
+the desired remote array replication port to the host group, apply the desired host mode options to this host
+group, and turn LUN security on. To delete this arbitrary host group, first set the disable the host mode option
+on the host group.
+HMO Function Host mode Description
+49 16GFC CHA Any Set this HMO only on
+your 16GFC CHA ports.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 133/779
+
+=== PAGE 134 ===
+HMO Function Host mode Description
+Do not set this HMO on
+your 32GFC CHA ports.
+50 16GFC CHA Any Set this HMO only on
+your 16GFC CHA ports.
+Do not set this HMO on
+your 32GFC CHA ports.
+51 Round Trip Set Up Option Any Use this HMO if you want
+to adjust the response
+time of the host I/O, for
+example when the
+distance between the
+primary and secondary
+storage systems in the
+TrueCopy or global-active
+device pair is long
+(approximately 100 km)
+and point-to-point
+topology is used.
+Finding the WWN of a host bus adapter
+Before physically attaching the storage system to hosts, some preparation work needs to be performed.
+About finding the WWN of a host bus adapter
+After you verify that the Fibre Channel adapters and device drivers are installed on the open-system hosts, you
+must find the World Wide Name (WWN) of each host bus adapter that will be connected to the storage system.
+The WWN is a unique identifier (16 hexadecimal digits) for a host bus adapter in an open-systems host. The
+method for finding the WWN of a host adapter depends on the operating system of the host. Make sure to
+record the WWNs of the host adapters, because you will need to enter these WWNs in Device Manager -
+Storage Navigator windows when you specify the hosts connected to your storage system.
+Related tasks
+Finding a WWN on a Windows host
+Finding a WWN on a Solaris host
+Finding a WWN on an HP-UX host
+Creating a host group and registering hosts in the host group
+Changing WWN or nickname of a host bus adapter
+Deleting WWNs
+Related reference
+Finding a WWN on an AIX , IRIX, or Sequent host
+Finding a WWN on a Windows host
+Emulex Fibre Channel adapters are supported in a Windows environment. For further information about Fibre
+Channel adapter support, or when using a Fibre Channel adapter other than Emulex, contact customer support
+for instructions on finding the WWN.
+Before attempting to acquire the WWN of an Emulex adapter, confirm whether the driver installed in the
+Windows 2000 or Windows Server 2003 environment is an Emulex port driver or an Emulex mini-port driver,
+and then follow the driver instructions.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 134/779
+
+=== PAGE 135 ===
+1. Verify that the Fibre Channel adapters and device drivers are installed.
+2. Log on to the Windows host with administrator access.
+3. Go to the LightPulse Utility to open the LightPulse Utility window. If you do not have a shortcut to the
+utility:
+a. Go to the Start menu, select Find and choose the Files and Folders option.
+b. On the Find dialog box, in Named type lputilnt.exe, and from the Look in list, select the data
+drive that contains the Emulex mini-port driver.
+c. Select Find Now to search for the LightPulse utility.
+If you still cannot find the LightPulse utility, contact Emulex technical support.
+d. Select lputilnt.exe from the Find: Files named list, and then press Enter.
+4. On the LightPulse Utility window, verify that any installed adapters are displayed in the tree.
+5. In the Category list, select the Configuration Data option.
+6. In the Region list, select the 16 World-Wide Name option. The WWN of the selected adapter is
+displayed in the list on the right of the window.
+Related concepts
+About finding the WWN of a host bus adapter
+Finding a WWN on a Solaris host
+JNI Fibre Channel adapters are supported in a Solaris environment. For further information about Fibre
+Channel adapter support, or if using a Fibre Channel adapter other than JNI, contact customer support for
+instructions for finding the WWN.
+1. Verify that the Fibre Channel adapters and device drivers are installed.
+2. Log on to the Solaris host with root access.
+3. Use the dmesg |grep Fibre command to list the installed Fibre Channel devices and their WWNs.
+4. Verify that the Fibre Channel adapters listed are correct, and record the listed WWNs.
+Example:
+# dmesg |grep Fibre          <- Enter the dmesg command.
+ : 
+fcaw1: JNI Fibre Channel Adapter model FCW 
+fcaw1: Fibre Channel WWN: 200000e0694011a4      <- Record the WWN. 
+fcaw2: JNI Fibre Channel Adapter model FCW 
+fcaw2: Fibre Channel WWN: 200000e06940121e     <- Record the WWN.
+#
+Related concepts
+About finding the WWN of a host bus adapter
+Finding a WWN on an AIX , IRIX, or Sequent host
+To find the WWN in an IBM® AIX ®, SGI Irix, or Sequent environment, use the fabric switch that is connected to
+the host. The method of finding the WWN of the connected server on each port using the fabric switch depends
+on the type of switch. For instructions on finding the WWN, see the manual of the corresponding switch.
+Related concepts
+About finding the WWN of a host bus adapter
+Finding a WWN on an HP-UX host
+1. Verify that the Fibre Channel adapters and the Fibre Channel device drivers are installed.
+2. Log in to the HP-UX host with root access.
+3. At the command line prompt, type:
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 135/779
+
+=== PAGE 136 ===
+/usr/sbin/ioscan -fnC lan
+This will list the attached Fibre Channel devices and their device file names. Record the Fibre Channel
+device file name (for example, /dev/fcms0).
+Note: When the A5158 Fibre Channel adapter is used, at the command line prompt, enter
+/usr/sbin/ioscan -fnC fc for the device name.
+4. Use the fcmsutil command along with the Fibre Channel device name to list the WWN for that Fibre
+Channel device. For example, to list the WWN for the device with the device file name /dev/fcms0, type:
+/opt/fcms/bin/fcmsutil /dev/fcms0
+Record the Fibre Channel device file name (for example, /dev/td0).
+Note: When using the A5158 Fibre Channel adapter, list the WWN for the device with the device file
+name as follows:
+/opt/fcms/bin/fcmsutil <device file name>
+5. Record the WWN and repeat the above steps for each Fibre Channel device that you want to use.
+# /usr/sbin/ioscan -fnC lan  <- 1
+Class     I  H/W Path  Driver      S/W State   H/W Type
+Description
+==============================================================
+lan        0  8/0.5     fcT1_cntl   CLAIMED    INTERFACE    HP
+Fibre Channel Mass Storage Cntl
+                          /dev/fcms0  <-2 
+lan        4  8/4.5     fcT1_cntl   CLAIMED    INTERFACE    HP
+Fibre Channel Mass Storage Cntl
+                          /dev/fcms4  <-2
+lan        5  8/8.5     fcT1_cntl   CLAIMED    INTERFACE    HP
+Fibre Channel Mass Storage Cntl
+                          /dev/fcms5  <-2
+lan        6  8/12.5    fcT1_cntl   CLAIMED    INTERFACE    HP
+Fibre Channel Mass Storage Cntl
+                          /dev/fcms6  <-2
+lan        1  10/8/1/0  btlan4      CLAIMED    INTERFACE
+PCI(10110009) -- Built-in #1
+lan        2  10/8/2/0  btlan4      CLAIMED    INTERFACE
+PCI(10110009) -- Built-in #2
+lan        3  10/12/6   lan2        CLAIMED    INTERFACE
+Built-in LAN
+                          /dev/diag/lan3  /dev/ether3     /dev
+/lan3
+#
+# fcmsutil /dev/fcms0 <-3
+                Local N_Port_ID is = 0x000001
+       N_Port Node World Wide Name = 0x10000060B0C08294
+          N_Port Port World Wide Name = 0x10000060B0C08294 <- 4
+                          Topology = IN_LOOP
+                             Speed = 1062500000 (bps)
+                       HPA of card = 0xFFB40000
+                       EIM of card = 0xFFFA000D
+                      Driver state = READY
+            Number of EDB's in use = 0
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 136/779
+
+=== PAGE 137 ===
+            Number of OIB's in use = 0
+Number of Active Outbound Exchanges = 1
+   Number of Active Login Sessions = 2
+#
+1: Enter the ioscan.
+2: Device name
+3: Enter the fcmsutil command.
+4: Record the WWN.
+Related concepts
+About finding the WWN of a host bus adapter
+Creating a host group and registering hosts in the host group
+After discovering the WWNs of the host bus adapters in a Fibre Channel environment, use this procedure to
+create a host group and register the hosts in the host group.
+You can connect multiple server hosts of different platforms to each port of your storage system. When
+configuring your storage system, you should group server hosts connected to the storage system by host
+groups. For example, if HP-UX hosts and Windows hosts are connected to a port, create one host group for
+HP-UX hosts and another host group for Windows hosts, and then register the HP-UX hosts to the HP-UX host
+group and register the Windows hosts to the Windows host group.
+Note: This example applies to configurations in which all HP-UX hosts are on the same cluster.
+The Storage Administrator (Provisioning) role is required to perform this task.
+Before you can set LU paths, you must register the hosts in host groups. For example, if HP-UX hosts
+and Windows hosts are connected to a port, register HP-UX hosts and Windows hosts separately in
+two different host groups.
+When registering a host, you must also specify the WWN of the host bus adapters.
+When registering hosts in multiple host groups, set the security switch (LUN security) to enabled, and
+then specify the WWN of the host bus adapter.
+When registering a host, you can assign a nickname to the host bus adapter. If you assign a nickname,
+you can easily identify each host bus adapter in the LUN Manager window. Although WWNs are also
+used to identify each host bus adapter, the nickname that you assign will be more helpful because you
+can name host bus adapters after the host installation site or for the host owners.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. Click Ports/Host Groups/iSCSI Targets.
+3. Click Create Host Groups.
+4. In the Create Host Groups window, enter the host group name in Host Group Name.
+It is convenient if you name each host group after the host platform.
+A host group name can consist of up to 32 ASCII characters (letters, numerals, and symbols).
+However, you cannot use the following symbols for host group names: \ / : , ; * ? " < > |
+You cannot use space characters for the first and the last characters in host group names.
+Host group names are case-sensitive. For example, the host group names wnt and Wnt
+represent different host groups.
+5. Select the resource group in which a host group is created.
+If you select Any, ports to which you may add host groups within all ports assigned to a user are
+displayed in the Available Ports list.
+If you select other than Any, ports to which you may add host groups within the ports assigned
+to the selected resource group are displayed in the Available Ports list.
+Tip: Up to 255 host groups can be created for each port.
+6. Select a host mode from the Host Mode list. When selecting a host mode, you must consider the
+platform and some other factors.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 137/779
+
+=== PAGE 138 ===
+7. Select hosts to be registered in a host group.
+If the desired host has ever been connected with a cable to another port in the storage system, select
+the desired host bus adapter from the Available Hosts list.
+If there is no host to be registered, skip this step and move to the next step. Otherwise, a host group
+with no host would be created.
+If a new host is added or the desired host has never been connected via a cable to any port in the
+storage system, perform the following steps:
+a. Click Add New Host under the Available Hosts list.
+b. In the Add New Host window, enter the desired WWN in HBA WWN.
+c. If necessary, enter a nickname for the host bus adapter in Host Name.
+d. Click OK to close the Add New Host window.
+e. Select the desired host bus adapter from the Available Hosts list.
+8. Select the port to which you want to add the host group.
+If you select multiple ports, you may add the same host group to multiple ports by one operation.
+9. Click Host Mode Options, and then select the required host mode options.
+10. Click Add to add the host group.
+By repeating steps 3 to 10, you can create multiple host groups.
+Tip: If you select a row and click Detail, the Host Group Properties window is displayed. If you select a
+row and click Remove, a message is displayed asking whether you want to remove the selected row or
+rows. If you want to remove the row, click OK.
+11. Click Finish to display the confirmation window and proceed to the next step.
+To continue to add LUN paths, click Next.
+12. In the confirmation window:
+a. Confirm the settings.
+b. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except these:
+\ / : , ; * ? " < > |
+c. If you want to view the list of tasks for the storage system after clicking Apply, select Go to tasks
+window for status.
+13. Click Apply to submit the task.
+Related concepts
+About finding the WWN of a host bus adapter
+Related tasks
+Adding a selected host to a host group
+Adding a host to the selected host group
+Adding a host to the selected iSCSI target
+Related reference
+Host mode options for host-facing ports
+Host modes and host mode options for host-facing host ports
+Create Host Groups window
+Add New Host window
+Host Group Properties window
+Setting a command device
+Use this procedure to set a command device for Command Control Interface (CCI) in-band operations.
+If you plan to execute CCI commands from an open-systems host (in-band method), you must set at least one
+logical device as a CCI command device. The command device functions as the interface to the CCI software
+on the host. The command device is dedicated to CCI operations and cannot be used by any other
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 138/779
+
+=== PAGE 139 ===
+applications. You can configure more than one command device (primary and alternate command devices) to
+ensure continued operations in the event the primary command device is blocked.
+A command device can be any OPEN-V volume that is accessible to the host on which CCI is installed. A
+volume as small as 36 MB can be used as a command device. Make sure the volume to be used as a
+command device does not contain any user data. The command device will be inaccessible to host
+applications.
+If you want to enable command device security, user authentication, and device group definition, you must
+enable the command device in the Edit Command Devices window. If the command device is disabled, you
+cannot enable command device security, user authentication, and device group definition.
+Note: These volumes cannot be specified as a command device:
+Volumes whose access attribute is other than read/write
+TrueCopy pair volumes
+Global-active device pair volumes
+ShadowImage pair volumes
+Universal Replicator pair volumes
+Volumes used in Thin Image
+Volumes reserved by Data Retention Utility
+Journal volumes
+Pool volumes that include a DP-VOL with the direct mapping attribute enabled
+Remote command devices
+LDEVs with the ALU attribute
+Quorum disks for global-active device
+LDEVs with ALUA mode enabled
+LDEVs with the T10 PI attribute enabled
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. Click Logical Devices.
+3. On the LDEVs tab, select the volume, and then click More Actions > Edit Command Devices.
+4. For Command Device, select Enable.
+5. In Command Device Attributes, enable the desired attributes.
+Option Description
+Command Device
+Security
+Enable this attribute if you plan to use the CCI Data Protection Facility.
+User Authentication Enable this attribute if you plan to execute provisioning commands (raidcom)
+on the storage system.
+Device Group
+Definition
+Enable this attribute if you plan to use device groups.
+For details about these functions, see the Command Control Interface User and Reference Guide.
+6. Click Finish.
+7. In the confirmation window:
+a. Confirm the settings.
+b. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except these:
+\ / : , ; * ? " < > |
+c. If you want to view the list of tasks for the storage system after clicking Apply, select Go to tasks
+window for status.
+8. Click Apply to submit the task.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 139/779
+
+=== PAGE 140 ===
+After you set the command devices on the storage system, you must define the command devices in the CCI
+configuration definition file. For details, see the CCI documentation.
+Related tasks
+Defining LU paths
+Deleting a host group
+Related reference
+Edit Command Devices window
+Related information
+CCI reference for provisioning
+Configuring LU paths
+When provisioning your storage system, and after configuring ports, hosts, and host groups, you must
+configure Fibre Channel or iSCSI target LU paths. LUN Manager is required for these tasks. You can also
+modify the LU path configurations when the system is in operation.
+Multipathing best practice is a Single-Initiator Single-Targets configuration in which each HBA has only one
+path to the same LU. For example, you can provide four paths to each LU if you have four HBAs. For details,
+contact customer support.
+Defining LU paths
+In a Fibre Channel or iSCSI environment, you must define LU paths and associate host groups or iSCSI
+targets with logical volumes. For example, if you associate a host group or an iSCSI target consisting of three
+hosts with logical volumes, LU paths are defined between the three hosts and the logical volumes.
+You cannot define an LU path to the following types of volumes:
+Journal volumes
+Pool volumes
+External volumes with the data direct mapping attribute
+LDEVs created from accelerated compression-enabled parity groups
+Deduplication system data volumes
+When using iSCSI, you cannot define an LU path to multiplatform volumes.
+When defining LU paths, you must not use Command Control Interface and Hitachi Device Manager - Storage
+Navigator at the same time. If both programs are used simultaneously, operations might not be performed in
+the expected order, and the storage configuration might be defined incorrectly.
+To define an LU path between a port and an LDEV that has the T10 PI attribute enabled, the port must have
+T10 PI mode enabled. For port information, see Port locations.
+Note: If logical volumes of 2 TB or more are used, whether to access logical volumes of 2 TB or more depends
+on the operating systems for the hosts. These operating systems support logical volumes of 2 TB or more:
+AIX 5.2 TL08 or later
+AIX 5.3 TL04 or later
+Windows Server 2003 SP1 or later
+Red Hat Enterprise Linux AS 4 Update 1 or later
+If the operating system for the host is other than those listed above, make sure that the capacity of each logical
+volume does not exceed 2 TB.
+The Storage Administrator (Provisioning) role is required to perform this task.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 140/779
+
+=== PAGE 141 ===
+2. Click Ports/Host Groups/iSCSI Targets, and select the target host group or iSCSI target.
+3. Click Add LUN Paths.
+4. In the Add LUN Paths window, select the desired LDEV IDs from the Available LDEVs table, and then
+click Add.
+Selected LDEVs are listed in the Selected LDEVs table.
+5. Click Next.
+6. In Selection Object, click Fibre or iSCSI.
+7. Select the desired host groups or iSCSI targets from the Available Host Groups or Available iSCSI
+Targets table, and then click Add.
+Selected host groups or iSCSI targets are listed in the Selected Host Groups or Available iSCSI Targets
+table.
+8. Click Next.
+9. Confirm the defined LU paths.
+If the LDEV name or the LUN ID is edited, perform the following:
+a. Select the check boxes of LDEV IDs that you want to change.
+b. Click Change LDEV Settings.
+c. In the Change LDEV Settings window, specify values in Prefix and Initial Number. The available
+numbers are assigned to the subsequent LDEV names in ascending order.
+d. Click OK.
+To change the LUN ID, perform the following:
+a. In the LUN ID column (Any number Sets of Paths), select the host groups (iSCSI Targets) check
+boxes.
+b. Select the check box of the LDEV ID that you want to change.
+c. Click Change LUN IDs.
+d. In the Change LUN IDs window, specify the value in Initial LUN ID. The available numbers are
+assigned to the subsequent LUN IDs in ascending order.
+e. Click OK.
+To change the LU path settings, click Change LUN IDs and type the LUN ID that you want to
+change.
+To change the LDEV name, click Change LDEV Settings. In the Change LDEV Settings window,
+change the LDEV name.
+10. Click Finish.
+11. In the confirmation window:
+a. Confirm the settings.
+b. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except these:
+\ / : , ; * ? " < > |
+c. If you want to view the list of tasks for the storage system after clicking Apply, select Go to tasks
+window for status.
+12. Click Apply to submit the task.
+Related tasks
+Setting a UUID
+Setting the T10 PI mode on a port
+Viewing LU path settings
+Deleting LU paths
+Setting a command device
+Creating one or more LDEVs
+Related reference
+Change LDEV Settings window
+Add LUN Paths window
+Change LUN IDs window
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 141/779
+
+=== PAGE 142 ===
+Setting a UUID
+You can set an arbitrary ID to identify a logical volume from the host when host mode option 33 is set to on.
+The ID is referred to as the UUID (universally unique identifier) and is typically composed of a prefix and an
+initial number.
+A UUID (user-definable LUN identifier) is typically composed of a prefix and an initial number.
+These rules apply to defining a UUID:
+These characters cannot be used for a UUID: \ / : , ; * ? " < > |
+A space character cannot be used as the first or the last character of a UUID.
+UUIDs are case-sensitive. For example, Abc and abc are different UUIDs.
+CAUTION:
+If UUID is blank, the UUID setting is released.
+Also note the following when defining a UUID:
+If host mode 05 OpenVMS is used with host mode option 33 set to ON, LUs that do not have UUID
+settings are inaccessible.
+If host mode 05 OpenVMS is used with host mode option 33 set to OFF, LUs that have UUID settings
+are inaccessible.
+For an OpenVMS server host, the prefix can include up to 5 digits, from 1 to 32767, and the initial
+number can include up to 5 digits, from 0 to 32767.
+For a server host other than OpenVMS, the prefix can include up to 64 ASCII characters (letters,
+numerals and symbols) and the initial number can include up to 9 digits.
+To keep track of device information, create a correspondence table like the example in Correspondence table
+for defining devices.
+The Storage Administrator (Provisioning) role is required to perform this task.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. Click Ports/Host Groups/iSCSI Targets.
+3. In the Host Groups/iSCSI Targets tab, click the port ID of the host group.
+4. Click a host group name.
+5. Click the LUNs tab.
+6. Select one or more logical units or LDEVs to which volumes are assigned (if a volume is assigned to an
+LU or LDEV, the columns on the right of the LUN column are not empty).
+When multiple LUs or LDEVs are selected, the same UUID is set to all selected LUs or LDEVs.
+7. Click More Actions > Edit UUIDs.
+8. In the Edit UUIDs window, in Prefix, type the UUID.
+CAUTION:
+if UUID is blank, the UUID setting is released.
+If a UUID is already specified, you can change it. The UUID before changing is displayed in UUID in the
+Edit UUIDs window. However, if multiple LUs, or N/As are selected, Prefix is blank.
+For an OpenVMS server host, enter a UUID composed of a prefix and an initial number. The prefix may
+include up to 5 digits, from 1 to 32767, and the initial number may include up to 5 digits, from 0 to
+32767.
+For a server host other than OpenVMS, enter a UUID composed of a prefix and an initial number. The
+prefix may include up to 64 ASCII characters (letters, numerals and symbols), and the initial number
+may include up to 9 digits.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 142/779
+
+=== PAGE 143 ===
+When changing the server host OS from HP-UX to OpenVMS, or from OpenVMS to HP-UX, the same
+UUID cannot be used continuously. Clear the UUID setting, and then set the proper UUID for a server
+host.
+9. To sequentially number the UUIDs, type the first number in Initial Number. The available numbers are
+assigned to the subsequent UUIDs in ascending order. If you specify a one-digit number, 9 is assigned
+as the maximum number. If you specify a two-digit number, 99 is assigned as the maximum number.
+These rules apply to the initial number:
+1: Up to 9 numbers are added (1, 2, 3, ... 9).
+08: Up to 92 numbers are added (08, 09, 10, ... 99). (If the host mode is set to OpenVMS, the
+numbers are as follows: 8, 9, 10, ... 99 .)
+23: Up to 77 numbers are added (23, 24, 25, ... 99).
+10. Click Finish.
+11. In the confirmation window:
+a. Confirm the settings.
+b. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except these:
+\ / : , ; * ? " < > |
+c. If you want to view the list of tasks for the storage system after clicking Apply, select Go to tasks
+window for status.
+12. Click Apply to submit the task.
+Related tasks
+Clearing a UUID setting
+Related reference
+Edit UUIDs window
+Correspondence table for defining devices
+When configuring the storage system, you will need definition information about LUs set by LUN Manager, for
+example, LU number, LDKC:CU:LDEV number, or UUID. A correspondence table like the example below is
+useful and best practice when collecting this information.
+Item Information
+Port BR BR ...
+LU 0000 0001 …
+LDKC:CU:LDEV 00:00:30 00:00:31 ...
+UUID 148 149 ...
+OpenVMS device file
+name
+$1$dga148 $1$dga149 ...
+Related tasks
+Setting a UUID
+Defining alternate LU paths
+Note: To define alternate paths when LUN security is disabled, you must redefine the LU path.
+You might want to define alternate LU paths so that if one LU path fails, you will be able to switch to its
+alternate path.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 143/779
+
+=== PAGE 144 ===
+To create an alternate LU path, copy the original LU path from one port to another. For example, if you want to
+define an alternate for the LU path from the CL1-A port to logical volume 00:00:01, copy the LU path from the
+CL1-A port to another port.
+Use one of these methods to copy LU paths:
+Copy all the LU paths defined in a host group or an iSCSI target.
+Copy one or more (but not all) LU paths defined in a host group or an iSCSI target.
+Copying all LU paths defined in a host group
+The Storage Administrator (Provisioning) role is required to perform this task.
+See Guidelines for managing LUs for important information.
+To define alternate paths when LUN security is disabled, you must redefine the LU path.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. Expand the target host group and click Ports/Host Groups/iSCSI Targets.
+3. In the Host Groups pane, select the port ID of a host group.
+4. Click More Actions > Create Alternative LUN Paths.
+5. In the Create Alternative LUN Paths window, select the copy destination port from the Available Ports
+table, and then click Add.
+The selected ports are displayed in the Selected Ports table.
+6. Click Finish.
+7. In the confirmation window:
+a. Confirm the settings.
+b. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except these:
+\ / : , ; * ? " < > |
+c. If you want to view the list of tasks for the storage system after clicking Apply, select Go to tasks
+window for status.
+8. Click Apply to submit the task.
+Related tasks
+Copying selected (but not all) LU paths defined in a host group
+Related reference
+Create Alternative LUN Paths window
+Defining alternate LU paths
+Copying all LU paths defined in an iSCSI target
+The Storage Administrator (Provisioning) role is required to perform this task.
+See Guidelines for managing LUs for important information.
+To define alternate paths when LUN security is disabled, you must redefine the LU path.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. Expand the target host group, and click Ports/Host Groups/iSCSI Targets.
+3. In the iSCSI Targets pane, select the row for the port ID of an iSCSI target.
+4. Click More Actions > Create Alternative LUN Paths.
+5. In the Create Alternative LUN Paths window, select the copy destination port from the Selected Ports
+table, and then click Add.
+The selected ports are displayed in the Selected Ports table.
+6. Click Finish.
+7. In the confirmation window:
+a. Confirm the settings.
+b. Accept the default task name or enter a unique name.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 144/779
+
+=== PAGE 145 ===
+You can enter up to 32 letters, numbers, and symbols, except these:
+\ / : , ; * ? " < > |
+c. If you want to view the list of tasks for the storage system after clicking Apply, select Go to tasks
+window for status.
+8. Click Apply to submit the task.
+Related tasks
+Copying selected (but not all) LU paths defined in an iSCSI target
+Deleting an iSCSI target
+Related reference
+Create Alternative LUN Paths window
+Defining alternate LU paths
+Copying selected (but not all) LU paths defined in a host group
+The Storage Administrator (Provisioning) role is required to perform this task.
+See Guidelines for managing LUs for important information.
+To define alternate paths when LUN security is disabled, you must redefine the LU path.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. Click Ports/Host Groups/iSCSI Targets.
+3. In the Host Groups/iSCSI Targets tab, click the port ID of the host group.
+4. Select a host group name.
+5. Click the LUNs tab.
+6. Select one or more logical units to which volumes are assigned (if a volume is assigned to a logical
+unit, the columns on the right of the LUN column are not empty).
+7. Click Copy LUN Paths.
+8. In the Copy LUN Paths window, click Host Group in Selection Object.
+9. Select the host group to which you want to paste paths from the Available Host Groups table, and then
+click Add.
+The selected host groups are displayed in the Selected Host Groups table.
+10. Click Finish.
+11. In the confirmation window:
+a. Confirm the settings.
+b. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except these:
+\ / : , ; * ? " < > |
+c. If you want to view the list of tasks for the storage system after clicking Apply, select Go to tasks
+window for status.
+12. Click Apply to submit the task.
+Related tasks
+Copying all LU paths defined in a host group
+Related reference
+Copy LUN Paths window
+Defining alternate LU paths
+Copying selected (but not all) LU paths defined in an iSCSI target
+The Storage Administrator (Provisioning) role is required to perform this task.
+See Guidelines for managing LUs for important information.
+To define alternate paths when LUN security is disabled, you must redefine the LU path.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 145/779
+
+=== PAGE 146 ===
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. Click Ports/Host Groups/iSCSI Targets.
+3. In the Host Groups/iSCSI Targets tab, click the port name of the iSCSI target.
+4. Select an iSCSI target name.
+5. Click the LUNs tab.
+6. Select one or more logical units to which volumes are assigned (if a volume is assigned to a logical
+unit, the columns on the right of the LUN column are not empty).
+7. Click Copy LUN Paths.
+8. In the Copy LUN Paths window, select the iSCSI target to which you want to paste paths from the
+Available iSCSI Targets table, and then click Add.
+The selected host groups are displayed in the Selected iSCSI Targets table.
+9. Click Finish.
+10. In the confirmation window:
+a. Confirm the settings.
+b. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except these:
+\ / : , ; * ? " < > |
+c. If you want to view the list of tasks for the storage system after clicking Apply, select Go to tasks
+window for status.
+11. Click Apply to submit the task.
+Related tasks
+Copying all LU paths defined in an iSCSI target
+Deleting an iSCSI target
+Related reference
+Copy LUN Paths window
+Defining alternate LU paths
+Managing LU paths
+You can modify the LU path configurations with LUN Manager when the system is in operation, but not when
+host I/O is in progress.
+Deleting LU paths
+Note: The following restrictions apply to LU path deletion depending on the DKCMAIN microcode versions:
+If the DKCMAIN microcode version is 90-08-81-00/00 or later:
+If an LDEV with the SLU attribute is bound to an LDEV with the ALU attribute, and if the number of LU
+paths becomes zero after deleting the LU path, the LU path cannot be deleted.
+If the DKCMAIN microcode version is earlier than 90-08-81-00/00:
+If an LDEV with the SLU attribute is bound to an LDEV with the ALU attribute, the LU path cannot be
+deleted.
+The Storage Administrator (Provisioning) role is required to perform this task.
+CAUTION:
+This task cannot be performed if at least one of these conditions is met:
+Host I/O processing is being performed.
+Hosts are in reserved (mounted) status.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 146/779
+
+=== PAGE 147 ===
+Be aware of these issues:
+Do not delete LU paths when host I/O is in progress.
+If you plan to delete a host group that includes paths to LDEVs with the GAD reserve attribute, reduce
+the number of LDEVs in the host group to 100 or fewer before deleting the host group. Host group
+deletion might fail if the number of LDEVs in the host group is too large.
+When a port has a path defined for an LDEV with the GAD reserve attribute and you need to configure
+the port (delete a host group, set a command device, or change the host mode, topology, AL-PA, or
+transfer speed), the operation might fail if you configure more than one port at a time. For ports that
+have a path defined for an LDEV with the GAD reserve attribute, perform these operations on one port
+at a time.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. Click Ports/Host Groups/iSCSI Targets.
+3. Click a host group.
+4. Select the LUNs tab.
+5. Select the LU path you want to delete.
+6. Click More Actions > Delete LUN Paths.
+7. In the Delete LUN Paths window, confirm that the LU paths that you want to delete are listed in
+Selected LUN Paths.
+If LU paths that you do not want to delete are listed, select the LU path you do not want to delete, and
+then click Remove from Delete process.
+CAUTION:
+All LUN paths of the selected LDEV are deleted by default.
+8. If necessary, check Delete all defined LUN paths to above LDEVs. When checked, all additional LU
+paths on the selected LDEVs will be deleted.
+9. Click Finish and proceed to the next step.
+If you want to start shredding operations to delete the data of the volume, click Next.
+10. Click Finish.
+11. In the confirmation window:
+a. Confirm the settings.
+b. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except these:
+\ / : , ; * ? " < > |
+c. If you want to view the list of tasks for the storage system after clicking Apply, select Go to tasks
+window for status.
+12. Click Apply to submit the task.
+If you delete many paths at one time, the deletion process might take time. The dialog box might hang
+temporarily, or an error message might be displayed and the operation might fail.
+Related tasks
+Defining LU paths
+Related reference
+Delete LUN Paths window
+Clearing a UUID setting
+You can clear the UUID setting that has been set to identify a logical volume from the host.
+The Storage Administrator (Provisioning) role is required to perform this task.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. Click Logical Devices.
+3. In the LDEVs pane of the Logical Devices window, click Create LDEVs.
+4. Select the LDEVs with the UUID setting you want to clear.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 147/779
+
+=== PAGE 148 ===
+5. Click Delete UUIDs.
+6. In the Delete UUIDs window, click Finish.
+7. In the confirmation window:
+a. Confirm the settings.
+b. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except these:
+\ / : , ; * ? " < > |
+c. If you want to view the list of tasks for the storage system after clicking Apply, select Go to tasks
+window for status.
+8. Click Apply to submit the task.
+Related tasks
+Setting a UUID
+Related reference
+Logical Devices window
+Delete UUIDs window
+Viewing LU path settings
+The Storage Administrator (Provisioning) role is required to perform this task.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. Click Ports/Host Groups/iSCSI Targets.
+3. Select the name of the port with the LU path settings that you want to view.
+4. Click a host group or iSCSI target.
+5. Select the LUNs tab.
+6. Select a LUN property.
+7. In the LUN Properties window, change the settings.
+Related tasks
+Defining LU paths
+Related reference
+LUN Properties window
+Releasing LUN reservation by host
+You can release forcibly a LUN reservation by a host.
+You must have the Storage Administrator (System Resource Management) role to perform this task.
+CAUTION:
+If you perform the releasing a LUN reservation by a host, the host which is connected to LDEV by LUN path is
+affected.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. Click Ports/Host Groups/iSCSI Targets.
+3. Select a host group name.
+4. Select the LUNs tab.
+5. Click More Actions > View Host-Reserved LUNs.
+6. In the Host-Reserved LUNs window, select a LUN, and then click Release Host-Reserved LUNs.
+7. In the Release Host-Reserved LUNs window:
+a. Confirm the settings.
+b. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except these:
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 148/779
+
+=== PAGE 149 ===
+\ / : , ; * ? " < > |
+c. If you want to view the list of tasks for the storage system after clicking Apply, select Go to tasks
+window for status.
+8. Click Apply to submit the task.
+Related tasks
+Defining LU paths
+Related reference
+Host-Reserved LUNs window
+Release Host-Reserved LUNs window
+Applying LUN security on ports
+To protect mission-critical data in your storage system from illegal access, apply security policies to logical
+volumes. Use LUN Manager to enable LUN security on ports to safeguard LUs from illegal access.
+If LUN security is enabled on ports, host groups affect which host can access which LUs. Hosts can access
+only the LUs associated with the host group to which the hosts belong. Hosts cannot access LUs associated
+with other host groups. For example, hosts in the hp-ux host group cannot access LUs associated with the win
+dows host group. Also, hosts in the windows host group cannot access LUs associated with the hp-ux host
+group.
+Examples of enabling and disabling LUN security on ports
+Enabling LUN security
+In this example, LUN security is enabled on port CL1-A. The two hosts in the hg-lnx host group can access
+only three LUs (00:00:00, 00:00:01, and 00:00:02). The two hosts in the hg-hpux host group can access only
+two LUs (00:02:01 and 00:02:02). The two hosts in the hg-solar host group can access only two LUs
+(00:01:05 and 00:01:06).
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 149/779
+
+=== PAGE 150 ===
+Disabling LUN security
+Typically, you do not need to disable LUN security on ports. For example, if LUN security is disabled on a port,
+the connected hosts can access only the LUs associated with host group 0 and cannot access LUs associated
+with any other host group.
+Host group 0 is the only host group reserved, by default, for each port. If you use the LUN Manager window to
+view a list of host groups in a port, host group 0, indicated by the number 00, usually is displayed at the top of
+the list.
+The default name of host group 0 consists of the port name, a hyphen (-), and the number 00. For example, the
+default name of host group 0 for port 1A is 1A-G00. However, you can change the default name of the host
+group 0.
+LUN security is disabled, by default, on each port. When you configure your storage system, you must enable
+LUN security on each port to which hosts are connected.
+Related tasks
+Enabling LUN security on a port
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 150/779
+
+=== PAGE 151 ===
+Disabling LUN security on a port
+Initializing host group 0
+Enabling LUN security on a port
+One of these roles is required to perform this task:
+Storage Administrator (System Resource Management)
+Storage Administrator (Provisioning)
+To protect mission-critical data in your storage system from illegal access, secure the logical volumes in the
+storage system. Use LUN Manager to secure LUs from illegal access by enabling LUN security on ports.
+By default, LUN security is disabled on each port. When registering hosts in multiple host groups, you must
+enable LUN security (set the switch to enabled).
+CAUTION:
+It is best to enable LUN security on each port when configuring your storage system. Although you can enable
+LUN security on a port when host I/O is in progress, I/O is rejected with a security guard after enabling.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. Click Ports/Host Groups/iSCSI Targets.
+3. In the Ports/Host Groups/iSCSI Targets window, click the Ports tab.
+4. Select the desired port name, and then click Edit Ports.
+5. Select Port Security, and then select Enable.
+6. Click Finish.
+A message is displayed, confirming whether to switch the LUN security. Click OK.
+7. In the confirmation window:
+a. Confirm the settings.
+b. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except these:
+\ / : , ; * ? " < > |
+c. If you want to view the list of tasks for the storage system after clicking Apply, select Go to tasks
+window for status.
+8. Click Apply to submit the task.
+Related tasks
+Disabling LUN security on a port
+Related reference
+Examples of enabling and disabling LUN security on ports
+Applying LUN security on ports
+Ports/Host Groups/iSCSI Targets window
+Disabling LUN security on a port
+CAUTION:
+Do not disable LUN security on a port when host I/O is in progress.
+One of these roles is required to perform this task:
+Storage Administrator (System Resource Management)
+Storage Administrator (Provisioning)
+CAUTION:
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 151/779
+
+=== PAGE 152 ===
+This task cannot be performed if at least one of these conditions is met:
+Host I/O processing is being performed.
+Hosts are in reserved (mounted) status.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. Click Ports/Host Groups/iSCSI Targets.
+3. In the Ports/Host Groups/iSCSI Targets window, click the Ports tab.
+4. Select the desired port name, and then click Edit Ports.
+5. Select Port Security, and then select Disable.
+6. Click Finish.
+If disabling LUN security, a message is displayed, indicating that only host group 0 (the group whose
+number is 00) is to be enabled. Click OK.
+7. In the confirmation window:
+a. Confirm the settings.
+b. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except these:
+\ / : , ; * ? " < > |
+c. If you want to view the list of tasks for the storage system after clicking Apply, select Go to tasks
+window for status.
+8. Click Apply to submit the task.
+Related tasks
+Enabling LUN security on a port
+Initializing host group 0
+Related reference
+Examples of enabling and disabling LUN security on ports
+Applying LUN security on ports
+Ports/Host Groups/iSCSI Targets window
+Overview of iSCSI operations
+Internet SCSI (iSCSI) is a protocol for sending and receiving SCSI commands through an IP network. iSCSI
+transfers data in block units. An IP-SAN that uses an existing Ethernet can be constructed by using iSCSI. In a
+network for iSCSI, LUN Manager manages access paths between hosts and volumes for each port in your
+storage system.
+LUN Manager provides these features for managing iSCSI-connected volumes:
+Connecting multiple hosts to an iSCSI port:
+You can connect more than one host to a port on your storage system.
+When setting up host connections, for each host you specify the settings for host mode, volume, and
+iSCSI target. Each host can access a volume simulating a dedicated port to the host even if that host
+shares the port with other hosts.
+Mapping volumes to hosts:
+You can map or assign volumes to the hosts on your network. You have complete flexibility to share or
+restrict volume access among the hosts.
+Network security:
+You can enable or disable CHAP (Challenge Handshake Authentication Protocol), a security protocol
+that requires users to enter a secret for access.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 152/779
+
+=== PAGE 153 ===
+Network configuration for iSCSI
+An iSCSI connection makes it possible to construct an IP-SAN by connecting many hosts and storage systems
+at a low cost. However, iSCSI greatly increases the I/O workload of the network and the storage system. When
+using iSCSI, it is very important that you configure the network so that the workload among the network, port,
+controller, and drive is properly distributed.
+Even though the LAN switches and NICs are the same, there are some important differences when you use
+iSCSI, particularly regarding the LAN connection. You need to focus particular attention on these items:
+iSCSI consumes almost all the available Ethernet bandwidth, unlike a conventional LAN connection.
+This can significantly degrade the performance of both the iSCSI traffic and the LAN. Therefore, it is
+very important that you separate the iSCSI IP-SAN and the office LAN.
+When a packet loss of the network occurs in IP-SAN, the iSCSI transfer performance greatly
+deteriorates due to a congestion control of TCP. Although the packet loss and the congestion control
+are unavoidable by nature of the network, check the network construction for potential mitigating
+solutions, such as separating the segments, to minimize the effect of packet loss in the IP-SAN
+construction.
+Host I/O load affects the iSCSI response time. In general, the greater the I/O traffic is, the lower the
+iSCSI performance.
+Make sure you have a failover path between host and iSCSI, so that you can update the firmware
+without stopping the system.
+If the Delayed Ack of the host setting is enabled in the iSCSI connection configuration, the host I/O
+delaying occurs, and it might significantly affect the performance. To avoid the host I/O delaying,
+disable the Delayed Ack of the host.
+Since network devices are less expensive than FC devices, IP-SAN can be constructed inexpensively,
+but the system reliability depends on the nature and quality of each device. Be careful of the device
+selection.
+When setting iSCSI User Name and Secret by CHAP authentication, check that the designation is
+correct. If the setting is incorrect, the storage system does not operate normally due to these reasons:
+Login is impossible for the initiator (user) whose login is allowed.
+Login is possible for the initiator (user) whose login is not allowed.
+In the environment that CHAP authentication is used, when replacing the HBA of the connected host, it
+is necessary to change the setting of the CHAP authentication. Be sure to change the CHAP
+authentication setting after replacing the HBA. However, when using NIC, the CHAP authentication
+setting change is unnecessary because the iSCSI software initiator setting does not change even if
+replacing NIC.
+When changing the MTU size from Default, it is necessary to change the port setting of the storage
+system, switch, and all the devices of the host.
+When CAN is used, both iSCSI Function and NIC Function exist in the setting mode, but only NIC
+Function is supported.
+Ping transmission/receipt
+When performing a Ping transmission test from an iSCSI port to an unreachable address*, the I/O
+processing is delayed or times out. To avoid this, perform the Ping test only when the host I/O
+processing is not executed. In addition, do not perform the Ping test at the same time from two or more
+iSCSI ports.
+*An unreachable address is an address that cannot reach (is not connected to) the Ping transmission
+source both physically and logically. The result of the Ping test is a time-out because no response is
+acquired.
+Note:
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 153/779
+
+=== PAGE 154 ===
+Fragmentation
+The iSCSI ports do not support fragment processing (dividing a packet). When the maximum
+transmission unit (MTU) of a switch is smaller than that of an iSCSI port, packets might be lost, and
+data cannot be transferred correctly. The MTU value for the switch must be the same as or greater than
+the MTU value for the iSCSI port. For details of the MTU setting and value, see the user documentation
+for the switch.
+The MTU value for the iSCSI port must be greater than 1500. In a WAN environment in which the MTU
+value is 1500 or smaller, fragmented data cannot be transferred. In this case, lower the maximum
+segment size (MSS) of the WAN router according to the WAN environment, and then connect to an
+iSCSI port. Alternatively, use a WAN environment in which the MTU value is greater than 1500.
+Switch
+Among the physical ports of the network switch, when Spanning Tree is enabled for the port connecting
+directly to the iSCSI ports of the host and the storage system, the communication might be blocked.
+Turn off the Spanning Tree protocol function (for details, see the user documentation for the switch).
+Changing iSCSI port settings
+When a setting of an iSCSI port is changed while the host is connected, the connection is temporarily
+disconnected and reconnected by the host. Wait for one minute or more after changing the iSCSI port
+settings to verify that the port is reconnected by the host.
+IPv6 global address
+When the IPv6 mode is enabled on an iSCSI port and the IPv6 global address is automatic, the
+address is determined by acquiring a prefix from an IPv6 router. If the IPv6 router does not exist in the
+network, the address cannot be determined and as a result, the iSCSI connection might be delayed.
+Therefore, when the IPv6 mode is enabled, confirm that the IPv6 router is connected to the same
+network, and then set the IPv6 global address automatically.
+This figure shows LU paths configuration in a Fibre Channel environment. The figure shows the iSCSI target
+00 associated with three logical volumes (00:00:00, 00:00:01, and 00:00:02). LU paths are defined between the
+two hosts in the iSCSI target 00 and the three logical volumes.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 154/779
+
+=== PAGE 155 ===
+You can define paths between a single server host and multiple LUs. The figure shows that each of the two
+hosts in the iSCSI target 00 can access the three LUs.
+You can also define paths between multiple server hosts and a single LU. The figure shows that the LU
+identified by the LDKC:CU:LDEV number 00:00:00 is accessible from the two hosts that belong to the iSCSI
+target 00.
+In an iSCSI environment, up to 4,096 LU paths can be defined for one iSCSI target, and up to 4,096 LU paths
+can be defined for one port.
+Related concepts
+Multi VLAN operations with iSCSI virtual port mode
+Related tasks
+Changing iSCSI target settings
+Editing iSCSI port settings
+Multi VLAN operations with iSCSI virtual port mode
+Multi VLAN operations are supported with the iSCSI virtual port mode. The iSCSI virtual port mode enables
+you to add up to 16 virtual ports to a single physical iSCSI port. Virtual ports are used to access the storage
+system using multiple segments that are divided by VLAN, enabling efficient use of ports and network
+resources.
+You can perform the following multi VLAN operations using Command Control Interface. For details about
+enabling and disabling iSCSI virtual ports, see the Command Control Interface User and Reference Guide.
+Enabling and disabling the iSCSI virtual port mode
+Adding and deleting virtual ports
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 155/779
+
+=== PAGE 156 ===
+CAUTION:
+Observe these cautions when using the iSCSI virtual port mode:
+The iSNS function cannot be used when the iSCSI virtual port mode is enabled.
+If the iSCSI virtual port mode is enabled, the port information when the virtual port mode is disabled is
+taken over to the iSCSI virtual port ID (0). If iSCSI port IDs from 1 to 15 are added, specify IPv4 or IPv6.
+If an IPv6 address is used on a virtual port, multiple virtual ports cannot be used in the same network.
+When the setting for the virtual port mode is changed, Link Down/Link Up (temporary disconnecting)
+occurs on the target iSCSI port. Because Link Down/Link Up temporarily disconnects the iSCSI port,
+you should change the mode only when the I/O loads are low.
+Related concepts
+Network configuration for iSCSI
+Managing hosts
+You can add, delete, or change the properties of hosts and host groups.
+Changing WWN or nickname of a host bus adapter
+CAUTION:
+If you need to perform two or more operations to edit several items in the same host, wait until the first task has
+been applied before performing the next task. If the next task is performed while the first task is being applied,
+the first task is canceled and the next task is applied to the storage system, so the result might be different
+from what you expect.
+The Storage Administrator (Provisioning) role is required to perform this task.
+In Fibre Channel environments, host bus adapters can be identified by WWNs or nicknames.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 156/779
+
+=== PAGE 157 ===
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. Click Ports/Host Groups/iSCSI Targets.
+3. Click a host group.
+4. Select the Hosts tab, and then click the port ID of the HBA WWN or host name you want to change.
+5. Click Edit Host.
+To change the WWN, select HBA WWN, and then type a new WWN.
+To change the nickname, select a Host Name, and then type a new nickname.
+If you check Apply same settings to the HBA WWN in all ports, new settings affect other ports. For
+example, if the same host bus adapter (the same WWN) is located below ports CL1-A and CL2-A in the
+tree, when you select the HBA (or the WWN) from below one of the ports and change the nickname to
+hba1, the HBA below the other port will also be renamed hba1.
+However, new settings will not affect any port if:
+The resulting nickname is already used as the nickname of a HBA connected to the port.
+The resulting WWN exists in the port.
+6. Click Finish.
+7. In the confirmation window:
+a. Confirm the settings.
+b. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except these:
+\ / : , ; * ? " < > |
+c. If you want to view the list of tasks for the storage system after clicking Apply, select Go to tasks
+window for status.
+8. Click Apply to submit the task.
+If Apply same settings to the HBA WWN in all ports is checked, a dialog box opens listing the host bus
+adapter to be changed. Confirm the changes and click OK. Otherwise, click Cancel.
+Related concepts
+About finding the WWN of a host bus adapter
+Related tasks
+Finding a WWN on an HP-UX host
+Finding a WWN on a Solaris host
+Finding a WWN on a Windows host
+Related reference
+Finding a WWN on an AIX , IRIX, or Sequent host
+Edit Host window
+Changing HBA iSCSI name or nickname of a host bus adapter
+CAUTION:
+If you need to perform two or more operations to edit several items in the same host, wait until the first task has
+been applied before performing the next task. If the next task is performed while the first task is being applied,
+the first task is canceled and the next task is applied to the storage system, so the result might be different
+from what you expect.
+The Storage Administrator (Provisioning) role is required to perform this task.
+In iSCSI environments, host bus adapters can be identified by HBA iSCSI names or nicknames.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. Click Ports/Host Groups/iSCSI Targets.
+3. Select a host group.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 157/779
+
+=== PAGE 158 ===
+4. Select the Hosts tab, and then click the port ID of the HBA iSCSI name or host name you want to
+change.
+5. Click Edit Host.
+To change the HBA iSCSI name, select HBA iSCSI Name, and then type a new iSCSI name.
+To change the nickname, select a Host Name, and then type a new nickname.
+If you check Apply same settings to the HBA iSCSI Name in all ports, new settings affect other ports.
+For example, if the same host bus adapter (the same iSCSI Name) is located below ports CL1-A and
+CL2-A in the tree, when you select the HBA (or the iSCSI Name) from below one of the ports and
+change the nickname to hba1, the HBA below the other port will also be renamed hba1.
+However, new settings will not affect any port if:
+The resulting nickname is already used as the nickname of a HBA connected to the port.
+The resulting iSCSI name exists in the port.
+6. Click Finish.
+7. In the confirmation window:
+a. Confirm the settings.
+b. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except these:
+\ / : , ; * ? " < > |
+c. If you want to view the list of tasks for the storage system after clicking Apply, select Go to tasks
+window for status.
+8. Click Apply.
+If Apply same settings to the HBA WWN in all ports is checked, a dialog box opens listing the host bus
+adapter to be changed. Confirm the changes and click OK. Otherwise, click Cancel.
+Related tasks
+Deleting login iSCSI names
+Changing the name, host mode, or host mode options of a host group
+CAUTION:
+Before changing the host mode of a host group, you should back up data on the port to which the host
+group belongs. Changing the host mode should not be destructive, but data integrity cannot be
+guaranteed without a backup.
+When a port has a path defined for an LDEV with the GAD reserve attribute and you need to change
+the host mode, the operation might fail if you configure more than one port at a time. For ports that
+have a path defined for an LDEV with the GAD reserve attribute, perform this operation on one port at a
+time.
+The Storage Administrator (Provisioning) role is required to perform this task.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. Click Ports/Host Groups/iSCSI Targets.
+3. On the Host Groups tab, select the port ID of the host group you want to change.
+4. Click More Actions > Edit Host Groups.
+To change the name of the host group, select Host Group Name, and then enter the new host
+group name.
+To change the host mode, select Host Mode, and then select the new host mode.
+To change a host mode option, select the host mode option and click Enable or Disable.
+5. Click Finish.
+6. In the confirmation window:
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 158/779
+
+=== PAGE 159 ===
+a. Confirm the settings.
+b. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except these:
+\ / : , ; * ? " < > |
+c. If you want to view the list of tasks for the storage system after clicking Apply, select Go to tasks
+window for status.
+7. Click Apply to submit the task.
+Related tasks
+Creating a host group and registering hosts in the host group
+Related reference
+Edit Host Groups window
+Edit Host window
+Changing iSCSI target settings
+Use LUN Manager to change the name or host mode of an iSCSI target. You can change only the host mode
+option of the host group for the initiator port. You cannot use this procedure on the host group for the external
+port.
+CAUTION:
+Before changing the host mode of an iSCSI target, you should back up data on the port to which the
+iSCSI target belongs. Setting host mode should not be destructive, but data integrity cannot be
+guaranteed without a backup.
+When a secret is changed two times or more for the same iSCSI target successively, perform the next
+change after waiting for the completion of the task that has been applied. If the secret is changed
+without waiting for the completion of the task that has been applied, the user name which you expected
+to be changed cannot be incorporated.
+To perform this task, these roles are required:
+Storage Administrator (Provisioning) role
+Security Administrator (View and Modify) role
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. Click Ports/Host Groups/iSCSI Targets.
+3. On the iSCSI Targets tab, select the port ID of the iSCSI target you want to change.
+4. Display the Edit iSCSI Targets window by performing the following:
+Click Edit iSCSI Targets.
+5. In the Edit iSCSI Targets window, select ON and specify the values. These values can be modified:
+Option Description
+iSCSI Target
+Alias
+Specify the alias of the iSCSI target.
+iSCSI Target
+Name
+Select the format from iqn or eui, and specify the name of the iSCSI target.
+Host Mode Select the host mode and the host mode option.
+Authentication
+Method
+Select the CHAP authentication mode from Comply with Host Setting, CHAP, or
+None.
+Mutual CHAP Select Enable or Disable. If Enable is selected, the mutual authentication mode is
+performed. If Disable is selected, the unidirectional authentication mode is
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 159/779
+
+=== PAGE 160 ===
+Option Description
+performed.
+User Name Specify the user name. You can use case-sensitive alphanumeric characters,
+spaces, and these symbols: . - + @ _ = : [ ] ~
+Secret Specify the password. You can use alphanumeric characters, spaces, and these
+symbols: . - + @ _ = : [ ] ~ s
+6. Click Finish.
+If OK is clicked, either the Edit iSCSI Targets window or the confirmation window is displayed. If the
+confirmation window is displayed, proceed to the next step. If the Edit iSCSI Targets window is
+displayed, go to the previous step and edit the settings again.
+7. In the confirmation window:
+a. Confirm the settings.
+b. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except these:
+\ / : , ; * ? " < > |
+c. If you want to view the list of tasks for the storage system after clicking Apply, select Go to tasks
+window for status.
+8. Click Apply to submit the task.
+Related concepts
+Network configuration for iSCSI
+Related reference
+Edit iSCSI Targets window
+Removing hosts from iSCSI targets
+The Storage Administrator (Provisioning) role is required to perform this task.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. Click Ports/Host Groups/iSCSI Targets.
+3. Select hosts in the Hosts tab.
+4. Display the Remove Hosts window by performing one of these actions:
+Click Remove Hosts.
+Click Remove Hosts (iSCSI).
+Click More Actions > Remove Hosts(iSCSI).
+5. Click Finish.
+6. In the confirmation window:
+a. Confirm the settings.
+b. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except these:
+\ / : , ; * ? " < > |
+c. If you want to view the list of tasks for the storage system after clicking Apply, select Go to tasks
+window for status.
+7. Click Apply to submit the task.
+Related tasks
+Creating iSCSI targets and registering hosts in an iSCSI target
+Related reference
+Remove Hosts window
+Remove Hosts window (iSCSI)
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 160/779
+
+=== PAGE 161 ===
+Initializing host group 0
+Use this procedure to set host group 0 (zero) to its initial state. This removes all the WWNs from host group 0
+and removes all the LU paths related to host group 0. The procedure also changes the host mode of host
+group 0 to Standard and initializes the host group name. For example, if you initialize host group 0 for the port
+CL1-A, the name of host group 0 will change to 1A-G00.
+The Storage Administrator (Provisioning) role is required to perform this task.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. Click Ports/Host Groups/iSCSI Targets.
+3. Click a host group.
+4. Select the Host Groups tab.
+5. Select the host group 0 that is displayed as host group (00).
+6. Click More Actions > Delete Host Groups.
+7. In the Delete Host Groups window:
+a. Confirm the settings.
+b. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except these:
+\ / : , ; * ? " < > |
+c. If you want to view the list of tasks for the storage system after clicking Apply, select Go to tasks
+window for status.
+8. Click Apply to submit the task.
+9. Click OK to close the message.
+Related tasks
+Disabling LUN security on a port
+Related reference
+Examples of enabling and disabling LUN security on ports
+Delete Host Groups window
+Deleting a host bus adapter from a host group
+The Storage Administrator (Provisioning) role is required to perform this task.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. Click Ports/Host Groups/iSCSI Targets.
+3. Click a host group, and then select the Hosts tab.
+4. Select a host to be removed.
+5. Click More Actions > Remove Hosts.
+6. If necessary, in the Remove Hosts window, check Remove selected hosts from all host groups
+containing the hosts in the storage system.
+If the option is checked, the selected hosts are removed from all host groups containing the hosts in the
+storage system.
+7. Click Finish.
+8. In the confirmation window:
+a. Confirm the settings.
+b. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except these:
+\ / : , ; * ? " < > |
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 161/779
+
+=== PAGE 162 ===
+c. If you want to view the list of tasks for the storage system after clicking Apply, select Go to tasks
+window for status.
+9. Click Apply to submit the task.
+Related concepts
+About finding the WWN of a host bus adapter
+Related reference
+Remove Hosts window
+Deleting WWNs
+Even if you disconnect a host that has been connected with a cable to your storage system, the WWN of the
+host remains listed in the Login WWNs/iSCSI Names tab. Use this procedure to delete WWNs of a host that is
+no longer connected to your storage system from the WWN list.
+The Storage Administrator (Provisioning) role is required to perform this task.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. Click Ports/Host Groups/iSCSI Targets.
+3. Select the Login WWNs/iSCSI Names tab.
+The selected login WWNs/iSCSI names that have been set are displayed. To confirm the statuses of
+WWNs:
+a. Click More Actions > View Login WWN Statuses.
+b. In the View Login WWN Statuses window, verify that the WWNs to be deleted are not displayed.
+c. Click Close.
+4. In the Login WWNs/iSCSI Names tab, select the WWNs you want to delete.
+5. Click Delete Login WWNs.
+6. Click Finish.
+7. In the confirmation window:
+a. Confirm the settings.
+b. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except these:
+\ / : , ; * ? " < > |
+c. If you want to view the list of tasks for the storage system after clicking Apply, select Go to tasks
+window for status.
+8. Click Apply to submit the task.
+Related concepts
+About finding the WWN of a host bus adapter
+Related reference
+View Login WWN Statuses window
+Deleting a host group
+If host group 0 (zero) is deleted, all WWNs that belong to host group 0 are deleted and all LU paths that
+correspond to host group 0 are deleted. The host mode of host group 0 becomes Standard, and the host group
+name is initialized. To remove all the WWNs and LU paths from host group 0, you must initialize host group 0.
+CAUTION:
+Before removing the host group, disable the enabled host mode options. Making changes to host
+modes and HMOs of host-facing host groups can cause the physical link to toggle down and up.
+Therefore, when changing the port setting of the relevant CHB that is connected to the host, verify the
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 162/779
+
+=== PAGE 163 ===
+effect on the host. It is recommended to perform such maintenance operations when the I/O loads are
+low.
+If HMOs 51 and 67 are enabled on a replication port host group, the delete host group operation fails in
+the program version 90-04-0x-xx /xx or later. It is recommended to first disable the HMOs from the host
+group of the replication port before deleting the host group. When enabling or disabling HMOs 51 and
+67 on the host group of the replication port, the configuration will cause a link down and up of the
+replication port.
+This task cannot be performed if at least one of these conditions is met:
+Host I/O processing is being performed.
+Hosts are in reserved (mounted) status.
+The host mode option is enabled.
+If you plan to delete a host group that includes paths to LDEVs with the GAD reserve attribute, reduce
+the number of LDEVs in the host group to 100 or fewer before deleting the host group. Host group
+deletion might fail if the number of LDEVs in the host group is too large.
+When a port has a path defined for an LDEV with the GAD reserve attribute and you need to configure
+the port (delete a host group, set a command device, or change the host mode, topology, AL-PA, or
+transfer speed), the operation might fail if you configure more than one port at a time. For ports that
+have a path defined for an LDEV with the GAD reserve attribute, perform these operations on one port
+at a time.
+The Storage Administrator (Provisioning) role is required to perform this task.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. Click Ports/Host Groups/iSCSI Targets.
+3. Select the Host Groups tab.
+4. Select the host group that you want to delete.
+5. Select More Actions > Delete Host Groups.
+6. In the Delete Host Groups window:
+a. Confirm the settings.
+b. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except these:
+\ / : , ; * ? " < > |
+c. If you want to view the list of tasks for the storage system after clicking Apply, select Go to tasks
+window for status.
+7. Click Apply to submit the task.
+8. Click OK to close the message.
+Related tasks
+Setting a command device
+Related reference
+Delete Host Groups window
+Deleting an iSCSI target
+CAUTION:
+This task cannot be performed if either of these situations exists:
+Host I/O processing is being performed.
+Hosts are reserved (mounted) in the iSCSI target.
+The Storage Administrator (Provisioning) role is required to perform this task.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 163/779
+
+=== PAGE 164 ===
+2. Click Ports/Host Groups/iSCSI Targets, and then select the port name for which the iSCSI target to be
+deleted is set.
+3. Select the iSCSI Targets tab and then select the iSCSI target names that you want to delete.
+4. Click More Actions > Delete iSCSI Targets.
+5. In the Delete iSCSI Targets window:
+a. Confirm the settings.
+b. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except these:
+\ / : , ; * ? " < > |
+c. If you want to view the list of tasks for the storage system after clicking Apply, select Go to tasks
+window for status.
+6. Click Apply to submit the task.
+7. Click OK to close the message.
+Related tasks
+Copying all LU paths defined in an iSCSI target
+Copying selected (but not all) LU paths defined in an iSCSI target
+Editing iSCSI port settings
+Related reference
+Delete iSCSI Targets window
+Deleting login iSCSI names
+The Storage Administrator (Provisioning) role is required to perform this task.
+Note: If you disconnect a host that has been connected through a cable to your storage system, the iSCSI
+name for the host will remain in the Login WWNs/iSCSI Names tab. Use the Delete Login WWNs window to
+delete from the Login WWNs/iSCSI Names tab. A login iSCSI name for a host that is no longer connected to
+your storage system.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. Click Ports/Host Groups/iSCSI Targets, and then select the Host Groups/iSCSI Targets tab.
+3. Select the Login WWNs/iSCSI Names tab. To confirm the statuses of iSCSI names, select the View
+Login iSCSI Name Statuses window.
+4. Select the iSCSI names you want to delete.
+5. Click Delete Login iSCSI Names.
+6. In the Delete Login iSCSI Names window:
+a. Confirm the settings.
+b. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except these:
+\ / : , ; * ? " < > |
+c. If you want to view the list of tasks for the storage system after clicking Apply, select Go to tasks
+window for status.
+7. Click Apply to submit the task.
+8. Click OK to close a message.
+Related tasks
+Changing HBA iSCSI name or nickname of a host bus adapter
+Related reference
+Delete Login WWNs window
+View Login iSCSI Name Statuses window
+Delete Login iSCSI Names window
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 164/779
+
+=== PAGE 165 ===
+Adding a selected host to a host group
+The Storage Administrator (Provisioning) role is required to perform this task.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. Click Ports/Host Groups/iSCSI Targets.
+3. Select the Hosts tab, or select a port from the tree, and then select the Hosts tab.
+4. Select a host that you want to add.
+5. Click Add to Host groups.
+6. Select the desired host groups from the Available Host Groups table, and then click Add.
+Selected host groups are listed in the Selected Host Groups table.
+If you select a row and click Detail, the Host Group Properties window is displayed.
+7. Click Finish.
+8. In the Add to Host groups window:
+a. Confirm the settings.
+b. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except these:
+\ / : , ; * ? " < > |
+c. If you want to view the list of tasks for the storage system after clicking Apply, select Go to tasks
+window for status.
+9. Click Apply to submit the task.
+10. Click OK to close the message.
+Related tasks
+Creating a host group and registering hosts in the host group
+Related reference
+Add to Host Groups window
+Host Group Properties window
+Adding a host to the selected host group
+The Storage Administrator (Provisioning) role is required to perform this task.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. Click Ports/Host Groups/iSCSI Targets.
+3. Select the Host Groups/iSCSI Targets tab.
+4. Select the host groups for the host you want to add. You can select multiple host groups at the same
+time.
+5. Click Add to Hosts.
+6. Select the desired host from the Available Hosts table, and then click Add.
+Selected host groups are listed in the Selected Hosts table.
+If the desired host has never been connected with a cable to any port in the storage system, perform
+these steps:
+a. Click Add New Host under the Available Hosts list.
+b. In Add New Host, enter the desired WWN of an HBA port in HBA WWN.
+c. If necessary, enter a nickname for the host bus adapter in Host Name.
+d. Click OK.
+e. Select the desired host bus adapter from the Available Hosts list.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 165/779
+

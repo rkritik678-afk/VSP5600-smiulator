@@ -1,0 +1,889 @@
+Anil Kumar  0:03
+Parity groups, and even this parity group is also a mock, right? You can create how many or how it is.
+
+Ritik Sharma  0:07
+Yes.
+Like it is also more like it based on a what the.
+
+Anil Kumar  0:12
+This is it.
+
+Ritik Sharma  0:16
+Everything it match if like with the configuration if you are creating a pool.
+
+Anil Kumar  0:21
+I got you now if I want to create a new parity group, how can I do it?
+
+Ritik Sharma  0:26
+Like from the general task, maybe from there you can create.
+
+Anil Kumar  0:31
+No, no, you cannot clear. You have you should usually it should be over here one thing, but from general tasks also I don't think so you can create a parity group. Parity group is something that you should create here. From parity group, it will come, I think. Let me see the components first.
+Only place it is the.
+
+Ritik Sharma  0:50
+Okay.
+
+Anil Kumar  0:53
+So all are available drives considering it 24, 24, 48 drives. So in your parity group, you have added eight drives.
+
+Ritik Sharma  1:04
+Yes.
+
+Anil Kumar  1:05
+Okay, out of your 2048, only 8 rates are added over there.
+
+Ritik Sharma  1:11
+Yes.
+
+Anil Kumar  1:12
+See if you see one drive is of 3.5 dB.
+
+Ritik Sharma  1:17
+Mm.
+
+Anil Kumar  1:19
+OK, remaining all, if you see it, this for this one, if you see this parity group, one one.
+After.
+Till 7, so zero, one, two, three, 4, 5, total 8 drives are used in your parity group, one, one, the remaining ones after everything can be seen as spare or unassigned, so see if you can add an option to create a parity group tab over here.
+
+Ritik Sharma  1:34
+Yes.
+Yes.
+Okay.
+
+Anil Kumar  1:47
+And what are the 0 to 7 drives which are used will be exceptional other than 7 from 8 onwards. User can you know get an opportunity to create a parity group over here using those drives. OK, like it is raid 6 for example you used.
+8 drives. I'll create another RAID 6. I'll use from 8 to 15.
+
+Ritik Sharma  2:07
+I guess.
+Okay.
+
+Anil Kumar  2:12
+Okay, I'll name it as 112 parity group 12.
+
+Ritik Sharma  2:16
+Okay.
+
+Anil Kumar  2:17
+And using that parity group, I'll come here and then I'll create a pool. Okay, while creating the pool itself, either you give the option over here, I think in the first column itself, you can just say from which parity group the pool has to be created. If you give in that scenario, then the.
+
+Ritik Sharma  2:22
+Mm.
+Okay.
+
+Anil Kumar  2:35
+capacity things will not come over here.
+
+Ritik Sharma  2:39
+Okay.
+
+Anil Kumar  2:40
+You directly mention the dropdown after pool type or above pool type everything you just mentioned the dropdown saying parity group and when end user selects one or two parity groups from the dropdown, the capacity should automatically reflect and he'll finish it. He'll check confirm and finish.
+
+Ritik Sharma  2:53
+No.
+Okay.
+
+Anil Kumar  2:59
+Got it or should I elaborate again?
+
+Ritik Sharma  3:01
+Yes, yes, yes, I got it.
+
+Anil Kumar  3:04
+Yeah, so it is an automatic, the capacity will be automatically reflected when end user selects the requested, you know, required counts of parity groups. So it should automatically count how many parity groups are selected, what are the capacity of the parity groups that are created over here. For example, you used 8 drives here.
+
+Ritik Sharma  3:14
+Okay.
+Mm.
+
+Anil Kumar  3:24
+So that we can your raw capacity and usable capacity 20TB. So if you give me the option to create two, three over here, right? So I'll create two, three parity groups over here. And while creating the pool, I'll choose all those, for example. So the pool capacity should be, you know, sum of all these things.
+
+Ritik Sharma  3:24
+Hey.
+Her.
+Okay.
+
+Anil Kumar  3:43
+Okay.
+
+Ritik Sharma  3:45
+Yes.
+
+Anil Kumar  3:45
+That is fine, and then let me quickly see the resource groups and resource groups in the default and VSM, but I'll still try VSM. I'll try the resource group option if I can modify resource groups manually. Look at 4 ports.
+In LA.
+What is the what are the options? Can we get edit option over here?
+Have you seen what are the options you will be getting when you click on edit port?
+
+Ritik Sharma  4:14
+Ohh.
+Yes, like a...
+I see the when I created a like a I given the option to make it offline or or online it.
+
+Anil Kumar  4:31
+Okay.
+So if you see at the end, this is a simulator. You are helping out the ones who are not at all familiar with it. But if you, as you said, you are trying to make it more professional. So you can, you can saying that instead of this option, you try to give edit port where end user can have the option to enable disable port security.
+
+Ritik Sharma  4:44
+Yes.
+Okay.
+
+Anil Kumar  4:56
+Actually, that is a major thing. So how port security works is that it uses only the WWNs that you created in the host group. It will communicate with those only. If you disable port security, so whatever the WWNs available that can get access to this host groups and all the things. Okay.
+
+Ritik Sharma  5:15
+Okay.
+
+Anil Kumar  5:15
+So that is an important thing. I would say that is a mandatory thing for a SAN admin or a storage admin to do it first before creating a host group and all. So port disability is something you need to validate and see if we can make these port speeds negotiate and auto-negotiate.
+
+Ritik Sharma  5:27
+Okay.
+
+Anil Kumar  5:37
+like in the edit port tab itself, see if we can just say like edit port and then you can enable disable port security, you can select the port speed, okay, either 16, 32 or you keep it as auto negotiate.
+
+Ritik Sharma  5:50
+Okay.
+
+Anil Kumar  5:55
+See if we can add it up.
+
+Ritik Sharma  5:55
+Okay, okay, okay, sure. Maybe it's in a creator host group and learn like in a general task.
+
+Anil Kumar  6:05
+Uh huh.
+
+Ritik Sharma  6:08
+Yes, port setting.
+Yes.
+
+Anil Kumar  6:12
+Let me see if we can, if we can actually see the image. I'm looking for that image, which will help you out in the GUI. It's this.
+Or else I'll try to, you know, pull it from either any of the customer today and I'll try to give it to you, okay?
+
+Ritik Sharma  6:32
+Mm.
+
+Anil Kumar  6:34
+If we are not seeing here, ohh, yes.
+Can we have it bigger?
+Maybe.
+So if you see these, okay, first thing first, you can skip this. Okay, attribute, we are not selecting attribute now because our storages are directly coming as bidirectional ports. Okay, you can skip this. The port security next one. Okay, port security will be your drop down.
+
+Ritik Sharma  6:56
+Okay.
+Okay.
+
+Anil Kumar  7:11
+Do we have that image also? Let me see.
+Okay, initiator and.
+So you will have port security, port speed, fabric, connection type.
+
+Ritik Sharma  7:30
+Ohh.
+
+Anil Kumar  7:31
+Four things. OK, so in your port security, you will give a dropdown for enable, disable. That's it.
+
+Ritik Sharma  7:40
+Okay.
+
+Anil Kumar  7:41
+Port speed you give a drop down like 8 Gbps, 16 Gbps, 32 Gbps and auto.
+Okay, and fabric on or off.
+
+Ritik Sharma  7:54
+No.
+
+Anil Kumar  7:54
+And connection type is P2P or FCAL FC-AL OK.
+
+Ritik Sharma  8:00
+Okay.
+
+Anil Kumar  8:57
+See how much you can integrate. That's it. OK, I'm not saying try for all. See how much you can integrate.
+
+Ritik Sharma  9:02
+Yes.
+
+Anil Kumar  9:04
+because you are making a fresher or a new guy to get habituated to our storages, right? So these are also available. See how much you can integrate in that.
+
+Ritik Sharma  9:04
+Yes, yes, it.
+Yes, it.
+
+Anil Kumar  9:16
+OK, let me close this one. Let me come back.
+
+Ritik Sharma  9:17
+Okay.
+
+Anil Kumar  9:23
+Other than this, everything is fine. OK, here register new.
+OK, this is OK, with respect to, I'll check later host visibility or multipath. So, actually, these are not the tab names, if you recall.
+
+Ritik Sharma  9:41
+Okay.
+
+Anil Kumar  9:42
+The tab name should be different, like it is just a host groups. The other one would be your host visibility will not be there, host it will be there. Find.
+
+Ritik Sharma  9:54
+Yes.
+
+Anil Kumar  10:02
+Children is starting over here, my brother.
+These are just selections.
+Yeah, you're doing a lot, but how about register? OK, I should.
+How much handy editing is for you with this document with this simulator? Can we can you actually edit whatever you want or do you have any restriction? Are you are currently using any AI agent for your support or how it is?
+
+Ritik Sharma  10:35
+No, no.
+Like, uh, we can edit as much as as I want as I want, and I using a like a AI agent also for editing.
+
+Anil Kumar  10:49
+Okay, so now if I ask you to make changes for this entire page, how comfort it is for you?
+
+Ritik Sharma  10:50
+Yeah.
+Ohh.
+Yes, I will easily you could change it.
+
+Anil Kumar  10:58
+We can make changes, right? You have the feasibility, right?
+
+Ritik Sharma  11:01
+Yes, yes, yes.
+
+Anil Kumar  11:02
+You don't have any restriction, right? Because if it is done via some AI and the subscript challenges comes up, fine, or else then I'll ask you to make changes entirely. But I'll help you out for that. Ports is something we discussed, hosts and all.
+
+Ritik Sharma  11:04
+No, no.
+Yes, yes.
+I.
+
+Anil Kumar  11:21
+The remaining pages would change entirely.
+
+Ritik Sharma  11:24
+Okay, okay, sure.
+
+Anil Kumar  11:25
+Let me quickly pull out something.
+Mm.
+Then, I get to do it.
+Nice kissy target, OK.
+
+Ritik Sharma  11:51
+These are the internal working of it, no?
+
+Anil Kumar  11:55
+Sorry, this has the...
+
+Ritik Sharma  11:58
+Like it is the internal working.
+
+Anil Kumar  11:59
+This is the SOP for new guy to come and work. That's it. All admin task SOP.
+
+Ritik Sharma  12:06
+Okay.
+That's why.
+
+Anil Kumar  12:08
+Like elder creation is there, right? Lung creation, everything will be over here.
+
+Ritik Sharma  12:13
+Yes, yes, just send me.
+
+Anil Kumar  12:17
+You want this?
+
+Ritik Sharma  12:18
+Yes, yes, yes. Actually, I'm finding this thing only. I don't know where I will get.
+
+Anil Kumar  12:20
+But I'll leave you.
+You should have asked me fine, man, no issues. I can give it to you. This is via navigator, but make sure this document, you know, it won't go out of you, that ****, because this includes some customer data as well, right? This is created for some, some maybe customer. Anyway, we might have, you know, disabled all these things, but still, yeah, you can just check this out. I don't have any problem.
+
+Ritik Sharma  12:28
+Mm.
+Oh.
+Yes, yes, yes.
+Mm.
+Okay, sure.
+
+Anil Kumar  12:50
+I'm just looking for this includes high SCSI target creation. I'm looking for a host group creation.
+You see the tabs over it, host groups are then host and then ports, and then log in WW and and then chap users. You can actually skip chap users for our team. If you want to integrate, you can integrate these things. OK.
+
+Ritik Sharma  13:15
+Okay, sure.
+
+Anil Kumar  13:18
+Let me see for another doc which includes.
+I think this is the one.
+I think this will work for you.
+So this will help you out. Do you see you have the...
+This one, how host group will be created. So first of all, when you just go here, this is the tab that you'll be seeing. I hope it is clearly visible, right?
+
+Ritik Sharma  13:47
+Ohh.
+Yes, yes.
+
+Anil Kumar  13:51
+So, when you navigate to your ports, host groups, targets tab, you'll see these attributes over here, and when you click on this, these are the internal things that you can see from here when you click on create host group.
+
+Ritik Sharma  14:05
+Okay.
+
+Anil Kumar  14:05
+Then this pop-up comes in, where you'll be creating all the things.
+
+Ritik Sharma  14:10
+Yeah, sure.
+
+Anil Kumar  14:12
+Okay, so you are adding new host. Everything will be done by over here and you finish it. Like even your LDO creation things will also come over here.
+Go to your pool and then create a naming LDAO from which pool it has to be selected, capacity, number of LDAO, LDAO name. So for you, everything will be covered over here. So I think maybe this will help you out to make better, make it better.
+
+Ritik Sharma  14:43
+Yes, yes.
+
+Anil Kumar  14:47
+Ohh, well.
+Open up.
+Yeah.
+Okay, I think this is better for you.
+
+Ritik Sharma  15:01
+Yes, it is better for me.
+
+Anil Kumar  15:03
+I'll give you this, and then.
+
+Ritik Sharma  15:05
+Ohh, sorry.
+
+Anil Kumar  15:37
+and then coming back again
+External storage regulation. OK, so currently we don't have external storage option, right?
+
+Ritik Sharma  15:49
+Is.
+
+Anil Kumar  15:51
+This is fine. Anyway, a migration. So what is your plan? Are you planning to integrate it or not?
+
+Ritik Sharma  16:00
+Like, I have a plan to integrate it.
+
+Anil Kumar  16:02
+Okay.
+So you need some document to make it work further or how it is?
+
+Ritik Sharma  16:10
+Like I want some document for it. Like it match with the original system. I don't want to.
+
+Anil Kumar  16:16
+See, I can help you with the document for a admin task, not how to integrate. Obviously, how to integrate is something that you should be, I mean, you will be going through your Google and working on it. But with respect to admin tasks, I can help you out. I can look for some document for you and then give it to you.
+
+Ritik Sharma  16:22
+Okay.
+Yes, yes.
+Yeah, yeah, so.
+
+Anil Kumar  16:40
+I recently have given it to some of my friend. Sorry for this WhatsApp, but hold for a minute. Let me pull out a link.
+
+Ritik Sharma  16:49
+Yes.
+
+Anil Kumar  16:57
+This is via administrator right option the administrator. OK.
+This is my administrator, okay.
+Anyway, for this, we'll see it when we reconnect again for these things, okay?
+
+Ritik Sharma  17:14
+Yes, yes.
+
+Anil Kumar  17:15
+Meanwhile, I'll try to get some document via SVP, via navigator, how we can do the migration. It is there in the docs. I'll just set it and keep it, keep it with me or I'll try to share it with you as well. Okay, the creation and not talking.
+So, can we actually create a snapshot or just create a parent show how it is?
+
+Ritik Sharma  17:43
+Yes, we can create this snapshot also.
+
+Anil Kumar  17:46
+OK, we can take a snapshot for the volume as well, right?
+
+Ritik Sharma  17:49
+Yes.
+
+Anil Kumar  17:58
+Yeah.
+I'll delete it. Copy paste. So what does this copy paste is? Do we have anything which says what is this copy paste?
+This is in pieces state.
+
+Ritik Sharma  18:15
+Ohh.
+
+Anil Kumar  18:18
+Can we rethink?
+I think it is happening. Do you know what is this copy paste?
+
+Ritik Sharma  18:26
+Copy, paste, I took nonsense.
+
+Anil Kumar  18:32
+We need to see what is this copy paste. Usually for us, when you do a replication of HUR and all, copy paste says slow, medium and faster, which is nothing but when you do it in slow, I think it will be traveling with 64 MB or something.
+
+Ritik Sharma  18:32
+Like this.
+Okay.
+
+Anil Kumar  18:50
+with the medium 128 and with faster 256 is something I recall with the copy paste. So you see slow, medium and faster. So is it the same copy paste? Because with shadow image, what is copy paste?
+
+Ritik Sharma  19:03
+Ohh.
+
+Anil Kumar  19:06
+Okay, you will have the same option. Yes, you are right. So it is just a shadow image. So in that case, you can actually choose that. But what does this numbering?
+
+Ritik Sharma  19:06
+Maybe.
+Like it, define it, the pace of it.
+
+Anil Kumar  19:23
+Yeah, but that is what I'm trying to tell you. Copy paste is that cannot be defined in numerical value. OK, because you are not saying it, you go in one GBPS speed or two GBPS speed. OK, how it works for our shadow images, you can set copy paste into three types, slow, medium, faster.
+
+Ritik Sharma  19:35
+Okay.
+
+Anil Kumar  19:42
+That's it. So if you set it in slow, I remember by default system makes the data travel with 64 Mbps speed, with medium to 128 and with faster specifications, I think 256 something it goes. Okay, 256 Mbps or something. So instead of giving a numerical value, see if you can.
+
+Ritik Sharma  19:44
+Okay.
+Okay.
+
+Anil Kumar  20:02
+add the copy paste for a drop down like saying small, medium and faster.
+
+Ritik Sharma  20:07
+Okay, sure, sure.
+
+Anil Kumar  20:08
+The user will select how, how, how their copy paste should be. Okay, for now, I'll just set to, and then next, create a pair. Okay, I added MU number. Yes, so you see it now, right? MU number should be 01.
+It should be in between zero, one, or two only.
+
+Ritik Sharma  20:32
+Yes.
+
+Anil Kumar  20:34
+So this is something we should maybe show the user before they do it, before they click it.
+
+Ritik Sharma  20:45
+Okay.
+
+Anil Kumar  20:46
+Okay.
+I changed it right.
+Let us try it. What is copy paste it says?
+Okay, so I saw this already sent another application. Sorry, bro. And this in nine and here also here also the same name and new copy paste and then create a pair. Will it? No, you cannot miss same.
+Sorry.
+Alexa 0F.
+Is it creating? Yeah, it is creating. Let us see. It went into initial copy stage, MU02.
+Initial copy 20 to initial copy state fine. OK, so see if we can add the copy paste as soon. OK.
+
+Ritik Sharma  21:44
+Okay, okay, sure.
+
+Anil Kumar  21:45
+And let me come to the image, create a snapshot, view all something like 7, this world something 8.
+OK, pool ID. OK, anyway, what will happen if I give a different pool ID? Because our pool ID is 0 only. OK, I'm just testing it out. OK, snapshot pool ID. That is, I'll just say one again. I would like to repeat it. OK, group name is fine when you create, is it? No.
+
+Ritik Sharma  22:04
+Yes.
+
+Anil Kumar  22:15
+So pool ID one is not, this is correct, Frank. No, snapshot ID is already existing. So it is again taking back the same snapshot ID. But this is PSUSJ. Happens if I restore it. So can the snapshot IDs be repeated?
+
+Ritik Sharma  22:37
+Maybe it could be better.
+
+Anil Kumar  22:39
+No, how right? So your serial number, right? One, two, three. Why you till again create a same pair using the same snapshot AD?
+
+Ritik Sharma  22:49
+Ohh.
+Maybe the bug.
+
+Anil Kumar  22:54
+Yes, and this should delete.
+And then, okay, this is fine.
+What happened if I split B.S.U.S. three stuff pay?
+Got a shadow image.
+What happens if I swap? Swap pair film because must be the PSUS type. Got it. So this is correct because you cannot directly swap it when it is in pair state. Split it, swap it, again must be in PSUS to swap. Okay, it is in copy state. When it turns it into your PFUS, then we'll see it up.
+
+Ritik Sharma  23:26
+Okay.
+
+Anil Kumar  23:41
+Let it take some time, e-mail, let me come to H.U.R. things, T.C.H.U.R. GAD. journals, quorums, OK, H.U.R.
+Good.
+Generally.
+We remote storage, do we? It is a just a mock remote storage, right?
+
+Ritik Sharma  24:12
+Yes, yes.
+Like I created a backend with the Python that could simulate everything and I connected with the friend.
+
+Anil Kumar  24:23
+Okay, okay.
+And there is already existing, create pair, so pair is created.
+See, I'll tell you for...
+For our internal team, if we are going to explain, we can explain them, this is how the scenario works. But if you want to make them the best utilization of it, like, then it has to be the same how the actual one is, right? So that is why I'm just asking you for the changes at ports and all things.
+
+Ritik Sharma  24:54
+Yes.
+Yes, yes, I will change all the things.
+
+Anil Kumar  25:02
+Yeah.
+Rest looks fine for me. See, we uh, T.C. hit you are also, you are looking for changes.
+
+Ritik Sharma  25:14
+Ohh, you tell me if, if there are changes, I will change it.
+
+Anil Kumar  25:19
+OK, we don't have any CCA for this, right? Or do we have CCA for this also for TC and HM?
+
+Ritik Sharma  25:24
+Yes, yes, yes, yes, open, yes.
+
+Anil Kumar  25:27
+This one?
+This works for PC or anything.
+
+Ritik Sharma  25:41
+Anything.
+
+Anil Kumar  25:43
+Okay, we have the parent display TC here, right? HR work. Okay, got it.
+Then this works, this will help, and then...
+OK, how about our these things, and then the system status, OK, active?
+Same performance and capacity performance.
+Okay, but anyway, people shouldn't actually compare the performance things if they have some basic idea what they're doing. Yes, this is a mock. They shouldn't go and open performance saying how your storage is performing. Then we call them idiots. That is fine.
+
+Ritik Sharma  26:29
+Ohh.
+
+Anil Kumar  26:32
+Admin user building users, but can I create a user user ID? OK, name.
+So, let's say, okay, rules. So, does these rules have RBAC permissions, or it is just a mock, it is just a basic thing?
+
+Ritik Sharma  26:53
+Ohh, it's like a mark only.
+
+Anil Kumar  26:56
+OK, good.
+This is create, so this user, the computer is administrator.
+No.
+So for example, if you see this is a temp user who is an administrator role.
+How can I edit it?
+I selected it by mistake. How can I edit this?
+
+Ritik Sharma  27:20
+There is no added question here.
+
+Anil Kumar  27:21
+Yeah.
+Yeah, so see if we can edit. Yes, because that should be available. OK.
+
+Ritik Sharma  27:23
+I have to add it.
+
+Anil Kumar  27:31
+and see if we can edit the role as well. Okay, role name, everything should be edited.
+
+Ritik Sharma  27:40
+Okay, sure.
+
+Anil Kumar  27:43
+Does that doc have?
+Let me see up on check.
+Yeah, anyway, that is that is fine. You just see the option to add, edit, that's it.
+
+Ritik Sharma  28:44
+Okay.
+
+Anil Kumar  28:49
+OK.
+One second, I think, let me just respond to him: twenty-first of 4 P.m. interview.
+Yeah.
+Huh, yeah, it's something so other than this.
+I'm here on the simulator, yes.
+I not go to API things. What is this load practice lab?
+
+Ritik Sharma  29:58
+Like I created a some practice thing that could be.
+
+Anil Kumar  30:03
+But it is not launching something? Will it launch?
+
+Ritik Sharma  30:04
+Ohh.
+
+Anil Kumar  30:11
+Good.
+Wait till lunch.
+
+Ritik Sharma  30:16
+It's maybe lunch.
+
+Anil Kumar  30:19
+No, you want me to split screens and check out. Let me see all the tabs. Meanwhile, you can just see.
+
+Ritik Sharma  30:19
+Just a second, now.
+Fresh laptop.
+Yes, yes, yes.
+
+Anil Kumar  30:29
+Nothing for me. So all the same tabs. I'll just go to storage and then try again maybe.
+No, it is just saying practice lab topology loaded successfully.
+
+Ritik Sharma  30:41
+Yes.
+They should not love.
+Or, training as an instructor.
+What does a?
+
+Anil Kumar  30:58
+Yeah.
+
+Ritik Sharma  30:59
+I created a tab for a separate app for it, like...
+Anyone can load any kind of operation in it.
+
+Anil Kumar  31:08
+So when I click this, will it pop up as a new tab or how it is?
+
+Ritik Sharma  31:14
+Like it, uh, pop up as a new tab, like there as a few tasks given.
+
+Anil Kumar  31:19
+In the browser or here itself is what I'm asking. Here itself, then I think, like, see, when I click on these things, it is navigating to me, right? But for me, I think this is not there. Maybe, is there any restriction of permissions?
+
+Ritik Sharma  31:22
+Here, itself.
+It's.
+Yes, yes.
+Maybe it's like I will.
+
+Anil Kumar  31:40
+You can just check that out.
+
+Ritik Sharma  31:43
+Yeah, yeah.
+
+Anil Kumar  31:46
+Remaining looks to be fine for me.
+These things are okay. See, our major target would be a couple of things. Okay, one is our parity group thing because that is where the hierarchy starts from parity group, then pool, okay, then LDO creation and then host to group creation.
+
+Ritik Sharma  31:49
+Yes.
+Mm.
+Okay.
+All.
+
+Anil Kumar  32:08
+These are the basics that we have to cover. Once the basics are in place, then comes our replication part, like TI, SI, PC, HUR.
+
+Ritik Sharma  32:19
+Okay.
+
+Anil Kumar  32:19
+And then get okay.
+
+Ritik Sharma  32:22
+Okay.
+
+Anil Kumar  32:23
+So use this hierarchy and then I think you need to start from starting onwards again. Like parity groups, you need to give the option for me to add parity group, right? Using the empty drives.
+
+Ritik Sharma  32:31
+Ohh.
+Okay.
+Okay, sure.
+
+Anil Kumar  32:38
+So now here it is saying 8 trace are selected. So these are all the 8 trace that are selected. What about the next parity group? You give me some, you know, create parity group tab over here and make sure when you are giving create parity group you are giving edit as well. OK, so that I can make changes.
+
+Ritik Sharma  32:50
+Mm.
+Okay.
+
+Anil Kumar  32:58
+to the one which I have created as well. For example, I have given two parity groups or two raid groups. I want to select only one raid. Make sure you are giving create and edit. So this is with respect to parity groups and coming to the pools, then end user should, while creating here itself, they need to get a dropdown saying it is directly.
+
+Ritik Sharma  33:16
+Yes.
+
+Anil Kumar  33:18
+from the parity groups that I have created, not the manual entry that I do. Okay.
+
+Ritik Sharma  33:23
+Yes, yes.
+
+Anil Kumar  33:26
+This one thing remaining, this is fine, and just to let you know, that is up to you whether you integrate it or not. Other than this is HDP, okay? Dynamic Provisioning. We have another pool called HDT. It has a dynamic.
+So that is usually it will not come over here for you because your drive types are all NVME. But if you have a different drive types and you want to merge it into a single pool, then your HDT comes in picture. Okay.
+
+Ritik Sharma  33:47
+Okay.
+Okay.
+
+Anil Kumar  34:00
+Yeah, anyway, you want you don't need to add it here because your drive types are same.
+
+Ritik Sharma  34:05
+Okay.
+
+Anil Kumar  34:07
+Okay, just as an FYI, I'm just telling you. So if someone asks, you can let them know that HDT comes in picture when I have a different type of drives. Currently, I don't have different type of drive types. It is just a single. So I haven't integrated something like that. We can tell. Okay.
+This one thing research groups fine, this is fine. External storage, I'll try to give you some doc. Okay, let me search for a doc with the navigator and I'll give it to you.
+
+Ritik Sharma  34:33
+Ohh.
+Okay, okay, sure.
+
+Anil Kumar  34:35
+Yeah, remaining looks fine to me. Snapshot and replace. Okay.
+So this is to repeat your snapshots, am I right? When you say replay.
+
+Ritik Sharma  34:51
+Yes, yes.
+
+Anil Kumar  34:53
+OK, fine. The training scenarios. OK, you have a training scenario lab as well, so someone can try it out or how it is.
+
+Ritik Sharma  35:02
+Yes, yes, yes, that.
+Change fashion.
+English.
+Learning.
+
+Anil Kumar  35:11
+What should I say, evaluate?
+
+Ritik Sharma  35:13
+Yes, like a scenario.
+
+Anil Kumar  35:15
+Okay.
+
+Ritik Sharma  35:17
+Objective.
+
+Anil Kumar  35:21
+No, I didn't get, so I'll come back again. So this is, for example, my hardware failure tree we are saying for a beginner.
+
+Ritik Sharma  35:28
+Yes.
+
+Anil Kumar  35:32
+So when I say start drill, what should I go and do it?
+
+Ritik Sharma  35:32
+Yes.
+Like this, objective is the complete.
+
+Anil Kumar  35:39
+OK, this automatically runs.
+
+Ritik Sharma  35:41
+Yes.
+
+Anil Kumar  35:42
+Okay, this is an automated task or do any user need to go manually go and do it is what I'm asking.
+
+Ritik Sharma  35:49
+Yes, like it automatically create that scenario in it and after that completion you will get a point of it.
+I try to.
+
+Anil Kumar  36:03
+Okay, but you want me to go and do things come back and say evaluate or how it is what I'm asking.
+
+Ritik Sharma  36:10
+Like, uh, when you perform all these tasks, and then uh, you evaluate it.
+
+Anil Kumar  36:16
+So that is what, for example, if you say, okay, you evaluated, fine, let me come back. You are saying startle, it means end user has to go identify degraded parity group and recover drive fault and then evaluate, right?
+
+Ritik Sharma  36:29
+Mm.
+Yes.
+
+Anil Kumar  36:34
+OK, fine. And, in that case, that is fine.
+System.
+Still the system checking and simulation administration, CCI users.
+Oh yeah, users I think we already spoke edit option.
+That is, that should be there.
+Yeah.
+That's it from my said till now. Okay, we'll reconnect again once you have things in place.
+
+Ritik Sharma  37:09
+Okay, sure.
+
+Anil Kumar  37:11
+OK, I have already given you this doc for how you can create the so can I can I remove any FRU one FRU?
+
+Ritik Sharma  37:20
+Yes, yes, you can.
+
+Anil Kumar  37:23
+And just remove this. OK, so it means it got removed. When they say insert, will it automatically come back? OK, got it.
+
+Ritik Sharma  37:27
+Yeah.
+No.
+
+Anil Kumar  37:34
+So go through the doc, okay? That is with respect to your host group things and all. If you need something with respect to parity group, pool and all, you let me know. And then for external storage, I'll check from my end.
+
+Ritik Sharma  37:48
+Okay, sure.
+
+Anil Kumar  37:49
+Okay.
+Anything else you want me to validate over here?
+
+Ritik Sharma  37:54
+No, no, for now I will change things that you told me, and after that I will, and then tell me what have to change.
+
+Anil Kumar  37:59
+Yes.
+Sure.
+
+Ritik Sharma  38:06
+Thank you.
+
+Anil Kumar  38:07
+And then, then that works.
+You want this recording as well?
+
+Ritik Sharma  38:13
+You

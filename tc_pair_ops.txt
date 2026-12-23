@@ -1,0 +1,1256 @@
+=== PAGE 89 ===
+Note the following when viewing histories:
+Operation rows might not appear in descending, chronological order.
+The most recent operations are displayed up to a maximum of 524,288 (8,192 for VSP E series, VSP
+Gx00 models, and VSP Fx00 models) operations. Information older than seven days is not shown.
+"LDEV ID" indicates the physical LDEV ID, even when you use CCI and use pair volumes in a virtual
+storage machine.
+If a failed split occurred with two or more LDEVs at the same time, the number of pairs showing Pair
+Suspend (Failure) might not match the actual number of pairs in which the failure occurred.
+If you use 1,000 or more pairs concurrently, some operation history might not be recorded.
+You can use audit logs to check the history of TC pair operations. For details, see the Command
+Control Interface Command Reference.
+Operations listed in the History window
+The following table describes the operations listed in the History window.
+Operation displayed Description
+Pair Add Start Creation of the pair started.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 89/255
+
+=== PAGE 90 ===
+Operation displayed Description
+Pair Add Complete Creation of the pair completed.
+Pair Delete The pair was deleted.
+Pair Suspend (Operation) The pair was split.
+Pair Suspend (Failure) The pair was split (suspended) because of a failure.
+Pair Resync. start Resynchronization of the pair was started.
+Pair Resync. Complete Resynchronization of the pair was completed.
+Changing P-VOL fence level
+You can change the P-VOL's fence level, which specifies when to reject write operations to the P-VOL under
+certain failure circumstances.
+For more information on fence levels, see Allowing I/O to the P-VOL after a split: Fence Level options.
+Required status: Both volumes must be COPY or PAIR.
+The Edit Pair Options window is used for the following procedure. If you select multiple pairs, the values
+do not display but are blank. When you change a value, the change applies to all selected pairs.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. In the Storage Systems tree, click Replication > Remote Replication.
+3. In the Remote Replication window, click the TC Pairs tab then select the pair whose options are to be
+changed.
+4. In the TC Pairs tab, click More Actions > Edit Pair Options.
+5. In the Edit Pair Options window, for Primary Volume Fence Level box, select the fence level for the
+pairs.
+Never: The P-VOL can always be written to.
+Data: The P-VOL cannot be written to.
+Status: The P-VOL cannot be written to only if the primary system is not able to change S-VOL
+status to PSUE.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 90/255
+
+=== PAGE 91 ===
+6. Click Finish.
+7. In the Confirm window, review the settings and enter a task name in the Task Name box.
+8. Click Apply to save your settings in the system.
+Forcibly deleting pairs
+You forcibly delete a pair using HDvM - SN for the following reasons: A currently unpaired volume that was
+previously in a pair is unusable because previous pair information is still in the volume, or the pair cannot be
+connected to the remote storage system because of a communication error.
+In the case of a communication error, delete the pair forcibly in both the local and the remote storage systems.
+CAUTION:
+The following data is discarded when you forcibly delete pairs:
+Data which is not sent to the secondary storage system when a pair in the primary storage system is
+deleted forcibly
+Data which is not restored when a pair is deleted forcibly in the secondary storage system
+In addition, if a pair is deleted forcibly when a journal contains a pair in the PAIR/COPY status, host I/Os to the
+pair might time out.
+The volume must be unpaired.
+Required role: Storage Administrator (System Resource Management)
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. In the Storage Systems tree, click Logical Devices.
+3. Click the LDEVs tab, and then select the pair to be forcibly deleted.
+4. In the LDEVs tab, click More Actions > Force Delete Pairs (TC Pairs).
+5. In the Force Delete Pairs (TC Pairs) window, ensure that the volume is in the Selected LDEVs table.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 91/255
+
+=== PAGE 92 ===
+6. In Task Name, enter the task name.
+7. Click Apply.
+Saving pair information to a text file
+In HDvM - SN, you can save pair status and other information to a tab-delimited TSV file.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. In the Storage Systems tree, click Replication > Remote Replication.
+3. In the Remote Replication window, click More Actions > Export.
+4. If necessary, follow instructions in online Help.
+Monitoring copy operations and I/O statistical data
+In HDvM - SN, you can monitor copy operations and I/O statistical data.
+For details, see the Performance Guide.
+Monitoring and maintaining remote connections and paths
+You can access information about remote connections and paths to determine their status. This information is
+useful when you are diagnosing connectivity between the primary and secondary systems.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. In the Storage Systems tree, click Replication > Remote Connections.
+3. View connection properties and path information by clicking View Remote Connection Properties in the
+Remote Connections window.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 92/255
+
+=== PAGE 93 ===
+4. To check path and port information, from the Storage Systems tree, right- click the target storage
+system to select Remote Connections. Then click Connections (To) tab.
+Check connections under View Port Condition.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 93/255
+
+=== PAGE 94 ===
+Check Status and other details in the Connections (To) tab.
+Remote path status definitions
+You can understand the status of connections and paths better by knowing the definition of the status that you
+observe.
+The following table provides remote path status descriptions.
+Status Definition
+Normal This path has been successfully established and can be used for TrueCopy remote
+copy activities.
+Initialization Failed The link initialization procedure with the secondary system has failed, because the
+physical path connection between either the primary and secondary system, or
+between the primary system and the host, was missing.
+Communication
+Timeout
+A timeout error has occurred between the primary and secondary system.
+Path Rejected The remote path link function has been rejected by the secondary system. All remote
+path resources in the secondary system might be used for other connections.
+Serial Number
+Mismatch
+The serial number of the control unit that is connected to this remote path does not
+match the serial number specified by the Add Remote Connection window.
+Invalid Port Mode The specified port does not have the initiator attribute.
+RCU Port Number
+Mismatch
+There are three possible causes:
+The specified port in the secondary system is physically disconnected from
+the primary system.
+The port is not configured as an RCU target port.
+The specified port number is not available.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 94/255
+
+=== PAGE 95 ===
+Status Definition
+RCU Port Type
+Mismatch
+The microcode on the remote side does not support the fibre remote copy function,
+or the specified port type is not RCU target.
+Communication Failed A timeout error has occurred on the path between the primary and secondary
+system.
+Logical Blockade This remote path was blockaded because a path error or a link error occurred
+continuously.
+Program Error This remote path was blockaded because a program error occurred.
+In Progress This remote path is in progress of changing the attribute of port.
+Configuring additional remote paths
+You can configure additional remote paths as needed. A maximum of eight remote paths are supported.
+Review path-related prerequisites.
+Required role: Storage Administrator (Remote Copy).
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. In the Storage Systems tree, click Replication > Remote Connections.
+3. In the Remote Connections window, click the Connections (To) tab.
+4. In the Connections (To) tab, select the remote connection where the remote path is to be added.
+5. In the Connections (To) tab, click More Actions > Add Remote Paths.
+6. In the Add Remote Paths window, add a new remote path by selecting ports for the primary (left side)
+and secondary systems. You can make multiple selections. To add paths, click Add Path.
+7. In Select Type, select the port type.
+8. Select the port to use for the local storage system and the remote storage system. If you selected
+iSCSI for the port type, enter the IP address and the TCP port number for the port of the remote storage
+system. To add two or more paths, click Add Path.
+9. Click Finish.
+10. In the Confirm window, review the settings and enter a task name in the Task Name box.
+11. Click Apply to save your settings in the system.
+Related tasks
+Adding remote connections
+Changing remote connection options
+You can change remote connection options to optimize TrueCopy performance.
+The following remote connection options affect how copy operations are performed:
+Number of minimum paths for a pair. You can find detailed information in Minimum number of remote
+paths option
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 95/255
+
+=== PAGE 96 ===
+RIO MIH Time, which is the waiting time from when copy starts until when it ends. This value applies to
+the slots which received the request of copying data from the local storage system to the remote
+storage system.
+Round trip time, which is the time limit for copying data to the S-VOL. For more information, see Round
+trip time option.
+Required role: Storage Administrator (Remote Copy).
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. In the Storage Systems tree, click Replication > Remote Connections.
+3. Click the Connections (To) tab, and then select the remote connection whose options you want to
+change.
+4. In the Connections (To) tab, click Edit Remote Connection Options.
+5. In the Edit Remote Connection Options window, for Minimum Number of Paths, select the minimum
+number of paths between the secondary and primary system.
+6. For RIO MIH Time, enter an interval in seconds that, if exceeded, causes the data-transfer operation to
+be reported as failed by the system.
+The RIO MIH Time is the waiting time from when copy starts until when it ends. This value applies to
+the slots which received the request of copying data from the local storage system to the remote
+storage system. The range is 10-100 seconds, and the default is 15.
+7. For Round Trip Time, enter a time limit for data copy from P-VOL to S-VOL in ms. The range is 1-500
+ms, and the default is 1.
+8. Click Finish.
+9. In the Confirm window, review the settings and enter a task name in the Task Name box.
+10. Click Apply to save your settings in the system.
+Deleting remote paths
+You can delete a remote path between a primary system and secondary system if you do not need that path.
+Delete remote paths from the primary system.
+Make sure that the remaining number of paths is equal to or greater than the minimum number of paths
+setting on the Add Remote Connection window, otherwise the delete path operation will fail.
+Required role: Storage Administrator (Remote Copy).
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. In the Storage Systems tree, click Replication > Remote Connections.
+3. In the Remote Connections window, click the Connections (To) tab.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 96/255
+
+=== PAGE 97 ===
+4. In the Connections (To) tab, select the remote connection with the path to be deleted.
+5. Click More Actions > Remove Remote Paths.
+6. In the Remove Remote Paths window, select the type of path to be removed (Fibre or iSCSI), and click
+Remove for each remote path to be removed. Note that remote paths become unselectable when the
+minimum number of paths is reached.
+7. Click Finish.
+8. In the Confirm window, review the settings and enter a task name in the Task Name box.
+9. Click Apply to save your settings in the system.
+Deleting remote connections
+You can delete the remote connection from the local storage system to a remote storage system.
+When you delete a remote connection, the local storage system deletes all remote paths to the selected
+remote storage systems.
+Deleting the TC relationship with a specific remote system does not affect TC operations between other local
+systems and the remote system.
+After a remote system is deleted, you can reconfigure the remote path to then connect another remote system
+to the local system. You can also delete the remote connection and reconfigure the local system ports
+(bidirectional ports to ordinary target ports for fibre) to provide additional host channels for the local system.
+All TC pairs must be deleted before removing the connection.
+When the remote connection is deleted, all remote paths are deleted.
+Required role: Storage Administrator (Remote Copy).
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. In the Storage Systems tree, click Replication > Remote Connections.
+3. In the Remote Connections window, click the Connections (To) tab.
+4. In the Connections (To) tab, select the remote connection to be deleted.
+5. Click More Actions > Remove Remote Connections.
+6. In the Remove Remote Connections window, from the Selected Remote Connections table, select the
+connection to be removed.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 97/255
+
+=== PAGE 98 ===
+(You can review information about the connection by clicking Detail.)
+7. Click Apply.
+Expansion of DP-VOL capacity while keeping pair status
+You can expand the capacity of a DP-VOL used in the GAD, TrueCopy, Universal Replicator, ShadowImage, or
+Thin Image pair created between or on the following storage systems while keeping the pair status in each
+software product.
+VSP 5000 series: Microcode version 90-04-04-00/00 or later
+VSP G/F350, G/F370, G/F700, G/F900: Microcode version 88-06-02-x0/00 or later
+VSP E series: Microcode version 93-02-03-x0/00 or later
+Note: The expansion of DP-VOL capacity on the storage systems shown cannot be used with the expansion of
+DP-VOL capacity, which was supported for VSP G1x00, VSP F1500 with microcode version 80-06-74-xx/xx or
+later, while keeping a GAD pair status.
+Expanding DP-VOL capacity used in TrueCopy pair
+When deciding to expand the capacity of a DP-VOL used as a volume in a TC pair, understand that there are
+two different procedures, each depending on whether the TC pair shares the same volumes with other
+software or does not share the same volumes. This procedure describes expanding DP-VOL capacity when the
+TC pair does not share the volume (a TC pair alone).
+Ensure that the following conditions are met:
+A V-Vol to be expanded is not an external volume
+The LDEV format is being performed on a V-Vol to be expanded
+A pool containing a V-Vol to be expanded meets any of the following conditions:
+Normal condition
+The used capacity of the pool exceeds the depletion threshold
+The pool is being shrunk
+A V-Vol to be expanded is a volume created on the storage systems described in Expansion of DP-VOL
+capacity while keeping pair status
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 98/255
+
+=== PAGE 99 ===
+Make sure that there is enough TC license capacity for the page capacity assigned to the expanded
+volume capacity before the expansion
+Note: Only the assigned page capacity out of the DP-VOL capacity is counted as the TC license capacity.
+1. Verify that both the P-VOL and S-VOL of a TC pair meet the prerequisites.
+2. Display the detailed information about the TC pair on CCI.
+Verify whether the current differential data management method is the Shared memory (SM) difference
+management or the hierarchical difference management by a drive. The DM column displayed by the
+pairdisplay command shows whether the shared memory (S) difference management is applied or the
+hierarchical (D) difference management is applied.
+# pairdisplay -g oradb -fe -fcx
+Group PairVol L/R Port# TID  LU  Seq# LDEV# P/S Status Fence    % P-LDEV# M CTG JID 
+AP EM    E-Seq# E-LDEV# R/W QM DM P
+oradb dev1 L CL5-A-0 30 0 64568 301 P-VOL PAIR NEVER 100 303 - - - 1 - - - -/- - S 
+N
+oradb dev1 R CL5-A-0 30 2 64568 303 S-VOL PAIR NEVER 100 301 - - - - - - - -/- - S 
+N
+oradb dev2 L CL5-A-0 30 1 64568 302 P-VOL PAIR NEVER 100 304 - - - 1 - - - -/- - D 
+N
+oradb dev2 R CL1-A-0 30 3 64568 304 S-VOL PAIR NEVER 100 302 - - - - - - - -/- - D 
+N
+If the SM difference management is applied, go to Step 3 to temporarily change to hierarchical
+difference management.
+If the hierarchical difference management is applied, go to Step 4.
+If using HDvM - SN, verify the advanced system settings No.5 and No.6.
+If both the advanced system settings No.5 and No. 6 are set to Disable, the SM
+difference management is applied. Go to Step 3.
+If either or both the advanced system settings No.5 and No.6 are set to Enable, the
+hierarchical difference management is applied. Go to Step 4.
+3. Change the differential data management method to the hierarchical difference management.
+a. Change system settings for hierarchical difference management.
+If using CCI, set the system option mode (SOM) 1198 to ON and 1199 to OFF by using
+the raidcom modify system_opt command.
+Command example:
+raidcom modify system_opt -system_option_mode system -mode_id 1198 -mod
+e enable
+raidcom modify system_opt -system_option_mode system -mode_id 1199 -mod
+e disable
+If using HDvM - SN, set the advanced system settings No. 5 to Enable and No.6 to
+Disable in the Edit Advanced System Settings window.
+b. Suspend the TC pair.
+c. Resynchronize the TC pair.
+d. Display the detailed information about the TC pair on CCI.
+Verify that the current differential data management method is the hierarchical difference
+management.
+4. Suspend the TC pair.
+5. Expand the S-VOL capacity in the TC pair.
+If using CCI, add -request_id auto option to the raidcom extend ldev command to specify the
+asynchronous command processing.
+Command example
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 99/255
+
+=== PAGE 100 ===
+The following command expands the capacity of LDEV#44:44 by 10 GB.
+raidcom extend ldev -ldev_id 0x4444 -capacity 10G –request_id auto -IH1
+If using HDvM - SN, expand the capacity in the Expand V-VOLs window.
+6. Verify that expanding the S-VOL capacity in the TC pair is finished.
+If using CCI, raidcom get command_status command to verify that the raidcom extend ldev
+command is finished processing.
+Command example
+raidcom get command_status -IH1
+raidcom get ldev -ldev_id 0x4444 -fx -IH1
+Verify the expanded LDEV capacity using the raidcom get ldev command.
+If using HDvM - SN, Select Logical devices from the Storage Systems tree, and then display the
+LDEV tab. Verify that the capacity with the target LDEV number is correct.
+7. Expand the P-VOL capacity in the TC pair in the same way as the S-VOL capacity.
+If the P-VOL capacity in the TC pair cannot be expanded, see Recovering from failure if one volume
+capacity in TC pair cannot be expanded.
+8. Verify that expanding the P-VOL capacity in the TC pair is complete in the same way as the S-VOL
+capacity.
+9. Resynchronize the TC pair.
+If the resync operation in the TC pair cannot be performed, see Recovering from failure if one volume
+capacity in TC pair cannot be expanded.
+10. Verify that the pair statuses of both the P-VOL and S-VOL in the TC pair have changed to PAIR, and
+that the volume capacity is not being expanded.
+If using CCI, check that the P column of the pairdisplay command displays N.
+# pairdisplay -g oradb -fe -fcx
+Group PairVol L/R Port# TID  LU  Seq# LDEV# P/S Status Fence    % P-LDEV# M C
+TG JID AP EM    E-Seq# E-LDEV# R/W QM DM P
+oradb dev1 L CL5-A-0 30 0 64568 301 P-VOL PAIR NEVER 100 303 - - - 1 - - - -/
+- - S N
+oradb dev1 R CL5-A-0 30 2 64568 303 S-VOL PAIR NEVER 100 301 - - - - - - - -/
+- - S N
+oradb dev2 L CL5-A-0 30 1 64568 302 P-VOL PAIR NEVER 100 304 - - - 1 - - - -/
+- - D N
+oradb dev2 R CL1-A-0 30 3 64568 304 S-VOL PAIR NEVER 100 302 - - - - - - - -/
+- - D N
+The P column in the pairdisplay command displays the status that the volume capacity is
+being expanded. An N indicates that the volume capacity is not being expanded, an E indicates
+that the volume capacity is being expanded.
+The E status is displayed after expanding the P-VOL or S-VOL capacity in the TC pair, and
+before performing the pair resync operation. This status changes to N after the resync operation
+completes.
+If using HDvM - SN, check if the Processing Status field in the Remote Replication window is
+blank.
+Expanding is displayed if the volume capacity is being expanded.
+11. If you temporarily changed the differential data management method from SM difference to hierarchical
+difference (Step 2), restore to the SM difference management.
+a. To restore to the SM difference management:
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 100/255
+
+=== PAGE 101 ===
+If using CCI, set the system option mode (SOM) 1198 to OFF and 1199 to ON by using
+the raidcom modify system_opt command.
+Command example:
+raidcom modify system_opt -system_option_mode system -mode_id 1198 -mod
+e disable
+raidcom modify system_opt -system_option_mode system -mode_id 1199 -mod
+e enable
+If using HDvM - SN, set the advanced system settings No. 5 to Disable and No.6 to
+Disable in the Edit Advanced System Settings window.
+b. Suspend the TC pair.
+c. Resynchronize the TC pair.
+d. Display the detailed information about the TC pair on CCI, and then verify that the current
+differential data management method is the SM difference management.
+e. If using CCI, and the settings of SOMs 1198 and 1199 have been changed, set SOM 1198 to
+OFF and 1199 to OFF by using the raidcom modify system_opt command.
+Command example:
+raidcom modify system_opt -system_option_mode system -mode_id 1198 -mode disa
+ble
+raidcom modify system_opt -system_option_mode system -mode_id 1199 -mode disa
+ble
+Expansion order policy when TrueCopy pair shares the same volumes
+with other software
+You can expand the capacity of DP-VOLs used in a TC pair and each software pair when a TC pair shares the
+same volumes with global-active device (GAD), Universal Replicator (UR), ShadowImage (SI), and Thin Image
+(HTI).
+When a TC pair shares the same volumes with other software, the order in which you expand the DP-VOL
+capacity consists of the following two expansion orders:
+Expansion order in a point to point configuration of the TC pair
+Expansion order in a point to point configuration of each software product
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 101/255
+
+=== PAGE 102 ===
+When a remote replication (TC/UR/GAD) is included, first expand the S-VOL capacity on the end of the
+remote replication, and then expand the P-VOL capacity. For more information about the specific
+expansion procedure, see Expanding DP-VOL capacity when TrueCopy pair is used with Universal
+Replicator.
+When a remote replication (TC/UR/GAD) shares the same volumes with a local replication (SI/HTI), first
+expand the capacity of the S-VOL group in the remote replication. The S-VOL group consists of the S-
+VOL in the remote replication and all volumes in the local replication with which the S-VOL shares the
+same volume. After expanding the capacity of the S-VOL group in the remote replication, expand the
+capacity of the P-VOL group in the remote replication. The P-VOL group consists of the P-VOL in the
+remote replication and all volumes in the local replication with which the P-VOL shares the same
+volume.
+The expansion order in each group follows the expansion order in the local replication. For more
+information about the specific expansion procedures, see Expanding DP-VOL capacity when TrueCopy
+pair is used with ShadowImage and Expanding DP-VOL capacity when TrueCopy pair is used with Thin
+Image .
+In the local replication (SI/HTI), expand the capacity in the order from the highest layer to the lowest.
+The expansion order is not specified for the volumes in the same layer.
+Expanding DP-VOL capacity when TrueCopy pair is used with Universal Replicator
+You can expand the capacity of DP-VOLs used as pair volumes when a UR pair and a TC pair are created in a
+3DC cascade configuration, a 3DC multi-target configuration, or a 3DC delta resync configuration. For more
+information about the expansion procedure when a TC pair is used with UR, see the Hitachi Universal
+Replicator User Guide.
+Expanding DP-VOL capacity when TrueCopy pair is used with ShadowImage
+You can expand the capacity of DP-VOLs used as pair volumes when a TC pair is used with SI. This procedure
+provides an example for expanding the DP-VOL capacity in a configuration where the SI L1 pair and L2 pair
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 102/255
+
+=== PAGE 103 ===
+are created for each volume of the P-VOL and S-VOL in the TC pair. For the detailed procedures for verifying
+the differential data management method, expanding the capacity, and verifying the expansion during the
+following procedure, see Expanding DP-VOL capacity used in TrueCopy pair .
+A V-VOL to be expanded is not an external volume.
+The LDEV format is being performed on a V-VOL to be expanded.
+A pool containing a V-VOL to be expanded meets any of the following conditions:
+Normal condition
+The used capacity of the pool exceeds the depletion threshold
+The pool is being shrunk
+When using GAD, TC, or UR, make sure that there is enough software license capacity for the page
+capacity assigned to the expanded volume capacity before the expansion.
+A V-VOL to be expanded is created on a valid storage system. See Expanding DP-VOL capacity while
+keeping pair status.
+Ensure that the numbers of differential tables and pair tables required after the expansion do not
+exceed the maximum number allowed on the storage system. For information about calculating the
+number of tables, see Calculating the numbers of differential and pair tables for each pair.
+.
+1. Verify that each volume of the P-VOLs and S-VOLs in a TC pair and SI pairs with which the TC pair
+shares the same volumes meets the prerequisites.
+2. Display the detailed information about the TC pair on CCI.
+Verify whether the current differential data management method is the SM difference management or
+the hierarchical difference management by a drive.
+If the SM difference management is applied, proceed to step 3.
+If the hierarchical difference management is applied, proceed to step 4.
+If using HDvM - SN, verify the advanced system settings No.5 and No.6.
+If both the advanced system settings No.5 and No. 6 are set to Disable, the SM
+difference management is applied. Go to Step 3.
+If either or both the advanced system settings No.5 and No.6 are set to Enable, the
+hierarchical difference management is applied. Go to Step 4.
+3. Change the differential data management method to the hierarchical difference management.
+a. Change system settings for hierarchical difference management.
+If using CCI, set the system option mode (SOM) 1198 to ON and 1199 to OFF by using
+the raidcom modify system_opt command.
+Command example:
+raidcom modify system_opt -system_option_mode system -mode_id 1198 -mod
+e enable
+raidcom modify system_opt -system_option_mode system -mode_id 1199 -mod
+e disable
+If using HDvM - SN, set the advanced system settings No. 5 to Enable and No.6 to
+Disable in the Edit Advanced System Settings window.
+4. Suspend the TC pair and all SI pairs.
+5. Verify the pair statuses of the SI pairs.
+The SI pair volume capacity can be expanded when the SI pairs are in the PSUS or PSUE status. If the
+pair statuses are not PSUS or PSUE, perform the pair operations, and then make sure that the pair
+statuses are migrated to PSUS or PSUE.
+6. Expand each volume capacity, and then verify that the expansion is complete in the expansion order
+shown in the following figure.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 103/255
+
+=== PAGE 104 ===
+After expanding the first volume capacity (S-VOL in the TC pair), if you cannot expand the DP-VOL
+capacity in the SI pair, you cannot expand the P-VOL capacity in the TC pair, or resynchronizing the TC
+pair, make sure to perform the recovery procedure described in Recovering from failure if one volume
+capacity in TrueCopy pair cannot be expanded.
+7. Resynchronize the TC pair.
+8. Verify that both the pair statuses of the P-VOL and S-VOL in each pair of the TC pair have changed to
+PAIR.
+In addition, verify that each volume capacity in the TC pair and SI pair is not being expanded.
+The following table shows how the expansion process is displayed.
+Expansion status CCI HDvM - SN
+P column in the pairdisplay
+command
+Processing Status field in the
+Remote Replication or Local
+Replication window
+Not being expanded N Blank
+Being expanded E* Expanding*
+* This status has been displayed after expanding the P-VOL or S-VOL capacity in the TC pair until
+performing the pair resync operation. After the resync operation is complete, the status is migrated to
+the Not being expanded status. In the SI pair, the Being expanded status is displayed for a while (30
+seconds or so) after the expansion of the P-VOL and S-VOL capacity is complete. After that, the
+status is migrated to the Not being expanded status.
+9. In step 2, if the differential data management method is the SM difference management, restore to the
+SM difference management using the following procedure:
+a. To restore to the SM difference management:
+If using CCI, set the system option mode (SOM) 1198 to OFF and 1199 to ON by using
+the raidcom modify system_opt command.
+Command example:
+raidcom modify system_opt -system_option_mode system -mode_id 1198 -mod
+e disable
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 104/255
+
+=== PAGE 105 ===
+raidcom modify system_opt -system_option_mode system -mode_id 1199 -mod
+e enable
+If using HDvM - SN, set the advanced system settings No. 5 to Disable and No.6 to
+Disable in the Edit Advanced System Settings window.
+b. Suspend the TC pair.
+c. Resynchronize the TC pair.
+d. Display the detailed information about the TC pair on CCI, and then verify that the current
+differential data management method is the SM difference management.
+e. If using CCI, and the settings of SOMs 1198 and 1199 have been changed, set SOM 1198 to
+OFF and 1199 to OFF by using the raidcom modify system_opt command.
+Command example:
+raidcom modify system_opt -system_option_mode system -mode_id 1198 -mode disa
+ble
+raidcom modify system_opt -system_option_mode system -mode_id 1199 -mode disa
+ble
+Calculating the numbers of differential and pair tables for each pair
+If a DP-VOL exceeds 4 TB, the differential tables are placed in the hierarchy memory instead of the shared
+memory, and the differential tables in the shared memory are not used. Therefore, it is not necessary to
+calculate the number of differential tables for DP-VOLs over 4 TB.
+1. Calculate how many differential tables are required for each pair.
+Use the following formulas:
+number-of-differential-tables-for-expansion = number-of-differential-tables-after-e
+xpansion - number-of-differential-tables-before-expansion
+number-of-differential-tables-per-pair = ceiling ((volume-capacity [KB] / 256) / 2
+0,448)
+Ensure that the ceiling value enclosed in the parenthesis () is rounded up to the next integer.
+2. Calculate how many pair tables are required for each pair.
+Use the following formulas:
+number-of-pair-tables-for-expansion = number-of-pair-tables-after-expansion - numbe
+r-of-pair-tables-before-expansion
+number-of-pair-tables-per-pair = ceiling ((number-of-pair-tables-per-pair / 36)
+Ensure that the ceiling value enclosed in the parenthesis () is rounded up to the next integer.
+3. Verify that the following numbers do not exceed the maximum number allowed on the storage system.
+The total numbers of current pair tables and pair tables required for expanding the capacity
+The total numbers of current differential tables and differential tables required for expanding the
+capacity
+You can check the numbers of differential and pair tables in the Local Replication window.
+Expanding DP-VOL capacity when TrueCopy pair is used with Thin Image
+You can expand the capacity of DP-VOLs used as pair volumes when a TC pair is used with HTI. This
+procedure provides an example for expanding the DP-VOL capacity in a configuration where the HTI L1 pair
+and L2 pair are created for each volume of the P-VOL and S-VOL in the TC pair. For the detailed procedures
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 105/255
+
+=== PAGE 106 ===
+for verifying the differential data management method, expanding the capacity, and verifying the expansion
+during the following procedure, see Expanding DP-VOL capacity used in TrueCopy pair .
+A V-VOL to be expanded is not an external volume.
+The LDEV format is being performed on a V-VOL to be expanded.
+A pool containing a V-VOL to be expanded meets any of the following conditions:
+Normal condition
+The used capacity of the pool exceeds the depletion threshold
+The pool is being shrunk
+When using GAD, TC, or UR, make sure that there is enough software license capacity for the page
+capacity assigned to the expanded volume capacity before the expansion.
+A V-VOL to be expanded is created on a valid storage system. See Expanding DP-VOL capacity while
+keeping pair status.
+A V-Vol to be expanded is not used in a pair with the clone attribute.
+Ensure that the following numbers required after the expansion do not exceed the maximum number
+allowed on the storage system:
+The snapshot estimated manageable capacity
+The number of cache management devices
+The subscription limit of the V-VOL capacity
+For information about calculating these numbers, see Calculating the snapshot estimated manageable
+capacity, the numbers of cache management devices, and the subscription limit of the V-VOL capacity.
+1. Verify that each volume of the P-VOLs and S-VOLs in a TC pair and HTI pairs with which the TC pair
+shares the same volumes meets the prerequisites.
+2. Display the detailed information about the TC pair on CCI.
+Verify whether the current differential data management method is the SM difference management or
+the hierarchical difference management by a drive.
+If the SM difference management is applied, proceed to step 3.
+If the hierarchical difference management is applied, proceed to step 4.
+If using HDvM - SN, verify the advanced system settings No.5 and No.6.
+If both the advanced system settings No.5 and No. 6 are set to Disable, the SM
+difference management is applied. Go to Step 3.
+If either or both the advanced system settings No.5 and No.6 are set to Enable, the
+hierarchical difference management is applied. Go to Step 4.
+3. Change the differential data management method to the hierarchical difference management.
+a. Change system settings for hierarchical difference management.
+If using CCI, set the system option mode (SOM) 1198 to ON and 1199 to OFF by using
+the raidcom modify system_opt command.
+Command example:
+raidcom modify system_opt -system_option_mode system -mode_id 1198 -mod
+e enable
+raidcom modify system_opt -system_option_mode system -mode_id 1199 -mod
+e disable
+If using HDvM - SN, set the advanced system settings No. 5 to Enable and No.6 to
+Disable in the Edit Advanced System Settings window.
+b. Suspend the TC pair.
+c. Resynchronize the TC pair.
+d. Display the detailed information about the TC pair on CCI, and then verify that the current
+differential data management method is the hierarchical difference management.
+4. Suspend the TC pair.
+5. Verify the pair statuses of the HTI pairs.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 106/255
+
+=== PAGE 107 ===
+The HTI pair volume capacity can be expanded when the HTI pairs are in the PAIR, PSUS or PSUE
+status. Verify the current pair statuses of the HTI pairs. If the pair statuses are not PAIR, PSUS or
+PSUE, perform the pair operations, and then make sure that the pair statuses are migrated to PAIR or
+PSUS.
+6. Expand each volume capacity, and then verify that the expansion is complete in the expansion order
+shown in the following figure.
+After expanding the first volume capacity (S-VOL in the UR pair), if you cannot expand the DP-VOL
+capacity in the HTI pair, you cannot expand the P-VOL capacity in the TC pair, or resynchronizing the
+TC pair, make sure to perform the recovery procedure described in Recovering from failure if one
+volume capacity in TrueCopy pair cannot be expanded.
+7. Resynchronize the TC pair.
+8. Verify that both the pair statuses of the P-VOL and S-VOL in each pair of the TC pair have changed to
+PAIR.
+In addition, verify that each volume capacity in the TC pair and HTI pair is not being expanded.
+The following table shows how the expansion process is displayed.
+Expansion status CCI HDvM - SN
+P column in the pairdisplay or
+raidcom get snapshot
+command
+Processing Status field in the
+Remote Replication or HTI
+pairs window
+Not being expanded N Blank
+Being expanded E* Expanding*
+* This status has been displayed after expanding the P-VOL or S-VOL capacity in the TC pair, and
+before performing the pair resync operation. After the resync operation is complete, the status is
+migrated to the Not being expanded status. In the HTI pair, the Being expanded status is displayed
+for a while (30 seconds or so) after the expansion of the P-VOL and S-VOL capacity is complete.
+After that, the status is migrated to the Not being expanded status.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 107/255
+
+=== PAGE 108 ===
+9. In step 2, if the differential data management method is the SM difference management, restore to the
+SM difference management using the following procedure:
+a. To restore to the SM difference management:
+If using CCI, set the system option mode (SOM) 1198 to OFF and 1199 to ON by using
+the raidcom modify system_opt command.
+Command example:
+raidcom modify system_opt -system_option_mode system -mode_id 1198 -mod
+e disable
+raidcom modify system_opt -system_option_mode system -mode_id 1199 -mod
+e enable
+If using HDvM - SN, set the advanced system settings No. 5 to Disable and No.6 to
+Disable in the Edit Advanced System Settings window.
+b. Suspend the TC pair.
+c. Resynchronize the TC pair.
+d. Display the detailed information about the TC pair on CCI, and then verify that the current
+differential data management method is the SM difference management.
+e. If using CCI, and the settings of SOMs 1198 and 1199 have been changed, set SOM 1198 to
+OFF and 1199 to OFF by using the raidcom modify system_opt command.
+Command example:
+raidcom modify system_opt -system_option_mode system -mode_id 1198 -mode disa
+ble
+raidcom modify system_opt -system_option_mode system -mode_id 1199 -mode disa
+ble
+Calculating the snapshot estimated manageable capacity, the numbers of cache management devices, and the subscription
+limit of the V-VOL capacity
+1. Calculate the snapshot estimated manageable capacity required for expanding the capacity of a Thin
+Image root volume.
+To expand the capacity of a Thin Image root volume, verify that the snapshot estimated manageable
+capacity is available. Use the following formulas:
+Snapshot-estimated-manageable-capacity-for-root-volume-expansion = Snapshot-estimat
+ed-manageable-capacity-after-root-volume-expansion - Snapshot-estimated-manageable-
+capacity-before-root-volume-expansion
+Snapshot-estimated-manageable-capacity = (Root-volume-capacity [TB] / 2.6 [TB]) x 
+3,024 [GB] + (168 [GB] x 2 (consumed-shared-memory [GB]))
+Expanding the volumes other than a root volume does not consume the snapshot estimated
+manageable capacity. You can check the snapshot estimated manageable capacity in the Local
+Replication window.
+2. Calculate the maximum number of cache management devices required for expanding the capacity of a
+Thin Image root volume.
+To expand the capacity of a Thin Image root volume, verify that the cache management devices are
+available.
+Use the following formula:
+number-of-cache-management-devices-for-root-volume-expansion = ceiling ((Root-volum
+e-capacity-after-expansion [TB] / 2.6 [TB])) - ceiling ((Root-volume-capacity-befor
+e-expansion [TB] / 2.6 [TB]))
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 108/255
+
+=== PAGE 109 ===
+Ensure that the ceiling value enclosed in the parenthesis () is rounded up to the next integer.
+Expanding the volumes other than a root volume does not consume the cache management devices.
+3. Calculate the V-VOL capacity to be added by expanding the capacity of a Thin Image root volume.
+To expand the capacity of a Thin Image root volume, verify that the capacity after the expansion does
+not exceed the subscription limit of the V-VOL capacity contained in a DP pool.
+Use the following formula:
+V-VOL-capacity-added-by-root-volume-expansion = Thin Image-pair-capacity-calculated
+-based-on- root-volume-capacity-after-expansion - Thin Image-pair-capacity-calculat
+ed-based-on-root-volume-capacity-before-expansion
+Thin Image-pair-capacity = Σ ceiling ((Root-volume-capacity [MB] × number-of-pairs* 
+× 2  / 42 [MB])) × 42 [MB]+ Σ ceiling ((Root-volume-capacity [MB] × number-of-pairs
+* × 2 / 2,921,688 [MB])) × 175,434 [MB]
+* Use the maximum number of HTI pairs to be created in the applicable snapshot tree as number-of-
+pairs instead of the number of pairs currently created in the applicable snapshot tree because the
+allocated pages are not released if you delete some pairs.
+Ensure that the ceiling value enclosed in the parenthesis () is rounded up to the next integer.
+Expanding the volumes other than a root volume does not add the V-VOL capacity contained in a DP
+pool in Thin Image.
+Expansion order policy in configuration where P-VOL in remote
+replication shares the same volume with S-VOL in local replication
+1. Expand the volume capacity in the group that includes the S-VOL in the remote replication in the order
+shown as 1, 2, 3 in the preceding figure.
+2. Expand the volume capacity in the group that includes the P-VOL in the remote replication in the order
+shown as 4, 5, 6 in the preceding figure.
+Expand the volume capacity in the order from the highest layer to the lowest because the expansion
+order in the local replication is prioritized. Expand the P-VOL capacity in the local replication first, and
+then the S-VOL capacity in the local replication that shares the same volume with the P-VOL in the
+remote replication.
+For example, when an S-VOL in SI shares the same volume with a P-VOL in TC or UR as shown in the
+preceding figure, expand the volume capacity in the following order:
+a. P-VOL in the SI pair shown as 4 in the figure.
+b. S-VOL in the SI pair (P-VOL in the TC or UR pair) shown as 5 in the figure.
+c. Volumes in the same layer as the S-VOL in the SI pair.
+d. Volumes in the lower layer than the S-VOL in the SI pair.
+Expansion order policy in 3DC cascade, 3DC multi-target, or 3DC delta
+resync configuration with remote replications
+When a 3DC cascade, 3DC multi-target, or 3DC delta resync configuration using remote replications is
+created, first expand the S-VOL capacity on the end of the remote replication, and then expand the P-VOL
+capacity as shown in the following figures.
+3DC cascade configuration
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 109/255
+
+=== PAGE 110 ===
+3DC multi-target configuration
+3DC delta resyc configuration
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 110/255
+
+=== PAGE 111 ===
+Expansion order when remote replications in a 3DC cascade
+configuration share the same volumes with local replications
+(ShadowImage/Thin Image)
+When the remote replications in a 3DC configuration share the same volumes with the local replications
+(SI/HTI), expand the volume capacity in each following group in the order as shown in the figure.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 111/255
+
+=== PAGE 112 ===
+The expansion order in each group follows the expansion order in the local replication. In a 3DC multi-target or
+3DC delta resync configuration, expand the volume capacity in the same way.
+1. Expand the S-VOL group that consists of the S-VOL in the remote replication and all volumes in the
+local replication with which the S-VOL shares the same volume.
+2. Expand the P-VOL group that consists of the P-VOL in the remote replication and all volumes in the
+local replication with which the P-VOL shares the same volume.
+Recovering from failure if one volume capacity in TrueCopy pair cannot
+be expanded
+If only one volume capacity in a TC pair can be expanded while the other cannot be expanded, the resync
+operation in the TC pair cannot be performed after the expansion because the capacity of both of the volumes
+is not the same.
+When a TC pair is used with GAD, UR, SI, or HTI, if the capacity of the P-VOL and the S-VOL of one of the
+software products cannot be expanded, which causes the invalid state that the expansion of the entire volume
+capacity is not complete. Perform the following operation to recover from the invalid state.
+1. Verify that all of the prerequisites are met.
+If the prerequisites are not met, proceed to step 4.
+a. Verify that both the P-VOL and S-VOL in a TC pair meet the prerequisites for expanding the DP-
+VOL capacity.
+See the prerequisites for Expanding DP-VOL capacity used in TrueCopy pair .
+b. Verify that all of the volumes meet the prerequisites for expanding the capacity in each of the
+software products.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 112/255
+
+=== PAGE 113 ===
+When a TC pair is used with GAD, UR, SI, or HTI, the capacity of the P-VOLs and the S-VOLs
+used in all of the used software products must be expanded.
+2. When the prerequisites for expanding the DP-VOL capacity are met, retry the expansion and make sure
+that the capacity of the P-VOL and S-VOL in the TC pair is the same.
+a. If there is not enough free space, increase the free space, and then expand the DP-VOL
+capacity.
+b. If a TC pair is used with GAD, UR, SI, or HTI, or when a 3DC configuration is created with three
+UR sites, retry the expansion and make sure that the capacity of the P-VOL and S-VOL in each
+of the software products is the same.
+If you can expand the capacity, go to Step 3.
+If you cannot expand the capacity, go to Step 4.
+3. Resynchronize the TC pair
+As a result, the recovery procedure from the failure is complete.
+4. Delete the TC pair, expand the volume capacity in the SMPL status, and then re-create the TC pair.
+If you want to restore to the conditions before the expansion due to a capacity input error and
+others, delete the TC pair, and then recreate the LDEV with the correct capacity. After that,
+recreate the TC pair.
+If a TC pair is used with GAD or UR, delete all pairs, expand the volume capacity in the SMPL
+status, and then restore the configurations by following the procedure for creating the
+configurations.
+If you want to restore to the conditions before the expansion due to a capacity input error and
+others, delete all pairs, and then recreate the LDEV with the correct capacity. After that, restore
+the configurations by following the procedure for creating the configurations.
+If a TC pair is used with SI or HTI, and the capacity of the P-VOL and S-VOL in a SI pair or HTI
+pair is not the same, you can only delete the SI pair or HTI pair. You can read the S-VOL data in
+the SI pair or HTI pair before the expansion. If you want to use the data before the expansion,
+delete all pairs after the data reading is complete. Expand the volume capacity in the SMPL
+status, and then restore the configurations by following the procedure for creating the
+configurations.
+If you want to restore to the conditions before the expansion due to a capacity input error and
+others, delete all pairs, and then recreate the LDEV with the correct capacity. After that, restore
+the configurations.
+Recovering from failure if one volume capacity in TrueCopy pair has
+been expanded
+You can recover from a failure if only one volume capacity in a TC pair can be expanded, while a failure occurs
+on the other volume before the expansion.
+1. Start to recover from the failure using one of the TC disaster recovery operations.
+Depending on the operations during the recovery procedure, one or more of the following actions are
+required:
+If the operation is resynchronizing a TC pair
+The resynch operation cannot be performed because the capacity of the P-VOL and S-VOL in
+the TC pair is not the same.
+Complete Steps 2 and 3 before the TC pair resynch operation.
+If the operation is,
+Deleting a TC pair
+Recovering from a volume failure
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 113/255
+
+=== PAGE 114 ===
+Re-creating a TC pair
+The TC pair cannot be created because the capacity of the target P-VOL and S-VOL is not the
+same when re-creating the TC pair.
+Complete Steps 2 and 3 immediatelybefore the TC pair resynch operation.
+If the operation is,
+Deleting a TC pair
+Deleting a volume
+Creating a volume
+Re-creating a TC pair
+The TC pair cannot be created because the capacity of the target P-VOL and S-VOL is not the
+same when re-creating the TC pair. Make sure that the capacity of the P-VOL and S-VOL is the
+same when creating the volumes.
+Skip Steps 2 and 3.
+2. Expand the capacity of volumes whose capacity is not expanded, and then make sure that the capacity
+of the P-VOL and S-VOL in the TC pair is the same.
+When a TC pair is used with other software, the capacity of the P-VOLs and S-VOLs in all of the used
+software products must be expanded. For more information about the order in which the volume
+capacity is expanded, see Expansion order policy when TrueCopy pair shares the same volumes with
+other software.
+3. Restart the resync operation and the creation of the TC pair by following one of the TC disaster
+recovery operations.
+Managing power-off for systems and network devices
+You might have to have a planned outage of the primary system, the secondary system, or both to maintain the
+systems.
+Though you are responsible for controlling power-off activities, it is advisable to check with customer support.
+How powering off for a planned outage affects primary and secondary
+systems
+Before you power off a primary or secondary system for a planned outage, you should understand how
+powering off primary or secondary systems affects those systems.
+Review the following system behaviors regarding powering off:
+TC pairs are not affected when power is removed from a primary system while operations are in
+progress.
+When power is restored on the primary system, the system communicates with the secondary systems
+to confirm S-VOL pair status(es). Make sure that TC communications are fully restored (all paths have
+normal status) before beginning I/O operations to the P-VOL.
+If the primary system accepts an I/O for a P-VOL when the path status is not normal, the primary
+system will split the pair. P-VOL status will change to PSUE (by RCU) or Suspend (by RCU) but the
+primary system cannot change the pair status of the S-VOL.
+If power is removed from a secondary system or from a data path component while TC operations are
+in progress, the primary system detects the communication failure, splits all affected pairs, and
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 114/255
+
+=== PAGE 115 ===
+generates SIMs reporting the failures. The primary system changes the P-VOL status to PSUE (by
+RCU) or Suspend (by RCU) but cannot change the status of the S-VOLs.
+If a primary or secondary system is powered off and the backup batteries are fully discharged while
+pairs are split, differential data is retained to SSD. In this unlikely case, primary system copies
+differential data to secondary system when the pairs are resynchronized.
+Planned outage of the primary system
+A planned outage of the primary system does not affect TrueCopy.
+Planned outage of the secondary system or remote path
+You must split the pairs in a secondary system prior to a planned outage of the system or to a data path
+component (for example, switch, channel extender).
+1. Identify the P-VOLs that are paired with S-VOL in the secondary system that is to be powered off.
+For data path outage, identify all P-VOLs in the primary system that use the path or component to be
+powered off. You need to know the primary system, CU, and IDs (port, host group or iSCSI target, and
+LUN) for each of the P-VOLs.
+a. When powering off storage systems at the secondary site, identify all P-VOLs paired with the S-
+VOLs of storage systems to be powered off.
+b. When powering off remote copy connections, identify all P-VOLs of storage systems at the
+primary site that use paths, switches, or channel extenders to be powered off.
+2. Connect to each primary system that contains to-be-affected P-VOLs, and split all to-be-affected pairs.
+Confirm the changed pair status in the Remote Replication window or the View Pair Properties window
+in HDvM - SN or by using the pairdisplay command in CCI.
+3. Perform the planned outage of the secondary system or remote copy connections.
+4. When the secondary system is fully powered on and ready, resynchronize the affected pairs at each
+primary system. Confirm the pair status changes.
+Planned outage of both primary and secondary systems
+When you plan an outage of a TrueCopy primary and secondary systems at the same time, the primary system
+must be powered off first, and then powered on last.
+1. Perform the planned outage of the primary system first. Because a planned outage does not affect
+pairs, nothing out of the ordinary must be done regarding the TC system or operations. Do not power
+on the primary system at this time.
+2. If a secondary system to be powered off is connected to a primary system that is not powered off, split
+the pairs before powering off the secondary system. Confirm that the pair status changes.
+3. Perform the planned outage of the secondary systems as described in Planned outage of the
+secondary system or remote path.
+4. Power on the secondary systems. Make sure that secondary systems and remote connections are fully
+operational and ready to resynchronize operations before powering on the primary system.
+5. Power on the primary system, and make sure the primary storage system and remote connections are
+operational and ready to resynchronize operations. If you split any pairs in step 2, you can also
+resynchronize those pairs now.
+Data migration
+You can use TrueCopy to migrate data from one storage system to another.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 115/255
+
+=== PAGE 116 ===
+Migration overview
+TrueCopy can be used to move data from one volume to another.
+You do not need to use host migration software for data migration when using TrueCopy. Also, TrueCopy data
+migration does not affect the host.
+In a data migration, the entire contents of a volume are copied to the secondary volume (P-VOL to S-VOL).
+The volumes are identical when the copy operation completes. The volumes are then usually released from the
+TrueCopy pair.
+If you need to migrate data from other vendors' storage system, contact customer support.
+Migrating data
+You typically migrate data to copy data to a new volume, to temporarily move data from an LU to accommodate
+other activities (for example, to make repairs), or to relocate LUs in order to balance workloads and distribute
+I/O activity evenly within or across storage systems.
+1. Make sure that the data path is installed, and TrueCopy configuration procedures are completed.
+2. Verify the target volume (S-VOL) is offline from all attached hosts. The source volume (P-VOL) can
+remain online.
+3. (VSP 5000 series) Connect to the storage system that contains the volume to be migrated, and then
+start Device Manager - Storage Navigator.
+Set a data path, change the port attribute to Bidirectional, and then register the target storage system.
+(VSP G/F350, G/F370, G/F700, G/F900, VSP E series) Add a remote connection in a storage system
+that contains the volume to be migrated, and then register storage systems in the secondary site.
+4. In the Create Pairs window of HDvM - SN, create a TrueCopy pair.
+You can perform this task using the paircreate command of CCI.
+5. When pair status changes to PAIR, the operation is completed.
+You can monitor the progress of the operation from the Remote Replication window of HDvM - SN.
+To perform this task in CCI, use the pairdisplay command.
+6. If you use CCI commands to migrate data, first delete the TC pair by the pairsplit command, then reset
+the pair in the reverse direction by specifying the -f never option of the paircreate command.
+7. If you are not using CCI commands and host software to complete the migration, continue the following
+procedure to stop using the P-VOLs and switch to the S-VOLs:
+a. Stop all host updates to the P-VOLs.
+b. When all update activity to the P-VOLs has stopped, connect to the primary system, select the
+correct CU, and release the TrueCopy pairs.
+c. If the P-VOL and S-VOL are attached to the same host, vary the P-VOL offline, and then vary
+the S-VOL online. Use this order because the P-VOL and S-VOL have the same volume labels
+and cannot be online to the same host at the same time.
+d. If you want to keep the volumes synchronized, establish the same TrueCopy pairs in the
+reverse direction using the None initial copy option. If the original P-VOLs will be temporarily
+unavailable for update copy operations, you can split the new pairs (pairsplit-r) so that the new
+primary system keeps track of changes.
+e. Start the applications with the S-VOLs. When the original P-VOLs become available, you can
+resynchronize the pairs.
+If the original P-VOL is temporarily unavailable for update copy operations, split the new pair so that the new
+primary system keeps track of changes.
+Related tasks
+Creating pairs
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 116/255
+
+=== PAGE 117 ===
+Disaster recovery
+You can use the disaster recovery overview to prepare volumes and groups for disaster recovery.
+Disaster recovery overview
+Preparing for disaster recovery involves the following major steps:
+1. Identify the volumes and groups that contain important files and data for disaster recovery.
+2. Create TrueCopy pairs, paying special attention to the options in P-VOL Fence Level Settings to ensure
+that the system responds the way you want in the event of a failure (see Allowing I/O to the P-VOL after
+a split: Fence Level options).
+3. Install and configure host failover software between the primary and secondary sites.
+4. Establish file and database recovery procedures. These procedures for recovering volumes due to
+control unit failure must already be in place.
+5. Make sure that the host system at the primary site is configured to receive sense information from the
+primary storage system (for example, using SNMP). This must also be done at the secondary site if a
+host is connected to it.
+Note: Procedures for disaster recovery involve releasing pairs. However, when using CCI you can perform
+disaster recovery without releasing pairs. To do this, when setting up TrueCopy, add remote paths between the
+secondary system and primary system. For VSP 5000 series, connect the Bidirectional port in the secondary
+storage system and the Bidirectional port in the primary storage system via a remote path in advance. Then
+add a remote connection from the secondary system CU to the primary system CU. Use the same path group
+ID as you used from the primary to secondary system connection.
+Remote copy and disaster recovery procedures are complex. Consult customer support on sense-level settings
+and recovery procedures.
+Sense information shared between sites
+When the primary system splits a TrueCopy pair due to an error condition, the primary and secondary systems
+send sense information with unit check status to the appropriate hosts. This sense information is used during
+disaster recovery to determine the consistency of the S-VOL and must be transferred to the secondary site
+using the host failover software.
+File and database recovery
+File recovery procedures for disaster recovery should be the same as those used for recovering a data volume
+that becomes inaccessible due to control unit failure.
+TrueCopy does not provide a procedure for detecting and retrieving lost updates. To detect and recreate lost
+updates, you must check other current information (for example, database log file) that was active at the
+primary system when the disaster occurred.
+The detection and retrieval process can take some time. Your disaster recovery scenario should be designed
+so that detection and retrieval of lost updates is performed after the application has been started at the
+secondary site.
+You should prepare for file and database recovery using files for file recovery (for example, database log files
+that have been verified as current).
+Switching operations to the secondary site
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 117/255
+
+=== PAGE 118 ===
+If a disaster or failure occurs at the primary site, the first disaster recovery activity is to switch your operations
+to the secondary site. S-VOLs are recovered individually based on the pair status and P-VOL fence level
+information for each pair.
+You can switch operations to the secondary site either by deleting pairs and then re-establishing them when
+recovery is completed, or by not deleting pairs. Both methods are presented below.
+Switching operations to the secondary site by deleting pairs
+1. Check the pair status and fence level of each S-VOL.
+2. Analyze the consistency of the S-VOLs, based on pair status and Primary Volume Fence Level setting
+in the Create TC Pairs window. See Checking S-VOL consistency with the P-VOL.
+You can perform this task using the pairdisplay command of CCI.
+3. Perform file recovery as needed.
+4. Split all pairs from the secondary system using one of the following:
+CCI pairsplit command
+HDvM - SN Split Pairs window.
+5. Release all pairs using one of the following:
+CCI pairsplit -S command
+HDvM - SN Delete Pairs window.
+Note: When the S-VOL is no longer paired, it cannot be distinguished it from a non-TrueCopy volume.
+Use the appropriate means to change the S-VOL volume labels.
+6. Complete file recovery procedures.
+7. Vary the S-VOLs online.
+8. At the secondary site, start critical host operations, with the previous S-VOLs now the P-VOLs.
+Switching operations to the secondary site by not deleting pairs
+1. Record the pair status and fence level of each S-VOL.
+2. Analyze the consistency of the S-VOLs, based on pair status and the Primary Volume Fence Level
+setting in the Create TC Pairs window. See Checking S-VOL consistency with the P-VOL.
+3. Perform file recovery as needed.
+4. Run the CCI horctakeover or pairsplit -RS command on the S-VOL.
+If a failure occurs after the one volume capacity of a TC pair can be expanded, the swap resync
+operation of the TC pair cannot be performed because the capacity of both the volumes is not the
+same. Make sure to expand the other volume capacity so that the capacity of both the volumes is the
+same, and then retry the operation.
+5. Complete file recovery procedures.
+6. Vary the S-VOLs online.
+7. At the secondary site, start critical host operations, with the previous S-VOLs now the P-VOLs.
+Checking S-VOL consistency with the P-VOL
+An S-VOL's consistency refers to whether S-VOL data is identical to data in the P-VOL. This is dependent on
+your Fence Level setting, which determines whether data is copied to the P-VOL if an error occurs during an
+update to the S-VOL.
+The following table shows S-VOL consistency information, based on Device Manager - Storage Navigator pair
+status and the P-VOL fence level setting.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 118/255
+
+=== PAGE 119 ===
+S-VOL status Split
+type
+Fence level Consistency of S-VOL
+Device
+Manager -
+Storage
+Navigator
+CCI BCM HDvM -
+SN
+CCI
+Unpaired
+volume
+SMPL SIMPLEX -- Data,
+Status,
+Never
+data,
+status,
+never
+Not consistent. The S-VOL does
+not belong to a pair. Even if you
+have created a pair using this
+volume, if the pair status is still
+SMPL, you must regard its data
+as not consistent with the P-
+VOL.
+COPY COPY PENDING -- Data,
+Status,
+Never
+data,
+status,
+never
+Not consistent. The S-VOL is
+not synchronized because not
+all tracks have been copied from
+the P-VOL yet. This S-VOL must
+be initialized (or copied from the
+P-VOL at a later time).
+PAIR PAIR DUPLEX -- Data,
+Status
+data,
+status
+Consistent. The S-VOL is
+synchronized with its P-VOL.
+Never never Needs to be analyzed. The S-
+VOL requires further analysis to
+determine its level of
+consistency.
+PSUE PSUE SUSPER(50) Initial
+copy
+failed
+Data,
+Status,
+Never
+data,
+status,
+never
+Not consistent. The S-VOL is
+not synchronized because not
+all tracks have been copied from
+the P-VOL yet. The S-VOL must
+be initialized (or copied from the
+P-VOL at a later time).
+PSUS PSUS SUSPOP(04) S-VOL
+by
+operator
+Data,
+Status,
+Never
+data,
+status,
+never
+Suspect. The S-VOL is not
+synchronized with its P-VOL if
+any write I/Os were issued to
+the P-VOL after the pair was
+split. The pair must be released
+and restarted using Entire
+Volume for the Initial Copy Type
+option. If you are sure that no
+data on the P-VOL changed,
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 119/255
+
+=== PAGE 120 ===
+S-VOL status Split
+type
+Fence level Consistency of S-VOL
+Device
+Manager -
+Storage
+Navigator
+CCI BCM HDvM -
+SN
+CCI
+you can use None for Initial
+Copy Type.
+PSUS or
+PSUE
+PSUE
+SUSPOP/SUSPER(all
+other types) All other
+types
+Data data Consistent. The S-VOL is
+synchronized with its P-VOL.
+Status,
+Never
+status,
+never
+Suspect. The S-VOL is not
+synchronized with its P-VOL if
+any write I/Os were issued to
+the P-VOL after the pair was
+split. Restore the consistency of
+the S-VOL and update it, if
+required. The time of
+suspension indicated on the
+Last Update Time field of the
+Detailed Information dialog box
+(MCU SVP time) will help to
+determine the last time the S-
+VOL was updated.
+Legend:
+Data: Data in the secondary volume
+Status: Status of the secondary volume
+For pairs whose P-VOL fence level in HDvM - SN is Never, or for pairs whose output results of the pairdisplay
+command for Fence in CCI is never, further analysis is required to determine the S-VOL consistency. This
+can be determined by using sense information transferred by host failover, or by comparing the contents of
+the S-VOL with other files that are confirmed to be consistent (for example, database log files). The S-VOLs
+should be recovered using the files that are confirmed to be consistent.
+Note: Actual data recovery must be done using recovery point data in the database operation log.
+Transferring operations back to the primary site
+When host operations are running at the secondary site, the primary site must be restored and operations
+transferred back.
+Create a TrueCopy pair by specifying secondary site volume to primary volume and primary site volume to
+secondary volume.
+Select the appropriate procedure below based on whether you deleted pairs to switch operations to the
+secondary site, or ran the CCI horctakeover or pairsplit -RS to the S-VOL command.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 120/255
+
+=== PAGE 121 ===
+Transferring operations back to the primary site if pairs were deleted
+1. At the primary site, bring up the host. Make sure that TC components are operational.
+2. At the primary system, split all pairs on the primary system.
+The Delete Pair by Force option of the Force Delete Pairs (TC Pairs) window of HDvM - SN must be
+used because the paired S-VOLs are in the SMPL state at the secondary site.
+3. At the primary system, delete the TC association with the secondary systems (Remove Remote
+Connections).
+In Device Manager - Storage Navigator, connect to each primary system to make sure that all
+secondary systems are deleted.
+4. (VSP G/F350, G/F370, G/F700, G/F900, VSP E series) At the primary and secondary systems, change
+path and port settings.
+To use the same switches, change the operating mode to the opposite direction.
+To use the same extenders, change the operating mode to the opposite direction. The
+boxes/nodes connected to the primary system must be set to channel-mode, and the
+boxes/nodes connected to the secondary systems must be set to device-mode.
+5. (VSP 5000 series) At the secondary system, check that it is ready to create TrueCopy pair.
+(VSP G/F350, G/F370, G/F700, G/F900, VSP E series) At the secondary site, set TrueCopy operations
+in the reverse direction.
+6. (VSP 5000 series) At the secondary system, create TrueCopy pair and synchronize S-VOL with P-VOL.
+(VSP G/F350, G/F370, G/F700, G/F900, VSP E series) At the secondary site, create a TC pair in the
+reverse direction, and synchronize the old P-VOL with the S-VOL.
+Make sure to use Entire Volume for the Initial Copy Type option in HDvM - SN, or execute the
+paircreate command in CCI without specifying the -nocopy option. Confirm that the pairs are created
+and that status is PAIR.
+If a failure occurs after the one volume capacity of a TC pair can be expanded, the swap resync
+operation of the TC pair cannot be performed because the capacity of both the volumes is not the
+same. Make sure to expand the other volume capacity so that the capacity of both the volumes is the
+same, and then retry the operation.
+7. At the secondary system, halt host operations and vary the P-VOL (old S-VOL) offline. This maintains
+synchronization of the pairs.
+8. At the secondary system(VSP 5000 series) or the primary system, which is an old secondary system
+(VSP G/F350, G/F370, G/F700, G/F900, VSP E series) , split the pairs and destage held data from
+cache.
+Confirm that the pairs are split and status is PSUS before proceeding. If an error occurs, resolve it
+before proceeding.
+If a failure occurs after the one volume capacity of a TC pair can be expanded, the swap resync
+operation of the TC pair cannot be performed because the capacity of both the volumes is not the
+same. Make sure to expand the other volume capacity so that the capacity of both the volumes is the
+same, and then retry the operation.
+9. At the secondary system(VSP 5000 series) or the primary system, which is an old secondary system
+(VSP G/F350, G/F370, G/F700, G/F900, VSP E series) , release the pairs. You do not need to use the
+Force Delete Pairs (TC Pairs) option.
+10. (VSP G/F350, G/F370, G/F700, G/F900, VSP E series) At the primary and secondary systems, change
+the path and port settings.
+To use the same switches, change the operating mode back to the original direction.
+To use the same channel extenders, change the operating mode back to the original direction.
+The boxes/nodes connected to the primary system must be set to channel-mode, and the
+boxes/nodes connected to the secondary systems must be set to device-mode.
+11. At the primary system, check that it is ready to create TrueCopy pairs.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 121/255
+

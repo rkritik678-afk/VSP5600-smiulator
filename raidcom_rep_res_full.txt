@@ -1,0 +1,3022 @@
+=== PAGE 520 ===
+Specifies the storage subsystem ID.
+You can use hexadecimal numbers (add 0x prefix) or decimal numbers for the <ssid>.
+Note: This option is for enterprise storage systems. You need not specify the -ssid option for the
+Unified Storage VM, but this option is enabled.
+-cu_free <serial#><id><pid>
+This parameter is used to specify CU free specified by serial number, ID, and PID.
+<serial#> specifies the storage system serial number:
+When specifying the serial number for VSP One Block 85, add a “9” at the beginning of the
+serial number. For example, for serial number 12345, enter 912345.
+When specifying the serial number for VSP 5000 series, add a “5” at the beginning of the
+serial number. For example, for serial number 12345, enter 512345.
+When specifying the serial number for VSP G1x00 or VSP F1500, add a “3” at the beginning
+of the serial number. For example, for serial number 12345, enter 312345.
+<id> specifies the storage system:
+RH20ETP: VSP One Block 85
+R900: VSP 5000 series
+R800: VSP G1x00 or VSP F1500
+M800: VSP One SDS Block, VSP One B20 series, VSP E series, VSP G/F350, G/F370,
+G/F700, G/F900, VSP G200, G400, G600, G800 and VSP F400, F600, F800
+<pid> specifies the path group ID (1-255).
+Note:
+The RCU is displayed by default on the GUI of TrueCopy, Universal Replicator, or Universal
+Replicator for Mainframe when "0" is specified for <pid>.
+-mcu_port <port#>
+Specifies the port number on the MCU.
+-rcu_port <port#>
+Specifies the port number on the RCU (storage system port on the remote side).
+Specify the port that the attribute is MCU initiator port (MCU) or RCU target port (RCU).
+Examples
+To add a path to the RCU for which the serial number is 64034, the storage ID is R800 and the path ID is 1
+(from MCU port: CL1-A to RCU port: CL1-B).
+# raidcom add rcu_path -cu_free 64034 R800 1 -mcu_port CL1-A 
+-rcu_port CL1-B
+raidcom delete rcu_path
+Deletes logical paths from a specified RCU.
+This command is executed asynchronously with the command input. Check the completion of this process
+by using the raidcom get command_status command.
+Note: If a failure occurs in a processor on an MP blade or a controller, this command cannot be run even on
+an MP blade or a controller on which no failure occurs.
+Syntax
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 520/620
+
+=== PAGE 521 ===
+raidcom delete rcu_path {-rcu <serial#> <mcu#> <rcu#> 
+     -ssid <ssid>  | -cu_free <serial#> <id> <pid>} -mcu_port 
+     <port#> -rcu_port <port#>
+Options and parameters
+-rcu <serial#> <mcu#> <rcu#>
+This option is specified only for VSP One B85, VSP 5000 series, VSP G1x00 and VSP F1500.
+Specifies the CU specified by serial number, <mcu#>, and <rcu#>. You can use hexadecimal
+numbers (add 0x prefix) or decimal numbers for the <mcu#> and <rcu#>.
+<serial#> specifies the storage system serial number:
+When specifying the serial number for VSP One Block 85, add a “9” at the beginning of the
+serial number. For example, for serial number 12345, enter 912345.
+When specifying the serial number for VSP 5000 series, add a “5” at the beginning of the
+serial number. For example, for serial number 12345, enter 512345.
+When specifying the serial number for VSP G1x00 or VSP F1500, add a “3” at the beginning
+of the serial number. For example, for serial number 12345, enter 312345.
+-ssid <ssid>
+This option is specified only for VSP One B85, VSP 5000 series, VSP G1x00 and VSP F1500.
+Specifies the storage subsystem ID.
+You can use hexadecimal numbers (add 0x prefix) or decimal numbers for the <ssid>.
+-cu_free <serial#><id><pid>
+This parameter is used to specify CU free specified by serial number, ID, and PID.
+<serial#> specifies the storage system serial number:
+When specifying the serial number for VSP One Block 85, add a “9” at the beginning of the
+serial number. For example, for serial number 12345, enter 912345.
+When specifying the serial number for VSP 5000 series, add a “5” at the beginning of the
+serial number. For example, for serial number 12345, enter 512345.
+When specifying the serial number for VSP G1x00 or VSP F1500, add a “3” at the beginning
+of the serial number. For example, for serial number 12345, enter 312345.
+<id> specifies the storage system:
+RH20ETP: VSP One Block 85
+R900: VSP 5000 series
+R800: VSP G1x00 or VSP F1500
+M800: VSP One SDS Block, VSP One B20 series, VSP E series, VSP G/F350, G/F370,
+G/F700, G/F900, VSP G200, G400, G600, G800 and VSP F400, F600, F800
+<pid> specifies the path group ID (1-255).
+Note:
+The RCU is displayed by default on the GUI of TrueCopy, Universal Replicator, or Universal
+Replicator for Mainframe when "0" is specified for <pid>.
+-mcu_port <port#>
+Specifies the port number on the MCU.
+-rcu_port <port#>
+Specifies the port number on the RCU (storage system port on the remote side).
+Specifies the port that the attribute is MCU initiator port (MCU) or RCU target port (RCU).
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 521/620
+
+=== PAGE 522 ===
+Examples
+From the RCU for which the product number: 64034, the RAID type: R800 and the path ID: 1 are set,
+deleting RCU path (MCU port: CL1-A and RCU port: CL1-B).
+# raidcom delete rcu_path -cu_free 64034 R800 1 -mcu_port CL1-A 
+-rcu_port CL1-B
+raidcom add remote_copy_pair
+Supported storage systems:
+VSP One Block 85
+VSP One B20 series
+Creates a remote copy pair.
+This command fails with an EX_ENOSUP error if any of the following conditions are met:
+HORCM_VCMD is defined in the configuration definition file.
+A command device belonging to a virtual storage machine is specified in HORCM_CMD in the
+configuration definition file.
+If this command results in EX_CMDRJE, only the SSB code is output.
+EX_ENOBJE is returned under any of the following conditions:
+The target LDEV does not exist.
+The target LDEV uses the OPEN ‑ V emulation type and no LU path is configured.
+When EX_ENOBJE is returned, only the SSB code is output.
+Syntax
+For TrueCopy or TrueCopy for Mainframe pairs:
+raidcom add remote_copy_pair -remote_copy_type <type> -ldev_id <ldev#(local)> [-mirror_
+id <mu#>] -remote_device_id <serial#> <type ID> <ldev#> <port#> <lun#> <ssid> [-remote_
+path_grp <path group#>] -fence_level < fence level > [-ctg_id <ctg#>] [-remote_copy_pac
+e <copy pace>] [-copy_mode {all|none}] [-cfw_svol{enable|disable}] [-dfw_svol {enable|d
+isable}] [-transfer_ts {enable|disable}]
+For Universal Replicator or Universal Replicator for Mainframe pairs:
+raidcom add remote_copy_pair -remote_copy_type <type> -ldev_id <ldev#(local)> [-mirror_
+id <mu#>] -remote_device_id <serial#> <type ID> <ldev#> <port#> <lun#> <ssid> [-remote_
+path_grp <path group#>] -local_journal_id <jid> -remote_journal_id <jid> -ctg_id <ctg#> 
+[-copy_mode {all|delta|none}] [-error_level <error level>] [-cfw_svol {enable|disable}]
+For global-active device pairs:
+raidcom add remote_copy_pair -remote_copy_type <type> -ldev_id <ldev#(local)> [-mirror_
+id <mu#>] -remote_device_id <serial#> <type ID> <ldev#> <port#> <lun#> <ssid> [-remote_
+path_grp <path group#>] -quorum_id <quorum id> [-ctg_id <ctg#>] [-remote_copy_pace <cop
+y pace>] [-copy_mode {all|none}] [-io_preference <pvol>]
+Options and parameters
+-remote_copy_type<type>
+Specify the type of remote copy pair to be created:
+tc: TrueCopy or TrueCopy for Mainframe
+ur: Universal Replicator or Universal Replicator for Mainframe
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 522/620
+
+=== PAGE 523 ===
+gad: global-active device
+-ldev_id <ldev#(local)>
+Specify the LDEV ID of the local storage system for pair creation.
+-remote_device_id <serial#><type ID> <ldev#> <port#> <lun#>
+Specify the LDEV ID of the S-VOL for pair creation. Use the ID displayed by the raidcom get ldev -
+key remote_device_id command.
+<serial#>: Serial number of the remote storage system
+For VSP One Block 85, add a "9" at the beginning of the serial number. For example, enter
+"912345" for serial number "12345".
+For VSP 5000 series, add a "5" at the beginning of the serial number. For example, enter
+"512345" for serial number "12345".
+For VSP G1x00 and VSP F1500, add a "3" at the beginning of the serial number. For
+example, enter "312345" for serial number "12345".
+<id>: Model identifier of the remote storage system
+RH20ETP: VSP One B85
+R900: VSP 5000 series
+R800: VSP G1x00, VSP F1500
+M800: VSP One B20 series; VSP E series; VSP G130, G/F350, G/F370, G/F700,
+G/F900; VSP G200, G/F400, G/F600, G/F800
+<ldev#>: LDEV ID of the remote storage system.
+<port#>: Port number of the remote storage system
+For mainframe volumes or NVMe namespaces, this information refers to a dummy LU. For
+details about dummy LUs, see the Command Control Interface User and Reference Guide.
+<lun#>: Absolute LU number of the LDEV (decimal)
+For mainframe volumes or NVMe namespaces, this information refers to a dummy LU. For
+details about dummy LUs, see the Command Control Interface User and Reference Guide.
+<SSID>: SSID of the LDEV (hexadecimal)
+Note:
+Run raidcom get ldev -key remote_device_id to verify the latest ID before pair
+creation. If an ID is manually modified or an incorrect ID is specified, data might be
+copied to unintended volumes.
+The S-VOL ID might change due to the following:
+Adding or deleting LU paths of the S-VOL on open or mainframe-system
+volumes with LU paths defined
+Adding or removing CHBs on mainframe-system volumes without LU paths
+defined
+Turning on or off on the device
+[-remote_path_grp <path group#>]
+Specify the path group number (1–255) for TrueCopy, Universal Replicator, or global-active device
+pair creation. If omitted, the system selects the smallest path group ID automatically. The minimum
+path group number is 0. If this option is omitted and a path group with number 0 exists, path group 0
+is selected.
+Do not specify this option for TrueCopy for Mainframe or Universal Replicator for Mainframe pairs.
+[-mirror_id <mu#>]
+Specify the mirror ID of the P-VOL.
+If this option is omitted, 0 is assigned.
+-fence_level<fence level>
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 523/620
+
+=== PAGE 524 ===
+Specify the fence level:
+never: Writes to P-VOL are allowed even if the pair is split.
+data: Writes to P-VOL are not allowed if update copy fails.
+status: Writes to P-VOL are not allowed only if the primary storage cannot change the S-VOL
+pair status to PSUE.
+This option is valid only when TrueCopy is specified for -remote_copy_type.
+[-remote_copy_pace <size>]
+Specify the copy speeds in the range of 1 to 15. This option is only valid when tc or gad is specified
+for remote_copy_type:
+TrueCopy and global-active device:
+1: Low speed (track size is 1)
+2 or 3: Medium speed (track size is 2 or 3)
+4 to 15: High speed (track sizes are 4 to 15)
+TrueCopy for Mainframe:
+1 to 3: Low speed (track size is 3)
+4 to 15: High speed (track size is 15)
+High copy speed might impact host I/O performance. To reduce impact, use a slower copy speed.
+If this option is omitted, 3 is applied.
+[-copy_mode {all | delta | none}]
+Specify the type of initial copy when creating the pair:
+all: Creates the pair and copies data from P-VOL to S-VOL.
+delta: Creates the pair but does not perform an initial copy. The pair is created as a delta
+resync pair (HLDI or HOLD status). Valid only when -remote_copy_type ur is specified.
+none: Creates the pair but does not perform an initial copy. Use only when the contents of the
+P-VOL and S-VOL are confirmed to be identical.
+If this option is omitted, all is applied.
+[-cfw_svol {enable | disable}]
+Specify whether to copy cache fast write (CFW) data to the S-VOL:
+enable: Copies cache fast write data to S-VOL.
+disable: Does not copy cache fast write data to S-VOL.
+If this option is omitted, disable is set for TrueCopy for Mainframe, and enable is set for Universal
+Replicator for Mainframe. However, for Universal Replicator for Mainframe with SOM 1175 set to ON,
+disable is not applied.
+[-dfw_svol {enable | disable}]
+Specify whether the primary storage system holds or splits the pair if the secondary storage system
+cannot copy DFW (Direct Fast Write) data to S-VOL:
+enable: Does not split the pair (the pair is hold).
+disable: Splits the pair (the pair is not hold).
+This option is valid only when -remote_copy_type tc is specified.
+If this option is omitted, enable is applied.
+[-transfer_ts {enable | disable}]
+Specify whether to transfer host timestamps to the S-VOL:
+enable: Transfers timestamps to S-VOL.
+disable: Does not transfer timestamps to S-VOL.
+This option is valid only when -remote_copy_type tc is specified.
+If this option is omitted, disable is applied.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 524/620
+
+=== PAGE 525 ===
+[-error_level]
+Specify the scope of pair splitting in case of failure:
+mirror: Splits all pairs in the same mirror.
+volume: Splits only the failed pair.
+This option is valid only when -remote_copy_type ur is specified.
+If this option is omitted, mirror is applied.
+-local_journal_id<jid>
+Specify the local journal group ID for the Universal Replicator or Universal Replicator for Mainframe
+P-VOL.
+This option is valid only when -remote_copy_type ur is specified.
+-remote_journal_id <jid>
+Specify the remote journal group ID used for S-VOL in Universal Replicator or Universal Replicator
+for Mainframe.
+This option is valid only when ur is specified for -remote_copy_type.
+-quorum_id<quorum id>
+Specify the quorum ID (0–31) in decimal or hexadecimal (prefix with "0x" for hex).
+Examples:
+-quorum_id 10
+-quorum_id 0x0a
+This option is valid only when -remote_copy_type gad is specified.
+[-io_preference <io preference>]
+Specify the I/O preference mode for remote path failure between the primary and secondary storage
+systems:
+pvol: Primary volume preference mode. Host I/O continues preferentially on the primary
+volume during remote path failure.
+disable: Disables I/O preference mode during remote path failure.
+This option is valid only when -remote_copy_type gad is specified.
+If this option is omitted, disable is applied
+[-ctg_id <ctg#>]
+Add the pair to the specified consistency group (CTG) ID.
+When creating a Universal Replicator or Universal Replicator for Mainframe pair and adding a new
+pair to a mirror that already contains a pair, specifying this option is optional if the mirror has a
+consistency group ID assigned.
+In this case, if the mirror has no consistency group ID assigned, this option cannot be specified
+When creating a Universal Replicator or Universal Replicator for Mainframe pair and adding a pair to
+a mirror that contains no pair, specify this option.
+Examples
+Create a TrueCopy pair with P-VOL LDEV#10:12, mirror ID:0, and S-VOL LDEV#10:22, remote storage
+system serial number: 810001, model identifier: M800, port: CL1-A, LUN: 123, SSID: 14, fence level: never,
+track size: 1, consistency group: 128.
+# raidcom add remote_copy_pair -remote_copy_type tc -ldev_id 0x1012 -remote_device_id 8
+10001 M800 0x1022 CL1-A 123 14 -fence_level never -remote_copy_pace 1 -ctg_id 128
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 525/620
+
+=== PAGE 526 ===
+Create a Universal Replicator pair with P-VOL LDEV#10:12, mirror ID:0, and S-VOL LDEV#10:22, remote
+storage system serial number: 810001, model identifier: M800, port: CL1-A, LUN: 123, SSID: 14, local
+journal ID: 1, remote journal ID: 2, consistency group: 128.
+# raidcom add remote_copy_pair -remote_copy_type ur -ldev_id 0x1012 -remote_device_id 8
+10001 M800 0x1022 CL1-A 123 14 -local_journal_id 1 -remote_journal_id 2 -ctg_id 128
+Create a global-active device pair with P-VOL LDEV#10:12, mirror ID:0, and S-VOL LDEV#10:22, remote
+storage system serial number: 810001, model identifier: M800, port: CL1-A, LUN: 123, SSID: 14, quorum ID:
+1, consistency group: 128.
+# raidcom add remote_copy_pair -remote_copy_type gad -ldev_id 0x1012 -remote_device_id 
+810001 M800 0x1022 CL1-A 123 14 -quorum_id 1 -ctg_id 128
+Wait up to one hour for the creation of the pair with LDEV numbers 10-11 and mirror ID 2 to be complete.
+#rmawk exe="raidcom get remote_copy_pair -ldev_range 10-11 -mirror_id 2" @3-ne:COPY -a 
+@3-ne:INIT -AT  timeout=3600
+raidcom delete remote_copy_pair
+Supported storage systems:
+VSP One Block 85
+VSP One B20 series
+Deletes or forcibly deletes the specified remote copy pair or consistency group (mirror).
+This command fails with an EX_ENOSUP error if any of the following conditions are met:
+HORCM_VCMD is defined in the configuration definition file.
+A command device belonging to a virtual storage machine is specified in HORCM_CMD in the
+configuration definition file.
+EX_ENOBJE is returned under any of the following conditions:
+The target pair does not exist.
+The target LDEV does not exist.
+The target LDEV uses the OPEN ‑ V emulation type and no LU path is configured.
+When EX_ENOBJE is returned, only the SSB code is output. Other related error codes:
+EX_UNSPOB is returned if the target pair does not support the specified operation.
+EX_INVSTP is returned if the specified P ‑ VOL or S ‑ VOL is incorrect, or if the current pair status does
+not allow the operation.
+Syntax
+raidcom delete remote_copy_pair -ldev_id <ldev#(local)> -mirror_id <mu#> [-range_group 
+| -forcible [-access_local_vol {enable|disable}] ]
+Options and parameters
+-ldev_id <ldev#(local)>
+Specify the LDEV number of the local storage system for the pair to be deleted. Only the pair
+information on the local storage system can be deleted. If the S-VOL is specified, only the pair
+information on the local storage system is deleted.
+-mirror_id <mu#>
+Specify the mirror ID of the remote copy pair to be deleted.
+[-range_group]
+Specify this option to operate on the entire consistency group (mirror) to which the target pair
+belongs.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 526/620
+
+=== PAGE 527 ===
+This option can be specified only when using consistency group configurations for Universal
+Replicator or Universal Replicator for Mainframe. If specified with other configurations, the command
+fails with an EX_UNSPOB error.
+[-access_local_vol {enable|disable}]
+Specify whether to allow host access to the volume of the local storage system after deleting a
+global-active device pair.
+enable: Allowed. The virtual LDEV ID of the volume on the local storage system is not
+deleted.
+disable: Not allowed. The virtual LDEV ID of the volume on the local storage system is
+deleted.
+If this option is omitted, access will be enabled for the primary volume and disabled for the secondary
+volume.
+[-forcible]
+Specify forcible deletion of the remote copy pair. Specify this option when the pair cannot be deleted
+even if you try to delete the pair without specifying this option. When this option is specified, only the
+pair information on the local storage system side is deleted. When forcibly deleting a Universal
+Replicator or Universal Replicator for Mainframe pair, all pairs in the mirror to which the pair belongs
+are deleted, regardless of the -range_group specification.
+Example
+Delete the pair with P-VOL LDEV number 10 and mirror ID 0.
+# raidcom delete remote_copy_pair -ldev_id 10 -mirror_id 0
+Wait up to one hour for the deletion of the Universal Replicator pair with LDEV numbers 10-11, CTG ID 2,
+and mirror ID 2 to be complete.
+#rmawk exe="raidcom get remote_copy_pair -ldev_range 10-11 -mirror_id 2 -ctg_id 2" @3-n
+e:DELI -AT  timeout=3600
+Delete all TrueCopy pairs in CTG ID 1 by specifying the P-VOL.
+#raidcom get remote_copy_pair -remote_copy_type tc -ctg_id 1 | rmawk @Lgt:1 -a @2-eq:P-
+VOL exe="raidcom delete remote_copy_pair -ldev_id @5 -mirror_id @7"
+raidcom get remote_copy_pair
+Supported storage systems:
+VSP One Block 85
+VSP One B20 series
+Displays information about remote copy pairs.
+This command fails with an EX_ENOSUP error if any of the following conditions are met:
+HORCM_VCMD is defined in the configuration definition file.
+A command device belonging to a virtual storage machine is specified in HORCM_CMD in the
+configuration definition file.
+This command does not display information when the pair status is SMPL.
+Syntax
+raidcom get remote_copy_pair [-ldev_id <ldev#>] [-mirror_id <mu#>] [-ctg_id <ctg#>] [-r
+emote_copy_type <type>] [-pair_status <status>][-key <keyword>][-pprc][-display_format_
+type <format type>] [-fx]
+Options and parameters
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 527/620
+
+=== PAGE 528 ===
+[-ldev_id <ldev#>]
+Specify the LDEV ID for the remote copy pair information to be displayed.
+[ldev_range <range>]
+Specifies the range of LDEV numbers for which to display remote copy pair information.
+The range of LDEV numbers is specified in the format x-y. x and y can be specified in either decimal
+or hexadecimal. For hexadecimal numbers, add 0x at the beginning. You can also specify a
+combination of decimal and hexadecimal.
+Example:
+To specify a range of LDEV numbers from 300 to 305:
+-ldev_range 300-305
+-ldev_range 0x12c-0x131
+-ldev_range 0x12c-305
+[-mirror_id <mu#>]
+Specify the mirror ID for the remote copy pair information to be displayed.
+If this option is omitted, 0 is assigned.
+[-ctg_id <ctg#>]
+Specify the consistency group (CTG) ID for the remote copy pair information to be displayed.
+[-remote_copy_type]
+Specify the type of remote copy to display:
+tc: TrueCopy or TrueCopy for Mainframe
+ur: Universal Replicator or Universal Replicator for Mainframe
+gad: Global-active device
+[-pair_status]
+Specify the pair status for the remote copy pair information to be displayed:
+INIT
+COPY
+PAIR
+PSUS
+SSUS
+PSUE
+SSWS
+SUSI
+DELI
+HOLD
+HLDI
+HLDE
+PFUL
+PFUS
+[-journal_id <jid>]
+Specify the journal ID for which you want to display the remote copy pair information.
+[-key <keyword>]
+Specify keywords to display:
+opt: Displays detailed information about the remote copy.
+[-pprc]
+Specify to display information for all PPRC multi-target pairs.
+If this option is omitted, information for PPRC multi-target pairs with a "-" (hyphen) value in the MU#
+field will not be displayed.
+[-display_format_type]
+Specify the output format for the pair information:
+vertical: Displays pair information items vertically.
+horizontal: Displays pair information items horizontally
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 528/620
+
+=== PAGE 529 ===
+If this option is omitted, horizontal is applied.
+[-fx]
+Specify to display the LDEV number in hexadecimal format.
+Examples
+Display remote copy pair information:
+# raidcom get remote_copy_pair
+COPY_TYPE P/S STAT Serial# LDEV# JID MU# P-Serial# P-LDEV# % CTG# FENCE SVOL_WRITE SVOL
+_CT LAST_UPDATED_TIME CONSISTENCY_TIME MULTI_CTG PPRC_MULTI PRESERVE_MIRROR_STATUS STAT
+US_CODE QRDID IOMD PGID
+TC P-VOL COPY 900000 64568 - 0 - 20 80 255 STATUS - - 2024-12-31T23:59:59 2024-12-31T2
+3:59:59 N D NORMAL 01 - - 10
+Display detailed information for the remote copy pair with P-VOL LDEV number: 64568.
+# raidcom get remote_copy_pair -ldev_id 64568 -key opt 
+COPY_TYPE P/S STAT Serial# LDEV# JID MU# P-Serial# P-LDEV# % CTG# FENCE ERROR_LEVEL SVO
+L_WRITE SVOL_WRITTEN TRANSFER_TS COPY_PACE CFW_SVOL DFW_SVOL P SVOL_CT REVERSE_RESYNC P
+AIR_CREATED_TIME LAST_UPDATED_TIME DATA_COPY_TIME CONSISTENCY_TIME DIFF_MANAGEMENT MTIR 
+MULTI_CTG
+PPRC_MULTI PRESERVE_MIRROR_STATUS PPRC_INCREMENTAL_RESYNC STATUS_CODE QRDID QUORUM_BLOC
+K_MODE IOMD IO_PREFERENCE PGID
+TC P-VOL COPY 900000 64568 - 0 - 20 80 255 STATUS MIRROR - - E 4 E D N - - 2024-12-31T1
+1:59:59 2024-12-31T23:59:59 3 2024-12-31T23:59:59 DRIVE N N
+D NORMAL - 01 - - - - 10
+Example of output when specifying -display_format_type vertical:
+# raidcom get remote_copy_pair -ldev_id 64568 -display_format_type vertical
+COPY_TYPE: TC
+P/S: P-VOL
+STAT: COPY
+Serial#: 900000
+LDEV#: 64568
+JID: -
+MU#: 0
+P-Serial#: -
+P-LDEV#: 20
+%: 80
+CTG#: 255
+FENCE: STATUS
+SVOL_WRITE: -
+SVOL_CT: -
+LAST_UPDATED_TIME: 2024-12-31T23:59:59
+CONSISTENCY_TIME: 2024-12-31T23:59:59
+MULTI_CTG: N
+PPRC_MULTI: D
+PRESERVE_MIRROR_STATUS: NORMAL
+STATUS_CODE: 01
+QRDID: -
+IOMD: -
+PGID: 10
+Description of each item in the output examples:
+COPY_TYPE
+Displays the type of remote copy pair:
+TC: TrueCopy
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 529/620
+
+=== PAGE 530 ===
+UR: Universal Replicator
+GAD: Global-active device
+P/S
+Indicates the attribute of the target LDEV:
+P-VOL: The LDEV# volume is a P-VOL.
+S-VOL: The LDEV# volume is an S-VOL.
+STAT
+Displays the pair status of remote copy:
+INIT: Initial copy or GAD pair resync in progress (includes creation of GAD pair without data
+copy). Preparing quorum disk.
+COPY: Initial copy or resync in progress.
+PAIR: This pair is in synchronized status.
+PSUS: Pair split by operation, or pair deleted from the secondary site (shown for P-VOL side),
+SSUS: Pair split by operation, or pair deleted from the secondary site (shown for S-VOL side).
+PSUE: Pair split due to failure.
+SSWS: Indicates S-VOL is writable after executing the raidcom modify remote_copy_pair
+command with -operation cancel_swap.
+SUSI: Universal Replicator or Universal Replicator for Mainframe pair is suspended.
+DELI: Universal Replicator or Universal Replicator for Mainframe is being deleted.
+HOLD: Delta resync pair creation completed.
+HLDI: Delta resync pair is being created, transitioning to HOLD status.
+HLDE: Delta resync pair has encountered a failure.
+PFUL: Indicates that the amount of data in journal volume has exceed the threshold (80%).
+Copy continues without suspend.
+PFUS: Journal volume is full and suspend state is applied.
+Serial#
+Shows the serial number of the device.
+For VSP One B85, "9" is displayed at the beginning of the serial number, for example, "912345" is
+displayed for serial number "12345".
+For VSP 5000 series, "5" is displayed at the beginning of the serial number, for example, "512345" is
+displayed for serial number "12345".
+For VSP G1x00 and VSP F1500, "3" is displayed at the beginning of the serial number, for example,
+"312345" is displayed for serial number "12345".
+LDEV#
+Indicates LDEV# related to the remote copy pair.
+JID
+Displays the journal ID related to the remote copy pair. For non-Universal Replicator pairs, "-"
+(hyphen) is shown.
+MU#
+Mirror ID of the remote copy pair. "-" indicates invalid or unavailable information.
+P-Serial#
+Serial number of the paired LDEV (P-VOL or S-VOL).
+For VSP One B85, "9" is displayed at the beginning of the serial number, for example, "912345" is
+displayed for serial number "12345".
+For VSP 5000 series, "5" is displayed at the beginning of the serial number, for example, "512345" is
+displayed for serial number "12345".
+For VSP G1x00 and VSP F1500, "3" is displayed at the beginning of the serial number, for example,
+"312345" is displayed for serial number "12345".
+P-LDEV#
+LDEV# of the paired LDEV (P-VOL or S-VOL).
+%
+Indicates progress rate or match rate between P-VOL and S-VOL.
+CTG#
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 530/620
+
+=== PAGE 531 ===
+Displays the CTG ID in decimal. "-" (hyphen) is displayed if not part of a consistency group.
+FENCE
+Shows the fence level of TrueCopy or TrueCopy for Mainframe:
+NEVER: Can write to the P-VOL even if split.
+DATA: Cannot write to the P-VOL if update copy fails.
+STATUS: Cannot write to the P-VOL only if the primary site fails to set the S-VOL status to
+PSUE.
+- (hyphen): Information is invalid or unavailable.
+ERROR_LEVEL
+Shows the scope of pair split at failure for Universal Replicator pairs:
+MIRROR: All pairs in that mirror are split.
+VOLUME: Only the specific pair is split.
+- (hyphen): Information is invalid or unavailable.
+SVOL_WRITE
+For TrueCopy, TrueCopy for Mainframe, or Universal Replicator pairs in PSUS status and when the
+volume is a P-VOL, shows if the S-VOL is writable:
+E: S-VOL is writable.
+- (hyphen): Information is invalid.
+SVOL_WRITTEN
+For TrueCopy, TrueCopy for Mainframe, or Universal Replicator pairs in SSUS status and when
+volume is an S-VOL, shows if written by host:
+Y: written to S-VOL from host
+N: not written
+- (hyphen): invalid information
+TRANSFER_TS
+Indicates if the host timestamp is transferred to the S-VOL for TrueCopy for Mainframe pairs:
+E: Transferred
+D: Not transferred
+- (hyphen): invalid
+COPY_PACE
+Displays the copy speed.
+For TrueCopy, Universal Replicator, Universal Replicator for Mainframe, and GAD:
+1: Low speed (track size is 1)
+2 or 3: Medium speed (track size is 2 or 3)
+4 to 15: High speed (track sizes are 4 to 15)
+- (hyphen): Unsupported or invalid information
+For TrueCopy for Mainframe:
+1: Low speed (track size is 3)
+3: High speed (track size is 15)
+- (hyphen): Unsupported or invalid information
+CFW_SVOL
+Indicates cache fast write (CFW) data copy setting for the S-VOL of a TrueCopy for Mainframe or
+Universal Replicator for Mainframe pair:
+E: Copy to S-VOL
+D: Do not copy
+- (hyphen): invalid
+DFW_SVOL
+When the secondary site cannot copy DFW data to the S-VOL, indicates whether the primary storage
+system holds or splits the TrueCopy for Mainframe pair:
+E: Does not split the pair (the pair is hold).
+D: Splits the pair (the pair is not hold).
+- (hyphen): invalid
+P
+Shows whether the DP-VOL capacity is being expanded:
+E: Expanding
+N: Not expanding
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 531/620
+
+=== PAGE 532 ===
+- (hyphen): unsupported or invalid
+SVOL_CT
+Displays the consistency status of the S-VOL of a Universal Replicator for Mainframe pair.
+SEQCHK: Invalid timestamp updates have been received from the primary site. The update
+sequence consistency between the S-VOL and the S-VOL in the journal is not ensured.
+- (hyphen): Invalid information
+REVERSE_RESYNC
+Shows if a Universal Replicator for Mainframe pair is reverse resync:
+Y: Reverse resync
+N: Not reverse resync
+- (hyphen): invalid
+PAIR_CREATED_TIME
+Shows date and time the pair was created. If unsupported or invalid, “-” (hyphen) is shown. Format:
+YYYY-MM-DDThh:mm:ss.
+LAST_UPDATED_TIME
+Shows the date and time of the last pair update. If unsupported or invalid, “-” (hyphen) is shown.
+Format: YYYY-MM-DDThh:mm:ss.
+DATA_COPY_TIME
+Shows the data copy time (in seconds, decimal). If unsupported or invalid, “-” (hyphen) is shown.
+CONSISTENCY TIME
+Shows the consistency time for Universal Replicator for Mainframe pairs. If unsupported or invalid, “-”
+(hyphen) is shown. Format: YYYY-MM-DDThh:mm:ss.xxxxx or YYYY-MM-DDThh:mm:ss.
+DIFF_MANAGEMENT
+Shows the difference data management type of the storage system:
+SHARED_MEMORY: Managed by shared memory
+DRIVE: Managed by drive (hierarchical mode)
+- (hyphen): invalid
+MTIR
+Shows if a TrueCopy for Mainframe pair is MTIR pair:
+Y: MTIR pair
+N: Not MTIR pair
+- (hyphen): invalid
+MULTI_CTG
+Indicates if the consistency group is shared by multiple local and remote storage systems for
+TrueCopy, TrueCopy for Mainframe, Universal Replicator pairs:
+Y: Shared by multiple storage systems
+N: Configured by one storage system
+- (hyphen): invalid
+PPRC_MULTI
+Shows if a TrueCopy for Mainframe pair is a PPRC multi-target pair:
+E: Supported
+D: Not supported
+- (hyphen): invalid
+PRESERVE_MIRROR_STATUS
+Shows the Preserve Mirror status for a TrueCopy for Mainframe pair with Compatible FlashCopy®
+V2:
+WITHDRAWN: Data of pair volume is not synchronized due to interrupted copy with
+Compatible FlashCopy® V2.
+- (hyphen):
+Preserve Mirror in the normal status
+Pairs that are not in Preserve Mirror or TrueCopy for Mainframe
+Invalid information
+PPRC_INCREMENTAL_RESYNC
+Shows copy behavior for incremental resync in PPRC multi-target configuration for a TrueCopy for
+Mainframe pair:
+FULL_DATA_COPY: Incremental copy is not supported (unless suspended).
+DIFFERENTIAL_DATA: Incremental copy is supported.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 532/620
+
+=== PAGE 533 ===
+- (hyphen): Not TrueCopy for Mainframe pairs, not multi-target, not supported when
+suspended, or invalid.
+STATUS_CODE
+Displays pair split type for TrueCopy, TrueCopy for Mainframe, Universal Replicator, Universal
+Replicator for Mainframe, or global-active device in hexadecimal. "-" (hyphen) is displayed if
+unsupported or invalid. Shown unless status is PSUS/PSUE (except SMPL).
+QRDID
+Quorum disk ID for GAD. "-" (hyphen) if not a global-active device pair.
+QUORUM BLOCK MODE
+Quorum disk block mode for GAD pairs:
+SP: Pair suspend
+AS: Pair maintained (primary volume accessible, secondary not accessible)
+AA: Pair maintained (both volumes accessible)
+- (hyphen): GAD pair, suspend state, operation mode display unsupported, CCI unsupported
+mode, no volumes configured in Quorum disk, or invalid.
+IOMD
+Displays the I/O mode of GAD pairs:
+L/L: Read and write to both primary and secondary volumes
+L/M: Read both, writes to primary then secondary
+B/B: Read and write are rejected (Illegal Request error), Inquiry command returns "LU
+undefined".
+- (hyphen): invalid
+IO_PREFERENCE
+Shows remote path failure IO preference mode for GAD pairs:
+P-VOL: Primary volume priority mode
+DISABLE: Mode disabled
+- (hyphen): invalid, or unsupported DKCMAIN microcode version
+PGID
+Displays the path group ID (decimal). "-" (hyphen) is displayed if unsupported or invalid.
+raidcom modify remote_copy_pair
+Supported storage systems:
+VSP One Block 85
+VSP One B20 series
+Performs operations on the specified remote copy pair or consistency group (mirror).
+This command fails with an EX_ENOSUP error if any of the following conditions are met:
+HORCM_VCMD is defined in the configuration definition file.
+A command device belonging to a virtual storage machine is specified in HORCM_CMD in the
+configuration definition file.
+If the target pair does not exist, EX_ENOBJE is returned.
+If this command results in EX_CMDRJE, only the SSB code will be output.
+EX_ENOBJE is returned under any of the following conditions:
+The target pair does not exist.
+The target LDEV does not exist.
+The target LDEV uses the OPEN ‑ V emulation type and no LU path is configured.
+When EX_ENOBJE is returned, only the SSB code is output. Other related error codes:
+EX_UNSPOB is returned if the target pair does not support the specified operation.
+EX_INVSTP is returned if the specified P ‑ VOL or S ‑ VOL is incorrect, or if the current pair status does
+not allow the operation.
+Syntax
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 533/620
+
+=== PAGE 534 ===
+Edit options for a TrueCopy or TrueCopy for Mainframe pair:
+raidcom modify remote_copy_pair -ldev_id <ldev#(P)> -mirror_id <mu#> -operation modify_
+option {-cfw_svol {enable|disable} [-fence_level <fence level>]}
+Split a TrueCopy or TrueCopy for Mainframe pair:
+raidcom modify remote_copy_pair -ldev_id <ldev#(P)> -mirror_id <mu#> {-operation split 
+[-range_group] [-svol_write {enable | disable} | -pvol_write {fence_level | disable}] 
+[-transfer_ssb {enable|disable}] | -operation swap_split | -operation cancel_swap}
+Resynchronize a TrueCopy or TrueCopy for Mainframe pair:
+raidcom modify remote_copy_pair -ldev_id <ldev#(P)> -mirror_id <mu#> {-operation resync 
+[-fence_level < fence level >] [-remote_copy_pace <size>] [-transfer_ts {enable|disabl
+e}] [-cfw_svol {enable|disable}] [ -add_ctg_id <ctg#> | -delete_ctg_id ] | -operation s
+wap_resync }
+Edit options for a Universal Replicator or Universal Replicator for Mainframe pair:
+raidcom modify remote_copy_pair -ldev_id <ldev#(P)> -mirror_id <mu#> -operation modify_
+option {[-cfw_svol {enable|disable} ][ -error_level {mirror | pair}]}
+Split a Universal Replicator or Universal Replicator for Mainframe pair:
+raidcom modify remote_copy_pair -ldev_id <ldev#(P)> -mirror_id <mu#> [-range_group] {-o
+peration split [-journal_data {flush | purge}] [-svol_write {enable | disable}] | -oper
+ation swap_split [-journal_data {flush | purge}]| -operation cancel_swap}
+Resynchronize a Universal Replicator or Universal Replicator for Mainframe pair:
+raidcom modify remote_copy_pair -ldev_id <ldev#(P)> -mirror_id <mu#> [-range_group] {-o
+peration resync[-error_level {mirror|volume }|-operation swap_resync}
+Split a global-active device pair:
+raidcom modify remote_copy_pair -ldev_id <ldev#(P)> -mirror_id <mu#> [-range_group] -op
+eration {split|swap_split}
+Resynchronize a global-active device pair:
+raidcom modify remote_copy_pair -ldev_id <ldev#(P)> -mirror_id <mu#> [-range_group] {-o
+peration resync [-remote_copy_pace <size>] [-io_preference <pvol>] [-add_ctg_id <ctg#>] 
+| -operation swap_resync}
+Edit the I/O mode of a global-active device pair:
+raidcom modify remote_copy_pair -ldev_id <ldev#(P)> -mirror_id <mu#> -operation iomd -i
+omd <mode>
+Options and parameters
+-ldev_id <ldev#(P)>
+Specify the LDEV number of the local storage system to operate on.
+-mirror_id <mu#>
+Specify the mirror ID of the remote copy pair to operate on.
+If this option is omitted, 0 is assigned.
+[range_group]
+Apply to the entire consistency group (mirror) to which the remote copy pair belongs.
+-operation <op>
+Specify the operation to perform on the remote copy pair or consistency group (mirror):
+split: Splits the remote copy pair. Execute on the P-VOL side.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 534/620
+
+=== PAGE 535 ===
+swap_split: Changes the S-VOL pair status to SSWS. Used to transfer control from primary to
+secondary site in case of temporary failures. Execute on the S-VOL side.
+cancel_swap: Changes S-VOL pair status to PSUS, PSUE, or SSUS. Use when S-VOL is in
+SSWS state and resync from P-VOL to S-VOL is needed.
+modify_option: Changes pair options.
+resync: Resynchronizes the remote copy pair. Execute on the P-VOL side.
+swap_resync: Switches P-VOL and S-VOL roles, then copies new P-VOL data to new S-VOL.
+Execute on S-VOL side.
+iomd: Changes the I/O mode for global-active device.
+[-svol_write {enable | disable}]
+Specify whether to enable write access to S-VOL after splitting:
+enable: S-VOL is readable and writable after split.
+disable: S-VOL is read-only after split (unreadable for mainframe volumes).
+This option is valid when split is specified for -operation or the specified volume is a P-VOL. If the
+specified volume is an S-VOL, disable is applied.
+If this option is omitted, disable is applied.
+[-pvol_write {fence_level | disable}]
+Specify whether to enable write access to P-VOL after splitting:
+fence_level: Sets whether to enable write access to the P-VOL based on the fence level
+setting of the pair.
+disable: Disables write access to the P-VOL.
+This option is valid when split is specified for -operation or the volume specified by -ldev_id is a P-
+VOL. If the specified volume is an S-VOL, fence_level is applied.
+If this option is omitted, fence_level is applied.
+[-transfer_ssb {enable | disable}]
+Specify whether to enable SSB transfer:
+enable: Primary site notifies all connected hosts of SSB when the pair is split.
+disable: Does not notify SSB.
+[-fence_level <fence level>]
+Specify the fence level:
+-never: Writes to the P-VOL are allowed even if the pair is split.
+-data: Writes to the P-VOL are not allowed when update copy fails.
+-status: Writes to the P-VOL are not allowed only if the primary storage cannot change the S-
+VOL pair status to PSUE.
+[-remote_copy_pace <size>]
+Specify the track size (1–15) for copying. The copy speed depends on the track size:
+TrueCopy and global-active device:
+Track size 1: slow
+Track size 2-3: medium
+Track size 4 or higher: fast
+TrueCopy for Mainframe:
+Track size 1-3: 3 tracks copied simultaneously (slow)
+Track size 4 or higher: 15 tracks copied simultaneously (fast)
+High copy speed might impact host I/O performance. To reduce impact, use a slower copy speed.
+If this option is omitted, 3 is applied.
+[-transfer_ts {enable | disable}]
+Specify whether to transfer host timestamps to the S-VOL:
+enable: Transfers timestamps to S-VOL.
+disable: Does not transfer timestamps to S-VOL.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 535/620
+
+=== PAGE 536 ===
+If this option is omitted, disable is applied.
+[-cfw_svol {enable | disable}]
+Specify whether to copy cache fast write (CFW) data to the S-VOL:
+enable: Copies cache fast write data to S-VOL.
+disable: Does not copy cache fast write data to S-VOL.
+If this option is omitted, disable is applied.
+[-journal_data {flush | purge}]
+Specify whether to copy the P-VOL journal data to the S-VOL at pair split:
+flush: Copy the P-VOL journal data to the S-VOL at pair split.
+purge: Do not copy. Discard the P-VOL journal data and manage as differential bitmap. This
+option can only be specified when -range_group is specified.
+This option is valid when split is specified for -operation.
+If this option is omitted, flush is applied.
+[-error_level {mirror | pair}]
+Specify the error level.
+If this option is specified for -operation resync, do not specify -range_group.
+If this option is omitted, CCI uses and resets the current value. This keyword is only available for
+specifying -range_group.
+[-io_preference <io preference>]
+Specify the I/O preference mode during remote path failure:
+pvol: Primary volume preference mode. Host I/O continues preferentially on the primary
+volume during remote path failure.
+disable: Disables I/O preference mode during remote path failure.
+This option is valid only for global-active device.
+If omitted, the current setting is maintained. You cannot mix settings within the same consistency
+group. Use the -range_group option to change the I/O preference mode for a consistency group.
+-iomd <mode>
+Specify the I/O mode for the pair volume:
+local: Changes the I/O mode to Local.
+block: Changes the I/O mode to Block.
+This option is valid only for global-active device. If this option is specified, do not specify -
+range_group.
+[-add_ctg_id <ctg#>]
+Add the pair to the specified consistency group (CTG).
+This option is valid only for TrueCopy, TrueCopy for Mainframe, and global-active device.
+This option is valid only when resync is specified for -operation. For TrueCopy pairs, specifying this
+option with -fence_level <fence level> updates the fence level of the group.
+This option cannot be specified together with the -range_group option.
+[-delete_ctg_id]
+Removes the pair from the consistency group.
+This option is valid only for TrueCopy and TrueCopy for Mainframe.
+This option is valid only when resync is specified for -operation. Specifying this option with -
+fence_level updates the fence level of the pair.
+This option cannot be specified together with the -range_group option.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 536/620
+
+=== PAGE 537 ===
+Examples
+Split a TrueCopy for Mainframe pair by consistency group with P-VOL LDEV number 11 and mirror ID 0.
+#raidcom modify remote_copy_pair -ldev_id 11 -mirror_id 0 -range_group -operation split 
+-svol_write enable
+Resynchronize a TrueCopy for Mainframe pair with P-VOL LDEV number 12, mirror ID 0, fence level status,
+and copy pace 15.
+#raidcom modify remote_copy_pair -ldev_id 12 -mirror_id 0 -operation resync -fence_leve
+l status -remote_copy_pace 15
+Split a Universal Replicator pair by consistency group with P-VOL LDEV number 11 and mirror ID 1.
+#raidcom modify remote_copy_pair -ldev_id 11 -mirror_id 1 -operation split
+Resynchronize a Universal Replicator for Mainframe pair with P-VOL LDEV number 12 and mirror ID 2.
+#raidcom modify remote_copy_pair -ldev_id 12 -mirror_id 2 -operation resync
+Wait up to one hour for the split of the Universal Replicator pair with LDEV numbers 3-4, CTG ID 1, and
+mirror ID 0 to be complete.
+#rmawk exe="raidcom get remote_copy_pair -ldev_range 3-4 -mirror_id 0 -ctg_id 1" @3-ne:
+PAIR -a @3-ne:SUSI -AT  timeout=3600
+Set the S-VOL of the TrueCopy pair with CTG: 1 to the SSWS status so that business recovery can be
+performed from the S-VOL. (Issue this command to the storage system where the S-VOL exists.)
+#raidcom get remote_copy_pair -remote_copy_type tc -ctg_id 1 | rmawk @Lgt:1 -a @2-eq:S-
+VOL exe="raidcom modify remote_copy_pair -ldev_id @5 -mirror_id @7 -operation swap_spli
+t"
+Resynchronize the TrueCopy pairs with CTG: 1 by specifying the P-VOL.
+#raidcom get remote_copy_pair -remote_copy_type tc -ctg_id 1 | rmawk @Lgt:1 -a @2-eq:P-
+VOL exe="raidcom modify remote_copy_pair -ldev_id @5 -mirror_id @7 -operation resync "
+raidcom get remote_replica_opt
+Supported storage systems:
+VSP One B85
+VSP 5000 series
+VSP One B20 series
+VSP E series
+VSP G130, G/F350, G/F370, G/F700, G/F900
+Displays remote replication options.
+Syntax
+raidcom get remote_replica_opt [-opt_type <option type>
+[-key cu [-cu <cu#>]]]
+Options and parameters
+[-opt_type <option type>]
+Specify the remote replication type to be displayed.
+tc: TrueCopy
+ur: Universal Replicator
+gad: global-active device
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 537/620
+
+=== PAGE 538 ===
+[-key cu]
+Specify this option to view the remote replication option of each CU. This option is valid when the -
+opt_type tc option is specified.
+[-cu <cu#>]
+Specify this option to view the remote replication option of a specific CU number.
+Examples
+Displaying information about path blocked watch and path blocked watch SIM.
+#raidcom get remote_replica_opt
+Serial# : 563528
+PBW(s) : 40
+PBW_SIM(s) : 70
+Viewing the remote replication options of TrueCopy.
+# raidcom get remote_replica_opt -opt_type  tc
+Serial# : 563528
+Type :  TC
+CAS : CU
+MAX_CA : 2
+SIM ： ENABLED
+Viewing the remote replication options of Universal Replicator.
+# raidcom get remote_replica_opt -opt_type  ur
+Serial# : 563528
+Type :  UR
+MAX_CA : 2
+Viewing the remote replication options of global-active device.
+# raidcom get remote_replica_opt -opt_type  gad
+Serial# : 563528
+Type :  GAD
+MAX_CA : 2
+Description of each column in the output example:
+Serial#
+Displays the product serial number.
+Type
+Displays the remote replication option type.
+CAS
+Displays the unit of setting the maximum number of initial copy activities.
+System: Set per system.
+CU: Set per CU.
+MAX_CA
+Displays the maximum number of initial copy activities.
+PBW(s)
+Displays the path blocked watch time (shown in seconds).
+PBW_SIM(s)
+Displays the path blocked watch sim time (shown in seconds).
+SIM
+Displays whether to report the service SIM for remote copy to the host:
+ENABLED: Report
+DISABLED: Do not report
+Examples
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 538/620
+
+=== PAGE 539 ===
+Viewing the remote replication options of TrueCopy for each CU.
+# raidcom get remote_replica_opt -opt_type tc -key cu
+CU# MAX_CA PPRC SIM SCP(s)
+ 00      1    E   D   1
+ 01      1    E   D   1
+…
+ fe 1
+Viewing the remote replication options of TrueCopy for CU number: 1.
+# raidcom get remote_replica_opt -opt_type  tc -key cu -cu 1
+CU# MAX_CA PPRC SIM SCP(s)
+ 01      1    E   D   1
+Viewing the remote replication options of TrueCopy and Universal Replicator for Mainframe for each CU.
+#raidcom get remote_replica_opt -opt_type  ur -key cu
+CU# SIM
+00 E
+01 E
+…
+fe E
+Description of each column in the output example:
+CU#
+Displays the CU number. The number is displayed in hexadecimal notation, and not displayed if it
+cannot be used.
+MAX_CA
+Displays the maximum number of initial copy activities. Displayed only when the unit for the
+maximum number of initial copy activities is CU.
+PPRC
+Displays whether to support PPRC from the host:
+E: Supported
+D: Not supported
+SIM
+Displays whether to report the service SIM for remote copy to the host:
+E: Reported
+D: Not reported
+SCP(s)
+Displays the SCP time in seconds.
+raidcom modify remote_replica_opt
+Supported storage systems:
+VSP One B85
+VSP 5000 series
+VSP One B20 series
+VSP E series
+VSP G130, G/F350, G/F370, G/F700, G/F900
+Sets remote replication options.
+Note: If a failure occurs in a processor on an MP blade or a controller, this command cannot be run even on
+an MP blade or a controller on which no failure occurs.
+Syntax
+Setting the path_blocked_watch or path_blocked_watch_sim option.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 539/620
+
+=== PAGE 540 ===
+raidcom modify remote_replica_opt { -path_blocked_watch <time(sec)>
+ | -path_blocked_watch_sim <time(sec)>}
+Setting other remote replication options.
+raidcom modify remote_replica_opt -opt_type <option type> {-copy_activity_setting 
+ {system|cu} | -copy_activity <number of activities> [-cu <cu#>] | -pprc_opt {enable|di
+sable}
+ -cu <cu#> | -service_sim {enable|disable} [-cu <cu#>] | -scp_time <time(sec)> -cu <cu#
+> }
+Options and parameters
+-opt_type <option type>
+Specifies the remote replication type to be set.
+tc: TrueCopy
+ur: Universal Replicator
+gad: global-active device
+-copy_activity_setting {system|cu}
+Specifies the unit (per system or CU) of managing the maximum number of initial copy activities.
+system: Managed per system.
+cu: Managed per CU.
+-copy_activity <number of activities>
+Specifies the maximum number of initial copy activities.
+-pprc_opt[enable | disable]
+Supported storage systems:
+VSP One B85
+Specifies whether to enable PPRC support for the host:
+enable: Supported
+disable: Not supported
+This option is available when tc is specified for -opt_type.
+-service_sim[enable | disable]
+Supported storage systems:
+VSP One B85
+Selects whether to report the remote copy service SIM.
+This option is available when tc or ur is specified for -opt_type.
+When specifying the ur option, also specify the -cu <cu#> option at the same time.
+enable: Reported
+disable: Not reported
+[-cu <cu#>]
+Specifies the CU number for which the -copy_activity <number of activities> option is set, in decimal
+or hexadecimal. For hexadecimal numbers, prefix 0x. For example:
+-cu 128
+-cu 0x80
+-path_blocked_watch <time(sec)>
+Specifies the path blocked watch time in seconds.
+-path_blocked_watch_sim <time(sec)>
+Specifies the path blocked watch SIM time in seconds.
+Examples
+Specifying 30 seconds as the path blocked watch time .
+# raidcom modify remote_replica_opt -path_blocked_watch 30
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 540/620
+
+=== PAGE 541 ===
+Managing the maximum number of initial copy activities of TrueCopy per system.
+# raidcom modify remote_replica_opt -opt_type tc -copy_activity_setting system
+Specifying 2 as the maximum number of initial copy activities of TrueCopy for CU number: 1.
+# raidcom modify remote_replica_opt -opt_type tc -copy_activity 2 -cu 1
+Specifying 2 as the maximum number of initial copy activities of Universal Replicator.
+# raidcom modify remote_replica_opt -opt_type ur -copy_activity 2
+raidcom add resource
+Creating resource groups. If you specify only the resource group name, an empty resource group is created.
+If you specify the resource group name and the information on the virtual storage machine, an empty
+resource group that corresponds to the virtual storage machine is created.
+When you input a resource group name and a resource group ID, the current name of the resource group
+whose ID you specify is changed to the new resource group name.
+When you specify resource group name, LDEV number, port number, host group number, parity group ID or
+an external group ID, the specified resource is registered to the specified resource group. If the specified
+resource group does not exist, an error occurs. When the resource group is already created, the specified
+resource is added to the resource group. You can specify a device group name instead of an LDEV number.
+When the relevant LDEVs configure the pool, journal, and LUSE, all LDEVs must be added to the same
+resource group.
+Note: If a failure occurs in a processor on an MP blade or a controller, this command cannot be run even on
+an MP blade or a controller on which no failure occurs.
+Syntax
+When creating a blank resource group:
+raidcom add resource -resource_name <resource group name>
+When creating a virtual storage machine and a blank resource group which correspond to the virtual storage
+machine:
+raidcom add resource -resource_name <resource group name> -virtual_type <serial#> <id>
+When changing the resource group name of the specified resource group ID:
+raidcom add resource -resource_name <resource group name> -resource_id <resource group_
+id>
+When registering a resource (LDEV, port, host group, parity group, external volume group, or NVM
+subsystem) to the resource group (An error occurs if the specified resource group is not available):
+raidcom add resource -resource_name <resource group name> [-ldev_id <ldev#> | -port <po
+rt#> [<host group name>] | -parity_grp_id <gno-sgno>| -external_grp_id <gno-sgno>| -nvm
+_subsystem_id <nvm subsystem id>]
+When registering an LDEV which belongs to the device group, to the resource group (An error occurs if the
+specified resource group is not available):
+raidcom add resource -resource_name <resource group name> -grp_opt ldev -device_grp_nam
+e <device group name> [<device name>]
+Note: If the corresponding LDEV is a volume that includes pool, journal, or LUSE, all LDEVs need to be
+assigned to the same resource group.
+Options and parameters
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 541/620
+
+=== PAGE 542 ===
+-resource_name <resource group name>
+Specifies the resource group name. Up to 32 characters can be specified.
+[-virtual_type <serial#> <id>]
+Specifies the serial number and the system name (type identifier) of the virtual storage machine.
+serial#: Serial number of the virtual storage machine.
+When specifying the serial number for VSP One Block 85, add a “9” at the beginning
+of the serial number. For example, for serial number 12345, enter 912345.
+When specifying the serial number for VSP 5000 series, add a “5” at the beginning of
+the serial number. For example, for serial number 12345, enter 512345.
+When specifying the serial number for VSP G1x00 or VSP F1500, add a “3” at the
+beginning of the serial number. For example, for serial number 12345, enter 312345.
+id: Type identifier of the virtual storage machine.
+RH20ETP: VSP One B85
+RH20ML2: VSP One B24
+RH20M2: VSP One B26
+RH20MH2: VSP One B28
+M900S: VSP E590
+M900SG: VSP E590H
+M900M: VSP E790
+M900MG: VSP E790H
+M900H: VSP E990
+RH10MHF: VSP E1090
+RH10MHG: VSP E1090H
+RH10HF: VSP 5200, VSP 5600
+RH10HG: VSP 5200H, VSP 5600H
+R900F: VSP 5100, VSP 5500
+R900G: VSP 5100H, VSP 5500H
+R800: VSP G1x00, VSP F1500
+M850XS: VSP G130
+M850S1: VSP G350
+M850S1F: VSP F350
+M850S2: VSP G370
+M850S2F: VSP F370
+M850M3: VSP G700
+M850M3F: VSP F700
+M850H: VSP G900
+M850HF: VSP F900
+M800S: VSP G200
+M800M: VSP G400, VSP G600, VSP F400, VSP F600
+M800H: VSP G800, VSP F800
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 542/620
+
+=== PAGE 543 ===
+Storage
+system
+Supported virtual storage machine: VSM identifier
+ 
+R500
+RK500
+R600
+RK600
+R700
+M700
+R800
+M800
+M800M
+M800H
+M850XS
+M850S1
+M850S1F
+M850S2
+M850S2F
+M850M3
+M850M3F
+M850H
+M850HF
+RH10HG
+RH10MHG
+RH10HF
+RH10MHF
+R900G
+R900F
+M900H
+M900M
+M900S
+M900MG
+M900SG
+RH20MH2
+RH20M2
+RH20ML2
+RH20ETP
+VSP One
+B24, VSP
+One B26,
+VSP One B28
+No Yes Yes Yes Yes Yes No
+VSP One B85 No Yes Yes Yes Yes Yes Yes
+VSP E590,
+VSP E790,
+VSP E990,
+VSP E1090,
+VSP E590H,
+VSP E790H,
+VSP E1090H
+Yes Yes Yes Yes Yes No No
+VSP 5200,
+VSP 5600,
+VSP 5200H,
+VSP 5600H
+Yes Yes Yes Yes Yes No No
+VSP 5100,
+VSP 5500,
+VSP 5100H,
+VSP 5500H
+Yes Yes Yes Yes No No No
+VSP G1000,
+VSP G1500,
+VSP F1500
+Yes Yes No No No No No
+VSP G130,
+G/F350,
+G/F370,
+Yes Yes Yes No No No No
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 543/620
+
+=== PAGE 544 ===
+G/F700,
+G/F900
+VSP G200,
+G400, G600,
+G800, VSP
+F400, F600,
+F800
+Yes Yes No No No No No
+-resource_id <resource group_id>
+Specifies the resource group ID (1-1023) (for example, 5).
+-ldev_id <ldev#>
+Specifies the LDEV number (0-65279) (for example, -ldev_id 200).
+-port <port#> [<host group name>]
+Specifies the port number, host group ID, and host group name. If the host group name is more than
+64 characters, use the host group ID instead of the host group name (for example, CL1-A or CL1-A-
+g, where g is from 0 to 255).
+-parity_grp_id <gno-sgno>
+Specifies the parity group number (gno:1-52, sgno:1-32) (for example, 3-1).
+-external_grp_id <gno-sgno>
+Specifies the external volume group number (gno:1-16384, sgno:1-4096) (for example, 52-11, "E" is
+not required).
+-nvm_subsystem_id <nvm subsystem id>
+Specifies the NVM subsystem ID.
+If you want to register an NVM subsystem in a virtual storage machine created by a user, specify an
+unimplemented NVM subsystem.
+-grp_opt ldev -device_grp_name <device group name> [<device name>]
+Specifies the name of the device group (maximum 32 characters).
+To specify an LDEV in the device group, use the device name of the LDEV (maximum 32 characters).
+If you specify the target LDEV by the device name, all devices whose names begin with the specified
+string are subject to the operation.
+If the device name is omitted, this command is applied to all LDEVs in the specified device group.
+Examples
+Creating a resource group of resource group name: sql_srv.
+# raidcom add resource -resource_name sql_srv
+Creating a virtual storage machine: rsg_vir, and the serial number of the virtual storage machine: 1000.
+# raidcom add resource -resource_name rsg_vir -virtual_type 1000 R800
+Changing the resource group name of the resource group ID:5 to sql_srv.
+# raidcom add resource -resource_name sql_srv -resource_id 5
+Add LDEV: 400 to the resource group: sql_srv.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 544/620
+
+=== PAGE 545 ===
+# raidcom add resource -resource_name sql_srv -ldev_id 400
+Adding a port of CL1-A to a resource group: sql_srv.
+# raidcom add resource -resource_name sql_srv -port CL1-A
+Adding a host group of CL1-A-0 to a resource group: sql_srv.
+# raidcom add resource -resource_name sql_srv -port CL1-A-0
+Adding a parity group:5-2 to a resource group: sql_srv.
+# raidcom add resource -resource_name sql_srv -parity_grp_id 5-2
+Adding an external volume group:01-02 to a resource group: sql_srv.
+# raidcom add resource -resource_name sql_srv -external_grp_id 01-02
+Adding an NVM subsystem ID: 1 to a resource group: sql_srv.
+# raidcom add resource -resource_name sql_srv -nvm_subsystem_id 1
+raidcom delete resource
+Deletes resource groups. You can delete a resource group only after all resources that are registered to that
+resource group have been deleted.
+LDEV number, port number, host group number, parity group, and external group are deleted from the
+specified resource groups. The deleted resources are moved to resource group 0. Even if the specified
+resources do not exist in the specified resource group, the specified resources are moved to resource group
+0, and then the command is complete. You can specify a device group name instead of a LDEV number.
+If an LDEV is a volume that configures a pool, journal, or LUSE, all LDEVs of the pool, journal, or LUSE must
+be assigned to the same resource group.
+Note: If a failure occurs in a processor on an MP blade or a controller, this command cannot be run even on
+an MP blade or a controller on which no failure occurs.
+For VSP One B85 and VSP One B20 series, release the resource group by using the following REST API
+before or after running the raidcom delete resource command:
+「 POST<base URL>/v1/objects/user-groups/<object ID>/actions/remove-resource-group/invok
+e
+Procedure for deleting resource groups:
+1. Release the assigned information to the user group where the All Resource Groups Assigned is set
+to No in the Edit Resource Groups Assignment window.
+2. Delete the resource group.
+If the resource group is deleted before the assigned information is released, the deleted resource
+group ID is displayed in the Edit Resource Groups Assignment window. The deleted resource group
+name is not displayed.
+Syntax
+raidcom delete resource -resource_name <resource group name> 
+     [-ldev_id <ldev#> | -port <port#> [<host group name>] | -parity_grp_id <gno-sgno> 
+| -external_grp_id 
+     <gno-sgno> | -grp_opt <group option> -device_grp_name <device group name> [<device 
+name>]| -nvm_subsystem_id <nvm subsystem id>]
+Options and parameters
+-resource_name <resource group name>
+Specifies the resource group name. Up to 32 characters can be specified.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 545/620
+
+=== PAGE 546 ===
+-ldev_id <ldev#>
+Specifies the LDEV number (0-65279). For example:
+-ldev_id 200
+-port <port#> [<host group name>]
+Specifies the port number, host group ID, and host group name. If the host group name is more than
+64 characters, use the host group ID instead of the host group name. For example:
+CL1-A or CL1-A-g (g is from 0 to 255)
+-parity_grp_id <gno-sgno>
+Specifies the parity group number (gno:1-52, sgno:1-32). For example:
+3-1
+-external_grp_id <gno-sgno>
+Specifies the external volume group number (gno:1-16384, sgno:1-4096). For example:
+52-11 ("E" is not required)
+-grp_opt <group option>
+Specifies the device information about the LDEV in the device group. Specify "ldev" (fixed). The
+information about the LDEV in the device group is used.
+-device_grp_name <device group name> [<device name>]
+Specifies the name of device group (maximum 32 characters) to be deleted.
+To specify the specific LDEV in the device group, specify the device name of the LDEV (maximum 32
+characters) in the device group.
+If you specify the target LDEV by the device name, all devices whose names begin with the specified
+string are subject to the operation.
+If the device name is omitted, the command is applied to all LDEVs in the device group.
+-nvm_subsystem_id <nvm subsystem id>
+Specifies the NVM subsystem ID.
+If you want to delete an NVM subsystem from a virtual storage machine created by a user, specify an
+unimplemented NVM subsystem.
+Examples
+Deleting the LDEV: 400 from the resource group: sql_srv.
+# raidcom delete resource -resource_name sql_srv -ldev_id 400
+Deleting a port of CL1-A from the resource group: sql_srv.
+# raidcom delete resource -resource_name sql_srv -port CL1-A
+Deleting a host group of CL1-A-0 from the resource group: sql_srv.
+# raidcom delete resource -resource_name sql_srv -port CL1-A-0
+Deleting a parity group: 5-2 from the resource group: sql_srv.
+# raidcom delete resource -resource_name sql_srv -parity_grp_id 5-2
+Deleting an external volume group: 01-02 from the resource group: sql_srv.
+# raidcom delete resource -resource_name sql_srv -external_grp_id 01-02
+Deleting the resource group: sql_srv.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 546/620
+
+=== PAGE 547 ===
+# raidcom delete resource -resource_name sql_srv
+Deleting the NVM subsystem ID: 0 from the resource group: sql_srv.
+# raidcom delete resource -resource_name sql_srv -nvm_subsystem_id 0
+raidcom get resource
+Displays resource group information.
+Syntax
+raidcom get resource -key <option>
+Options and parameters
+-key <option>
+Specify "opt" as the option to display resource group information on the virtual mode.
+Examples
+Displaying a resource group and resource group lock information.
+# raidcom get resource
+RS_GROUP      RGID       stat Lock_owner  Lock_host  Serial#
+meta_resource    0   Unlocked          -          -   64556
+Displaying a resource group status on the virtual mode.
+#raidcom get resource -key opt
+RS_GROUP      RGID    V_Serial#   V_ID   V_IF   Serial# V_NUMBER
+meta_resource    0       302624     R8      Y    302624  0
+USP_002          1        64035     R5      Y    302624  1
+Description of each column in output example:
+RS_GROUP
+Displays the resource group name.
+RGID
+Displays the resource group ID. RGID=0 is used for meta resource group.
+stat
+Displays the locking status of the resource group name.
+Lock_owner
+Displays the (authorized) user who locks the resource group. A hyphen (-) is displayed if the user
+who locks the resource group has already logged out, or the resource group is not locked.
+Lock_host
+Displays the host name of a user who locks the resource group. A hyphen (-) is displayed if the user
+who locks the resource group has already logged out, or the resource group is not locked.
+If REST API locks the resource group, the IP address that is used internally in the storage system
+might be displayed.
+Serial#
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 547/620
+
+=== PAGE 548 ===
+Displays the product serial number.
+The serial number for VSP One Block 85 is displayed with a "9" at the beginning ("912345" =
+serial number 12345).
+The serial number for VSP 5000 series is displayed with a "5" at the beginning ("512345" =
+serial number 12345).
+The serial number for VSP G1x00 and VSP F1500 is displayed with a "3" at the beginning
+("312345" = serial number 12345).
+V_Serial#
+Displays the product serial number on the virtual storage mode.
+The serial number for VSP One Block 85 is displayed with a "9" at the beginning ("912345" =
+serial number 12345).
+The serial number for VSP 5000 series is displayed with a "5" at the beginning ("512345" =
+serial number 12345).
+The serial number for VSP G1x00 and VSP F1500 is displayed with a "3" at the beginning
+("312345" = serial number 12345).
+V_ID
+Displays the storage system type*:
+RH10HF: VSP 5200, VSP 5600
+RH10HG: VSP 5200H, VSP 5600H
+R9F: VSP 5100, VSP 5500
+R9G: VSP 5100H, VSP 5500H
+R8: VSP G1x00, VSP F1500
+RH20ETP: VSP One B85
+RH20ML2: VSP One B24
+RH20M2: VSP One B26
+RH20MH2: VSP One B28
+RH10MHF: VSP E1090
+RH10MHG: VSP E1090H
+M9H: VSP E990
+M9MG: VSP E790H
+M9M: VSP E790
+M9S: VSP E590
+M9SG: VSP E590H
+M850HF: VSP F900
+M850H: VSP G900
+M850M3F: VSP F700
+M850M3: VSP G700
+M850S2F: VSP F370
+M850S2: VSP G370
+M850S1F: VSP F350
+M850S1: VSP G350
+M850XS: VSP G130
+M8H: VSP G800, VSP F800
+M8M: VSP G400, G600, VSP F400, F600
+M8S: VSP G200
+* The storage system uses the storage system type information to determine the model information to
+respond to the host. The storage system type information for a resource group that does not belong
+to a virtual storage machine matches the actual model information of the storage system. In addition,
+when the storage system controller has been upgraded and changed, the storage system type
+information before the controller upgrade is displayed and does not match the actual storage model.
+To see the actual model information of a storage system whose controller has been upgraded, refer
+to the "MODEL" information output by the raidcom get system command.
+V_IF
+Displays the enabled status of the virtual storage mode:
+Y: The virtual storage mode is enabled.
+N: The virtual storage mode is disabled.
+V_NUMBER
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 548/620
+
+=== PAGE 549 ===
+Displays the virtual storage machine number. If this information is not valid, a hyphen (-) is displayed.
+raidcom lock resource
+This locks the specified resource group name.
+When you perform these commands, lock the resource group to which resource is allocated before
+executing the command.
+add
+delete
+modify
+initialize
+check_ext_storage
+disconnect
+set
+reset
+reallocate
+monitor
+If the specified resource group name does not exist, this command is rejected with EX_ENOOBJ. If the
+resource group to be locked is deleted while executing the raidcom lock resource command, the command
+might fail with the error EX_CMDRJE (SSB1=2E30, SSB2=0026). If the command fails with this error, retry
+the command.
+In authentication mode, the user executing this command must have a permission for the resource group
+name.
+Syntax
+raidcom lock resource [-resource_name <resource group name>] 
+     [-time <time(sec)>] [-automatic_unlock <time>]
+Options and parameters
+[-resource_name <resource group name>]
+Specifies the name of resource group (maximum 32 characters).
+Specify defined resource group names.
+If this parameter is not specified, all resource groups that are assigned to the user are locked.
+[-time <time(sec)> ]
+This parameter is used for specifying the latency (0 to 21474836) until the specified resource is
+locked.
+The TOV time of the lock instruction is specified.
+When <time> is specified as "0", it is executed as "nowait (no waiting time)" mode.
+If this parameter is not specified, the default waiting time (7200 seconds) is used.
+[-automatic_unlock <time>]
+Specifies the latency until resource lock is released automatically. If this option is specified, resource
+lock is obtained, and then released automatically if another raidcom command for configuration
+setting and reference (except raidcom -login or raidcom -h) is not executed within the time period
+specified by <time>.
+<time> must be specified in seconds. When 0 is specified, resource lock is not released
+automatically. If the specified value is 10 or smaller, resource lock might be released automatically
+during command execution.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 549/620
+
+=== PAGE 550 ===
+This option is specified only for the following storage systems. When this option is specified for
+storage systems that do not support this option, this option is ignored.
+VSP One B85
+VSP 5000 series
+VSP G1x00, VSP F1500 (DKCMAIN version 80-06-0x or later)
+VSP One B20 series
+VSP E series
+VSP G130, G/F350, G/F370, G/F700, G/F900
+VSP G200, G400, G600, G800 and VSP F400, F600, F800 (DKCMAIN version 83-05-0x or
+later)
+Examples
+Resource group: Locking the resource of the meta_resource.
+# raidcom lock resource -resource_name meta_resource
+raidcom map resource
+Virtualizes resources on the virtual storage system. This command cannot be run on volumes for which the
+automatic configuration of the virtual storage machine is applied. This is a synchronous command.
+Note: If a failure occurs in a processor on an MP blade or on a controller, this command cannot be run even
+on an MP blade or a controller on which no failure occurs.
+If you specify the -request_id option for the asynchronous command, the processing is run asynchronously
+with the command input. Verify that the processing is complete by using the raidcom get command_status
+command. There is a limit to the number of asynchronous commands that can be accepted simultaneously.
+For details, see Maximum number of asynchronous commands.
+Syntax
+raidcom map resource {-ldev_id <ldev#> -virtual_ldev_id 
+     {<ldev#>|reserve} [-ssid<ssid>] [-emulation <emulation type>][-request_id auto] 
+     | -port <port#> -virtual_port <port#>}
+Options and parameters
+-ldev_id <ldev#>
+Specify an LDEV ID (0-65279).
+Example:
+-ldev_id 400
+-virtual_ldev_id {<ldev#>| reserve}
+Specify an LDEV ID (0-65279) to be used in the virtual storage machine.
+If you specify "reserve" instead of the LDEV ID, the global-active device reserve attribute is set.
+Example:
+-virtual_ldev_id 100
+-virtual_ldev_id reserve
+-ssid <ssid>
+Specify an SSID related to an LDEV in the virtual storage machine.
+[-emulation <emulation type>]
+Specify the emulation type of a relevant LDEV on the virtual storage machine. This setting is
+reflected in the inquiry response.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 550/620
+
+=== PAGE 551 ===
+Specify the emulation type by adding "*n" in the LUSE configuration or by adding "-CVS" in the CVS
+configuration. ("n" shows the number of LUSE components.)
+Apply in order from "*n" (LUSE configuration) to "-CVS" (CVS configuration) when it is LUSE
+configuration and CVS configuration.
+Example:
+-emulation OPEN-3-CVS
+-emulation OPEN-3*6
+-emulation OPEN-3*6-CVS
+[-request_id auto]
+Supported storage systems:
+VSP One B85
+VSP 5000 series (DKCMAIN version 90-08-41 or later)
+VSP One B20 series (DKCMAIN: All versions)
+VSP E series (DKCMAIN version 93-06-41 or later)
+Specify this option when running the command. The command is run as an asynchronous command
+only when this option is specified.
+<request #> is the Request ID assigned for each command run. For details, see Request ID function.
+-port <port#>
+Supported storage systems:
+VSP
+HUS VM
+Specify a port number. Specify the port number whose attribute is Target.
+Example:
+CL1-A
+-virtual_port <port#>
+Supported storage systems:
+VSP
+HUS VM
+Specify a port number to be used in the virtual storage machine.
+Example:
+CL3-B
+Examples
+Create the virtual LDEV100 in the LDEV400 (run as a synchronous command).
+# raidcom map resource -ldev_id 400 -virtual_ldev_id 100
+Create the virtual LDEV100 in the LDEV400 (run as an asynchronous command).
+raidcom map resource -ldev_id 400 -virtual_ldev_id 100 -request_id auto REQID : 1
+Set the global-active device reserve attribute to the LDEV400.
+# raidcom map resource -ldev_id 400 -virtual_ldev_id reserve
+raidcom modify resource
+Sets the virtual storage mode of a resource group. This is an asynchronous command.
+Note: If a failure occurs in a processor on an MP blade or a controller, this command cannot be run even on
+an MP blade or a controller on which no failure occurs.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 551/620
+
+=== PAGE 552 ===
+Syntax
+raidcom modify resource -resource_name <resource group name> 
+     -virtual_switch <y/n>
+Options and parameters
+-resource_name <resource group name>
+Specifies the resource group name. Up to 32 characters can be specified.
+-virtual_switch {y|n}
+Sets the virtual storage mode of the resource group to ON/OFF.
+y or yes: Enable the virtual storage mode
+n or no: Disable the virtual storage mode
+Examples
+Resource group: Enable the virtual storage mode of sql_srv.
+# raidcom modify resource -resource_name sql_srv -virtual_switch y
+raidcom monitor resource
+Supported storage systems:
+VSP One B85
+VSP 5000 series
+VSP One B20 series
+Displays the performance information on the storage system. To run this command, you need to log in to the
+storage system with the user account belonging to the user group to which all resource groups are set. In
+addition, you must be able to perform the operations with all implemented resource groups. Therefore, this
+command cannot be run if either of the following conditions is met:
+The command device belonging to a resource group other than meta_resource is used in the in-band
+management.
+The virtual storage machine that contains only some of the implemented resource groups is specified
+as HORCM_VCMD in the configuration file.
+Syntax
+raidcom monitor resource -monitor_type qos_ldev [-qos_grp_id <qos group id>] [-start _i
+d <start id#>] [-cnt <count>] -monitor_interval <interval> [<repetition count>] [-time_
+zone <time zone>] 
+raidcom monitor resource -monitor_type qos_grp [-start _id <start id#>][-cnt <count>] -
+monitor_interval <interval> [<repetition count>] [-time_zone <time zone>]
+Options and parameters
+-monitor_type qos_ldev
+Displays the QoS target LDEV performance information that is collected every one second on the
+storage system. If the command is run immediately after setting the LDEV as a QoS target, the LDEV
+might not be displayed in the command output. In this case, rerun the command after a few seconds.
+-monitor_type qos_grp
+Displays the QoS group performance information that is collected every one second on the storage
+system. If the command is run immediately after creating the QoS group, the QoS group might not be
+displayed in the command output. In this case, rerun the command after a few seconds.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 552/620
+
+=== PAGE 553 ===
+[-qos_grp_id <qos group id>]
+Specifies a QoS group ID. This option displays the performance information on the LDEV in the QoS
+group specified with <qos group id>. This option is available only when -monitor_type qos_ldev is
+specified.
+[-start _id <start id#>]
+Specifies a minimum ID of the resource with which the display is started in decimal.
+If -monitor_type qos_ldev is specified, specify a minimum LDEV ID with which the display is started.
+If -monitor_type qos_grp is specified, specify a minimum QoS group ID with which the display is
+started.
+[-cnt <count>]
+Specifies a maximum number (1-65535) of the displayed resource in decimal. This option displays
+the resource information by the number specified with <count> in increasing order from the smallest
+ID of the resources that meet the display conditions. If the number of resources that meet the display
+conditions is less than specified with <count>, the resources that meet all requirements are
+displayed.
+If -monitor_type qos_ldev is specified, a maximum number of the displayed LDEVs is specified.
+If -monitor_type qos_grp is specified, a maximum number of the displayed QoS groups is specified.
+-monitor_interval <interval> [<repetition count>]
+Specifies the repetition interval for monitoring the performance information in 100 ms as a decimal
+number (1-36000). (0.1[s]-1[hour])
+If <repetition count> (1-200000) is specified, the monitoring is performed the number of times
+specified with <repetition count>.
+If <repetition count> is not specified, the monitoring is performed until the user terminates the
+command with CTL+C/SIGTERM.
+<repetition count> specifies a decimal number.
+If the number of displayed resources is large relative to the command execution rate, all information
+might not be collected within the repetition interval specified with <interval>. In that case, reduce the
+number of displayed resources or increase the value of <interval>.
+[-time_zone <time zone>]
+Specifies the time zone to be displayed in MONITOR_TIME. If this option is not specified, the time in
+the time zone set for the storage system is displayed.
+Example 1
+Of the LDEVs belonging to the QoS group ID: 1, displaying the performance information on at least two
+LDEVs whose LDEV number is 200 or more every one second. The number of times to display is 3 times.
+# raidcom monitor resource -monitor_type qos_ldev -qos_grp_id 1 -start_id 200 -cnt 2 -m
+onitor_interval 10 3
+LDEV# RCV_CMD(IOps) RCV_CMD_TRANS(KBps) THROUGHPUT(IOps)DATA_TRANS(KBps) RESPONSE(us) M
+ONITOR_TIME
+200 3840 15 2650 10 5 2019-07-31T10:15:20
+201 3840 15 2650 10 5 2019-07-31T10:15:20
+200 3840 15 2650 10 5 2019-07-31T10:15:21
+201 3840 15 2650 10 5 2019-07-31T10:15:21
+200 3840 15 2650 10 5 2019-07-31T10:15:22
+201 3840 15 2650 10 5 2019-07-31T10:15:22
+Description of each column in output example:
+LDEV#
+Displays the numbers of LDEVs included in the QoS group.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 553/620
+
+=== PAGE 554 ===
+RCV_CMD(IOps)
+Displays the numbers of received commands.
+RCV_CMD_TRANS(KBps)
+Displays the data transfer volumes of received commands.
+THROUGHPUT(IOps)
+Displays the throughput per second.
+DATA_TRANS(KBps)
+Displays the data transfer volumes per second.
+RESPONSE(us)
+Displays the response time.
+MONITOR_TIME
+Displays the monitoring collection time.
+Example 2
+Displaying the performance information on at least two QoS groups whose QoS group ID is 200 or more
+every one second. The number of times to display is 3 times.
+# raidcom monitor resource -monitor_type qos_grp -start_id 200 -cnt 2 -monitor_interval 
+10 3
+QID RCV_CMD(IOps) RCV_CMD_TRANS(KBps) THROUGHPUT(IOps) DATA_TRANS(KBps)RESPONSE(us) MON
+ITOR_TIME
+200 3840 15 2650 10 5 2019-07-31T10:15:20
+201 3840 15 2650 10 5 2019-07-31T10:15:20
+200 3840 15 2650 10 5 2019-07-31T10:15:21
+201 3840 15 2650 10 5 2019-07-31T10:15:21
+200 3840 15 2650 10 5 2019-07-31T10:15:22
+201 3840 15 2650 10 5 2019-07-31T10:15:22
+Description of each column in output example:
+QID
+Displays the QoS group ID in decimal.
+raidcom unlock resource
+This unlocks the specified resource group name.
+If the specified resource group name does not exist, this command is rejected with EX_ENOOBJ.
+In authentication mode, a user executing this command must have a permission for the resource group
+name.
+Syntax
+raidcom unlock resource [-resource_name <resource group name>]
+Options and parameters
+[-resource_name <resource group name>]
+Specifies the name of resource group (maximum 32 characters).
+Specify defined resource group names.
+If this parameter is not specified, all resource groups that are assigned to the user are unlocked.
+Examples
+Resource group: Unlocking the resource of the meta_resource.
+# raidcom unlock resource -resource_name meta_resource
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 554/620
+
+=== PAGE 555 ===
+raidcom unmap resource
+Removes the virtualization from resources on the virtual storage system. This command cannot be run on
+volumes for which the automatic configuration of the virtual storage machines is applied. This is a
+synchronous command.
+Note: If a failure occurs in a processor on an MP blade or a controller, this command cannot be run even on
+an MP blade or a controller on which no failure occurs.
+If you specify the -request_id option for the asynchronous command, the processing is run asynchronously
+with the command input. Verify that the processing is complete by using the raidcom get command_status
+command. There is a limit to the number of asynchronous commands that can be accepted simultaneously.
+For details, see Maximum number of asynchronous commands.
+Syntax
+raidcom unmap resource {-ldev_id <ldev#> -virtual_ldev_id 
+     {<ldev#>|reserve}[-request_id auto] | -port <port#> -virtual_port <port#>}
+Options and parameters
+-ldev_id <ldev#>
+Specify an LDEV ID (0-65279).
+Example:
+-ldev_id 400
+-virtual_ldev_id {<ldev#>| reserve}
+Specify an LDEV ID (0-65279) to be used in the virtual storage machine.
+If you specify "reserve" instead of the LDEV ID, the reserve attribute of global-active device is
+released.
+Example:
+-virtual_ldev_id 100
+-virtual_ldev_id reserve
+[-request_id auto]
+Supported storage systems:
+VSP One B85 (DKCMAIN firmware: All versions)
+VSP One B20 series (DKCMAIN firmware: All versions)
+VSP 5000 series (DKCMAIN firmware version 90-08-41 or later)
+VSP E series (DKCMAIN firmware version 93-06-41 or later)
+It is recommended to specify this option when running the command. The command is run as an
+asynchronous command only when this option is specified.
+<request #> is the Request ID assigned for each command run. For details, see Request ID function.
+-port <port#>
+Specify a port number. Specify the port number whose attribute is Target.
+Example:
+CL1-A
+-virtual_port <port#>
+Specify a port number to be used in the virtual storage machine.
+Example:
+CL3-B
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 555/620
+
+=== PAGE 556 ===
+Examples
+Cancel a virtual LDEV100 in an LDEV400 (run as a synchronous command).
+# raidcom unmap resource -ldev_id 400 -virtual_ldev_id 100
+Cancel a virtual LDEV100 in an LDEV400 (run as an asynchronous command).
+# raidcom unmap resource -ldev_id 400 -virtual_ldev_id 100 -request_id auto
+REQID : 1
+Release the global-active device reserve attribute to the LDEV400.
+# raidcom unmap resource -ldev_id 400 -virtual_ldev_id reserve
+Cancel a virtual port CL2-B in a port CL1-A.
+# raidcom unmap resource -port CL1-A -virtual_port CL2-B
+raidcom add server
+Supported storage systems:
+VSP One B85
+VSP One B20 series
+VSP E series
+VSP G130, G/F350, G/F370, G/F700, G/F900
+Creates a server managed by VSP One Block Administrator or Storage Advisor Embedded. To execute this
+command, you need to log in to the storage system with the user account belonging to the user group to
+which "all resource groups" are set. In addition, you must be able to perform operations with all implemented
+resource groups. Therefore, this command cannot be executed if any of the following conditions is met:
+The command device belonging to a resource group other than meta_resource is used in the in-band
+management.
+The virtual storage machine that contains only some of the implemented resource groups is specified
+as HORCM_VCMD in the configuration file.
+Note: If a failure occurs in a processor on an MP blade or a controller, this command cannot be run even on
+an MP blade or a controller on which no failure occurs.
+When you run this command, the processing is run asynchronously with the command input. Verify that the
+processing is complete by using the raidcom get command_status command. There is a limit to the number
+of asynchronous commands that can be accepted simultaneously. For details, see Maximum number of
+asynchronous commands.
+Syntax
+raidcom add server -server_name <name> -request_id auto
+Options and parameters
+-server_name <name> -request_id auto
+Specifies the server nickname with one character through 229 characters.
+The following are the characters that can be used:
+0 through 9, A through Z, a through z, -. /: @ \ _ single-byte space
+This command creates a server with no OS type set. 255 servers are created in the storage system.
+The server ID is automatically selected. You can check the selected server ID using the raidcom ge
+t command_status command.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 556/620
+
+=== PAGE 557 ===
+The request ID is output in the following format when the execution of the raidcom add server
+command ends:
+REQID : <request#>
+<request#> is a request ID assigned each time the command is executed. For details, see Request
+ID function.
+Example
+Creating a server with the server name: server0.
+#raidcom add server -server_name server0 -request_id auto
+ REQID:0
+raidcom delete server
+Supported storage systems:
+VSP One B85
+VSP One B20 series
+VSP E series
+VSP G130, G/F350, G/F370, G/F700, G/F900
+Deletes a server managed by VSP One Block Administrator or Storage Advisor Embedded. To execute this
+command, you need to log in to the storage system with the user account belonging to the user group to
+which "all resource groups" are set. In addition, you must be able to perform operations with all implemented
+resource groups. Therefore, this command cannot be executed if any of the following conditions is met:
+The command device belonging to a resource group other than meta_resource is used in the in-band
+management.
+The virtual storage machine that contains only some of the implemented resource groups is specified
+as HORCM_VCMD in the configuration file.
+Note: If a failure occurs in a processor on an MP blade or a controller, this command cannot be run even on
+an MP blade or a controller on which no failure occurs.
+When you run this command, the processing is run asynchronously with the command input. Verify that the
+processing is complete by using the raidcom get command_status command. There is a limit to the number
+of asynchronous commands that can be accepted simultaneously. For details, see Maximum number of
+asynchronous commands.
+Syntax
+raidcom delete server {-server_id <id>|-server_name <name>} -request_id auto
+Options and parameters
+{-server_id <id>|-server_name <name>} -request_id auto
+Specifies the ID or nickname of the server to be deleted.
+You need to specify the server ID (0 through 4095) in decimal or hexadecimal in -server_id <id>. To
+specify in hexadecimal, add "0x" at the beginning of the server ID.
+For example:
+-server_id 128
+-server_id 0x80
+To specify the server nickname, specify the server nickname in -server_name <name> with one
+character through 229 characters.
+The following are the characters that can be used:
+0 through 9, A through Z, a through z, -. /: @ \ _ single-byte space
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 557/620
+
+=== PAGE 558 ===
+The specified server is deleted by executing this command. The registered host groups or iSCSI
+targets are not deleted.
+The request ID is output in the following format when the execution of the raidcom delete server
+command ends:
+REQID : <request#>
+<request#> is a request ID assigned each time the command is executed. For details, see Request
+ID function.
+Example
+Deleting a server with the server ID: 0.
+#raidcom delete server -server_id 0 -request_id auto
+REQID:0
+raidcom get server
+Supported storage systems:
+VSP One B85
+VSP One B20 series
+VSP E series
+VSP G130, G/F350, G/F370, G/F700, G/F900
+Displays a server managed by VSP One Block Administrator or Storage Advisor Embedded. To execute this
+command, you need to log in to the storage system with the user account belonging to the user group to
+which "all resource groups" are set. In addition, you must be able to perform operations with all implemented
+resource groups. Therefore, this command cannot be executed if any of the following conditions is met:
+The command device belonging to a resource group other than meta_resource is used in the in-band
+management.
+The virtual storage machine that contains only some of the implemented resource groups is specified
+as HORCM_VCMD in the configuration file.
+Syntax
+raidcom get server [-key <keyword> [-server_id <id>|-server_name <name>]]
+Options and parameters
+[-key <keyword> [-server_id <id>|-server_name <name>]]
+Specifies the server information to be displayed.
+opt: Specifies the detailed information about the server. To specify this parameter, make sure
+to specify the server ID or nickname that displays the detailed information in -server_id <id>
+or -server_name <name>.
+You need to specify the server ID (0 through 4095) in decimal or hexadecimal in -server_id <id>. To specify
+in hexadecimal, add "0x" at the beginning of the server ID.
+For example:
+-server_id 128
+-server_id 0x80
+To specify the server nickname, specify the server nickname in -server_name <name> with one character
+through 229 characters.
+The following are the characters that can be used:
+0 through 9, A through Z, a through z, -. /: @ \ _ single-byte space
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 558/620
+
+=== PAGE 559 ===
+Example
+Displaying server information.
+#raidcom get server
+SRVID NAME
+0 "server0"
+1 "server1"
+155 "server2
+Description of each column in the output example:
+SRVID
+Displays the server ID in decimal.
+NAME
+Displays the server nickname. A double quotation (") is added at the beginning and end of the server
+nickname if the -key opt option is not specified.
+Specifying the server information to be displayed.
+#raidcom get server -key opt -server_id 0
+SRVID : 0
+NAME : server0
+STS : RCV DGG1
+PROTOCOL : FIBRE
+OS : WIN
+OS_OPT : 1 3
+Description of each column in the output example:
+STS
+Status of the server. The status of the server is not displayed if it is not in any of the following
+statuses:
+RSV: Protocol, OS type, and OS type option are not set.
+When setting the host group/iSCSI target to the server with the raidcom modify server
+command, the OS type is set based on the host mode of the host group/iSCSI target.
+ILU: No LU path is defined between any of the LDEV registered on the server and any of the
+host group/iSCSI target registered on the server.
+IOT: The OS type of the server does not correspond to the host mode of any of the host
+group/iSCSI target registered on the server.
+IOP: The OS type of the server does not correspond to the host mode option of any of the
+host group/iSCSI target registered on the server.
+RCV: The host group/iSCSI target, LU path, or LDEV information on the server is being
+updated.
+DGG1: For VSP G130, G/F350, G/F370, G/F700, G/F900, the microcode version cannot be
+downgraded to 88-01-xx or earlier. For VSP One B20 series and VSP E series, you can
+ignore this item.
+PROTOCOL
+Displays the protocol of the server.
+FIBRE: The protocol is Fiber Channel.
+ISCSI: The protocol is iSCSI.
+- (hyphen): The protocol is not either Fiber Channel or iSCSI.
+OS
+Displays the OS type of the server. If other OS types are displayed, the OS type that is not supported
+by VSP One Block Administrator or Storage Advisor Embedded is set.
+LINUX/IRIX: The OS type is "Linux".
+VMWARE: The OS type is "(Deprecated) VMware".
+HP-UX: The OS type is "HP-UX".
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 559/620
+
+=== PAGE 560 ===
+OVMS: The OS type is "OpenVMS".
+TRU 64: The OS type is "Tru64".
+SOLARIS: The OS type is "Solaris".
+NETWARE: The OS type is "NetWare".
+WIN: The OS type is "(Deprecated) Windows".
+AIX: The OS type is "AIX".
+VMWARE_EX: The OS type is "VMWare".
+WIN_EX: The OS type is "Windows".
+- (hyphen): No OS type is set.
+OS_OPT
+OS type options that are set on the server. A hyphen (-) is displayed if the OS type is not set.
+raidcom modify server
+Supported storage systems:
+VSP One B85
+VSP One B20 series
+VSP E series
+VSP G130, G/F350, G/F370, G/F700, G/F900
+Modifies a server managed by VSP One Block Administrator or Storage Advisor Embedded. To execute this
+command, you need to log in to the storage system with the user account belonging to the user group to
+which "all resource groups" are set. In addition, you must be able to perform operations with all implemented
+resource groups. Therefore, this command cannot be executed if any of the following conditions is met:
+The command device belonging to a resource group other than meta_resource is used in the in-band
+management.
+The virtual storage machine that contains only some of the implemented resource groups is specified
+as HORCM_VCMD in the configuration file.
+Note: If a failure occurs in a processor on an MP blade or a controller, this command cannot be run even on
+an MP blade or a controller on which no failure occurs.
+When you run this command, the processing is run asynchronously with the command input. Verify that the
+processing is complete by using the raidcom get command_status command. There is a limit to the number
+of asynchronous commands that can be accepted simultaneously. For details, see Maximum number of
+asynchronous commands.
+Syntax
+raidcom modify server {-server_id <id>|-server_name <name>} -request_id auto {-server_o
+peration {add_host_grp|delete_host_grp} -port <port> [<host group name>]}
+Options and parameters
+{-server_id <id>|-server_name <name>} -request_id auto
+Specifies the ID or nickname of the server to be modified.
+You need to specify the server ID (0 through 4095) in decimal or hexadecimal in -server_id <id>. To
+specify in hexadecimal, add "0x" at the beginning of the server ID. For example:
+-server_id 128
+-server_id 0x80
+To specify the server nickname, specify the server nickname in -server_name <name> with one
+character through 229 characters.
+The following are the characters that can be used:
+0 through 9, A through Z, a through z, -. /: @ \ _ single-byte space
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 560/620
+
+=== PAGE 561 ===
+The specified server is deleted by executing this command. The registered host groups or iSCSI
+targets are not deleted.
+The request ID is output in the following format when the execution of the raidcom modify server
+command ends:
+REQID : <request#>
+<request#> is a request ID assigned each time the command is executed. For details, see Request
+ID function.
+-server_operation add_host_grp -port <port> [<host group name>]
+Registers the host groups or the iSCSI targets specified with the -port <port> [<host group name>] on
+the server specified for the -server_id <id> or the -server_name <name>.
+If the WWN or iSCSI name of the host is registered in the specified host groups or iSCSI targets, the
+WWN or iSCSI name of the host is registered on the server. In addition, if an LU path is defined for a
+specified host groups or iSCSI targets, the LDEV associated with the LU path is registered on the
+server.
+For -port <port> [<host group name>], specify the port number and host groups (iSCSI target ID for
+iSCSI), or host group name (target alias for iSCSI).
+If the host group name or the target alias is more than 64 characters, the host group name or the
+target alias cannot be specified. Use the host group ID or the target ID. For example:
+CL1-A -g (g is from 1 to 254)
+CL1-A Linux_X86
+CL1-A Target00
+To check if host groups or iSCSI targets are registered on the server, execute the raidcom get
+host_grp command with the -key server option specified.
+If any of the following conditions is met, the command execution fails:
+The specified server and host group/iSCSI target are not installed.
+The IDs of the specified host groups or iSCSI targets are 0.
+The host group/iSCSI target, LU path, or LDEV information on the specified server is being
+updated.
+The iSCSI target is specified even if the specified server protocol is Fibre. Alternatively, a host
+group is specified even if the specified server protocol is iSCSI.
+The host group/iSCSI target which has already been registered on other servers is specified.
+Another host group/iSCSI target on the same port as the one used for the specified host
+group/iSCSI target has already been registered on the specified server.
+If 32 WWNs or iSCSI names of the host have been registered on the specified server, the
+host group/iSCSI target including WWNs or iSCSI names that are not registered on the server
+is specified.
+The specified host group/iSCSI target, the port to which the host group/iSCSI target belongs,
+or the resource group to which the LDEV associated with the LU path of the host group/iSCSI
+target belongs is locked by another user.
+The LU path to an LDEV other than that for Dynamic Provisioning, Dynamic Tiering, or active
+flash exists in the specified host group/iSCSI target.
+The LDEV for a Volume Migration pair including LDEV other than that for Dynamic
+Provisioning, Dynamic Tiering, or active flash is specified.
+The host group/iSCSI target on the port with the LU security set to OFF is specified.
+-server_operation delete_host_grp -port <port> [<host group name>]
+Specifies the iSCSI virtual port ID when the specified port is iSCSI and the iSCSI virtual port mode is
+enabled. If this option is omitted, 0 is assumed.
+From the server specified for -server_id <id> or -server_name <name>, delete the host groups or
+iSCSI targets specified with -port <port> [<host group name>].
+The LDEV is deleted from the server if an LU path is defined for the specified host groups or iSCSI
+targets, and if the LU path is the last one of the LDEV associated with the LU path on the specified
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 561/620
+
+=== PAGE 562 ===
+server.
+For -port <port> [<host group name>], specify the port number and host groups (iSCSI target ID for
+iSCSI), or the host group name (target alias for iSCSI). If the host group name or the target alias is
+more than 64 characters, the host group name or the target alias cannot be specified. Use the host
+group ID or the target ID.
+For example:
+CL1-A -g (g is from 1 to 254)
+CL1-A Linux_X86
+CL1-A Target00
+To check if host groups or an iSCSI targets are registered on the server, execute the raidcom get
+host_grp command with the -key server option specified.
+If any of the following conditions is met, the command execution fails:
+The specified server and host group/iSCSI target are not installed.
+The IDs of the specified host groups or iSCSI targets are 0.
+The host group/iSCSI target, LU path, or LDEV information on the specified server is being
+updated.
+Examples
+Adding CL1-A-1 to server ID: 0.
+#raidcom modify server -server_id 0 -request_id auto -server_operation add_host_grp -po
+rt CL1-A-1
+REQID:0
+Deleting CL1-A-1 from server ID: 0.
+#raidcom modify server -server_id 0 -request_id auto -server_operation delete_host_grp 
+-port CL1-A-1
+REQID:0
+raidcom add snap_pool
+Supported storage systems:
+VSP 5000 series
+VSP G1x00 and VSP F1500
+VSP E series
+VSP G130, G/F350, G/F370, G/F700, G/F900
+VSP G200, G400, G600, G800 and VSP F400, F600, F800
+Creates pools and adds pool VOLs for Thin Image and Copy-on-Write Snapshot by the specified resource.
+When specifying a pool that is already created for Thin Image or Copy-on-Write Snapshot, the specified
+resource is added as a pool volume. A parity group, an LDEV, and a device group can be specified as a
+resource.
+Note: If a failure occurs in a processor on an MP blade or a controller, this command cannot be run even on
+an MP blade or a controller on which no failure occurs.
+Tip: For VSP 5000 series, VSP E series, VSP G130, G/F350, G/F370, G/F700, G/F900, specifying a parity
+group is recommended. When a parity group is specified, an LDEV is created and a pool volume is added. It
+is not necessary to create an LDEV in advance. In addition, you cannot add an existing LDEV as a pool
+volume.
+Specify either one of Pool ID or Pool Name certainly. If both the Pool ID and Pool Name options are omitted,
+this command is rejected with EX_REQARG.
+This command is executed asynchronously with the command input. Check the completion of this process
+on the raidcom get command_status command.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 562/620
+
+=== PAGE 563 ===
+Syntax
+raidcom add snap_pool {-pool_id <pool ID#> | -pool_name <pool 
+    naming> | -pool_id <pool ID#> 
+    -pool_name <pool naming>}
+{-parity_grp_id <gno-sgno> [-resource_id <resource group_id >] | -ldev_id <ldev#> …[-cn
+t<count>] | -grp_opt <group option> 
+     -device_grp_name <device group name> [<device name>]}
+     [-user_threshold <%>] [-thinsnap] [-auto_add_poolvol {enable|disable}]
+Options and parameters
+-pool_id <pool ID#>
+Specifies the Pool ID (0-127) of a Thin Image or Copy-on-Write Snapshot pool.
+If a -pool_id option is non-numeric, the specified value is recognized as a pool name to identify the
+pool ID.
+When you omit specifying the -pool_id option, you need to specify -pool_name option.
+When specifying the -pool_name option without a -pool_id option, the specified pool is searched first.
+If the pool exists, the pool volume is added to the corresponding pool. If the pool does not exist, a
+new pool is created and is assigned a pool ID. However, if the pool does not exist and multiple
+commands without the -pool_id option are executed simultaneously, the same pool ID might be
+assigned to multiple newly created pools.
+To avoid this behavior, use the raidcom lock resource command in advance to lock all resource
+groups. If all the resource groups are locked, commands executed by other users cannot take out
+unused pool IDs from all the resource groups. If you create multiple pools, execute the next raidcom
+add snap_pool command after the execution of the current raidcom add snap_pool command is
+complete.
+After the execution of all the raidcom add snap_pool commands are complete, use the raidcom
+unlock resource command to unlock all the resource groups.
+-pool_name <pool naming>
+Specifies the pool name of a pool for Thin Image or Copy-on-Write Snapshot. Up to 32 characters
+can be specified.
+When the specification of Pool Name is omitted, a Pool ID must be specified. When the Pool ID is
+specified and the Pool Name is omitted, a pool name is allocated automatically in the form of "New
+Pool<number>".
+The -pool_name option cannot be specified by configuring only in numeric because numeric values
+are preferentially identified as a pool ID. Specifies a pool ID with the -pool_id<pool ID#> option.
+The existing pool name is changed if all of the following conditions are met:
+The pool ID is specified.
+The pool name is specified.
+A pool with the specified pool ID already exists.
+The -parity_grp_id option is not specified.
+-parity_grp_id <gno-sgno> [-resource_id <resource group_id >]
+Supported storage systems:
+VSP E series
+VSP G130, G/F350, G/F370, G/F700, G/F900
+Specifies the parity group number (gno: 1 to 52, sgno: 1 to 32).
+If this option is specified, an LDEV is automatically created in the specified parity group, and then a
+pool is created or expanded on the created LDEV.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 563/620
+
+=== PAGE 564 ===
+For example: 3-1
+When -resource_id <resource grp id> is specified, the LDEV that is not installed in the specified
+resource group and has the largest LDEV number should be selected to create a pool volume. This
+option is valid only when a pool is created.
+When -resource_id <resource grp id> is not specified, the largest LDEV number in the resource
+group for which the user has operation permission should be selected to create a pool volume.
+When expanding a pool, the largest LDEV number in the resource group to which an existing pool
+volume belongs should be selected to create the pool volume.
+The command cannot be run if there are not enough unimplemented LDEVs to create the pool
+volume in the target resource group. In that case, use the raidcom add resource -ldev_id <ldev#>
+command or the raidcom delete resource -ldev_id <ldev#> command to move the unimplemented
+LDEV numbers to the target resource group, or use the raidcom delete ldev command to delete
+unnecessary LDEVs.
+-ldev_id <ldev#>
+Specifies the LDEV number (0 to 65279). Up to 64 of LDEVs can be specified at a time. For example:
+-ldev_id 100
+-ldev_id 100-110
+-ldev_id 100 -cnt 10
+[-cnt <count> ]
+Specifies the count (2 to 64).
+The count becomes singular if not specified.
+Up to 64 of LDEVs can be specified at a time.
+-grp_opt <group option>
+Specifies the device information extracted from the LDEV belonging to the device group. Specify
+"ldev" (fixed). The information of LDEV belonging to the device group is used.
+-device_grp_name <device group name> [<device name>]
+Specifies the name of device group (maximum 32 characters) to be operated.
+To operate an LDEV in the device group, specify the device name of LDEV (maximum 32 characters)
+within the device group.
+If you specify the target LDEV by the device name, all devices whose names begin with the specified
+string are subject to the operation.
+If the device name is omitted, all the LDEVs belonging to the device group are operated.
+When the -pool_name option is omitted, the device group name changes into the pool name.
+[-user_threshold <%> ]
+Specifies the user defined threshold value (20 to 95) (%).
+If this option is omitted, "80" is used.
+When you add a pool volume, this option is ignored even if it is specified. If you want to change the
+user defined threshold value of the additional pool volume, execute the raidcom modify pool
+command.
+[-auto_add_poolvol {enable|disable}]
+Specifies whether to automatically add pool volumes for which accelerated compression is enabled.
+This option is valid only for creating pools. This option can be specified for VSP G1x00 or VSP
+F1500.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 564/620
+
+=== PAGE 565 ===
+enable: Automatically adds pool volumes for which accelerated compression is enabled
+according to the compression ratio of a parity group for which accelerated compression is
+enabled.
+disable: The pool volumes for which accelerated compression is enabled are not added
+automatically.
+When these options are not specified, the default values will be applied as follows:
+enable: When the storage system is VSP E series, VSP G/F350, G/F370, G/F700, G/F900.
+disable: When the storage system is VSP G1x00 or VSP F1500.
+Examples
+Using LDEVs:400, 401, and 402, creating a pool of Pool ID:1, Pool Name: my_ss_pool for Thin Image (TI
+only).
+# raidcom add snap_pool -pool_id 1 -pool_name my_ss_pool -ldev_id 400 401 402
+Using LDEVs:410, 411, and 412, creating a pool of Pool ID:3, Pool Name: my_ss_pool for Thin Image (TI
+only).
+# raidcom add snap_pool -pool_id 3 -pool_name my_ss_pool -ldev_id 410 411 412 -thinsnap
+Using LDEVs:500, 501, and 502, creating a pool of Pool ID: Allocated automatically, Pool Name: my_ss_pool
+for Thin Image (TI only).
+# raidcom add snap_pool -pool_name my_ss_pool -ldev_id 500 501 502
+Using LDEVs:600, 601, and 602, creating a pool of Pool ID: 2, Pool Name: Allocated automatically for Thin
+Image (TI only).
+# raidcom add snap_pool -pool_id 2 -ldev_id 600 601 602
+Using LDEV belonging to the device group: grp1, creating a pool of Pool ID: 1, Pool Name: Allocated
+automatically for Thin Image (TI only).
+# raidcom add snap_pool -pool_id 1 -grp_opt ldev -device_grp_name grp1
+raidcom get snap_pool
+Supported storage systems:
+VSP 5000 series
+VSP G1x00 and VSP F1500
+VSP E series
+VSP G130, G/F350, G/F370, G/F700, G/F900
+VSP G200, G400, G600, G800 and VSP F400, F600, F800
+Displays pool information for Thin Image or Copy-on-Write Snapshot.
+Syntax
+raidcom get snap_pool
+Options and parameters
+None.
+Examples
+Displaying pool information for Thin Image or Copy-on-Write Snapshot.
+# raidcom get snap_pool
+PID POLS U(%) SSCNT Available(MB) Capacity(MB) Seq# Num LDEV# H(%)  FMT_CAP(MB)
+003 POLS 100 10000           100  1000000000   62500  1  375  70    100
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 565/620
+
+=== PAGE 566 ===
+Description of each column in output example:
+PID
+Pool ID
+POLS
+Displays status of the pool.
+POLN: "Pool Normal" (The pool is in the normal status.)
+POLF: "Pool Full" (The pool is in the overflow status exceeding the threshold.)
+POLS: "Pool Suspend" (The pool is in the overflow status exceeding the threshold and is
+blocked.)
+POLE: "Pool failure" (The pool is suspended in the failure status.) In this status, the pool
+information cannot be displayed.
+U(%)
+Usage rate of the pool, including the mapped capacity and the capacity for Full Allocation
+SSCNT
+Number of volumes in the pool
+Available (MB)
+Available capacity (megabytes) for the data volumes in the pool
+Capacity (MB)
+Total capacity (megabytes) of the pool.
+Seq#
+Serial number.
+Num
+Number of LDEVs in the pool
+LDEV#
+Number of the first LDEV in the pool
+H(%):
+Threshold value for the pool
+FMT_CAP(MB)
+Formatted capacity (megabytes) of the pool
+- (hyphen): This information is not available for this pool.
+raidcom add snapshot
+Add a combination of the specified LDEV number and Pool ID to a snapshot group. If there is no name of
+specified snapshot group, create a new snapshot group. Do not run any pairXX commands for pairs created
+by using this raidcom command.
+Syntax
+raidcom add snapshot -ldev_id <ldev#(P)> <ldev#(S)> -pool 
+{<pool ID#> | <pool naming>} 
+-snapshotgroup <name> [-snap_mode <mode>] [-mirror_id <mu#>]
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 566/620
+
+=== PAGE 567 ===
+Options and parameters
+-ldev_id <ldev#(P)> <ldev#(S)>
+Specifies the LDEV number with the snapshot data created. LDEV numbers for P-VOL must be
+included. If VOL_ATTR of the specified LDEV is a DRS-VOL and cascade is speficied for the -
+snap_mode option, a Thin Image Advanced pair is created.
+-pool {<pool ID#> | <pool naming>}
+Specifies the pool ID or the pool name created for Snapshot.
+-snapshotgroup <name>
+Specifies a name to be given for snapshot group.
+[-mirror_id <mu#>]
+Supported storage systems:
+VSP One B85
+VSP 5000 series
+VSP G1x00, VSP F1500
+VSP One B20 series
+VSP E series
+VSP G130, G/F350, G/F370, G/F700, G/F900
+Specifies the mirror ID.
+If this option is omitted, an unused mirror ID is allocated automatically.
+[-snap_mode <mode>]
+Specifies the mode to create a snapshot group and the mode to add a P-VOL or S-VOL to the
+snapshot group. If you specify multiple modes, use a space as a separator.
+The following modes can be specified:
+<mode>= CTG: For creating in CTG mode. The consistency group number is allocated
+internally by itself.
+If this option is omitted, the snapshot group is created in normal mode.
+This option is effective only when a new snapshot group is to be created.
+This option is ignored if this is specified for the existing snapshot group.
+<mode> = clone: For adding a P-VOL or S-VOL as a volume for which you can create a pair
+with the clone attribute (clone mode). clone cannot be specified in Thin Image Advanced.
+<mode>= cascade: For adding a P-VOL or S-VOL as a volume in which you can create a
+cascade pair (cascade mode).
+Example:
+-snap_mode CTG clone
+-snap_mode CTG
+Examples
+Adding a combination of the P-VOL (LDEV number 10:10), the S-VOL (LDEV number 20:20), and the Pool
+(SnapPool00) to the snapshot group (db1).
+# raidcom add snapshot -ldev_id 0x1010 0x2020 -pool SnapPool00 -snapshotgroup db1
+raidcom delete snapshot
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 567/620
+
+=== PAGE 568 ===
+Deletes the snapshot data and the snapshot group. The relevant snapshot data of the LDEV is deleted from
+the snapshot group by specifying LDEV number. When no snapshot data left in the snapshot group, the
+snapshot group is deleted.
+Syntax
+raidcom delete snapshot {-snapshotgroup <name> | -ldev_id <ldev#> 
+{-mirror_id <mu#> |-snapshotgroup <name> | -range tree}}
+Options and parameters
+-snapshotgroup <name>
+Specifies the snapshot group in which the target data to be deleted is included.
+If the snapshot group is specified as the target, all the snapshot data and the snapshot group are
+deleted.
+-ldev_id <ldev#>
+Specifies the LDEV number of P-VOL or S-VOL for the snapshot data to be deleted.
+When P-VOL is specified, specify the snapshot data by specifying the MU number or the snapshot
+group (Specifying the MU number or the snapshot group is mandatory).
+When you specify the S-VOL, do not specify a MU number or a Snapshot group. If you specify the
+MU number or the Snapshot group, the P-VOL of specified LDEV number becomes the subject of
+deletion.
+-mirror_id <mu#>
+Specifies the Mirror ID of the snapshot data to be deleted.
+-snapshotgroup <name>
+Specifies the snapshot group to be deleted.
+The smallest number of MU in the snapshot group becomes the subject to be deleted.
+-range tree
+Specify this option to delete snapshot data in all layers of a snapshot tree for which the root volume is
+specified by -ldev_id <ldev#>. This option is not supported by Thin Image Advanced. To specify this
+option, the following conditions must be met:
+Root volume is an LDEV specified by -ldev_id <ldev#>.
+The pair to be deleted was created in the cascade or clone mode.
+The user has the operation authority for volumes of all pairs to be deleted.
+Note:
+When multiple snapshot trees are cloned, specify the root volume of the first snapshot tree for -
+ldev_id <ldev#>, and execute the command. Only the first snapshot tree is deleted, and the status of
+the pairs under the first snapshot tree changes to PSUE. Specify the root volume of a snapshot tree
+under the first snapshot tree for -ldev_id <ldev#>, and execute the command again. When this option
+is specified, the SIM code (4b3xxx) that indicates abnormal termination of the Thin Image option
+might be output. However, the snapshot tree has been deleted normally and there is no problem.
+Examples
+Deleting the snapshot data of the snapshot group (db1).
+# raidcom delete snapshot -snapshotgroup db1
+Deleting the snapshot data of the P-VOL (LDEV number 10:10) and the Mirror ID (10).
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 568/620
+
+=== PAGE 569 ===
+# raidcom delete snapshot -ldev_id 0x1010 –mirror_id 10
+Deleting the snapshot data of the LDEV number 10:10 that is included in the snapshot group (db1).
+# raidcom delete snapshot -ldev_id 0x1010 -snapshotgroup db1
+# raidcom delete snapshot -snapshotgroup db1 -ldev_id 0x1010
+Deleting the snapshot data of the S-VOL (LDEV number 20:10).
+# raidcom delete snapshot -ldev_id 0x2010
+Deleting the snapshot data in all layers of a snapshot tree whose root volume has LDEV number 20:10.
+# raidcom delete snapshot -ldev_id 0x2010 -range tree
+raidcom get snapshot
+Displays the information of snapshot group and snapshot data that are defined in the device. If this option is
+omitted, the list of snapshot group is displayed.
+Syntax
+raidcom get snapshot [-ldev_id <ldev#> [-key opt] | -snapshotgroup <name> 
+[-key {opt|detail|details}]][-vclone] [-format_time] [{-check_status | -check_status_no
+t} <string>... 
+[-time <time>]]
+Note: You can verify if a Thin Image pair exists in either of the following ways:
+When running the raidcom get snapshot -snapshotgroup -key detail command, if the returned value
+from the command is 205 (EX_ENOOBJ), the Thin Image pair does not exist.
+When running the raidcom get snapshot -ldev_id <LDEV#> -mirror_id <mu#> -key detail command, if
+the returned value from the command is 0 and no information is displayed in the standard output, the
+Thin Image pair does not exist.
+Options and parameters
+[-ldev_id <ldev#>]
+Specifies the LDEV number to be displayed the snapshot data information. Specifies either one of P-
+VOL or S-VOL for the LDEV number.
+[-snapshotgroup <name>]
+Specifies the snapshot group in which you want to display the snapshot data information.
+[-key opt]
+Specify the -key opt option together with the -ldev_id or the -snapshotgroup option to display the
+following:
+SMPP as the snapshot data status
+(VSP One B85, VSP 5000 series, VSP G130, G/F350, G/F370, G/F700, G/F900) SLU
+attribute and information of the Diff Clone pair that is being used in the VASA environment
+(VSP One B85, VSP 5000 series, VSP G1x00 and VSP F1500, VSP One B20 series, VSP E
+series, VSP G130, G/F350, G/F370, G/F700, G/F900) Status of expansion processing of DP-
+VOL
+(VSP One B85, VSP 5000 series, VSP One B20 series, VSP E series, VSP G130, G/F350,
+G/F370, G/F700, G/F900) Status of the Read Only attribute of the Snapshot data.
+[-key detail]
+Specify the -key detail option together with the -ldev_id or the -snapshotgroup option to display the
+following:
+SMPP as the snapshot data status
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 569/620
+
+=== PAGE 570 ===
+(VSP One B85, VSP 5000 series, VSP G130, G/F350, G/F370, G/F700, G/F900) SLU
+attribute and information of the Diff Clone pair that is being used in the VASA environment
+Status of expansion processing of DP-VOL
+(VSP One B85, VSP 5000 series, VSP G1x00 and VSP F1500, VSP One B20 series, VSP E
+series, VSP G130, G/F350, G/F370, G/F700, G/F900) Status of the Read Only attribute of the
+Snapshot data
+(VSP One B85, VSP 5000 series, VSP One B20 series, VSP E series) MODE (R) indicating
+snapshot data of a Thin Image Advanced pair in the snapshot group mode
+Specifying this option expands the display area of MODE.
+The following lists the differences in the display format depending on whether to specify this option:
+When the -key detail option is not specified:
+MODE
+-N--
+(Displayed in a format available to display up to 4 modes.)
+When the -key detail option is specified:
+MODE
+---AR-------
+(Displayed in a format available to display up to 12 modes.)
+[-key details]
+Specify this option to display the information about the snapshot data retention period in addition to
+the information displayed when the -key detail option is specified. This option can be specified only
+for VSP One B85, VSP 5000 series, VSP One B20 series, VSP E series.
+To specify this option, also specify the -ldev_id or -snapshotgroup option.
+[-vclone]
+(VSP One B85, VSP One B20 series) Specify this option to display the vclone information. If the -key
+details and -ldev_id <ldev#> options are specified at the same time as the -vclone option, displays
+the list of volumes with the vClone attribute and Thin Image Advanced pairs in the family to which the
+specified LDEV belongs. If only the -vclone option is specified, displays the list of LDEV numbers of
+volumes with the vClone Parent attribute on the storage system.
+If the DKCMAIN microcode version is not supported the virtual cloning feature, the command ends
+without displaying anything.
+[–format_time]
+Specify this option to display the time when a snapshot data (SPLT-TIME) is taken, with the format1
+below. The time zone used in the storage system2 is displayed. Zero “0” is added to the beginning if
+the value of each element is shorter than the regulated length.
+Format: YYYY-MM-DDThh:mm:ss
+Where:
+YYYY-MM-DD = year-month-date
+hh = time in 24 hours, range 0-23
+mm:ss = minute:second
+For example, December 2, 2016, one o’clock p.m. is displayed as 2016-12-02T13:00:00
+Notes:
+1. “T” in the format separates the date and the time.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 570/620
+
+=== PAGE 571 ===
+2. For VSP 5000 series, VSP One B20 series, VSP E series, VSP G130, G/F350, G/F370,
+G/F700, G/F900, VSP G200, G400, G600, G800 and VSP F400, F600, F800, the time zone
+set in the device is used.
+For VSP 5000 series, the time zone set in the device is used. For other models, UTC+0 is
+used.
+[-check_status <string> [-time <time>]]
+Check if the snapshot group or the snapshot data is in the same state as specified in <string>. If the
+option contains multiple states, the OR condition check is performed and verifies that the snapshot
+group or snapshot data is in one of the states contained in the option.
+The following strings are specified in the <string>:
+COPY: Copy status.
+PAIR: Pair status.
+PSUS or SSUS: Suspend status.
+PSUE: Suspend failure status.
+PFUL: Indicates that the Thin Image or Copy-on-Write Snapshot pool exceeds the threshold
+in the PAIR status.
+PFUS: Indicates that the Thin Image or Copy-on-Write Snapshot pool exceeds the threshold
+in the PSUS status.
+RCPY: Shows that the copying is in progress by resynchronization.
+SMPP: Indicates that the pair is being deleted. When specifying SMPP, specify -key opt as
+well.
+PSUP: Indicates that the pair is being split.
+If "-time" is specified, the status of the snapshot group or the snapshot data is checked every three
+seconds until the end of the specified <time> (seconds).
+When this option is specified, the returned values are as follows:
+The snapshot group or the snapshot data is in one of the specified states: 0
+The snapshot group or the snapshot data is in none of the specified states (without -time
+option): 1
+The snapshot group or the snapshot data is in none of the specified states (when the
+specified <time> passed): EX_EWSTOT
+Note:
+When you specify -snapshotgroup <name>, and the pair is deleted, EX_ENOOBJ is returned.
+[-check_status_not <string> [-time <time>]]
+Check if the snapshot group or the snapshot data is not in the same state as specified in <string>. If
+the option contains multiple states, the OR condition check is performed and verifies that the
+snapshot group or snapshot data is not in any of the states contained in the option. The following
+strings are specified in the <string>.
+COPY: Copy status.
+PAIR: Pair status.
+PSUS or SSUS: Suspend status.
+PSUE: Suspend failure status.
+PFUL: Indicates that the Thin Image or Copy-on-Write Snapshot pool exceeds the threshold
+in the PAIR status.
+PFUS: Indicates that the Thin Image or Copy-on-Write Snapshot pool exceeds the threshold
+in the PSUS status.
+RCPY: Shows that the copying is in progress by resynchronization.
+SMPP: Indicates that the pair is being deleted. When specifying SMPP, specify -key opt as
+well.
+PSUP: Indicates that the pair is being split.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 571/620
+
+=== PAGE 572 ===
+If "-time" is specified, the status of the snapshot group or the snapshot data is checked every three
+seconds until the end of the specified <time> (seconds).
+When this option is specified, the returned values are as follows:
+The snapshot group or the snapshot data is not in any of the specified states: 0
+The snapshot group or the snapshot data is in one of the specified states (without -time
+option): 1
+The snapshot group or the snapshot data is in one of the specified states (when the specified
+<time> passed): EX_EWSTOT
+Note:
+When you specify -snapshotgroup <name>, and the pair is deleted, EX_ENOOBJ is returned.
+Examples
+Displaying the list of snapshot groups.
+# raidcom get snapshot
+SnapShot_name P/S STAT Serial# LDEV# MU# P-LDEV# PID % MODE SPLT-TIME
+snap1         -   -    85000098  -    -   -       -  - ----    -
+snap2         -   -    85000098  -    -   -       -  - ----    -
+snap3         -   -    85000098  -    -   -       -  - ----    -
+Displaying the snapshot data related to the specific P-VOL (LDEV number: 14536).
+# raidcom get snapshot -ldev_id 14536
+SnapShot_name P/S STAT Serial# LDEV# MU# P-LDEV# PID % MODE SPLT-TIME
+snap1       P-VOL PAIR 85000098 14536 1010    -    2 100 ----   -
+snap2       P-VOL PAIR 85000098 14536 1011  13000  2 100 G---   -
+snap3       P-VOL PAIR 85000098 14536 1012    -    2 100 ----   -
+Displaying the snapshot data related to the specific P-VOL (LDEV number: 10).
+# raidcom get snapshot -ldev_id 10 -key detail
+SnapShot_name P/S STAT Serial# LDEV# MU# P-LDEV#
+PID % MODE SPLT-TIME SLU C_LDEV# P R D_STAT
+snap1 P-VOL PAIR 85000098 10 0
+20 0 - ---AR------- - Y - - D PAIR
+Displaying the snapshot data related to the specific P-VOL (LDEV number: 10) (VSP 5000 series, VSP One
+B20 series, VSP E series).
+# raidcom get snapshot -ldev_id 10 -key details
+SnapShot_name P/S STAT Serial# LDEV# MU# P-LDEV# PID %
+MODE SPLT-TIME SLU C_LDEV# P R D_STAT RETENTION(H)
+snap1 P-VOL PAIR 85000098 10 0 20 0 -
+--A-R------- - Y - - D PAIR 72
+Displaying the snapshot data related to the specific S-VOL (LDEV number: 13000).
+# raidcom get snapshot -ldev_id 13000
+SnapShot_name P/S STAT Serial# LDEV# MU# P-LDEV# PID % MODE SPLT-TIME
+snap2       S-VOL PAIR 85000098 13000 1011 14536  2 100 G---  -
+Displaying the snapshot data included in the specific snapshot group.
+# raidcom get snapshot -snapshotgroup snap2
+SnapShot_name P/S STAT Serial# LDEV# MU# P-LDEV# PID % MODE SPLT-TIME
+snap2       P-VOL PAIR 85000098 14536 1011 13000  2 100 G---  -
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 572/620
+
+=== PAGE 573 ===
+snap2       P-VOL PAIR 85000098 14537 1011 13001  2 100 G---  -
+snap2       P-VOL PAIR 85000098 14538 1011 13002  2 100 G---  -
+Displaying SPLT-TIME in YYYY-MM-DDThh:mm:ss format.
+# raidcom get snapshot -ldev_id 14356  -format_time
+SnapShot_name   P/S STAT   Serial# LDEV#   MU# P-LDEV# PID    % MODE SPLTTIME
+        snap1 P-VOL PSUS 85000098 14536 1010       -   2 100 ---- 2016-07-22T10:18:2
+0
+        snap2 P-VOL PSUS 85000098 14536 1011   13000  2 100 G--- 2016-07-22T10:18:20
+        snap3 P-VOL PSUS 85000098 14536 1012       -   2 100 ---- 2016-07-22T10:18:20
+Displays the snapshot data with the SLU attribute related to the specific S-VOL (LDEV # 40960) by
+specifying the -key opt option.
+# raidcom get snapshot -ldev_id 40960 –key opt
+SnapShot_name P/S STAT Serial# LDEV# MU# P-LDEV# PID %
+MODE SPLT-TIME SLU C_LDEV#  P  R
+Snap2 　　　　　　 S-VOL PAIR 85000098 40960 1012 　 258 　 2 100
+A--- 　　　　　　　 - 　　　 Y 　　　　　　 -  -  D
+Displays lists of volumes with the vClone attribute and Thin Image Advanced pairs in the family to which
+LDEV# 3080 belongs.
+raidcom get snapshot -ldev_id 0x3080 -key details -vclone
+SnapShot_name                    P/S   STAT  Serial# LDEV#  MU# P-LDEV#  PID    % MODE         
+SPLT-TIME          SLU C_LDEV# P R D_STAT RETENTION(H) 　 PARENT_LDEV#
+ROW                              P-VOL PSUS   800001  3080    3    3081    6    - --A-R
+VP----- -                    Y         - N D PSUS           -           3080
+ROW                              P-VOL PSUS   800001  3081    3    3082    6    - --A-R
+V------ -                    Y         - N D PSUS           -           3080
+-                                -     -      800001  3083    -       -    6    - --A-R
+V------ 67ad9b5e             Y         - N D -              -           3080
+ROW                              P-VOL PAIR   800001  3084    3    3085    6    - --A-R
+V------ -                    Y         - N D PAIR           -           3080
+ROW                              P-VOL PSUS   800001  3084    4    3087    6    - --A-R
+V------ -                    Y         - N D PSUS           -           3080
+-                                -     -      800001  3084    -       -    6    - --A-R
+V------ 67ad9b5e             Y         - N D -              -           3080
+ROW                              P-VOL PAIR   800001  3085    3    3086    6    - --A-R
+V------ -                    Y         - N D PAIR           -           3080
+-                                -     -      800001  3085    -       -    6    - --A-R
+V------ 67ad9b5e             Y         - N D -              -           3080
+-                                -     -      800001  3086    -       -    6    - --A-R
+V------ 67ad9b5e             Y         - N D -              -           3080
+Description of each column in output example:
+SnapShot_name
+Displays the name of snapshot group defined in the storage system. For a pair that does not belong
+to a snapshot group and the information about volumes with the vClone attribute, a hyphen (-) is
+displayed.
+P/S
+Displays the attribute of the target LDEV. It displays P-VOL for the P-VOL and S-VOL for the S-VOL.
+For a snapshot list and information about volumes with the vClone attribute, a hyphen (-) is
+displayed.
+STAT
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 573/620
+
+=== PAGE 574 ===
+Displays the following status of each snapshot data:
+SMPP: The pair is being deleted.
+PSUP: The pair is being suspended.
+A hyphen (-) is displayed for the information about volumes with the vClone attribute.
+Other statuses: See pairdisplay command.
+Serial#
+Displays the product serial number.
+LDEV#
+Displays the LDEV number related to the snapshot.
+MU#
+Displays the Mirror ID of the P-VOL for the snapshot. A hyphen (-) is displayed for the information
+about volumes with the vClone attribute.
+P-LDEV#
+Displays the LDEV number of the volume (P-VOL or S-VOL) of the pair associated with the snapshot
+data. If the LDEV that is paired belongs to a different virtual storage machine, "----" is displayed. A
+hyphen (-) is displayed for the information about volumes with the vClone attribute.
+PID
+Displays the pool ID.
+%
+When MODE is clone or cascade mode, displays one of the following according to the status of
+STAT:
+When STAT is COPY, CPYP, RCPY, SMPP, or PSUP: Displays the progress rate of each
+processing.
+For other statuses: Displays the concordance rate between the P-VOL and the S-VOL of a
+pair.
+When MODE is other than clone or cascade mode, the concordance rate between the P-VOL
+and the S-VOL is always displayed regardless of the STAT status.
+When MODE is R that indicates snapshot data of a Thin Image Advanced pair, a hyphen (-) is
+always displayed in the concordance rate. A hyphen (-) is displayed for the information about
+volumes with the vClone attribute.
+The following shows the concordance rate for each pair status.
+PSUS: 0% to 100%
+RCPY: 0% to 100%1
+PAIR: 100%
+COPY: 0% to 100%2
+Note:
+1. Displays the concordance rate before changing to RCPY status. The displayed value might
+decrease during RCPY status because the copy works.
+2. Displays the concordance rate before changing to COPY status. The displayed value does
+not change during COPY status.
+MODE
+Displays the status of snapshot data:
+G: The snapshot data created in CTG mode.
+W: The status when the data are written in the secondary volume from the host in the
+PSUS/PFUS status.
+C: The snapshot data created in clone mode.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 574/620
+
+=== PAGE 575 ===
+A: The snapshot data created in cascade mode.
+R: The snapshot data of a Thin Image Advanced pair.
+S: The snapshot data retention period is enabled (VSP 5000 series, VSP One B20 series,
+VSP E series).
+V: The volume displayed in LDEV# column is the one with the vClone or vClone Parent
+attribute enabled.
+P: The volume displayed in LDEV# column is the one with the vClone Parent attribute
+enabled.
+SPLT-TIME
+Displays the time when a snapshot data is taken by splitting a pair, or a snapshot data is taken by
+creating a virtual clone. For a Thin Image pair, displays the time when the snapshot data is taken by
+splitting the pair, or for a volume with the vClone attribute, displays the time when the snapshot data
+is taken by creating a virtual clone. When -format_time option is specified, displays in YYYY-MM-
+DDThh:mm:ss format. When -format_time option is not specified, indicates accumulated time in
+seconds from January 1, 1970 (GMT).
+SLU
+Displays whether the SLU attribute is set for the snapshot:
+Y: The SLU attribute is set.
+N: Non-SLU attribute is set.
+A hyphen (-) is displayed for unsupported DKCMAIN microcode version.
+C_LDEV#
+Displays the LDEV number of the diff compare volume (base volume), which is used for comparing
+the difference between the Diff Clone pair volumes in the VASA environment.
+A hyphen (-) is displayed for unsupported microcode version. A hyphen (-) is also displayed for
+information about volumes with the vClone attribute.
+P
+Displays the status of expansion processing of DP-VOL (VSP 5000 series, VSP G1x00 and VSP
+F1500, VSP One B20 series, VSP E series, and VSP G130, G/F350, G/F370, G/F700, G/F900 only).
+E: Expansion is in progress.
+N: Not processed.
+- (hyphen): This information is not available.
+A hyphen (-) is displayed if the microcode version is not supported.A hyphen (-) is also displayed for
+information about volumes with the vClone attribute.
+R
+Displays the status of the Read Only attribute of the snapshot data (VSP One B85, VSP 5000 series,
+VSP One B20 series, VSP E series, and VSP G130, G/F350, G/F370, G/F700, G/F900 only).
+E: Read Only attribute is enabled.
+D: Read Only attribute is disabled.
+- (hyphen): This information is not available.
+A hyphen (-) is displayed if the microcode version is not supported. A hyphen (-) is also displayed for
+information about volumes with the vClone attribute.
+D_STAT
+Displays the detailed status of each snapshot data. This status information might be changed or
+added in the future to make it more detailed.
+The following status are displayed in this item. For the other status, the same information as Status is
+displayed. A hyphen (-) is displayed for information about volumes with the vClone attribute.
+SMPP: The pair is being deleted.
+CPPD: The pair is being created.
+COPY is displayed if displaying CPPD is not supported on the storage system.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 575/620
+
+=== PAGE 576 ===
+CPRS: The pair is being resynchronized.
+PSUP: The pair is being suspended.
+CPYD: The differential data is in a copy process.
+COPY is displayed if displaying CPYD is not supported on the storage system.
+CPYP: The snapshot data is being relocated.
+RETENTION(H)
+Displays the remaining time of the snapshot data retention period (VSP One B85, VSP 5000 series,
+VSP One B20 series, VSP E series).
+The snapshot data retention period (hour) is displayed by rounding up to the nearest whole number.
+A hyphen (-) is displayed for information about volumes with the vClone attribute.
+PARENT LDEV#
+Displays the LDEV number of a parent (a volume with the vClone Parent attribute, a root volume with
+the vClone Parent attribute, or a root volume) in a family to which a volume with the vClone attribute
+or a Thin Image Advanced pair belongs.
+A hyphen (-) is displayed if all of the following conditions are met:
+HORCM_VCMD is defined in the configuration definition file. Alternatively, a command device
+that belongs to a virtual storage machine is defined in HORCM_CMD.
+The LDEV displayed in LDEV# and the LDEV displayed in this item belong to different virtual
+storage machines.
+Displaying a list of LDEV numbers of volumes with the vClone Parent attribute.
+# raidcom get snapshot -vclone
+Serial#  LDEV#
+800013     1
+800013   10
+Description of columns in output example:
+Serial#
+Displays the serial number of the storage system:
+The serial number for VSP One Block 85 is displayed with a "9" at the beginning ("912345" =
+serial number 12345).
+The serial number for VSP 5000 series is displayed with a "5" at the beginning ("512345" =
+serial number 12345).
+The serial number for VSP G1x00 and VSP F1500 is displayed with a "3" at the beginning
+("312345" = serial number 12345).
+LDEV#
+Displays a list of LDEV numbers of volumes with the vClone Parent attribute.
+raidcom map snapshot
+Maps the specified snapshot data to the S-VOL. The S-VOL to be mapped snapshot data must be created
+before it is specified.
+For a Thin Image Advanced pair, the pair status changes to CPYP while the specified operation is in
+process, and then changes to PSUS when the process is complete. To verify that the operation is complete,
+run the raidcom get snapshot command to verify that STAT has changed from CPYP to other than CPYP.
+Syntax
+raidcom map snapshot -ldev_id <ldev#(P)> <ldev#(S)> {-snapshotgroup <name> | -mirror_id 
+<mu#>}
+Options and parameters
+-ldev_id <ldev#(P)> <ldev#(S)>
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 576/620
+
+=== PAGE 577 ===
+Specifies the LDEV number of P-VOL and S-VOL.
+-snapshotgroup <name>
+Specifies the name of the snapshot group in which the snapshot data as the operation target is
+included.
+One MU that corresponds to the specified P-VOL is mapped from the specified snapshot group.
+Note:
+Because the MU is selected automatically, an unexpected MU could be mapped. So if you intend to
+specify the specific snapshot data, specify the snapshot data by an MU number instead of a
+snapshot group.
+-mirror_id <mu#>
+Specifies the mirror ID of a snapshot data to be a target.
+Examples
+Mapping the snapshot data of the LDEV number 10:10 that is included in the snapshot group (db1) to the
+LDEV number 20:00.
+# raidcom map snapshot -ldev_id 0x1010 0x2000 -snapshotgroup db1
+Mapping the snapshot data of the LDEV number 10:10 and the Mirror ID 10 to the LDEV number 20:00.
+# raidcom map snapshot -ldev_id 0x1010 0x2000 -mirror_id 10
+raidcom modify snapshot
+Operate the specified snapshot group.
+Syntax
+raidcom modify snapshot -ldev_id <ldev#> {-snapshotgroup <name> 
+| -mirror_id <mu#>} -snapshot_data <op> [-copy_pace <copy pace>][-retention <retention 
+period (hour)>]
+ 
+raidcom modify snapshot -snapshotgroup <name> -snapshot_data <op> 
+[-copy_pace <copy pace>][-retention <retention period (hour)>] 
+ 
+raidcom modify snapshot -ldev_id <ldev#> -snapshot_data <op> 
+[-copy_pace <copy pace>][-retention <retention period (hour)>] 
+ 
+raidcom modify snapshot -snapshotgroup <current name>
+<new name> -snapshot_data rename
+Options and parameters
+-ldev_id <ldev#>
+Specifies the LDEV number of P-VOL (or S-VOL) to be performed.
+-snapshotgroup <name>
+Specifies the snapshot group name in which the snapshot data is included.
+-mirror_id <mu#>
+Specifies the mirror ID of a snapshot data.
+-snapshot_data <op>
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 577/620
+
+=== PAGE 578 ===
+Specifies the operation to be performed for the specified snapshot group. The parameter of the
+operation to be specified is the following. (Note that parameters clone, delete_garbage, and
+stop_deleting_garbage cannot be used in Thin Image Advanced.):
+create or split: Takes snapshot data by splitting a pair.1, 4, 6
+If the -retention <retention period (hour)> option is specified and the -snapshotgroup <name>
+option is used to specify a snapshot group that is not a consistency group, the snapshot data
+retention period is set in order for all pairs belonging to the specified snapshot group. As a
+result, the time that the snapshot data retention period expires might differ for each pair. If you
+want to set the same time for the expiration time, use the consistency group.
+resync: Deletes the created snapshot data.1
+restore: Restores the Thin Image pair.1
+For a Thin Image Advanced pair, perform the following steps:
+1. Verify that the status of the pair to be restored is PSUS or SSUS.
+2. Run the raidcom modify snapshot -snapshot_data restore, and then verify that the
+command is complete normally.
+3. Wait until the status of the pair to be restored migrates to a status that is not RCPY.
+4. If the pair status changes to PSUS or SSUS in step 3, the pair restore operation is
+successfully complete.
+clone: Clones pairs.2, 5
+delete_garbage (VSP 5000 series): Starts the snapshot garbage data deletion processing
+(defragmentation)3 of the specified Thin Image root volume.3, 5
+stop_deleting_garbage (VSP 5000 series): Stops the snapshot garbage data deletion
+(defragmentation)3 of the specified Thin Image root volume.3, 5
+renew_retention: (VSP One Block 85, VSP 5000 series, VSP One B20 series, VSP E series)
+Updates the snapshot data retention period to a value specified in the -retention <retention
+period (hour)> option.
+Specify the -retention <retention period (hour)> option so that the value is the same as or
+more than the existing snapshot data retention period. If a value less than the existing
+snapshot data retention period is specified, the command is rejected. If the -retention
+<retention period (hour)> option is not specified, the command is also rejected.
+If a snapshot group is specified by using the -snapshotgroup <name> option, the snapshot
+data retention period is set in order for all pairs belonging to the specified snapshot group. As
+a result, the time that the snapshot data retention period expires might differ for each pair.
+This behavior is the same even when using consistency groups.
+If this parameter and the -ldev_id <ldev#> option are specified at the same time, also specify
+the -snapshotgroup <name> or -mirror_id <mu#> option.
+vclone: (VSP One Block 85, VSP One Block 20 series) Takes snapshot data by creating a
+virtual clone. This operation can only be performed in a Thin Image Advanced pair in the PAIR
+status that uses the S-VOL with the vClone Parent attribute disabled. If this operation is
+performed on a pair in the PSUP status, the command ends without taking any actions.
+If this operation is specified, -copy_pace <copy pace>, -read_only enable, or -retention
+<retention period (hour)> option cannot be specified.
+ss2vc: (VSP One Block 85, VSP One Block 20 series) Changes a Thin Image Advanced pair
+in the pair split (PSUS) status to a volume with the vClone attribute (conversion to vClone
+volumes). The data on the S-VOL is maintained. This operation can only be performed in a
+Thin Image Advanced pair in the PSUS status that uses the S-VOL with the vClone attribute
+disabled. If this operation is performed on a pair in the PSUP status, the command ends
+without taking any actions.
+If this operation is specified, -copy_pace <copy pace>, -read_only enable, or -retention
+<retention period (hour)> option cannot be specified.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 578/620
+
+=== PAGE 579 ===
+vc2ss: (VSP One Block 85, VSP One Block 20 series) Changes a volume with the vClone
+attribute to a Thin Image Advanced pair in the pair split (PSUS) status (conversion to
+snapshots). The data on the S-VOL is maintained. This operation can only be performed in a
+Thin Image Advanced pair in the PAIR status that uses the S-VOL with the vClone attribute
+enabled. If this operation is performed on a pair in the PSUP or PSUS status, the command
+ends without taking any actions.
+If this operation is specified, the -copy_pace <copy pace> or -retention <retention period
+(hour)> options cannot be specified.
+Note:
+1. Clone mode pairs do not support this operation.
+2. Cascade mode pairs do not support this operation.
+3. For the details about the defragmentation, see the Hitachi Thin Image Advanced User Guide.
+4. For a Thin Image Advanced pair, the pair status changes to PSUP while the specified
+operation is in process, and then changes to PSUS when the processing is complete. To
+verify that the operation is complete, run the raidcom get snapshot command to verify that
+STAT has changed from PSUP to PSUS, SSUS, or PSUE.
+5. This operation is not available for a Thin Image Advanced pair.
+6. For a Thin Image Advanced pair, the group operation with the -snapshotgroup option
+specified might not be performed if all of the following conditions are met. If the following
+conditions are met, perform the operation on one pair at a time by specifying the -ldev_id and
+-mirror_id options.
+The snapshot group is not in the CTG mode.
+The snapshot group contains two or more pairs created using the same P-VOL.
+[-copy_pace <copy pace>]
+Specifies the copy speed. Enabled only when clone is specified for -snapshot_data. The following
+speeds can be specified:
+slower
+medium
+faster
+When clone is specified for -snapshot_data, if you did not specify the copy speed, medium is set.
+When you specify a value other than clone, if you specify the copy speed, this option is not enabled.
+-snapshotgroup <current name> <new name> -snapshot_data rename
+Specifies when you change the snapshot group name. The snapshot group name specified in
+<current name> is changed to the name specified in <new name>.
+[-retention <retention period (hour)>]
+Specifies the snapshot data retention period (hour).
+This option can be specified only for VSP One B85, VSP 5000 series, VSP One B20 series, VSP E
+series. This option is enabled if all of the following conditions are met:
+The operation must be either of the following:
+Create a new snapshot data by specifying create or split for the -snapshot_data
+option.
+Update the set snapshot data retention period (hour) by specifying renew_retention
+for the -snapshot_data option.
+The operation target pair must be a Thin Image Advanced pair.
+If create or split is specified for the -snapshot_data option, zero cannot be specified for this option.
+The following shows the operation of the snapshot data with the combination of options and
+parameters:
+When taking snapshot data by splitting a pair (specifying create/split)
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 579/620
+
+=== PAGE 580 ===
+# Ways to specify
+the parameter
+CTG mode Normal mode
+1 LDEV number and
+snapshot group
+P-VOL in the snapshot group P-VOL in the snapshot group and the
+smallest number of MU
+2 LDEV number and
+MU number
+Specified P-VOL and MU
+number
+Specified P-VOL and MU number
+3 LDEV number only
+(Specifying S-VOL)
+P-VOL and MU number that
+are mapped by the specified S-
+VOL
+P-VOL and MU number that are mapped by
+the specified S-VOL
+4 Snapshot group All the P-VOLs related to the
+snapshot group
+The consistency is guaranteed.
+All the P-VOLs related to the snapshot
+group*
+The consistency is not guaranteed.
+* CCI performs the processing sequentially for each pair in the snapshot group. If an error occurs on a
+certain pair during the processing and the processing cannot be performed (for example, if a snapshot data
+retention period is set for some pairs in a snapshot group, the processing for those pairs cannot be
+performed and is suspended), the command stops the processing at that point and returns an error. In this
+case, the processing is not performed for any pairs after the pair with the error. After resolving the cause of
+the error, retry the command, or run the command for each pair after the pair with the error individually.
+Note:
+When "Ways to specify the parameter" is the snapshot group and the action to guarantee
+consistency, CCI instructs the storage system to operate on all pairs in the consistency group that
+contains the first pair specified by CCI. In this case, the audit log outputs the information about the
+first pair specified by CCI. If "Range" information is output, "Group" is displayed for the "Range"
+information.
+When "Ways to specify the parameter" is the snapshot group and the action does not guarantee
+consistency, CCI instructs the storage system to operate on each pair in the snapshot group
+individually. In this case, the audit log outputs the information about each pair in the snapshot group.
+If "Range" information is output, "Volume" is displayed for the "Range" information.
+When discarding or restoring the snapshot data (when specifying resync/restore)
+# Ways to specify
+the parameter
+CTG mode Normal mode
+1 LDEV number and
+snapshot group
+P-VOL in the snapshot group P-VOL in the snapshot group and the
+smallest number of MU
+2 LDEV number and
+MU number
+Specified P-VOL and MU
+number
+Specified P-VOL and MU number
+3 LDEV number only
+(Specifying S-VOL)
+P-VOL and MU number that are
+mapped by the specified S-VOL
+P-VOL and MU number that are mapped by
+the specified S-VOL
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 580/620
+

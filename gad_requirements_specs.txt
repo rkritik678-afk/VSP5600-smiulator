@@ -1,0 +1,1780 @@
+=== Page 41 ===
+The Command Control Interface (CCI) command-line interface (CLI) software can be used to configure the
+global-active device environment, to create and manage GAD pairs, and to perform disaster recovery
+procedures.
+Ops Center Administrator and Ops Center Protector
+You can use the Hitachi Ops Center Administrator and Hitachi Ops Center Protector software to configure and
+manage GAD pairs and monitor and manage your global-active device environment. For details, see the
+Hitachi Ops Center Administrator High Availability User Guide and the Hitachi Ops Center Protector User
+Guide.
+Device Manager - Storage Navigator
+You can perform many but not all global-active device operations using the Device Manager - Storage
+Navigator (HDvM - SN) software. Disaster recovery procedures are performed using CCI and cannot be
+performed using Device Manager - Storage Navigator.
+Global-active device configuration workflow
+You can use either of the following methods to configure your GAD operating environment:
+Use CCI and Device Manager - Storage Navigator (HDvM - SN).
+Use Hitachi Ops Center Administrator and Hitachi Ops Center Protector.
+For details, see the Hitachi Ops Center Administrator High Availability User Guide.
+GAD configuration workflow using CCI and Device Manager - Storage Navigator
+1. Enable the global-active device license. (CCI or HDvM - SN)
+2. Create the command devices. (CCI or HDvM - SN)
+3. Create the CCI configuration definition files. To create the configuration definition files, use a text editor.
+You cannot use HDvM - SN.
+4. Connect the primary and secondary storage systems and configure the remote paths between them.
+(CCI or HDvM - SN)
+5. Add the external storage system for the quorum disk in your environment. (CCI or HDvM - SN)
+6. Update the CCI configuration definition files. To edit the configuration definition files, use a text editor.
+You cannot use HDvM - SN.
+7. Configure the quorum disk. (CCI or HDvM - SN)
+8. Set up the secondary storage system (CCI only).
+9. Create the GAD pair. (CCI or HDvM - SN)
+GAD configuration workflow using Ops Center Administrator and Ops Center
+Protector
+1. Register the global-active device license.
+2. Add the external storage system for the quorum disk in your environment.
+3. Configure the remote paths between the primary and secondary storage systems.
+Use CCI or Device Manager - Storage Navigator for VSP 5000 series, VSP G1x00, VSP F1500,
+and VSP G200, G/F400, G/F600, G/F800.
+Use Storage Advisor Embedded for VSP E series and VSP G/F350, G/F370, G/F700, G/F900.
+4. Configure the quorum disk.
+5. Onboard the primary and secondary storage systems in Ops Center Protector using the Hitachi Block
+Storage Node Wizard.
+6. Onboard the primary and secondary storage systems in Ops Center Administrator and add the servers.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 41/616
+
+=== Page 42 ===
+7. Register Ops Center Protector with Ops Center Administrator.
+8. Create and manage virtual storage machines (VSMs) for high availability.
+System requirements
+You should understand all requirements and restrictions for global-active device operations.
+Requirements and restrictions
+The following table lists the requirements and restrictions for global-active device operations.
+Item Requirements and restrictions
+Primary and secondary storage
+systems
+Model: The following information is current as of the publish date.
+See the TC, UR, GAD Replication intermix matrix at
+https://compatibility.hitachivantara.com/ to find a complete and
+current list of support information.
+VSP 5100 and VSP 5500 can be connected to:
+VSP 5100 and VSP 5500: DKCMAIN 90-01-0x-xx/xx or later
+VSP G1000: DKCMAIN 80-06-70-00/00 or later
+VSP G1500: DKCMAIN 80-06-70-00/00 or later
+VSP F1500: DKCMAIN 80-06-70-00/00 or later
+VSP G350, G370, G700, G900, VSP F350, F370, F700,
+F900: DKCMAIN 88-03-26-xx/xx or later
+VSP E590, VSP E790: DKCMAIN 93-03-22-00/00 or later
+VSP E990: DKCMAIN 93-02-01-xx/xx or later
+In addition, VSP 5100 and VSP 5500 with microcode version 90-08-
+02-xx/xx or later can be connected to:
+VSP E1090: 93-06-01-xx/xx or later
+VSP 5100 and VSP 5500 with microcode version 90-08-01-xx/xx or
+later can be connected to:
+VSP 5200 and VSP 5600: All microcode versions
+VSP 5100 and VSP 5500 with microcode versions 90-04-04-xx/xx
+or later can be connected to VSP G200, G400, G600, G800, VSP
+F400, F600, F800 with microcode version 83-06-09-x0/xx or later,
+or from 83-05-37-x0/xx to 83-05-xx-x0/00.
+VSP 5200 and VSP 5600 can be connected to:
+VSP 5000 series: 90-08-01-xx/xx or later
+VSP G1000, VSP G1500, and VSP F1500: 80-06-87-xx/xx
+or later
+VSP E590, VSP E790 and VSP E990: 93-05-03-xx/xx or
+later
+VSP G200, G400, G600, G800, VSP F400, F600, F800: 83-
+06-12-x0/x1 or later, or from 83-05-40-x0/x1 to 83-05-xx-
+x0/00
+VSP G350, G370, G700, G900, VSP F350, F370, F700,
+F900: 88-03-26-xx/xx or later
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 42/616
+
+=== Page 43 ===
+Item Requirements and restrictions
+In addition, VSP 5200 and VSP 5600 with microcode version 90-08-
+02-xx/xx or later can be connected to:
+VSP E1090: 93-06-01-xx/xx or later
+VSP E1090 can be connected to:
+VSP 5000 series: 90-08-02-xx/xx or later
+VSP E590, VSP E790, VSP E990, and VSP E1090: 93-06-
+01-xx/xx or later
+VSP G200, G400, G600, G800, VSP F400, F600, F800: 83-
+06-16-xx/xx or later, or from 83-05-44-xx/xx to 83-05-xx-
+xx/xx
+VSP G350, G370, G700, G900, VSP F350, F370, F700,
+F900: 88-08-05-xx/xx or later
+Use the same storage system models (which have the same
+performance and specifications) for the primary and secondary
+sites although different storage system models can be connected
+with each other.
+VSP E990 can be connected to:
+VSP 5100 and VSP 5500: DKCMAIN 90-02-01-00/00 or
+later
+VSP E590, VSP E790, VSP E990: all versions
+VSP G350, G370, G700, G900, VSP F350, F370, F700,
+F900: DKCMAIN 88-04-03-x0/00 or later
+In addition, VSP E990 with microcode version 93-05-03-xx/xx or
+later can be connected to:
+VSP 5200 and VSP 5600: All microcode versions
+VSP E1090: All microcode versions
+VSP E590, VSP E790 can be connected to:
+VSP 5100, VSP 5500: DKCMAIN 90-05-01-00/00 or later
+VSP E series: DKCMAIN 93-03-22-x0/00 or later
+VSP G350, G370, G700, G900, VSP F350, F370, F700,
+F900: DKCMAIN 88-07-01-x0/00 or later
+VSP G200, G400, G600, G800, VSP F400, F600, F800:
+DKCMAIN 83-06-10-x0/00 or later
+VSP E1090: All microcode versions
+In addition, VSP E590 and VSP E790 with microcode version 93-
+05-03-xx/xx or later can be connected to:
+VSP 5200 and VSP 5600: All microcode versions
+VSP E1090: All microcode versions
+Global-active device license: The global-active device feature must
+be installed and enabled on the primary and secondary storage
+systems.
+Controller emulation type: The controller emulation type of the
+primary and secondary storage systems must be same.
+Shared memory:
+VSP G/F350, G/F370, G/F700, G/F900, VSP E series: You
+can use GAD only with shared memory in the basic part.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 43/616
+
+=== Page 44 ===
+Item Requirements and restrictions
+Adding shared memory expands the capacity of the pairs
+being created.
+GAD 3DC delta resync
+(GAD+UR)
+3DC delta resync in a GAD+UR configuration is supported only by
+VSP 5000 series, VSP E series.
+External storage systems or
+servers (for quorum disk)
+The storage system or server must be supported for attachment
+using Universal Volume Manager. The server can be attached using
+iSCSI or can be cloud-based.
+The maximum distance between the external storage system and
+the primary site and secondary site is 1,500 km.
+Licensed capacity The pair with the available licensed capacity exceeded cannot be
+created.
+If a virtual volume is used for the GAD P-VOL or S-VOL, the page
+size assigned to the virtual volume is counted as a licensed
+capacity for GAD; however, for a volume with capacity saving
+enabled, the GAD licensed capacity is the capacity before savings.
+If the actual licensed capacity exceeds the available licensed
+capacity, the pair creation cannot be performed, regardless of
+whether a normal volume or a DP-VOL is used. In addition, 30 days
+after the licensed capacity is exceeded, only pair split and pair
+delete operations are allowed, regardless of whether a normal
+volume or a DP-VOL is used.
+Host platforms (when
+connecting the host and the
+storage system using Fibre
+Channel or iSCSI)
+AIX
+HP-UX
+OpenVMS
+Red Hat Enterprise Linux
+Solaris
+SuSE Linux
+VMware ESX
+Windows Server
+For more information, refer to the Hitachi Vantara interoperability matrix:
+https://compatibility.hitachivantara.com/
+Host platforms (when
+connecting the host and the
+storage system using NVMe-
+oF)
+The GAD pair that uses a volume connected to a host using NVMe-oF is
+supported with the DKCMAIN microcode version 90-09-21-xx/xx or later.
+For more information, refer to the Hitachi Vantara interoperability matrix:
+https://compatibility.hitachivantara.com/
+Maximum number of storage
+systems that can be connected
+One storage system can create pairs with a maximum of 15 storage
+systems.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 44/616
+
+=== Page 45 ===
+Item Requirements and restrictions
+SCSI commands The Thin Provisioning function of Windows Server 2012 is
+supported.
+The SCSI-2 Reserve command, the SCSI-3 Persistent Reserve
+command, and the VAAI command are supported.
+In the environment with SCSI-3 Persistent Reserve enabled,
+Reservation Key must be registered for each path (host group) on
+which an I/O operation is performed. Therefore, to perform an I/O
+operation from the host to both a P-VOL and an S-VOL, make sure
+to register Reservation Key for each path (host group) of both the
+P-VOL and the S-VOL. The registered Reservation Key information
+is duplicated between GAD pairs.
+Physical paths connecting the
+primary and secondary storage
+systems
+Physical paths connecting the primary and secondary storage
+systems are required.
+Maximum distance between the primary and secondary storage
+systems: 500 km
+The maximum value of the round-trip delay, including the delay due
+to the failure of an interface device, is 20 ms. However, you must
+meet the following conditions to connect storage systems over the
+distance of 100 km or more.
+The primary and secondary storage systems are connected
+by Fibre Channel interfaces.
+The line speed between the primary and secondary storage
+systems is 1 Gbps or more.
+The host mode option 51 is set to ON.
+The following two interfaces can be used:
+Fibre Channel interface
+iSCSI interface
+To establish iSCSI connections between the storage
+systems, make sure to use ports on the 10-Gbps iSCSI
+channel board. The 25-Gbps iSCSI channel board cannot
+be used for iSCSI connections between the storage
+systems.
+Port type: Fibre Channel, iSCSI (with direct, switch, or channel
+extenders. For details, see Connection types.
+Port attribute (VSP G1x00 and VSP F1500): The ports that connect
+the primary and secondary storage systems must be configured as
+Initiator ports and RCU target ports.
+Remote paths and path groups Maximum number of remote paths per path group: 8
+Maximum number of path groups per storage system: 64 (sum of
+the path groups used by TC, UR, and URz)
+Path group ID: 0-255.
+Protocol: All remote paths in a path group must be the same
+protocol, either Fibre Channel or iSCSI. Remote paths for Fibre
+Channel and iSCSI cannot coexist within the same path group.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 45/616
+
+=== Page 46 ===
+Item Requirements and restrictions
+If iSCSI is used in a remote path, the blocked path monitoring
+remote replica option must be set to at least 40 seconds (default). If
+blocked path monitoring is less than 40 seconds, the path might be
+blocked due to a delay in the network such as many switches in a
+spanning tree protocol (STP) network or a long distance
+connection.
+The path group is specified during the create pair operation and
+cannot be changed by resynchronization.
+The remote path must be set by each path group of the storage
+systems at the primary site and the secondary site.
+You can also use multiple path groups with the same combination
+of the storage systems at the primary and the secondary sites.
+When using the System connection type and not the CU connection
+type (specified on the Add Remote Connection window), specify
+different paths and path groups for TrueCopy, Universal Replicator,
+and Universal Replicator for Mainframe secondary storage
+systems.
+Virtual storage machines
+(VSMs)
+Maximum number of VSMs per storage system:
+VSP 5000 series: 15
+VSP E series: 15
+VSP G/F350, G/F370, G/F700, G/F900: 7
+Maximum number of GAD volumes per VSM:
+VSP E990, VSP E1090: 65,280
+VSP E790: 49,152
+VSP E590: 32,768
+VSP G350, VSP F350: 16,384
+VSP G370, VSP F370: 32,768
+VSP G700, VSP F700: 49,152
+VSP 5000 series, VSP G900, VSP F900: 65,280
+You can create GAD pairs using volumes in virtual storage
+machines. When you want to create a GAD pair using volumes in
+VSMs, the VSM for the volume in the secondary site must have the
+same model and serial number as the VSM for the volume in the
+primary site.
+(VSP Gx00 models, VSP Fx00 models) When a resource group
+(virtual storage machine) in a storage system at the secondary site
+has the same virtual LDEV ID as the P-VOL, you cannot create a
+GAD pair. In addition, when a volume is not created and only LDEV
+IDs exist, virtual LDEV IDs must be deleted.
+Maximum number of GAD pairs When all pairs are created with DP-VOLs and external volumes
+(calculated by subtracting the number of quorum disks (at least
+one) from the maximum number of virtual volumes that can be
+defined in a storage system):
+VSP E990, VSP E1090: 63,231
+VSP E790: 49,150
+VSP E590: 32,766
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 46/616
+
+=== Page 47 ===
+Item Requirements and restrictions
+VSP G350, VSP F350: 16,382
+VSP G370, VSP F370: 32,766
+VSP G700, VSP F700: 49,150
+VSP 5000 series, VSP G900, VSP F900: 63,231
+When CCI is used in the in-band method and all pairs are created
+with DP-VOLs or external volumes, and one virtual volume or
+external volume is used as a command device, and a volume is set
+for the quorum disk:
+VSP G350, VSP F350: 16,381
+VSP G370, VSP F370: 32,765
+VSP G700, VSP F700: 49,149
+VSP E590: 32,765
+VSP E790: 49,149
+VSP 5000 series, VSP G900, VSP F900, VSP E990: 63,230
+When CCI is used in the in-band method and all pairs are created
+with DP-VOLs or external volumes, one normal volume or internal
+volume is used as a command device, and a volume is set for the
+quorum disk:
+VSP G350, VSP F350: 16,381
+VSP G370, VSP F370: 32,765
+VSP G700, VSP F700: 49,149
+VSP E590: 32,765
+VSP E790: 49,149
+VSP 5000 series, VSP G900, VSP F900, VSP E990: 63,230
+When CCI is used in the in-band method and all pairs are created
+with DP-VOLs or external volumes, one virtual volume (DP-VOL) or
+external volume is used as a command device, and no volume is
+set for the quorum disk:
+VSP 5000 series: 63,231
+When CCI is used in the in-band method and all pairs are created
+with DP-VOLs or external volumes, one internal volume is used as
+a command device, and no volume is set for the quorum disk:
+VSP 5000 series: 63,232
+When all pairs are created with internal volumes (calculated by
+subtracting the number of quorum disks (at least one) from the
+maximum number of internal volumes that can be defined in a
+storage system):
+VSP E990, VSP E1090: 65,279
+VSP E590: 32,767
+VSP E790: 49,151
+VSP G350, VSP F350: 16,383
+VSP G370, VSP F370: 32,767
+VSP G700, VSP F700: 49,151
+VSP 5000 series, VSP G900, VSP F900: 65,279
+When all pairs are created with internal volumes, and no volume is
+set for the quorum disk, the maximum number of GAD pairs:
+VSP 5000 series: 65,280
+When CCI is used in the in-band method and all pairs are created
+with internal volumes, and one virtual volume or external volume for
+VSP 5000 series is used as a command device, and a volume is
+set for the quorum disk:
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 47/616
+
+=== Page 48 ===
+Item Requirements and restrictions
+VSP G350, VSP F350: 16,381
+VSP G370, VSP F370: 32,765
+VSP G700, VSP F700: 49,149
+VSP E590: 32,765
+VSP E790: 49,149
+VSP 5000 series, VSP G900, VSP F900, VSP E990: 65,277
+When CCI is used in the in-band method and all pairs are created
+with internal volumes, and one normal volume or internal volume is
+used as a command device, and a volume is set for the quorum
+disk:
+VSP G350, VSP F350: 16,382
+VSP G370, VSP F370: 32,766
+VSP G700, VSP F700: 49,150
+VSP E590: 32,766
+VSP E790: 49,150
+VSP 5000 series, VSP G900, VSP F900, VSP E990: 65,278
+When CCI is used in the in-band method and all pairs are created
+with internal volumes, and one virtual volume or external volume for
+VSP 5000 series is used as a command device, and no volume is
+set for the quorum disk:
+VSP 5000 series: 65,278
+When CCI is used in the in-band method and all pairs are created
+with internal volumes, and one normal volume (VSP Gx00 models,
+VSP Fx00 models) or internal volume (VSP 5000 series) is used as
+a command device, and no volume is set for the quorum disk:
+VSP 5000 series: 65,279
+Virtual storage machine: same as the maximum number of pairs for
+the storage system model.
+For details about calculating the maximum number of pairs based
+on the number of cylinders used in volumes or the number of
+bitmap areas used in volumes, see Maximum number of GAD pairs.
+Pair volumes Provisioning type: The following provisioning types are supported
+for the GAD pair volumes. The provisioning type of the P-VOL and
+S-VOL must be same. For example, if the P-VOL is a DP-VOL, the
+S-VOL must also be a DP-VOL.
+Dynamic Provisioning virtual volumes (DP-VOLs)
+For DP-VOLs, you can only create a GAD pair when both
+DP-VOLs do not have the Data Direct Mapping attribute or
+when both DP-VOLs have the Data Direct Mapping
+attribute. You cannot create a GAD pair when the Data
+Direct Mapping attribute is enabled for one DP-VOL but not
+for the other.
+Internal volumes
+External volumes
+Emulation type: OPEN-V.
+Volume size: The P-VOL and S-VOL must be equal in size.
+Maximum volume size:
+DP-VOL: 268,435,456 MB (549,755,813,888 blocks)
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 48/616
+
+=== Page 49 ===
+Item Requirements and restrictions
+Internal volume: 3,145,663 MB (6,442,317,824 blocks)
+External volume: 4,194,304 MB (8,589,934,592 blocks)
+SAN boot: You can use GAD pair volumes for SAN boot.
+Virtual LDEV ID: The same virtual LDEV ID as the P-VOL must not
+exist in the resource group of the secondary storage system (virtual
+storage machine). You cannot create a GAD pair when the same
+virtual LDEV ID as the P-VOL exists in the resource group of the
+secondary storage system (virtual storage machine). To use the P-
+VOL, you must delete the virtual LDEV ID in the resource group of
+the secondary storage system. You must delete the virtual LDEV ID
+even if the volume is not created and only the LDEV ID exists.
+T10 PI: The same value must be set for the T10 PI attribute of the
+P-VOL and the S-VOL.
+A volume (LDEV) from a parity group with accelerated compression
+enabled cannot be used directly as a GAD pair volume. Such
+volumes must be used as pool volumes for an DP or DT pool.
+Quorum disks Maximum number of quorum disks: 32 per storage system in the
+primary storage system and secondary storage system.
+Maximum number of pairs per quorum disk:
+VSP E990, VSP E1090: 63,232 when you create all pairs
+with DP-VOLs or external volumes, and 65,279 when you
+create all pairs with internal volumes.
+VSP E590: 32,766 when you create all pairs with DP-VOLs
+or external volumes, and 32, 767 when you create all pairs
+with internal volumes.
+VSP E790: 49,150 when you create all pairs with DP-VOLs
+or external volumes, and 49,151 when you create all pairs
+with internal volumes.
+VSP G350, VSP F350: 16,382 when you create all pairs
+with DP-VOLs or external volumes, and 16,383 when you
+create all pairs with internal volumes.
+VSP G370, VSP F370: 32,766 when you create all pairs
+with DP-VOLs or external volumes, and 32,767 when you
+create all pairs with internal volumes.
+VSP G700, VSP F700: 49,150 when you create all pairs
+with DP-VOLs or external volumes, and 49,151 when you
+create all pairs with internal volumes.
+VSP G900, VSP F900: 63,232 when you create all pairs
+with DP-VOLs or external volumes, and 65,279 when you
+create all pairs with internal volumes.
+VSP 5000 series:
+63,231 when you create all pairs with DP-VOLs or external
+volumes.
+65,279 when you create all pairs with internal volumes.
+Emulation type: OPEN-V
+Minimum size: 12,292 MB (25,174,016 blocks)
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 49/616
+
+=== Page 50 ===
+Item Requirements and restrictions
+Maximum size: same as the maximum limit for an external volume
+supported by Universal Volume Manager: 4 TB.
+In addition to a volume in an external storage system, a disk in an
+iSCSI server, including cloud-based virtual servers (for example,
+running in Azure), can be used as a quorum disk if the server is
+supported by Universal Volume Manager.
+One external volume group must be mapped to one external
+volume.
+Requirements for the external storage system volume:
+The T10 PI attribute must not be enabled.
+The Data Direct Mapping attribute must not be set.
+The maximum number of GAD groups that are allowed for a
+quorum disk is 1,024 (VSP 5000 series).
+Consistency groups Maximum number of consistency groups per storage system:
+VSP 5000 series: 1,024 (CTG ID 0-1023)
+VSP G350, VSP G370, VSP G700, VSP F350, VSP F370,
+VSP F700: 128 (CTG ID 0-127)
+VSP E590 and VSP E790: 128 (CTG ID 0-127)
+VSP G1x00 and VSP F1500, VSP E990, VSP E1090, VSP
+G900, VSP F900: 256 (CTG ID 0-255)
+Maximum number of GAD pairs per consistency group:
+VSP G350, G370, G700, G900 and VSP F350, F370, F700,
+F900, VSP E series: 8,192
+VSP 5000 series, VSP G1x00 and VSP F1500: 8,192
+When different storage system models are connected, the smaller
+maximum number is applied (for example, the maximum is 128
+when VSP G350 and VSP G900 are connected).
+Quorum disk ID: The same quorum disk ID must be set for all GAD
+pairs in a single consistency group.
+VSM: GAD pairs in the same consistency group must be created on
+the same virtual storage machine.
+CTG ID: If consistency groups have the same ID but their physical
+storage systems are different, they are treated as different
+consistency groups. You can use the same consistency group ID for
+groups on different storage systems.
+Alternate path software Alternate path software is required for the single-server GAD configuration
+and the cross-path GAD configuration (two servers).
+Refer to the Hitachi Vantara interoperability matrix:
+https://compatibility.hitachivantara.com/
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 50/616
+
+=== Page 51 ===
+Item Requirements and restrictions
+Cluster software Cluster software is required for the server-cluster and cross-path GAD
+configurations.
+Refer to the Hitachi Vantara interoperability matrix:
+https://compatibility.hitachivantara.com/
+User interfaces Command Control Interface:
+VSP E590, VSP E790: 01-59-03/xx or later
+VSP E990: 01-53-03/xx or later
+VSP G350, G370, G700, G900 and VSP F350, F370, F700,
+F900: 01-45-03/02 or later
+VSP 5000 series: 01-32-03/00 or later
+CCI must be installed on the host connected to the primary and
+secondary storage systems.
+The CCI command device is required on the primary and secondary
+storage systems.
+Hitachi Ops Center: Hitachi Ops Center (Administrator and
+Protector) must be connected to the primary and secondary storage
+systems. If you are using Hitachi Ops Center to manage storage
+and data protection, see the Hitachi Ops Center Administrator High
+Availability User Guide.
+LU number
+Namespace ID
+LU number: 0 to 4095.
+The number of LU paths that can be created can be up to 4096 for
+VSP 5000 series whose DKCMAIN program version is 90-02-0x-
+xx/xx or later.
+The number of LU paths that can be created when connecting a
+VSP 5000 series with an earlier DKCMAIN program version is
+limited to 2048.
+The number of LU paths that can be created when connecting a
+different source storage system is limited to 2048.
+For details, see Restrictions when creating an LU whose LU number is
+2048 or greater.
+Interoperability requirements
+You should understand how global-active device (GAD) operates with other features of the VSP 5000 series,
+VSP G1000, VSP G1500, VSP F1500, VSP G350, VSP G370, VSP G700, VSP G900, VSP F350, VSP F370,
+VSP F700, VSP F900 storage systems. It is possible that volume types that are used for features other than
+GAD can be used as GAD P-VOL or S-VOL.
+Volume types that can be used for GAD
+Volumes used for other than GAD can be or cannot be used with GAD P-VOL and S-VOL.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 51/616
+
+=== Page 52 ===
+The following table explains whether the volume types used for features other than GAD can be used with the
+GAD P-VOL or S-VOL.
+Volume type Used as GAD P-VOL? Used as GAD S-VOL? Used as quorum
+disk?
+Dynamic Provisioning / Dynamic Tiering / Active flash
+Virtual volume Yes1 Yes1 No
+Pool volume No No No
+V-VOL with capacity
+saving enabled
+Yes Yes No
+Deduplication
+system data volume
+No No No
+ShadowImage
+P-VOL Yes Yes No
+S-VOL Yes7 Yes7 No
+Thin Image2
+P-VOL Yes Yes No
+S-VOL No No No
+Thin Image Advanced2
+P-VOL
+Yes Yes No
+S-VOL
+No No No
+TrueCopy
+P-VOL No No No
+S-VOL No No No
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 52/616
+
+=== Page 53 ===
+Volume type Used as GAD P-VOL? Used as GAD S-VOL? Used as quorum
+disk?
+Universal Replicator
+P-VOL Yes8 Yes3, 8 No
+S-VOL No No No
+Journal volume No No No
+Universal Volume Manager
+External volume Yes1 Yes1 Yes
+Data Retention Utility
+Volume with access
+attribute
+Yes Yes4 No
+Volume Migration
+Source volume No (VSP Gx00 models and
+VSP Fx00 models)
+Yes (VSP 5000 series)
+No (VSP Gx00 models and
+VSP Fx00 models)
+Yes (VSP 5000 series)
+No
+Target volume No No No
+Virtual LUN
+Virtual LUN volume Yes Yes Yes5
+LUN Manager
+Volume on which
+LU paths are
+defined
+Yes Yes No
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 53/616
+
+=== Page 54 ===
+Volume type Used as GAD P-VOL? Used as GAD S-VOL? Used as quorum
+disk?
+Volume assigned to
+a namespace for
+NVMe
+Yes9 Yes9 No
+Volume on which
+LU paths are not
+defined or a volume
+that is not assigned
+to a namespace for
+NVMe
+No No Yes
+CCI command device
+Command device No No No
+Remote command
+device
+No No No
+Encryption License Key
+Volume whose
+parity groups have
+been encrypted
+Yes Yes You can use an
+encrypted volume in
+the external storage
+system as a quorum
+disk.6
+Nondisruptive migration
+Volume which is
+being migrated
+Yes No No
+Notes:
+1. A DP-VOL that uses an external volume as its pool volume can be used as a GAD P-VOL or S-VOL.
+2. For the node volume or the leaf volume of Thin Image, see the description of the S-VOL, not the P-
+VOL.
+3. GAD S-VOL is used as UR delta resync pair P-VOL.
+4. If you set the S-VOL Disable attribute of Data Retention Utility to the GAD S-VOL, GAD pair
+operations using CCI are restricted. Release the S-VOL Disable attribute on the GAD S-VOL, and
+then perform the GAD pair operations.
+5. Quorum disks can be set only on external volumes that have been configured so that one external
+volume group is mapped to one external volume.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 54/616
+
+=== Page 55 ===
+Volume type Used as GAD P-VOL? Used as GAD S-VOL? Used as quorum
+disk?
+6. You cannot encrypt a nonencrypted quorum disk in the external storage system from the primary or
+secondary storage system.
+7. SI S-VOL is supported by the following storages.
+VSP 5000 series: 90-05-01-xx/xx or later
+VSP E series: 93-06-81-xx/xx or later
+VSP G/F350, G/F370, G/F700, G/F900: 88-08-08-xx/xx or later
+8. If a volume connected to a host via NVMe-oF is used as a pair volume, a configuration with GAD and
+UR is not supported.
+9. A volume connected to a host via NVMe-oF with the DKCMAIN microcode version 90-09-21-xx/xx or
+later can be used as a GAD pair volume.
+Dynamic Provisioning / Dynamic Tiering / Active flash
+Dynamic Provisioning, Dynamic Tiering, and active flash virtual volumes (DP-VOLs) can be used as GAD pair
+volumes.
+A V-VOL with capacity saving enabled can be used as a P-VOL or S-VOL of a GAD pair. A deduplication
+system data volume cannot be used as a P-VOL or S-VOL of a GAD pair.
+Note:
+(VSP 5000 series) Data compressed or deduplicated by the capacity saving function is copied to a
+volume after compression and deduplication are released, that is, the capacity saving function is not
+performed immediately for copied data. Therefore, before creating or resynchronizing a GAD pair, make
+sure that the available capacity in the copy destination volume is greater than the used capacity in the
+copy origination volume before capacity saving. For details, see the Provisioning Guide for Open
+Systems.
+If you create a GAD pair using a volume for which the capacity saving function is used, compressed or
+deduplicated data is copied. Because of this, copy or I/O performance might be degraded.
+When the capacity saving function is used, management information is stored in a pool. As a result,
+there might be a difference in the number of used pages or licensed capacity between a P-VOL and an
+S-VOL.
+If the microcode version for both the primary and secondary storage systems is the following version,
+the capacity of DP-VOLs used as GAD pair volumes can be expanded.
+VSP 5000 series: 90-04-04-00/00 or later
+VSP E series: 93-02-03-x0/00 or later
+For more information about the procedure for expanding the DP-VOL capacity, see Expansion of DP-
+VOL capacity while keeping pair status.
+Preparing a virtual volume for use as an S-VOL
+You need to prepare a virtual volume for use as the S-VOL of a GAD pair if that virtual volume has capacity
+saving enabled and has assigned pages.
+1. Perform LDEV formatting on the volume you want to use as the S-VOL.
+If you create a pair without performing LDEV formatting, the initialization is performed during the copy
+operation, which might increase the required time for copying or might raise the processor operating
+rate.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 55/616
+
+=== Page 56 ===
+2. Set the capacity saving mode that you want to use on the S-VOL to the mode that satisfies your user
+requirements.
+Set the post-process mode if the user requirement is to suppress the impact on the I/O
+performance.
+Using this mode, the S-VOL requires the pool capacity to be as large as the P-VOL because
+capacity saving is performed after the pair is created.
+Set the inline mode if the user requirement is to suppress the required pool capacity.
+The required time for copying might be longer or the processor operating rate might be greater
+than that in the post-process mode. Consider applying the post-process mode to suppress the
+required time or processor operating rate.
+If you use any of the following DKCMAIN firmware versions and create a pair without performing
+LDEV formatting, the post-process mode is applied even if you set the inline mode. Therefore,
+ensure that the pool capacity is as large as the P-VOL.
+VSP 5000 series: Earlier than 90-05-04-xx/xx
+VSP 5000 series: 90-06-01-xx/xx or later, earlier than 90-06-21-xx/xx
+VSP E series: Earlier than 93-04-02-xx/xx
+ShadowImage
+You can use the GAD P-VOL and S-VOL as a ShadowImage P-VOL.
+You can create up to three ShadowImage pairs respectively on the GAD primary and secondary storage
+systems.
+Because the server recognizes a GAD pair as one volume, it sees the volume as paired with six ShadowImage
+volumes.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 56/616
+
+=== Page 57 ===
+You can create three additional, cascaded SI pairs using the SI S-VOLs. This means that up to nine SI pairs
+can be created with the GAD P-VOL, and nine SI pairs can be created with the GAD S-VOL.
+Note:
+Pairs in an SI consistency group must reside in the same storage system. Because of this, the SI pairs
+that are associated with both the GAD P-VOL and the S-VOL cannot be registered to the same
+consistency group.
+When you use GAD pair volumes to create an SI pair, you must specify the physical LDEV ID, not the
+virtual LDEV ID.
+Limitations when sharing GAD and ShadowImage volumes
+Any operation that deletes the virtual LDEV ID of a volume used as a ShadowImage volume cannot be
+performed.
+When a GAD pair is deleted with the P-VOL specified, the virtual LDEV ID of the S-VOL is deleted. If you
+delete the pair with the S-VOL specified, the virtual LDEV ID of the P-VOL is deleted. When the virtual LDEV ID
+is deleted, the server does not recognize the volume.
+SI operations and GAD pair status
+The ability to perform a ShadowImage pair operation depends on the SI pair status and GAD pair status.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 57/616
+
+=== Page 58 ===
+The following tables show SI pair operations and whether they can be performed (Yes, No) with the listed GAD
+status. The information assumes the required SI status for the operation.
+The Virtual LDEV ID column shows whether the volume has a virtual LDEV ID or not (Yes, No).
+Table. SI pair operations when GAD status is Simplex
+GAD
+pair
+status
+Virtual LDEV
+ID
+I/O ShadowImage pair operation
+Read Write Create
+pairs
+Split
+pairs
+Resync
+pairs
+Restore
+pairs
+Delete
+pairs/Suspend
+copy
+SMPL Yes Yes Yes Yes Yes Yes Yes Yes
+No No No Yes Yes Yes Yes Yes
+No, but the
+GAD reserve
+attribute is
+set
+No No No No No No Yes
+Table. SI pair operations when using SI P-VOL as GAD pair volume (GAD status: Mirroring)
+GAD pair
+status
+I/O
+mode
+Pair
+location
+I/O ShadowImage pair operation
+Read Write Create
+pairs
+Split
+pairs
+Resync
+pairs
+Restore
+pairs
+Delete
+pairs/Suspend
+copy
+INIT/COPY Mirror
+(RL)
+Primary Yes Yes Yes Yes Yes No1 Yes
+Block Secondary No No Yes No2 No2 No1, 3 Yes
+COPY Mirror
+(RL)
+Primary Yes Yes Yes Yes Yes No1 Yes
+Block Secondary No No Yes No2 No2 No1, 3 Yes
+Notes:
+1. Cannot be used because GAD pairs are not suspended.
+2. Cannot be used because S-VOL data is not fixed.
+3. Cannot be used because the volume at the GAD copy destination is the same as the volume at the
+ShadowImage copy destination.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 58/616
+
+=== Page 59 ===
+Table. SI pair operations when using SI S-VOL as GAD pair volume (GAD status: Mirroring)
+GAD pair
+status
+I/O mode Pair
+location
+I/O ShadowImage pair operation
+Read Write Create
+pairs
+Split
+pairs
+Resync
+pairs
+Restore
+pairs
+Delete
+pairs/Suspend
+copy
+INIT/COPY Mirror(RL) Primary Yes Yes No No No No Yes
+Block Secondary No No No No No No Yes
+COPY Mirror(RL) Primary Yes Yes No No No No Yes
+Block Secondary No No No No No No Yes
+Table. SI pair operations when using SI P-VOL as GAD pair volume (GAD status: Mirrored)
+GAD
+pair
+status
+I/O
+mode
+Pair
+location
+I/O ShadowImage pair operation
+Read Write Create
+pairs
+Split
+pairs
+Resync
+pairs
+Restore
+pairs
+Delete
+pairs/Suspend
+copy
+PAIR Mirror
+(RL)
+Primary Yes Yes Yes Yes Yes No* Yes
+Secondary Yes Yes Yes Yes Yes No* Yes
+* Cannot be used because GAD pairs are not suspended, and also because the volume at the GAD copy
+destination is the same as the volume at the ShadowImage copy destination.
+Table. SI pair operations when using SI S-VOL as GAD pair volume (GAD status: Mirroring)
+GAD
+pair
+status
+I/O mode Pair
+location
+I/O ShadowImage pair operations
+Read Write Create
+pairs
+Split
+pairs
+Resync
+pairs
+Restore
+pairs
+Delete
+pairs/Suspend
+copy
+PAIR Mirror(RL) Primary Yes Yes No No No No Yes
+Secondary Yes Yes No No No No Yes
+Table. SI pair operations when using SI P-VOL as GAD pair volume (GAD status: Suspended)
+GAD
+pair
+status
+I/O
+mode
+Pair
+location
+I/O ShadowImage pair operation
+Read Write Create
+pairs
+Split
+pairs
+Resync
+pairs
+Restore
+pairs
+Delete
+pairs/Suspend
+copy
+PSUS Local Primary Yes Yes Yes Yes Yes Yes Yes
+Block Primary No No Yes Yes Yes No Yes
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 59/616
+
+=== Page 60 ===
+GAD
+pair
+status
+I/O
+mode
+Pair
+location
+I/O ShadowImage pair operation
+Read Write Create
+pairs
+Split
+pairs
+Resync
+pairs
+Restore
+pairs
+Delete
+pairs/Suspend
+copy
+PSUE Local Primary Yes Yes Yes Yes Yes Yes Yes
+Block Primary No No Yes Yes Yes No Yes
+Secondary No No Yes Yes Yes No Yes
+SSUS Block Secondary No No Yes Yes Yes No Yes
+SSWS Local Secondary Yes Yes Yes Yes Yes Yes Yes
+Table. SI pair operations when using SI S-VOL as GAD pair volume (GAD status: Suspended)
+GAD
+pair
+status
+I/O
+mode
+Pair
+location
+I/O ShadowImage pair operation
+Read Write Create
+pairs
+Split
+pairs
+Resync
+pairs
+Restore
+pairs
+Delete
+pairs/Suspend
+copy
+PSUS Local Primary Yes Yes Yes Yes Yes Yes* Yes
+Block Primary No No No No No No Yes
+PSUE Local Primary Yes Yes Yes Yes Yes Yes* Yes
+Block Primary No No No No No No Yes
+Secondary No No No No No No Yes
+SSUS Block Secondary No No No No No No Yes
+SSWS Local Secondary Yes Yes Yes Yes Yes Yes* Yes
+* Quick Restore cannot be performed.
+GAD operations and SI pair status
+The ability to perform a GAD pair operation depends on GAD pair status and SI pair status.
+The following tables show GAD operations and whether they can be performed (Yes, No) with the listed SI
+status. The information assumes the required GAD status for the operation.
+Table. GAD pair operations when using GAD P-VOL as SI P-VOL
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 60/616
+
+=== Page 61 ===
+SI pair
+status
+GAD pair operations
+Create
+pairs
+Suspend pairs Delete pairs Resync pairs
+P-VOL
+selected
+S-VOL
+selected
+P-VOL
+selected1
+S-VOL
+selected2
+Forced
+deletion
+P-VOL
+selected
+S-VOL
+selected
+SMPL(PD) Yes Yes Yes Yes No3 Yes Yes Yes
+COPY Yes Yes Yes Yes No3 Yes Yes Yes
+PAIR Yes Yes Yes Yes No3 Yes Yes Yes
+COPY(SP) Yes Yes Yes Yes No3 Yes Yes Yes
+PSUS(SP) Yes Yes Yes Yes No3 Yes Yes Yes
+PSUS Yes Yes Yes Yes No3 Yes Yes Yes
+COPY(RS) Yes Yes Yes Yes No3 Yes Yes Yes
+COPY(RS-
+R)
+No4 impossible impossible Yes No3 Yes No4 No4
+PSUE Yes Yes Yes Yes No3 Yes Yes Yes
+Notes:
+1. You can delete a GAD pair by specifying the P-VOL, only when the I/O mode is Local and the GAD
+pair status of the P-VOL is PSUS or PSUE.
+2. You can delete a GAD pair by specifying the S-VOL, only when the I/O mode is Local and the GAD
+pair status of the S-VOL is SSWS.
+3. Cannot be used because, when you delete a GAD pair specifying the S-VOL, the P-VOL's virtual
+LDEV ID is also deleted, which makes it unusable as the SI P-VOL.
+4. To continue SI restore copy, the GAD pairs must be suspended.
+Table. GAD pair operations when using GAD P-VOL as SI S-VOL
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 61/616
+
+=== Page 62 ===
+SI pair
+status
+GAD pair operations
+Create
+pairs
+Suspend pairs Delete pairs Resync pairs
+P-VOL
+selected
+S-VOL
+selected
+P-VOL
+selected1
+S-VOL
+selected2
+Forced
+deletion
+P-VOL
+selected
+S-VOL
+selected
+SMPL(PD) No Yes Yes Yes No Yes No No
+COPY No - - Yes No Yes No No
+PAIR No - - Yes No Yes No No
+COPY(SP) No - - Yes No Yes No No
+PSUS(SP) No - - Yes No Yes No No
+PSUS Yes Yes Yes Yes No Yes Yes Yes
+COPY(RS) No - - Yes No Yes No No
+COPY(RS-
+R)
+No - - Yes No Yes No No
+PSUE No Yes Yes Yes No Yes No No
+Notes:
+1. You can delete a GAD pair by specifying the P-VOL, only when the I/O mode is Local and the pair
+status of the P-VOL of the GAD pair is PSUS or PSUE.
+2. You can delete a GAD pair by specifying the S-VOL, only when the I/O mode is Local and the pair
+status of the S-VOL of the GAD pair is SSWS.
+Table. GAD pair operations when using GAD S-VOL as SI P-VOL
+SI pair
+status
+GAD pair operations
+Create
+pairs
+Suspend pairs Delete pairs Resync pairs
+P-VOL
+selected
+S-VOL
+selected
+P-VOL
+selected1
+S-VOL
+selected2
+Forced
+deletion
+P-VOL
+selected
+S-VOL
+selected
+SMPL(PD) No3 Yes Yes No4 Yes Yes Yes Yes
+COPY No3 Yes Yes No4 Yes Yes Yes Yes
+PAIR No3 Yes Yes No4 Yes Yes Yes Yes
+COPY(SP) No3 Yes Yes No4 Yes Yes Yes Yes
+PSUS(SP) No3 Yes Yes No4 Yes Yes Yes Yes
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 62/616
+
+=== Page 63 ===
+SI pair
+status
+GAD pair operations
+Create
+pairs
+Suspend pairs Delete pairs Resync pairs
+P-VOL
+selected
+S-VOL
+selected
+P-VOL
+selected1
+S-VOL
+selected2
+Forced
+deletion
+P-VOL
+selected
+S-VOL
+selected
+PSUS No3 Yes Yes No4 Yes Yes Yes Yes
+COPY(RS) No3 Yes Yes No4 Yes Yes Yes Yes
+COPY(RS-
+R)
+No3, 5 impossible impossible No4 Yes Yes No5, 6 No6
+PSUE No3 Yes Yes No4 Yes Yes Yes Yes
+Notes:
+1. You can delete a GAD pair by specifying the P-VOL, only when the I/O mode is Local and the GAD
+pair status of the P-VOL is PSUS or PSUE.
+2. You can delete a GAD pair by specifying the S-VOL, only when the I/O mode is Local and the GAD
+pair status of the S-VOL is SSWS.
+3. When a GAD pair is created, the GAD reserve attribute is assigned to the volume that will become
+the S-VOL, which removes the virtual LDEV ID of this volume, making it unusable as an SI pair
+volume.
+The GAD reserve attribute is set, and the virtual LDEV ID is deleted for the volume that will become
+the GAD S-VOL, making it unusable as an SI volume.
+4. Cannot be used because, when you delete a GAD pair specifying the S-VOL, the P-VOL's virtual
+LDEV ID is also deleted, which makes it unusable as the SI P-VOL.
+5. Cannot be used because the volume at the GAD copy destination is the same as the volume at the
+ShadowImage copy destination.
+6. To continue ShadowImage restore copy, GAD pairs must be suspended.
+Table. GAD pair operations when using GAD S-VOL as SI S-VOL
+SI pair
+status
+GAD pair operations
+Create
+pairs
+Suspend pairs Delete pairs Resync pairs
+P-VOL
+selected
+S-VOL
+selected
+P-VOL
+selected1
+S-VOL
+selected2
+Forced
+deletion
+P-VOL
+selected
+S-VOL
+selected
+SMPL(PD) No Yes Yes No Yes Yes No No
+COPY No - - No Yes Yes No No
+PAIR No - - No Yes Yes No No
+COPY(SP) No - - No Yes Yes No No
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 63/616
+
+=== Page 64 ===
+SI pair
+status
+GAD pair operations
+Create
+pairs
+Suspend pairs Delete pairs Resync pairs
+P-VOL
+selected
+S-VOL
+selected
+P-VOL
+selected1
+S-VOL
+selected2
+Forced
+deletion
+P-VOL
+selected
+S-VOL
+selected
+PSUS(SP) No - - No Yes Yes No No
+PSUS No Yes Yes No Yes Yes Yes Yes
+COPY(RS) No - - No Yes Yes No No
+COPY(RS-
+R)
+No - - No Yes Yes No No
+PSUE No Yes Yes No Yes Yes No No
+Notes:
+1. You can delete a GAD pair by specifying the P-VOL, only when the I/O mode is Local and the pair
+status of the P-VOL of the GAD pair is PSUS or PSUE.
+2. You can delete a GAD pair by specifying the S-VOL, only when the I/O mode is Local and the pair
+status of the S-VOL of the GAD pair is SSWS.
+Thin Image
+You can use a GAD P-VOL or S-VOL as a Thin Image (TI) P-VOL.
+You can create up to 1,024 Thin Image pairs using a GAD P-VOL, and up to 1,024 Thin Image pairs using a
+GAD S-VOL.
+Because the server recognizes the GAD pair as one volume, it sees the volume as paired with 2,048 TI
+volumes.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 64/616
+
+=== Page 65 ===
+Note:
+Pairs in an TI consistency group and snapshot group must reside in the same storage system. Because
+of this, the TI pairs that are associated with both the GAD P-VOL and S-VOL cannot be registered to
+the same consistency group or snapshot group.
+When you use GAD pair volumes to create a Thin Image pair, specify the physical LDEV ID, not the
+virtual LDEV ID.
+Limitations for using both GAD and Thin Image
+Any operation that deletes the virtual LDEV ID of a volume used as a Thin Image volume cannot be performed.
+When a GAD pair is deleted with the P-VOL specified, the virtual S-VOL's LDEV ID is deleted. If you delete the
+pair with the S-VOL specified, the P-VOL's virtual LDEV ID is deleted. When the virtual LDEV ID is deleted, the
+server does not recognize the volume, making it unusable as a Thin Image volume.
+Thin Image operations and GAD status
+The ability to perform a Thin Image pair operation depends on the TI pair status and the GAD pair status.
+The following tables show TI operations and whether they can be performed (Yes, No) with the listed GAD
+status. The information assumes the required TI status for the operation.
+The Virtual LDEV ID column shows whether the volume has a virtual LDEV ID or not (Yes, No).
+Table. Thin Image operations when GAD status is Simplex
+GAD pair
+status
+Virtual LDEV
+ID
+I/O Thin Image pair operation
+Read Write Create
+pairs
+Split
+pairs
+Resync
+pairs
+Restore
+pairs
+Delete
+pairs
+SMPL Yes Yes Yes Yes Yes Yes Yes Yes
+No No No Yes Yes Yes Yes Yes
+No, but the
+GAD reserve
+attribute is set
+No No No No No No Yes
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 65/616
+
+=== Page 66 ===
+Table. Thin Image operations when GAD status is Mirroring
+GAD pair
+status
+I/O mode Pair
+location
+I/O Thin Image pair operation
+Read Write Create
+pairs
+Split
+pairs
+Resync
+pairs
+Restore
+pairs
+Delete
+pairs
+INIT/COPY Mirror
+(RL)
+Primary Yes Yes Yes Yes Yes No1 Yes
+Block Secondary No No No No2 No2 No1, 3 Yes
+COPY Mirror
+(RL)
+Primary Yes Yes Yes Yes Yes No1 Yes
+Block Secondary No No No No2 No2 No1, 3 Yes
+Notes:
+1. Cannot be used because GAD pairs are not suspended.
+2. Cannot be used because the data is being copied and the volume data is not fixed yet.
+3. Cannot be used because the volume at the GAD copy destination is the same as the volume at the
+Thin Image copy destination.
+Table. Thin Image operations when GAD status is Mirrored
+GAD
+pair
+status
+I/O mode Pair
+location
+I/O Thin Image pair operation
+Read Write Create
+pairs
+Split
+pairs
+Resync
+pairs
+Restore
+pairs
+Delete
+pairs
+PAIR Mirror
+(RL)
+Primary Yes Yes Yes Yes Yes No* Yes
+Secondary Yes Yes Yes Yes Yes No* Yes
+* Cannot be used because GAD pairs are not suspended, and also because the volume at the GAD copy
+destination is the same as the volume at the Thin Image copy destination.
+Table. Thin Image operations when no volume is set for the quorum disk or GAD status of GAD pairs
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 66/616
+
+=== Page 67 ===
+GAD
+pair
+status
+I/O mode Pair
+location
+I/O Thin Image pair operation
+Read Write Create
+pairs
+Split
+pairs
+Resync
+pairs
+Restore
+pairs
+Delete
+pairs/Suspend
+copy
+PAIR Mirror(RL) Primary Yes Yes Yes Yes Yes No* Yes
+Mirror(RL) Secondary Yes Yes Yes Yes Yes No* Yes
+* Cannot be used because GAD pairs are not suspended, and also because the volume at the GAD copy
+destination is the same as the volume at the Thin Image copy destination.
+Table. Thin Image operations when GAD status is Suspended
+GAD
+pair
+status
+I/O
+mode
+Pair
+location
+I/O Thin Image pair operation
+Read Write Create
+pairs
+Split
+pairs
+Resync
+pairs
+Restore
+pairs
+Delete
+pairs
+PSUS Local Primary Yes Yes Yes Yes Yes Yes Yes
+Block Primary No No Yes Yes Yes No Yes
+PSUE Local Primary Yes Yes Yes Yes Yes Yes Yes
+Block Primary No No Yes Yes Yes No Yes
+Secondary No No Yes Yes Yes No Yes
+SSUS Block Secondary No No Yes Yes Yes No Yes
+SSWS Local Secondary Yes Yes Yes Yes Yes No Yes
+Table. Thin Image operations when GAD status is Blocked
+GAD
+pair
+status
+I/O
+mode
+Pair
+location
+I/O Thin Image pair operation
+Read Write Create
+pairs
+Split
+pairs
+Resync
+pairs
+Restore
+pairs
+Delete
+pairs
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 67/616
+
+=== Page 68 ===
+GAD
+pair
+status
+I/O
+mode
+Pair
+location
+I/O Thin Image pair operation
+Read Write Create
+pairs
+Split
+pairs
+Resync
+pairs
+Restore
+pairs
+Delete
+pairs
+PSUE Block Primary No No Yes Yes Yes No Yes
+Secondary No No Yes Yes Yes No Yes
+GAD operations and Thin Image pair status
+The ability to perform a GAD pair operation depends on the GAD pair status and the TI pair status.
+The following tables show GAD operations and whether they can be performed (Yes, No) with the listed TI
+status. The information assumes the required GAD status for the operation.
+Table. GAD operations and TI pair status, when the GAD P-VOL is shared
+TI pair
+status
+GAD pair operations
+Create
+GAD
+Pairs
+Suspend Pairs Delete Pairs Resync Pairs
+P-VOL
+specified
+S-VOL
+specified
+P-VOL
+specified1
+S-VOL
+specified2
+Forced
+deletion
+P-VOL
+specified
+S-VOL
+specified
+SMPL(PD) Yes Yes Yes Yes No3 Yes Yes Yes
+COPY Yes Yes Yes Yes No3 Yes Yes Yes
+PAIR Yes Yes Yes Yes No3 Yes Yes Yes
+PSUS Yes Yes Yes Yes No3 Yes Yes Yes
+COPY(RS-
+R)
+No4 impossible impossible Yes No3 Yes No4 No4
+PSUE Yes Yes Yes Yes No3 Yes Yes Yes
+Notes:
+1. You can delete a GAD pair by specifying the P-VOL, only when the I/O mode is Local and the GAD
+pair status of the P-VOL is PSUS or PSUE.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 68/616
+
+=== Page 69 ===
+TI pair
+status
+GAD pair operations
+Create
+GAD
+Pairs
+Suspend Pairs Delete Pairs Resync Pairs
+P-VOL
+specified
+S-VOL
+specified
+P-VOL
+specified1
+S-VOL
+specified2
+Forced
+deletion
+P-VOL
+specified
+S-VOL
+specified
+2. You can delete a GAD pair by specifying the S-VOL, only when the I/O mode is Local and the GAD
+pair status of the S-VOL is SSWS.
+3. Cannot be used because, when you delete a GAD pair specifying the S-VOL, the P-VOL's virtual
+LDEV ID is also deleted, which makes it unusable as the TI P-VOL.
+4. To continue resynchronizing the TI pair, you must split the GAD pair.
+Table. GAD operations and TI pair status, when the GAD S-VOL is shared
+TI pair
+status
+GAD pair operations
+Create
+GAD
+Pairs
+Suspend Pairs Delete Pairs Resync Pairs
+P-VOL
+specified
+S-VOL
+specified
+P-VOL
+specified1
+S-VOL
+specified2
+Forced
+deletion
+P-VOL
+specified
+S-VOL
+specified
+SMPL(PD) No3 Yes Yes No4 Yes Yes Yes Yes
+COPY No3 Yes Yes No4 Yes Yes Yes Yes
+PAIR No3 Yes Yes No4 Yes Yes Yes Yes
+PSUS No3 Yes Yes No4 Yes Yes Yes Yes
+COPY(RS-
+R)
+No3, 5 No No No4 Yes Yes No5, 6 No6
+PSUE No3 Yes Yes No4 Yes Yes Yes Yes
+Notes:
+1. You can delete a GAD pair by specifying the primary volume, only when the I/O mode is Local and
+the GAD pair status of the primary volume is PSUS or PSUE.
+2. You can delete a GAD pair by specifying the secondary volume, only when the I/O mode is Local and
+the GAD pair status of the secondary volume is SSWS.
+3. To create a GAD pair, you must assign the GAD reserve attribute to the volume used as an S-VOL.
+Because the virtual LDEV ID of the volume to which the GAD reserve attribute is assigned is deleted,
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 69/616
+
+=== Page 70 ===
+TI pair
+status
+GAD pair operations
+Create
+GAD
+Pairs
+Suspend Pairs Delete Pairs Resync Pairs
+P-VOL
+specified
+S-VOL
+specified
+P-VOL
+specified1
+S-VOL
+specified2
+Forced
+deletion
+P-VOL
+specified
+S-VOL
+specified
+you cannot create a GAD pair by specifying the volume shared with TI as the S-VOL of the pair.
+4. Cannot be used because, when you delete a GAD PAIR specifying the P-VOL, the S-VOL's virtual
+LDEV ID is also deleted, which makes it unusable as an TI P-VOL.
+5. Cannot be used because the GAD pair's target volume is the same as the TI pair's target volume.
+6. To continue resynchronizing the TI pair, you must split the GAD pair.
+GAD operations and Thin Image Advanced pair status
+The ability to perform a GAD pair operation depends on the GAD pair status and the Thin Image Advanced pair
+status.
+The following tables show GAD operations and whether they can be performed (Yes, No) with the listed Thin
+Image Advanced status. The information assumes the required GAD status for the operation.
+Table. GAD operations and Thin Image Advanced pair status, when the GAD P-VOL is shared
+Thin
+Image
+Advanced
+pair
+status
+GAD pair operations
+Create
+GAD
+Pairs
+Suspend Pairs Delete Pairs Resync Pairs
+P-VOL
+specified
+S-VOL
+specified
+P-VOL
+specified1
+S-VOL
+specified2
+Forced
+deletion
+P-VOL
+specified
+S-VOL
+specified
+COPY(PD) Yes Yes Yes Yes No3 Yes Yes Yes
+PAIR Yes Yes Yes Yes No3 Yes Yes Yes
+PSUS(SP) Yes Yes Yes Yes No3 Yes Yes No
+COPY(SP)
+Yes Yes Yes Yes No3 Yes Yes Yes
+PSUS Yes Yes Yes Yes No3 Yes Yes Yes
+COPY(RS) Yes Yes Yes Yes No3 Yes Yes Yes
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 70/616
+
+=== Page 71 ===
+Thin
+Image
+Advanced
+pair
+status
+GAD pair operations
+Create
+GAD
+Pairs
+Suspend Pairs Delete Pairs Resync Pairs
+P-VOL
+specified
+S-VOL
+specified
+P-VOL
+specified1
+S-VOL
+specified2
+Forced
+deletion
+P-VOL
+specified
+S-VOL
+specified
+COPY(RS-
+R)
+No4 impossible impossible Yes No3 Yes No4 No4
+SMPL(PD) Yes Yes Yes Yes No3 Yes Yes Yes
+PSUE Yes Yes Yes Yes No3 Yes Yes Yes
+Notes:
+1. You can delete a GAD pair by specifying the P-VOL, only when the I/O mode is Local and the GAD
+pair status of the P-VOL is PSUS or PSUE.
+2. You can delete a GAD pair by specifying the S-VOL, only when the I/O mode is Local and the GAD
+pair status of the S-VOL is SSWS.
+3. Cannot be used because, when you delete a GAD pair specifying the S-VOL, the P-VOL's virtual
+LDEV ID is also deleted, which makes it unusable as the Thin Image Advanced P-VOL.
+4. To continue resynchronizing the Thin Image Advanced pair, you must split the GAD pair.
+Table. GAD operations and Thin Image Advanced pair status, when the GAD S-VOL is shared
+Thin Image
+Advanced
+pair status
+GAD pair operations
+Create
+GAD
+Pairs
+Suspend Pairs Delete Pairs Resync Pairs
+P-VOL
+specified
+S-VOL
+specified
+P-VOL
+specified1
+S-VOL
+specified2
+Forced
+deletion
+P-VOL
+specified
+S-VOL
+specified
+COPY(PD) No3 Yes Yes No4 Yes Yes Yes Yes
+PAIR No3 Yes Yes No4 Yes Yes Yes Yes
+PSUS(SP) No3 Yes Yes No4 Yes Yes No Yes
+COPY(SP) No3 Yes Yes No4 Yes Yes Yes Yes
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 71/616
+
+=== Page 72 ===
+Thin Image
+Advanced
+pair status
+GAD pair operations
+Create
+GAD
+Pairs
+Suspend Pairs Delete Pairs Resync Pairs
+P-VOL
+specified
+S-VOL
+specified
+P-VOL
+specified1
+S-VOL
+specified2
+Forced
+deletion
+P-VOL
+specified
+S-VOL
+specified
+PSUS No3 Yes Yes No4 Yes Yes Yes Yes
+COPY(RS) No3 Yes Yes No4 Yes Yes Yes Yes
+COPY(RS-
+R)
+No3, 5 No No No4 Yes Yes No5, 6 No6
+SMPL(PD) No3 Yes Yes No4 Yes Yes Yes Yes
+PSUE No3 Yes Yes No4 Yes Yes Yes Yes
+Notes:
+1. You can delete a GAD pair by specifying the primary volume, only when the I/O mode is Local and
+the GAD pair status of the primary volume is PSUS or PSUE.
+2. You can delete a GAD pair by specifying the secondary volume, only when the I/O mode is Local and
+the GAD pair status of the secondary volume is SSWS.
+3. To create a GAD pair, you must assign the GAD reserve attribute to the volume used as an S-VOL.
+Because the virtual LDEV ID of the volume to which the GAD reserve attribute is assigned is deleted,
+you cannot create a GAD pair by specifying the volume shared with TI as the S-VOL of the pair.
+4. Cannot be used because, when you delete a GAD PAIR specifying the P-VOL, the S-VOL's virtual
+LDEV ID is also deleted, which makes it unusable as an TI P-VOL.
+5. Cannot be used because the GAD pair's target volume is the same as the TI pair's target volume.
+6. To continue resynchronizing the TI pair, you must split the GAD pair.
+Use cases for pairing GAD volumes with SI or TI
+Backing up GAD pair volumes with ShadowImage (SI) or Thin Image (TI) provides further protection for GAD
+data.
+Further protection for GAD data is provided in the following ways:
+When the GAD pair is resynchronized, pair status changes to COPY. While in this status, S-VOL
+consistency is temporarily lost. You can protect data when in COPY status by pairing the S-VOL with SI
+or TI before resynchronizing the GAD pair.
+Though data in a blocked GAD pair is inconsistent, host activity can continue with the P-VOL or S-VOL.
+Therefore, before correcting the failure by forcibly deleting the pair, you should pair the volumes with SI
+or TI.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 72/616
+
+=== Page 73 ===
+The SI and TI pairs can then be copied, and the copies used for other purposes.
+(VSP 5000 series) The S-VOL data (backup data for a secondary operation) of a ShadowImage pair
+can be mirrored by sharing the S-VOL with a GAD pair. This enables you to continue a secondary
+operation on the other storage system if a failure occurs on one storage system. To create this
+configuration, set a volume for a quorum disk.
+In this configuration, a ShadowImage pair is split and a GAD pair is in the PAIR status during the
+operations as shown in the following figure.
+To update the S-VOL data (backup data for a secondary operation) of a ShadowImage pair, first
+suspend the GAD pair that shares the S-VOL of the ShadowImage pair. After that, resynchronize the
+ShadowImage pair, split the pair again, and thereby update the S-VOL data to the latest at that time.
+After updating the S-VOL, resynchronize the suspended GAD pair.
+Universal Replicator
+You can combine GAD and Universal Replicator to create a configuration that can continue to operate in the
+event of a multi-site failure.
+In a GAD system, the server accesses the primary and secondary sites simultaneously and shares the same
+data between the two sites (at campus distance). If a failure occurs at one site, you can continue operations at
+the other site. However, if a failure occurs at both sites, for example due to a large-scale disaster, you will not
+be able to continue operations with the data redundancy provided only by GAD.
+To manage this situation, you can implement a 3-data-center (3DC) configuration by combining GAD and
+Universal Replicator (UR). This configuration is called a GAD 3DC delta resync (GAD+UR) configuration. If
+there is a failure at both the primary site and the GAD secondary site, the GAD+UR configuration enables you
+to continue operations using the UR secondary site (at metro distance).
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 73/616
+
+=== Page 74 ===
+Note:
+The CCI remote command device is not required in GAD+UR configurations.
+Volumes in a 3DC GAD+UR configuration cannot be shared with the following volumes:
+UR volumes in a system with multiple storage systems in the primary and secondary sites
+UR volumes in a 3DC multi-target configuration with TC and UR
+UR volumes in a 3DC multi-target configuration with 3 UR sites
+UR volumes in a 3DC cascade configuration with 3 UR sites
+3DC delta resync configuration with GAD and UR is supported by VSP 5000 series, VSP G1x00, VSP
+F1500, VSP E series, VSP G/F370, VSP G/F700, VSP G/F900, VSP G800, VSP F800.
+In this configuration, VSP 5100 or VSP 5500 can be connected with the following storage systems:
+VSP 5000 series
+VSP G1x00, VSP F1500
+VSP E series
+VSP G/F370, VSP G/F700, VSP G/F900
+VSP G800, VSP F800
+VSP 5200 or VSP 5600 can be connected with the following storage systems:
+VSP 5000 series
+VSP G1x00, VSP F1500
+VSP E series
+VSP G/F700, VSP G/F900
+A GAD pair created by using a volume connected to a host via NVMe-oF cannot be used with UR. A
+3DC delta resync configuration with GAD and UR is also not supported.
+The following table lists the combinations of the storage system models and the required DKCMAIN microcode
+versions in a 3DC delta resync configuration with GAD and UR.
+Combination of storage system models DKCMAIN microcode version
+VSP 5100 or VSP 5500 and VSP E590 or VSP E790 VSP 5100, VSP 5500: 90-05-01-00/00 or later
+VSP E590, VSP E790: 93-03-22-40/00 or later
+VSP 5100 or VSP 5500 and VSP G1x00 or VSP
+F1500
+VSP 5100, VSP 5500: 90-01-41-00/01 or later
+VSP G1x00, VSP F1500: 80-02-41-00/00 or later
+VSP 5200 or VSP 5600 and other models VSP 5200, VSP 5600: all versions
+VSP 5100, VSP 5500: 90-08-01-XX/XX or later
+VSP E590, VSP E790, VSP E990: 93-05-03-XX/XX
+or later
+VSP E1090: 93-06-01-XX/XX or later
+VSP 5200 or VSP 5600 and VSP G/F700 or VSP
+G/F900
+(Only when VSP 5200 or VSP 5600 is used for the
+GAD primary or secondary site, and VSP G/F700 or
+VSP G/F900 is used for the UR secondary site)
+VSP 5200, VSP 5600: 90-08-81-XX/XX or later
+VSP G/F700, VSP G/F900: 88-08-09-XX/XX or later
+VSP 5200 or VSP 5600 and VSP G1x00 or VSP
+F1500
+VSP 5200, VSP 5600: 90-08-61-XX/XX or later
+VSP G1x00, VSP F1500: 80-02-41-00/00 or later
+Same models of VSP E590 or VSP E790 VSP E590, VSP E790: 93-03-22-40/00 or later
+VSP E590 or VSP E790 and other models VSP 5100, VSP 5500: 90-05-01-00/00 or later
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 74/616
+
+=== Page 75 ===
+Combination of storage system models DKCMAIN microcode version
+VSP E990: 93-03-22-60/00 or later
+VSP G/F370, VSP G/F700, VSP G/F900: 88-07-01-
+60/00 or later
+VSP G800, VSP F800:
+83-06-09-60/80 or later
+83-05-37-60/80 or later, but earlier than 83-
+06-01-60/00
+VSP E1090 and VSP G/F700 or VSP G/F900
+(Only when VSP G/F700 or VSP G/F900 is used for
+the GAD primary or secondary site, and VSP E1090
+is used for the UR secondary site)
+VSP E1090: 93-06-81-xx/xx or later
+VSP G/F700, VSP G/F900: 88-08-09-xx/xx or later
+The following figure shows the required configuration for GAD+UR operations. You must use this configuration
+when combining GAD with UR.
+In a GAD+UR configuration:
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 75/616
+

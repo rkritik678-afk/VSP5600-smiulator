@@ -1,0 +1,477 @@
+PAGE 1: Universal Replicator User Guide
+PAGE 2: Universal Replicator overview
+PAGE 3: Note:
+PAGE 4: The following figure shows the Universal Replicator system components.
+PAGE 5: The hosts connected to the primary and secondary storage systems.
+PAGE 6: The reserve journal volume is used for restoring a disk in a pool or pool volume to which the journa
+PAGE 7: Split mirror operations
+PAGE 8: You can also split a mirror after synchronizing the P-VOL and S-VOL. In that case, select Flush in S
+PAGE 9: If the mirror status does not change to Initial after 5 or more minutes from when you start an opera
+PAGE 10: CAUTION:
+PAGE 11: Note:
+PAGE 12: secondary storage system. When the P-VOL updates are successfully duplicated on the S-VOL, the journ
+PAGE 13: The required number of bitmap areas is based on the number of volumes being replicated and the size 
+PAGE 14: P-VOL and S-VOL bitmaps to determine the tracks that need to be updated. This ensures proper
+PAGE 15: HDvM - SN
+PAGE 16: HDvM - SN
+PAGE 17: HDvM - SN
+PAGE 18: HDvM - SN
+PAGE 19: When a pair is split by the user or suspended by the system, the primary storage system notifies the
+PAGE 20: PSUS type Applies to Description
+PAGE 21: Consistency status Description
+PAGE 22: PSUE Type Applies to Description
+PAGE 23: Storage system that supports 3DC configuration
+PAGE 24: Note: In a 3DC multi-target configuration using delta resync with three UR sites, both the P-VOL and
+PAGE 25: 3DC cascade configuration with three UR sites
+PAGE 26: UR primary site (copies data with a mirror whose ID is an arbitrary number (M in the illustration) t
+PAGE 27: Item Requirement
+PAGE 28: Item Requirement
+PAGE 29: Item Requirement
+PAGE 30: Item Requirement
+PAGE 31: Item Requirement
+PAGE 32: Item Requirement
+PAGE 33: Item Requirement
+PAGE 34: Item Requirement
+PAGE 35: Item Requirement
+PAGE 36: Volumes types and functions Used as UR P-
+PAGE 37: Volumes types and functions Used as UR P-
+PAGE 38: Volumes types and functions Used as UR P-
+PAGE 39: Volumes types and functions Used as UR P-
+PAGE 40: Volumes types and functions Used as UR P-
+PAGE 41: You can create a Universal Replicator pair using volumes that have been assigned the access attribut
+PAGE 42: Change access
+PAGE 43: When both of the following conditions exist, pages that do not exist in the P-VOL might be assigned 
+PAGE 44: required time or processor operating rate.
+PAGE 45: In a GAD+UR configuration:
+PAGE 46: UR basic configuration with TI
+PAGE 47: You can create either the TC pair or the primary site TI pair first.
+PAGE 48: The TC, UR, and UR delta resync pairs must be created before the secondary site TI pairs.
+PAGE 49: UR pair volumes and journal volumes cannot be used as Volume Migration target volumes.
+PAGE 50: Determining your RPO
+PAGE 51: RAID group configuration
+PAGE 52: For example, databases are typically implemented in two sections. The bulk of the data is resident i
+PAGE 53: In the CCI documents the journal volume capacity is called the "capacity for the journal data on
+PAGE 54: When the S-VOL is connected to the same host as the P-VOL, the S-VOL must be defined to remain
+PAGE 55: If the volume size is larger than 4,194,304 MB (8,589,934,592 blocks), the bitmap area is not used.
+PAGE 56: Incorrect calculation
+PAGE 57: the number of pairs left in the first set drops below the maximum number of initial copy setting. Th
+PAGE 58: If you set a host group for a Fibre Channel port, up to 2048 LU paths can be set for a host group. I
+PAGE 59: Disaster recovery considerations
+PAGE 60: 2. If a UR volume is in the COPY status, wait until the status changes to PAIR, or split the UR pair
+PAGE 61: VSP E1090 can connect to the following:
+PAGE 62: With CCI consistency groups, when a pair is split from the S-VOL side (P-VOL status = PAIR), each
+PAGE 63: Figure. Configuration of a consistency group with multiple journals (1)
+PAGE 64: Figure. Configuration of a consistency group with multiple journals (3)
+PAGE 65: VSP E series
+PAGE 66: If power sequence control cables are used, set the power select switch for the cluster to LOCAL to
+PAGE 67: Number Default Description
+PAGE 68: Number Default Description
+PAGE 69: Number Default Description
+PAGE 70: The types of cables and number of switches required for your network. See Fibre Channel data path
+PAGE 71: Size bandwidth to average or mean workload If you cannot determine a typical workload, sizing should
+PAGE 72: abnormally high levels. It is sometimes worthwhile to review the processes that are running. After
+PAGE 73: 2. From the spreadsheet or graph, locate the largest or highest rolling average value. This is the p
+PAGE 74: The operation commands (that is, for pair creation, and resynchronization) are sent from primary sit
+PAGE 75: When either a remote path or a path for Universal Volume Manager is defined, define the path
+PAGE 76: Package name Protocol Fab setting Topology Available link
+PAGE 77: Make sure that the extender supports remote I/O. Contact customer support for details.
+PAGE 78: Distance Cable type Data path relay
+PAGE 79: Fibre Channel used as remote paths
+PAGE 80: Item Requirement
+PAGE 81: Item Requirement
+PAGE 82: A pair cannot be created in the combination of NVMe-oF volume (a volume that is set as a namespace o
+PAGE 83: When you create a 3DC cascade configuration in which three UR sites are combined, perform this step,
+PAGE 84: 2. Wait until the UR pair status has changed to PAIR.
+PAGE 85: Configuring primary and secondary storage systems for UR
+PAGE 86: Note: If the current storage system is one of the following, VSP E series, VSP G/F350, G/F370,
+PAGE 87: Creating journals and adding journal volumes
+PAGE 88: reserve journal volume.
+PAGE 89: You can assign an MP unit that controls journals.
+PAGE 90: also change this setting later as needed.
+PAGE 91: 8. Click Apply.
+PAGE 92: When you perform pair operations between the primary and intermediate sites or between the
+PAGE 93: Status of the UR
+PAGE 94: Status of the UR
+PAGE 95: 2. Expand the target storage system tree, expand Replication, and click Remote Replication.
+PAGE 96: 6. In the Primary Volume Selection box, for Use Existing Volumes of UR Pairs, select whether to use 
+PAGE 97: 13. When ready, click Add. This moves the new pair to the Selected Pairs table. (To remove a pair fr
+PAGE 98: Splitting a UR pair
+PAGE 99: 3. In the UR Pairs tab, select the pairs to be split and click Split Pairs.
+PAGE 100: 5. For Secondary Volume Write, specify whether data can be written to S-VOLs in the mirror while it 
+PAGE 101: In a 3DC multi-target configuration with three UR sites, you cannot resynchronize the other mirror's
+PAGE 102: 5. For Copy Priority list, specify the scheduling order for resynchronizing selected pairs, between 
+PAGE 103: 3. On the Mirrors tab, select the mirrors to be resynchronized, delta resynchronized, or changed fro
+PAGE 104: If you plan to delete all pairs in the journal and then create another pair, be sure to wait at leas
+PAGE 105: This operation can be performed from the primary or secondary storage system.
+PAGE 106: When you specify an S-VOL and suspend (swap suspend) a GAD pair, the GAD S-VOL pair status changes
+PAGE 107: Pair type Pair status Mirror status
+PAGE 108: In case of delta resync failure, confirm the following two conditions:
+PAGE 109: Resynchronizing GAD pairs in a GAD 3DC delta resync environment
+PAGE 110: For a quorum disk, a volume in an external storage system or a disk in a server is used. Description
+PAGE 111: Quorum site: Site at which the external storage system containing the GAD quorum disk operates.
+PAGE 112: Cluster software at the UR secondary site: Provides clustering of the active-passive configuration i
+PAGE 113: Actual LDEV ID HDP pool ID Capacity Port attribute Port name LU number
+PAGE 114: Port name Port attribute* Target storage system Use
+PAGE 115: Model Serial number
+PAGE 116: Actual LDEV ID HDP pool ID Capacity
+PAGE 117: Resource group ID Resource group name Virtual storage machine (VSM)
+PAGE 118: Actual LDEV ID HDP pool ID Capacity Port attribute Port name LU number
+PAGE 119: Pair type Pair group name Device name
+PAGE 120: Workflow for creating a GAD+UR environment:
+PAGE 121: Installing the software products
+PAGE 122: Create a CCI command device in Resource Group 0 in the UR secondary storage system, and make sure th
+PAGE 123: This section describes the procedure for creating the UR delta resync pairs in your GAD 3DC delta re
+PAGE 124: environment variable HORCMINST, and then execute the command.
+PAGE 125: 1. Set the attributes of the Bidirectional ports in the GAD secondary storage system and the UR
+PAGE 126: VSP G350, G370, G700, G900 and VSP F350, F370, F700, F900 are displayed as M8 in command
+PAGE 127: command execution for Windows.
+PAGE 128: 3. Create a pool. Specify the created volume 0x9999 in the pool volume and create an HDP pool whose
+PAGE 129: HANDLE  SSB1  SSB2  ERR_CNT  Serial#  Description
+PAGE 130: secondary storage system.
+PAGE 131: Journal volume LDEV ID: 0x8888
+PAGE 132: HANDLE  SSB1  SSB2  ERR_CNT  Serial#  Description
+PAGE 133: raidcom add dp_pool -pool_id 0 -pool_name VOL_POOL -ldev_id 0x7777 -IH2
+PAGE 134: raidcom add host_grp -port CL1-A-1 -host_grp_name REMOTE -IH2
+PAGE 135: HORCM_INST
+PAGE 136: Note: Specify a different mirror ID for the GAD pair and the UR pair sharing a volume.
+PAGE 137: C , 0  6666    - 0   0   -  -  -      -       -/-
+PAGE 138: CL7-A FIBRE MCU  AUT 97   N   FCAL N   0  544444  50060e8008000360 -
+PAGE 139: 1. Add a bi-directional remote connection between the GAD primary storage system and UR secondary
+PAGE 140: Server connected to the UR secondary storage system
+PAGE 141: Windows.
+PAGE 142: raidcom initialize ldev -operation qfmt -ldev_id 0x9999 -IH0
+PAGE 143: 9. Create a journal. Specify the volume whose LDEV ID is 0x8888 to create a journal whose journal ID
+PAGE 144: oraREMOTE dev2  511111  22:22  h1
+PAGE 145: pairdisplay -g oraREMOTE -fxce -IH0
+PAGE 146: following procedure, the GAD+UR configuration is ready for normal operation as shown in GAD 3DC delt
+PAGE 147: 5. In the View Pair Properties window, you can display only the columns you want to see by clicking 
+PAGE 148: confirmed for journal data that was lost while being sent to the secondary system.
+PAGE 149: operations is generated within seven days, the excess information will be deleted in the order from
+PAGE 150: Operation Description
+PAGE 151: Operation Description
+PAGE 152: Operation Description
+PAGE 153: Object of monitoring1 Monitoring data Description
+PAGE 154: 1. If Performance Monitor is collecting high amounts of LDEV data, disabling this activity, if possi
+PAGE 155: Status Description
+PAGE 156: Status Description
+PAGE 157: Pair maintenance
+PAGE 158: 5. In the Edit Pair Options window, for Error Level, specify the system response if a failure occurs
+PAGE 159: 4. In the Force Delete Pairs (UR Pairs) window, ensure that the volume you want to forcibly delete i
+PAGE 160: Note: If an unallocated journal volume is not available to become the reserve journal volume, you mu
+PAGE 161: sites). In a 3DC multi-target configuration with three UR sites, when the master journal volume
+PAGE 162: For descriptions, see the procedure in Creating journals and adding journal volumes .
+PAGE 163: Ranges are from 1 to 59 minutes, 1 to 23 hours, or 1 to 30 days. A numeric value is required.
+PAGE 164: You can add one additional journal volume to a journal. The additional volume is not used unless nee
+PAGE 165: volumes. For instructions on using CCI to replace a journal volume with a reserve journal volume, se
+PAGE 166: Note:
+PAGE 167: A journal volume can only be deleted when one or more of the following conditions exists:
+PAGE 168: 4. Click Delete Journals.
+PAGE 169: 5. In the Edit Remote Connection Options window, note that Minimum Paths cannot be changed.
+PAGE 170: Deleting the UR relationship
+PAGE 171: If only VSP G1x00, VSP F1500 is used and the expansion is only for a GAD pair, the supported microco
+PAGE 172: 3. Change the differential data management method to the hierarchical difference management for both
+PAGE 173: # pairdisplay -g oradb -fe -fcx
+PAGE 174: Expansion order policy when Universal Replicator pair shares the
+PAGE 175: In the local replication (SI/HTI), expand the capacity in the order from the highest layer to the lo
+PAGE 176: 5. Expand each volume capacity, and then verify that the expansion is complete in the expansion orde
+PAGE 177: After expanding the first volume capacity (S-VOL in the UR pair), if you cannot expand the S-VOL
+PAGE 178: If using HDvM - SN, set the advanced system settings No. 5 to Disable and No.6 to
+PAGE 179: Item Change procedure 1 Change procedure 2
+PAGE 180: Command example:
+PAGE 181: 7. Verify that both the pair statuses of the P-VOL and S-VOL in each pair of the TC pair and the UR 
+PAGE 182: raidcom modify system_opt -system_option_mode system -mode_id 1199 -mode disa
+PAGE 183: d. Display the detailed information about the UR pair on CCI, and then verify that the current
+PAGE 184: Expansion status CCI HDvM - SN
+PAGE 185: Use the following formulas:
+PAGE 186: If both the advanced system settings No.5 and No. 6 are set to Disable, the SM
+PAGE 187: After expanding the first volume capacity (S-VOL in the UR pair), if you cannot expand the DP-VOL
+PAGE 188: 1. Calculate the snapshot estimated manageable capacity required for expanding the capacity of a Thi
+PAGE 189: 1. Verify that each volume of the P-VOLs and the S-VOLs used in the UR pairs meet the prerequisites 
+PAGE 190: After expanding the first volume capacity, if you cannot perform the following operations , make sur
+PAGE 191: If using CCI, set the system option mode (SOM) 1198 to OFF and 1199 to ON by using
+PAGE 192: b. Suspend the first UR pair and the second UR pair.
+PAGE 193: Expansion status CCI HDvM - SN
+PAGE 194: 1. Expand the volume capacity in the group that includes the S-VOL in the remote replication in the 
+PAGE 195: 3DC delta resyc configuration
+PAGE 196: When the remote replications in a 3DC configuration share the same volumes with the local replicatio
+PAGE 197: b. Verify that all of the volumes meet the prerequisites for expanding the capacity in each of the
+PAGE 198: Depending on the operations during the recovery procedure, one or more of the following actions are
+PAGE 199: When a system is powered on, you must wait five (5) minutes before performing Universal Replicator
+PAGE 200: 1. Split all pairs that will be affected. For example, if two primary storage systems and one second
+PAGE 201: Before the GAD pair suspension After the GAD pair suspension
+PAGE 202: Pair type Before the GAD pair resync After the GAD pair resync
+PAGE 203: Pair type Before the GAD pair suspension After the GAD pair
+PAGE 204: Use the following procedure to power off the UR secondary storage system in a GAD 3DC delta resync
+PAGE 205: Pair type Before the GAD pair resync After the GAD pair resync
+PAGE 206: Pair type Before the GAD pair suspension After the GAD pair
+PAGE 207: Pair type Before the GAD pair resync After the GAD pair resync
+PAGE 208: Before the GAD pair suspension After the GAD pair suspension
+PAGE 209: Pair type Before the GAD pair resync After the GAD pair resync
+PAGE 210: 1. Prepare your data centers for disaster recovery, including identifying the data to be backed up,
+PAGE 211: The horctakeover command checks the pair status of S-VOLs and splits journals. Splitting the pairs i
+PAGE 212: 4. Issue a request for splitting pairs to master journals (these were originally the restore journal
+PAGE 213: Recovery for 3DC configurations with three UR sites
+PAGE 214: Moving business operations back to the primary site
+PAGE 215: If a failure occurs after the one volume capacity of a UR pair can be expanded, the creation, resync
+PAGE 216: 10/7/26, 3:23 PM Universal Replicator User Guide
+PAGE 217: Requirements for performing delta resync in 3DC multi-target
+PAGE 218: In all three sites, remote command device is allocated to the two mirror IDs. You can confirm this s
+PAGE 219: 2. Remove the failure or failures from the primary site.
+PAGE 220: d. Resynchronize the intermediate-secondary site pair.
+PAGE 221: 2. Remove the failure or failures from the intermediate site.
+PAGE 222: Recovering when a failure occurs in the primary-intermediate path
+PAGE 223: 4. Resync the pair between the primary and intermediate sites.
+PAGE 224: Out of two pairs, one is UR delta resync pair (with the mirror ID P) and in HOLD status, and the oth
+PAGE 225: brought back online, and then either the cascade configuration is restored or the multi-target confi
+PAGE 226: both the volumes is not the same. Make sure to expand the other volume capacity so that the capacity
+PAGE 227: Recovering from primary and secondary site failure (3DC multi-target)
+PAGE 228: You can specify options for recovery in the event that the delta resync operation fails. See the Del
+PAGE 229: Current status Corrective action
+PAGE 230: If a failure occurs after the one volume capacity of a SI pair can be expanded, the creation, resync
+PAGE 231: Transferring operations back to the primary site (TC secondary site)
+PAGE 232: The system configuration returns back to the 3DC multi-target.
+PAGE 233: Disaster recovery in a GAD 3DC delta
+PAGE 234: In this case, recover from a failure at the secondary site. For more information, see Recovering fro
+PAGE 235: 1. Remove the failure on the P-VOL.
+PAGE 236: 5. Confirm that the GAD P-VOL and S-VOL pair statuses change to PAIR.
+PAGE 237: When a failure (LDEV blockade) occurs on a P-VOL at the primary site, the status of the GAD pair cha
+PAGE 238: 3. Depending on if you performed step 2, re-create the GAD pair, the delta resync UR pair, and the U
+PAGE 239: 6. Confirm that the delta UR P-VOL pair status is PSUS.
+PAGE 240: pairdisplay -g oraDELTA -fxce -IH0
+PAGE 241: 1. Remove the failure on the S-VOL.
+PAGE 242: Command example:
+PAGE 243: 3. Depending on if you performed step 2, re-create the GAD pair, the delta resync UR pair, and the U
+PAGE 244: oraDELTA  dev3(R)       (CL1-A-1, 0, 1) 544444 6666. S-VOL 
+PAGE 245: 2. Remove the failure at the primary and secondary sites.
+PAGE 246: 1. Set the system option mode 1182 to ON at the GAD secondary storage system.
+PAGE 247: Command example:
+PAGE 248: 4. Confirm that the mirror status of the journal of the UR delta resync pair is PJNS using the CCI i
+PAGE 249: 1. Remove the failure on the quorum disk.
+PAGE 250: b. Confirm that the virtual LDEV ID of the S-VOL indicates GAD reserve.
+PAGE 251: 5. Remove the failure on the quorum disk.
+PAGE 252: 7. Resynchronize the UR pair by specifying the S-VOL (swap resync).
+PAGE 253: 8. Delete the UR pair.
+PAGE 254: If a failure occurs after the one volume capacity of a GAD pair can be expanded, the creation, resyn
+PAGE 255: Error Recommended action
+PAGE 256: Error Recommended action
+PAGE 257: Error Recommended action
+PAGE 258: The following table provides troubleshooting information for the remote paths between the storage sy
+PAGE 259: Path status Description Corrective action
+PAGE 260: Path status Description Corrective action
+PAGE 261: Path status Description Corrective action
+PAGE 262: Suspend type Applies to Description Corrective action
+PAGE 263: Classification Causes of suspension SIM Recovery procedure
+PAGE 264: Classification Causes of suspension SIM Recovery procedure
+PAGE 265: Error code
+PAGE 266: Error code
+PAGE 267: Error code
+PAGE 268: Error code
+PAGE 269: Error code
+PAGE 270: Error code
+PAGE 271: Error code
+PAGE 272: Error code
+PAGE 273: Error code
+PAGE 274: Error code
+PAGE 275: Error code
+PAGE 276: CCI error codes for UR: SSB1 = B901, B9E0, B9E1, B9E2, B9E4, D004
+PAGE 277: Error code
+PAGE 278: Error code
+PAGE 279: Error code
+PAGE 280: Error code
+PAGE 281: Error code
+PAGE 282: Error code
+PAGE 283: Error code
+PAGE 284: Error code
+PAGE 285: Error code
+PAGE 286: Error code
+PAGE 287: Error code
+PAGE 288: Error code
+PAGE 289: Error code
+PAGE 290: Error code
+PAGE 291: Error code
+PAGE 292: SIM reference code tables
+PAGE 293: Reference code Severity Description System
+PAGE 294: Reference code Severity Description System
+PAGE 295: Reference code Severity Description System
+PAGE 296: Completing SIMs
+PAGE 297: When all the above conditions are met, an error occurred in a journal is notified to the other journ
+PAGE 298: operations at the intermediate TC S-VOL site. With a second UR pair previously configured between
+PAGE 299: When you set up 3DC cascade using VSP 5100, VSP 5500, one VSP 5000 series model, VSP E
+PAGE 300: 3DC multi-target configuration
+PAGE 301: secondary sites.
+PAGE 302: Note: To combine Universal Replicator and TrueCopy, use the previously described storage system
+PAGE 303: 2. Set up and map remote command devices and external ports in each site.
+PAGE 304: The UR S-VOL is used as the delta resync S-VOL. It must be in PAIR status.
+PAGE 305: 3. On each site, map a command device through a target port to a device on one of the other sites. Y
+PAGE 306: For details about setting command devices, see the Provisioning Guide for your storage system.
+PAGE 307: When mapping of remote command devices to each site is complete, you must assign mirror IDs to the r
+PAGE 308: Note: When SOM 1242 is set to ON, SIM=dcf6xx is issued if the remote command devices for delta resyn
+PAGE 309: - Assign the mirror ID used for the UR 3DC multi-target pair to the remote command device that
+PAGE 310: 6. When ready, click Finish.
+PAGE 311: Remote command devices set for the UR mirror for delta resync
+PAGE 312: - Delta resync S-VOL: HOLD.
+PAGE 313: Before performing delta resync, the pair status is changed to PSUS by pair split or PSUE by failure
+PAGE 314: VOL in case of an SI failure.
+PAGE 315: In the above configurations in which the SI P-VOL is shared, you can only delete UR pairs when the S
+PAGE 316: secondary sites
+PAGE 317: Split P-VOL
+PAGE 318: UR CLI reference
+PAGE 319: Operation Options In HDvM -
+PAGE 320: Operation Options In HDvM -
+PAGE 321: Operation Options In HDvM - SN? CCI command and options
+PAGE 322: Operation Options In HDvM - SN? CCI command and options
+PAGE 323: Operation Options In HDvM - SN? CCI command and options
+PAGE 324: Operation Options In HDvM - SN? CCI command and options
+PAGE 325: Operation In HDvM - SN CCI command and options
+PAGE 326: Item Description
+PAGE 327: Item Description
+PAGE 328: Item Description
+PAGE 329: Item Description
+PAGE 330: Use this window to view detailed information about individual journals, including the mirrors and jo
+PAGE 331: Item Description
+PAGE 332: Item Description
+PAGE 333: Item Description
+PAGE 334: Item Description
+PAGE 335: Item Description
+PAGE 336: Item Description
+PAGE 337: Journal Properties table
+PAGE 338: Item Description
+PAGE 339: Item Description
+PAGE 340: Settings
+PAGE 341: Item Description
+PAGE 342: Item Description
+PAGE 343: Item Description
+PAGE 344: Item Description
+PAGE 345: Item Description
+PAGE 346: Item Description
+PAGE 347: Item Description
+PAGE 348: Item Description
+PAGE 349: Item Description
+PAGE 350: Unassigned Journal Volumes table
+PAGE 351: Item Description
+PAGE 352: Item Description
+PAGE 353: Selected Journal table
+PAGE 354: Item Description
+PAGE 355: Item Description
+PAGE 356: Item Description
+PAGE 357: For instructions, see the procedure in Changing options used by journals .
+PAGE 358: Item Description
+PAGE 359: Item Description
+PAGE 360: Item Description
+PAGE 361: Item Description
+PAGE 362: Item Description
+PAGE 363: Item Description
+PAGE 364: Item Description
+PAGE 365: Item Description
+PAGE 366: Assign Remote Command Devices wizard
+PAGE 367: Item Description
+PAGE 368: Item Description
+PAGE 369: Item Description
+PAGE 370: Item Description
+PAGE 371: Item Description
+PAGE 372: Settings
+PAGE 373: Item Description
+PAGE 374: Item Description
+PAGE 375: Item Description
+PAGE 376: Item Description
+PAGE 377: Item Description
+PAGE 378: Item Description
+PAGE 379: Item Description
+PAGE 380: Item Description
+PAGE 381: Selected Pairs table
+PAGE 382: Item Description
+PAGE 383: Item Description
+PAGE 384: Pair Properties
+PAGE 385: Item Description
+PAGE 386: Item Description
+PAGE 387: Item Description
+PAGE 388: Selected Pairs table
+PAGE 389: Item Description
+PAGE 390: Item Description
+PAGE 391: Split Mirrors window
+PAGE 392: Item Description
+PAGE 393: Item Description
+PAGE 394: Item Description
+PAGE 395: Item Description
+PAGE 396: Item Description
+PAGE 397: Item Description
+PAGE 398: Item Description
+PAGE 399: Selected Mirrors table
+PAGE 400: Item Description
+PAGE 401: Delete Pairs window
+PAGE 402: Item Description
+PAGE 403: Item Description
+PAGE 404: Item Description
+PAGE 405: Item Description
+PAGE 406: Item Description
+PAGE 407: Item Description
+PAGE 408: Item Description
+PAGE 409: Item Description
+PAGE 410: Item Description
+PAGE 411: Item Description
+PAGE 412: In this topic, you can view the following tables.
+PAGE 413: Item Description
+PAGE 414: Item Description
+PAGE 415: Summary section
+PAGE 416: Item Description
+PAGE 417: Item Description
+PAGE 418: Item Description
+PAGE 419: Item Description
+PAGE 420: Item Description
+PAGE 421: Item Description
+PAGE 422: Item Description
+PAGE 423: Item Description
+PAGE 424: Item Description
+PAGE 425: Item Description
+PAGE 426: Item Description
+PAGE 427: Item Description
+PAGE 428: Item Description
+PAGE 429: Item Description
+PAGE 430: Item Description
+PAGE 431: Item Description
+PAGE 432: Item Description
+PAGE 433: Use this window to view information about remote connections and paths, and add additional remote
+PAGE 434: Use this tab to view information about the remote system.
+PAGE 435: Item Description
+PAGE 436: Item Description
+PAGE 437: Item Description
+PAGE 438: Use this window to view information about remote connections and paths.
+PAGE 439: Item Description
+PAGE 440: Item Description
+PAGE 441: In this topic, you can view the following tables.
+PAGE 442: History table (when Copy Type is TC or TCMF)
+PAGE 443: Item Description
+PAGE 444: Item Description
+PAGE 445: Item Description
+PAGE 446: Item Description
+PAGE 447: Item Description
+PAGE 448: In this topic, you can view the following tables.
+PAGE 449: Item Description
+PAGE 450: Edit Remote Replica Options window
+PAGE 451: Item Description
+PAGE 452: Item Description
+PAGE 453: In this topic, you can view the following tables.
+PAGE 454: Item Description
+PAGE 455: When Select Type is iSCSI:
+PAGE 456: Item Description
+PAGE 457: Item Description
+PAGE 458: In this topic, you can view the following tables.
+PAGE 459: Item Description
+PAGE 460: When Select Type is iSCSI:
+PAGE 461: Item Description
+PAGE 462: Item Description
+PAGE 463: In this topic, you can view the following tables.
+PAGE 464: Item Description
+PAGE 465: Selected Remote Connection table
+PAGE 466: Selected Remote Connection table
+PAGE 467: Item Description
+PAGE 468: Item Description
+PAGE 469: For Fibre Channel ports
+PAGE 470: Item Description
+PAGE 471: For iSCSI ports
+PAGE 472: Item Description
+PAGE 473: Item Description
+PAGE 474: Selected Ports table for Fibre Channel ports
+PAGE 475: Item Description
+PAGE 476: Item Description
+PAGE 477: Item Description

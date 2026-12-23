@@ -1,0 +1,1586 @@
+=== Page 46 ===
+Unsupported configuration
+The following figure shows an unsupported consistency group configuration.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 46/285
+
+=== Page 47 ===
+Snapshot group configuration with Thin Image and GAD
+Not all snapshot group configurations are supported when sharing a Thin Image volume with a GAD volume.
+Pairs in a Thin Image snapshot group must be in the same storage system. Therefore, if a GAD P-VOL and S-
+VOL are each used in Thin Image pairs, the Thin Image pairs cannot be registered to the same snapshot group.
+Supported configuration
+The following figure shows a supported snapshot group configuration.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 47/285
+
+=== Page 48 ===
+Unsupported configuration
+The following figure shows an unsupported snapshot group configuration.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 48/285
+
+=== Page 49 ===
+Sharing Thin Image volumes with Dynamic Provisioning and Dynamic
+Provisioning for Mainframe in a single storage system
+If you are using Thin Image, Dynamic Provisioning, and Dynamic Provisioning for Mainframe in a single storage
+system, note the following when creating Thin Image pairs:
+(VSP 5000 series) Data compressed or deduplicated by the capacity saving function is copied to a
+volume after compression and deduplication are released. The capacity saving function is not performed
+immediately for copied data. Before creating or resynchronizing a Thin Image pair, verify that the
+available capacity in the copy destination volume is greater than the used capacity in the copy origination
+volume. For details, see the Provisioning Guide for Open Systems.
+If you create a Thin Image pair using a volume with the capacity saving function enabled, the compressed
+or deduplicated data is copied. Because of this, copy or I/O performance may be degraded.
+When the capacity saving function is used, management information is stored in a pool. As a result, there
+may be difference between a P-VOL and an S-VOL in the number of used pages or licensed capacity.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 49/285
+
+=== Page 50 ===
+The capacity saving function can be set on the P-VOL or S-VOL of a cascaded or clone pair, but only
+works on the clone pair. The deduplication system data volume cannot be used as a Thin Image P-VOL
+or S-VOL.
+You can create a Thin Image pair whose P-VOL or S-VOL is a Dynamic Provisioning V-VOL only if you
+are not currently expanding the Dynamic Provisioning V-VOL capacity.
+Performing a Thin Image paircreate operation while zero pages are being reclaimed (including
+reclamation by WriteSame, Unmap command, or rebalancing) results in the zero-page operation being
+interrupted.
+When the WriteSame or Unmap command is issued to the P-VOL or the S-VOL for a Thin Image pair,
+zero pages are not reclaimed by the command.
+If the Unmap command is issued to the Thin Image virtual volume, the command ends abnormally.
+Thin Image pair creation might be rejected if the Unmap command operation is in progress with system
+option mode 905 ON. Wait a while and then retry the operation. If the operation still fails, set system
+option mode 905 to OFF and try again.
+You can use a maximum size Dynamic Provisioning volume as a Thin Image P-VOL or S-VOL. For
+information about the maximum size for Dynamic Provisioning volumes, see the Provisioning Guide for
+your storage system.
+For details about whether zero pages can be reclaimed when you specify Thin Image P-VOLs or Thin
+Image S-VOLs on Device Manager - Storage Navigator or Command Control Interface, see the the
+Provisioning Guide for your storage system.
+Related tasks
+Creating V-VOLs for Thin Image S-VOLs
+Creating Thin Image pairs using Device Manager - Storage Navigator
+Sharing Thin Image volumes with Resource Partition Manager
+You can create a Thin Image pair without regards to the resource group assignment of the P-VOL and S-VOLs.
+You must assign the pool you are using to the resource group where the P-VOL is assigned or to a resource
+group where you can create Thin Image pairs.
+For more information about resource groups, see the Provisioning Guide for your storage system.
+Thin Image system and planning
+requirements
+Before you start working with Thin Image, review the requirements associated with licensed capacity, shared
+memory, volume, data pool, and for general planning and management tasks.
+Thin Image system requirements
+The following are requirements for completing Thin Image tasks:
+Dynamic Provisioning. The Dynamic Provisioning software is a prerequisite for Thin Image. On the
+License Keys window, verify that the Dynamic Provisioning license is installed.
+Thin Image. On the License Keys window, verify that the Thin Image license is installed. If it is not
+installed, install it. For details, see the System Administrator Guide for your storage system.
+Thin Image licensed capacity requirements
+Thin Image requires licensed capacity for the Thin Image P-VOLs and pools.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 50/285
+
+=== Page 51 ===
+Thin Image uses a portion of the Dynamic Provisioning licensed capacity for its pool capacity. Make sure you
+have enough Dynamic Provisioning licensed capacity to run both HDP and Thin Image. Use the maintenance
+utility to ensure that the license key for the Dynamic Provisioning program product is installed.
+There are some licensing differences when using separate HDP and Thin Image pools compared to using a
+single, mixed pool. In the following examples, the total capacity is 20 TB and an estimated 3 TB is needed for
+Thin Image data.
+In the case of separate pools of 17 TB for the HDP pool and 3 TB for the Thin Image pool, the license capacities
+are as follows:
+HDP licensed capacity: 17 TB + 3 TB = 20 TB
+Thin Image license capacity: 3 TB + Total P-VOL capacity (see note)
+In the case of a mixed 20 TB pool, the license capacities are as follows:
+HDP licensed capacity: 20 TB
+Thin Image license capacity: 20 TB + Total P-VOL capacity (see note)
+Note:
+For thin provisioned volumes the occupied pool space is used for this calculation.
+For compressed P-VOLs the original size is used in this calculation, not the compressed size.
+Where multiple Thin Image snapshots are created from a single P-VOL, the capacity is only counted once
+for licensing.
+The following table shows the Thin Image volumes and capacity calculated as the Thin Image usage. The total
+amount of these values must not exceed the Thin Image licensed capacity.
+Intended volumes Intended capacity
+Software application Volume type
+HTI P-VOL: Logical volume (LDEV) The volume capacity
+P-VOL: DP-VOL The pool capacity used by the
+volume1
+Pool-VOL: Logical volume (LDEV)
+Thin Image pool: volume
+capacity
+DP pool: volume capacity2
+Notes:
+1. For the volume with capacity saving enabled, HTI licensed capacity is the data capacity before saving.
+2. Not including the volumes of pools which are not in use by Thin Image pairs.
+If the available licensed capacity is exceeded, regardless of whether a logical volume (LDEV) or a DP-VOL is
+used, the following restrictions apply to the pair operations:
+The pair with the available licensed capacity exceeded cannot be created.
+Pair creation cannot be performed.
+Thirty days after the licensed capacity is exceeded, pair creation, pair split, and pair resync operations
+cannot be performed.
+For more information about licenses, see the System Administrator Guide for your storage system.
+Related concepts
+Software applications for Thin Image
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 51/285
+
+=== Page 52 ===
+Thin Image shared memory requirements
+Thin Image requires dedicated shared memory (SM) for the Thin Image pair management area.
+The Thin Image pair management area is an area used to store information for associating Thin Image pairs. It is
+automatically created when you install shared memory.
+Additional shared memory is required when the total capacity of all pools exceeds 4.4 PB.
+The following table shows the shared memory requirements:
+Table. Shared memory requirements (VSP 5000 series)
+Shared memory function Maximum pool or V-VOL capacity
+Base 4.4 PB
+Extension1 8.05 PB
+Extension2 12.5 PB
+Extension3 16.6 PB
+Table. Shared memory requirements (VSP E series)
+Shared memory
+function
+Maximum pool or V-VOL capacity
+VSP E1090 VSP E990 VSP E790 VSP E590
+Base 4.4 PB 4.4 PB 4.4 PB 4.4 PB
+Extention1 8.05 PB 8.05 PB 8.05 PB 8.05 PB
+Extention2 12.5 PB 12.5 PB 12.5 PB Not applicable
+Extention3 16.6 PB 16.6 PB Not applicable Not applicable
+Extention4 16.6 PB Not applicable Not applicable Not applicable
+When Dynamic Provisioning, Dynamic Tiering, active flash, Thin Image, and deduplication and compression are
+used, the capacity of a pool or V-VOL that can be created is also expanded when you add shared memory,
+depending on how much shared memory added.
+You can reduce or remove shared memory when pools for Dynamic Provisioning, Dynamic Tiering, active flash,
+and Thin Image have been deleted.
+For more information about how to expand, reduce, or remove shared memory, contact customer support.
+Related concepts
+Switching off the power supply
+Related tasks
+Deleting pools
+Thin Image volume requirements
+Thin Image operations require the following three types of volumes:
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 52/285
+
+=== Page 53 ===
+P-VOLs: Contain the original data
+S-VOLs: Contain the snapshot of the original data in the associated P-VOL
+Pool-VOLs: Pool volumes that make up Thin Image pools.
+Note: The term "Pool VOLs" refers to Thin Image pool volumes. For information about DP pool volumes,
+see the Provisioning Guide for your storage system.
+The following table lists the requirements for Thin Image P-VOLs.
+Item Requirement or specification
+Volume type Logical volumes (LDEVs).
+You cannot specify the following volumes as HTI P-VOLs:
+Pool-VOLs
+HTI S-VOLs
+Volumes belonging to a parity group with accelerated
+compression enabled
+For more information about creating pairs using other software
+applications, see Sharing Thin Image volumes with other software
+applications.
+Emulation type OPEN-V
+Path definitions Required. The LU path definitions or a namespace on the NVM
+subsystem with an NVM subsystem port added for NVMe must be
+defined.
+Not required for cascaded pairs and pairs with the clone attribute.
+Volume capacity limit 256 TB
+Maximum number of cascades 64 layers (L64). For each primary volume, 1,024 S-VOLs can be
+used.
+Maximum number of clones
+1,024 (for a P-VOL). When storing snapshot data, this number
+includes the number of snapshots.
+Maximum number of layers for cloning: 3 (L1 to L3).
+Mixture of pair types A pair with the cascade attribute enabled and a pair with the
+cascade attribute disabled cannot share a P-VOL. A pair with the
+cascade attribute disabled and a pair with clone attribute cannot
+share a P-VOL. A pair with the cascade attribute enabled and a pair
+with the clone attribute can share a P-VOL.
+You can create a Thin Image pair with or without an S-VOL. The following table lists the requirements for Thin
+Image S-VOLs.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 53/285
+
+=== Page 54 ===
+Item Requirement
+Volume type Thin Image V-VOL (V-VOLs of provisioning type Snapshot in HDvM
+- SN or V-VOL for the raidcom add ldev -pool snap command in
+CCI) or DP-VOL.
+You cannot specify the following volumes as HTI S-VOLs:
+Volumes that are already used as S-VOLs.
+Volumes that other software applications are using for pairs
+or migration plans.
+Deduplication system data volume.
+Emulation type OPEN-V
+Path definitions Required. The LU path definitions or a namespace on the NVM
+subsystem with an NVM subsystem port added for NVMe must be
+defined.
+Not required for cascaded pairs and pairs with the clone attribute.
+The following table lists the requirements for Thin Image pool-VOLs.
+Item Requirement
+Volume type Logical volumes (LDEVs).
+To maintain performance levels, use the following configurations:
+Place normal volumes and pool-VOLs in separate parity groups (see
+Thin Image licensed capacity requirements).
+Ensure that pool-VOLs consist of LDEVs from more than one parity
+group.
+You cannot specify the following volumes as HTI pool-VOLs:
+LDEV whose LDEV status in HDvM - SN is other than Normal,
+Correction Access, or Copying. In CCI, use the raidcom get ldev
+command to check the volume type.
+Volumes that are already being used as HTI P-VOL or S-VOLs.
+Volumes that are already contained in HTI, HDP, HDT, or active flash
+pools.
+Volumes used as migration plans or pair volumes for another product.
+Volumes for which you have used the Data Retention Utility to set Read
+Only, Protect, or S-VOL Disable attributes.
+Command device volumes.
+GAD volumes with the reservation attribute.
+GAD volumes for quorum disks.
+External volumes with the Data Direct Mapping attribute.
+DP-VOLs with the Data Direct Mapping attribute.
+Note: The following restrictions apply to volumes used in the same data pool:
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 54/285
+
+=== Page 55 ===
+Item Requirement
+Volumes must be in the same resource group.
+External pool-VOLs must have the same cache mode, either enabled or
+disabled.
+When using both internal and external volumes, the external volumes
+must have cache mode enabled.
+Emulation type OPEN-V
+RAID level
+All RAID levels that can be used for DP pool volumes are supported. For details,
+see the Provisioning Guide for your storage system.
+Data drive type You can use SSD, FMD, and HDD.*
+Regardless of the type of the volume (internal volume or external volume), you
+can use pool-VOLs with different drive types in the same pool. For best
+performance, use pool-VOLs with the same drive type in the same pool.
+For more information about the data drive type, see Pool creation and data drive
+type priority.
+Note: You cannot use a volume created on an SCM drive as a pool volume.
+CLPR Registering pool-VOLs to Cache Logical Partition Numbers (CLPRs) in pools:
+You can register pool-VOLs assigned to different CLPRs in a pool.
+Changing CLPRs:
+You can change CLPRs in the parity group belonging to the pool-VOL. In this
+case, regardless of the CLPR in the pool-VOL, the CLPR ID in the parity must be
+the same as that of the P-VOL that you are using.
+Pool limit 1,024
+Volume capacity 8 GB to 4 TB
+Path definition A volume on which an unnecessary path is defined or a volume that is assigned
+to a namespace for NVMe cannot be specified as a pool-VOL.
+*SSD contains SLC and MLC.
+Thin Image data pool requirements
+The following table lists the pool types that can be used as a pool when creating Thin Image pairs.
+Item Requirement
+Pool type Thin Image pool or HDP pool can be used. However,
+the following pools cannot be specified:
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 55/285
+
+=== Page 56 ===
+Item Requirement
+The pool for which Hitachi Dynamic Tiering or
+active flash is enabled.
+The pool used for Dynamic Provisioning for
+Mainframe.
+The pool for which the Data Direct Mapping
+attribute is enabled.
+The following table lists the requirements for Thin Image data pools.
+Item Requirement
+Pool capacity Calculate the pool capacity (see Calculating and assigning pool
+capacity).
+The maximum total capacity of pools in a storage system depends on
+the storage system model:
+VSP 5000 series: 12.3 PB (if Extension1, Extension2, or
+Extension3 is added in the shared memory capacity).
+VSP E990, VSP E1090: 16.6 PB
+VSP E790: 12.5 PB
+VSP E590: 8.05 PB
+The maximum pool capacity that can be used for each Thin Image P-
+VOL is 768 TB.
+Pool-VOL limit per pool 1,024
+Note: You cannot assign a volume that is already assigned to a pool as
+a pool-VOL to another pool.
+Pool limit per storage system VSP 5000 series: 128
+Pool IDs are assigned from 0 to 127.
+VSP E990, VSP E1090: 128
+Pool IDs are assigned from 0 to 127.
+VSP E790: 64
+Pool IDs are assigned from 0 to 63.
+VSP E590: 64
+Pool IDs are assigned from 0 to 63.
+This can include HDP (including HDT and active flash), HDPz
+(including HDTz and active flash for mainframe), and HTI pool types.
+Increasing capacity Dynamically increase the pool-VOL capacity. To do this, increase the
+capacity for at least one parity group.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 56/285
+
+=== Page 57 ===
+Item Requirement
+Decreasing pool capacity Use the following workflow to decrease pool capacity:
+1. Delete the pool-VOLs (see Decreasing pool capacity).
+2. Reconfigure the pool (see Creating Thin Image data pools).
+Deleting pools The pool is not used by an HTI pair.
+For more information about deleting pools, see Deleting pools.
+Data pool warning threshold Value: Warning Threshold
+Range: 20 - 95%, in 1% increments.
+Default: 80%
+Note: If you exceed the data pool warning threshold, a warning is
+issued through a service information message (SIM) and an SNMP trap
+reporting excessive pool usage.
+For more information:
+About editing the data pool warning threshold, see Editing the
+data pool warning threshold.
+About checking alerts and checking the details of a SIM, see the
+System Administrator Guide for your storage system.
+About SNMP traps, see the Hitachi Alert Notification Guide.
+Thin Image consistency group requirements
+The attributes of Thin Image consistency groups, such as the pair limit and pair type, have usage requirements.
+Review these requirements before creating consistency groups.
+Item Requirement
+Consistency group ID Value: 0 to 2,047
+With SI, SIz, HTI, and HTI Advanced, you can create up to 2,048
+consistency groups in VSP 5000 series storage.
+Manual assignment of a consistency group ID to an HTI pair using the
+paircreate command:
+Specify a consistency group ID from 0 to 255.
+Automatic assignment of a consistency group ID to an HTI pair using the
+paircreate or raidcom add snapshot commands:
+Using the paircreate command, if a number is not specified, an
+unassigned number from 0 to 255 is automatically assigned.1
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 57/285
+
+=== Page 58 ===
+Item Requirement
+Using the raidcom add snapshot command, if a number is not
+specified, an unassigned number from 0 to 2,047 is automatically
+assigned.2
+Consistency group ID is displayed in the following windows in HDvM -
+SN:
+Consistency Groups tab in Local Replication window.
+Consistency Group Properties window.
+In CCI, use the raidcom get snapshot command to view the
+consistency group ID.
+Pair limit 8,192 pairs per consistency group.
+Pair type
+SI, SIz, Thin Image, and Thin Image Advanced pairs cannot be
+contained in a single consistency group. For Thin Image consistency
+groups, only Thin Image pairs can be defined in a group.
+Snapshot and cloned pairs cannot be contained in a single consistency
+group.
+Notes:
+1. Thin Image assigns a number in ascending order from 0 to 255.
+2. ShadowImage uses numbers from 0 to 127. Because of this, Thin Image assigns an unassigned
+number from 128 to 2,047 first. If there is no unassigned number from 128 to 2,047, then Thin Image
+assigns an unassigned number from 0 to 127.
+Consistency group restrictions:
+Thin Image pairs that share P-VOLs or are in higher and lower layers of a snapshot tree cannot be
+defined in the same consistency group. If they are defined in the same consistency group, the raidcom
+add snapshot command is rejected.
+Do not place pairs that are not in consistency groups, in a group defined by the CCI configuration
+definition file. If these pairs are in the same group, the pairsplit command may terminate and the
+snapshot data may not be the P-VOL data generated when a storage system received the pairsplit
+command.
+Only one consistency group can be specified for a group defined in the CCI configuration definition file.
+When a pair for which a consistency group is specified and is already created, if you specify another
+consistency group to create a pair, the pair is added to the same consistency group.
+To specify multiple consistency groups, use the CCI configuration definition file to define the same
+number of groups as the consistency groups you want to specify.
+Thin Image snapshot group requirements
+The following table outlines the requirements for working with Thin Image snapshot groups.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 58/285
+
+=== Page 59 ===
+Item Requirement
+Name Character limit: 32.
+You can change snapshot group names using CCI commands. For details
+about CCI commands, see Appendix A and the Command Control
+Interface Installation and Configuration Guide.
+Group and HTI pair limit Snapshot groups per storage system: 2,048.
+HTI pairs per snapshot group: 8,192.
+Pair type Snapshot and cloned pairs cannot be contained in a single snapshot
+group.
+Restrictions for Snapshot groups:
+When creating a Thin Image cascaded pair with the CTG mode specified using CCI, a volume belonging
+to the snapshot group and the following volumes cannot be contained in the same snapshot group:
+The P-VOL or S-VOL of a volume belonging to the snapshot group
+A volume that uses the same P-VOL with a different MU number as the volume belonging to the
+snapshot group
+Thin Image planning requirements
+You must calculate the number of Thin Image pairs you can create.
+When you create Thin Image pairs for a P-VOL for the first time, the number of pairs that you can create in a
+storage system depends on several variables.
+The number of Thin Image pairs that you can create based on the number of available pair tables.
+The snapshot estimated manageable capacity.
+The number of cache management devices that you must make available.
+The smallest of the three calculations is the maximum number of Thin Image pairs that you can create in the
+storage system.
+When you create Thin Image pairs again, you only need to know the number of pair tables to calculate the
+number of pairs that you can create. You do not need to know the snapshot estimated manageable capacity or
+the number of cache management devices.
+If you have multiple P-VOLs, calculate the number of Thin Image pairs that you can create for each P-VOL in the
+storage system.
+Calculating the number of Thin Image pairs based on pair tables
+Pair tables contain information that is required to manage HTI pairs. Each HTI pair requires one pair table. The
+maximum number of pair tables is the maximum number of pairs that can be used in a storage system.
+The number of HTI pairs that you can create is maximum-number-of-pair-tables-per-storage-system - (nu
+mber-of-existing-Thin Image-pairs + number-of-existing-Thin Image Advanced-pairs).
+Maximum number of pair tables:
+VSP E series: 1,048,575
+VSP 5000 series: 1,048,575
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 59/285
+
+=== Page 60 ===
+To view the number of existing HTI pairs in HDvM - SN, use the Local Replication window. In CCI, use the
+raidcom get snapshot command. For details, see Viewing local replication summary information.
+Related concepts
+Calculating Thin Image pairs based on the snapshot estimated
+manageable capacity
+You can calculate the number of HTI pairs you can create based on the snapshot estimated manageable
+capacity.
+To view the snapshot estimated manageable capacity in HDvM - SN, see Viewing local replication summary
+information.
+Calculate the number of HTI pairs that you can create using the following formulas, where SM refers to shared
+memory:
+Number of HTI pairs that you can create =
+Snapshot estimated manageable capacity / Snapshot management capacity in a P-VOL
+Snapshot estimated manageable capacity in a P-VOL [GB] = 
+(P-VOL capacity of HTI pairs [TB] / 2.6) * 3,024 + (168 * 2 (consumed shared memory [GB]))
+Related concepts
+Related tasks
+Viewing the list of primary volumes
+Calculating Thin Image pairs based on cache management devices
+Cache management devices are the unit for controlling the cache in association with logical volumes (LDEVs).
+They are required to perform HTI tasks, such as creating HTI pairs for a volume.
+To view the number of cache management devices in HDvM - SN, see Viewing the number of cache
+management devices.
+Use the following formula to calculate the number of HTI pairs that you can create based on the number of cache
+management devices:
+Number of HTI pairs that you can create =
+Number of cache management devices / ceil (the P-VOL capacity of HTI pairs [TB]) / 2.6)
+Related concepts
+Calculating the number of remaining cache management devices
+Calculating the number of cache management devices
+You can calculate the number of cache management devices you must reserve to initially create a Thin Image
+pair for a volume.
+For Virtual Storage Platform 5000 series, 8,192 cache management devices are required to create TI pools in a
+system for the first time. For details about the number of cache management devices required for creating HDP
+pools, see the Provisioning Guide. Thin Image must reserve 4,096 cache management devices out of 8,192.
+When you create Thin Image pairs in volumes for the first time, confirm that at least 4,097 cache management
+devices are reserved. If the number is less than 4,097, pairs might not be created.
+For VSP E series, the system can use 65,536 cache management devices.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 60/285
+
+=== Page 61 ===
+Use the following formula:
+Number of cache management devices that you must reserve = 
+ceil (Size of P-VOL [TB] / 2.6)
+ 
+If the amount of pool usage for the P-VOL exceeds 70 percent of the total capacity of the cache management
+devices reserved for the P-VOL, you must reserve another cache management device. You can reserve a
+maximum of 256 cache management devices for each P-VOL.
+Related concepts
+Calculating the Thin Image pair capacity for DP pools
+For the Virtual Storage Platform 5000 series, when creating a DP pool, you can set the subscription limit of the V-
+VOL capacity against the pool capacity. For details about the subscription limit, see the Provisioning Guide for
+your storage system.
+When storing snapshot data in a DP pool, set the subscription limit of the V-VOL capacity against the DP pool by
+calculating the V-VOL capacity of a Thin Image pair (Thin Image pair capacity) using the following formula.
+Thin Image pair capacity = Σ↑(P-VOL capacity (MB) 
+× Number of pairs × 2 ÷ 42 (MB))↑ × 42 (MB) + Σ↑(P-VOL capacity (MB) × Number of pairs 
+× 2 ÷ 2,921,688 (MB))↑ × 175,434 (MB)
+ 
+Decimal places of the value enclosed by arrows (↑value↑) are rounded up.
+As for Number of pairs in the formula, allocated pages are not released if you delete pairs. Because of this, use
+the maximum number of TI pairs you want to create in the applicable snapshot tree as Number of pairs instead of
+using the number of pairs currently created in the applicable snapshot tree.
+If a pair or snapshot data is deleted, allocated pages are not released. As a result, if you delete pairs or snapshot
+data, the TI pair capacity is not decreased. To decrease the TI pair capacity by releasing allocated pages, you
+must delete all TI pairs and snapshot data created in the applicable snapshot tree.
+The following example illustrates how the TI pair capacity is calculated.
+When you create three TI pairs using the 500 GB (500 x 1024 MB) volume as the P-VOL, the TI pair capacity is
+calculated as follows:
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 61/285
+
+=== Page 62 ===
+↑(500 × 1,024 × 3 × 2 ÷ 42)↑ × 42 + ↑(500 × 1,024 × 3 × 2 ÷ 2,921,688)↑ 
+× 175,434 ＝  3,422,874 (MB)
+ 
+Afterward, if you delete two pairs, the maximum number of TI pairs you can create in the applicable snapshot
+tree is the same: The TI pair capacity does not change.
+Also, if you you split pairs twice, the maximum number of TI pairs you can create in the snapshot tree is the
+same, and the TI pair capacity remains unchanged.
+Related concepts
+Thin Image cache management device requirements
+The following table shows the cache management device requirements for performing Thin Image tasks.
+For information about DP tasks, see the Provisioning Guide for your storage system.
+Task Number of cache management devices required
+Initially create an HTI pool. (VSP 5000 series) 8,192*
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 62/285
+
+=== Page 63 ===
+Task Number of cache management devices required
+*HTI assigns 4,096 of the 8,192 devices that are
+available.
+Create a volume. 1
+Create a P-VOL. 256
+Initially create an HTI pair for a volume. (VSP 5000
+series)
+4,097
+The number of cache management devices that can be used in a system for each model is as follows:
+VSP 5000 series: 65,280
+VSP E series: 65,536
+Related concepts
+Calculating and assigning pool capacity
+Use these formulas to calculate and assign pool capacity.
+Use the following formula to calculate the capacity of the snapshot data that you can store in the Thin Image
+pool:
+Capacity of the snapshot data that you can store in the pool = 
+Total capacity of pool-VOLs in the pool - Capacity of V-VOL management areas
+ 
+The capacity of V-VOL management areas is 3% of the pool capacity.
+Note: The capacity of V-VOL management areas varies depending on the P-VOL capacity and the number of
+pairs. Use the following formula to calculate the capacity of V-VOL management areas for each P-VOL of a Thin
+Image pair. To calculate the capacities of V-VOL management areas for all Thin Image pairs, add up the capacity
+calculated for each P-VOL.
+Capacity of V-VOL management areas for each P-VOL (MB) ＝  (4 + ceiling ((2 × Updated volume 
+type × Number of pairs + 64) × (Volume capacity (MB) ÷ 3145728 (MB))))× 42
+Details:
+Updated volume type: Set to 1 or 2 depending on the volumes to be updated:
+Set to 1 if only P-VOLs are updated.
+Set to 1 if only S-VOLs are updated.
+Set to 2 if both P-VOLs and S-VOLs are updated.
+Number of pairs: Number of the S-VOLs for each P-VOL
+Volume capacity: P-VOL capacity (MB)
+Ceiling: The value enclosed in ceiling( ) must be rounded up to the nearest whole number.
+Use the following formula to calculate the capacity of the snapshot data that you can store in the DP pool:
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 63/285
+
+=== Page 64 ===
+Capacity of the snapshot data that you can store in the pool = 
+Total capacity of pool-VOLs in the pool - (Capacity of pool VOLs used by DP-VOLs + 
+Capacity of V-VOL management areas) 
+ 
+Use the following formula to calculate the pool capacity:
+Capacity of the pool [MB] = 
+Total number of pages * 42 - 4200
+ 
+Use the following formula to calculate the total number of pages:
+Total number of pages = 
+Sigma (floor (floor (pool-VOL number of blocks / 512) / 168)) for each pool-VOL
+ 
+floor( ): Truncates the value calculated from the formula in parentheses after the decimal point.
+Estimate pool-VOL capacity in multiples of 42 MB. Specifying a pool-VOL capacity in other multiples less than 42
+MB truncates the fraction.
+Related concepts
+Related reference
+Thin Image shared memory requirements
+Resolving insufficient pool capacity
+Make sure you have sufficient pool capacity. If the pool capacity is insufficient, the storage system can suspend
+Thin Image pairs ("PSUE" status).
+Note: When the setting, Suspend TI pairs when depletion threshold is exceeded, is set to Yes in HDvM - SN or in
+CCI by uisng the command, raidcom modify pool -suspend_tipair <yes> for a DP pool, the status of TI pairs using
+the pool might change to PSUE if the depletion threshold is exceeded. When it is set to No in HDvM - SN or in
+CCI by uisng the command, raidcom modify pool -suspend_tipair <no> for a TI pool or a DP pool, the status of TI
+pairs using the pool might change to PSUE if the pool becomes full.
+1. Estimate the capacity of snapshot data to be copied to the pool.
+If the capacity of snapshot data to be copied to the pool varies hour by hour, ensure that the largest
+capacity is your pool capacity.
+2. Assign the pool capacity based on the estimate.
+Pool capacity calculations
+You can calculate the required pool capacity by estimating the capacity of snapshot data to be copied.
+Use the following formula:
+Capacity of snapshot data to be copied = 
+Capacity of data written to the same area in the P-VOL during the period from when snapshot 
+data is stored to when the snapshot data is deleted
+ 
+Although the pool capacity is decided according to the estimation, if the pool capacity exceeds the threshold,
+address the issue.
+If multiple snapshot data are stored, the data may be shared in a pool. In this case, you can release Thin Image
+pairs, but the snapshot data cannot be deleted from the pool. If you release all Thin Image pairs that have
+snapshot data containing the shared data, the snapshot data are also deleted from the pool.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 64/285
+
+=== Page 65 ===
+Creating a backup of data
+You can create a backup of data using Thin Image. When creating a backup from the S-VOL after storing
+snapshot data, the target for the backup is only the areas where the snapshot data is stored. Therefore, you can
+create a backup copy even if the pool capacity is small.
+During creation of a backup copy, a significant amount of data is read from the secondary volume. This may
+increase the accesses to the primary volume and degrade the host I/O performance.
+1. Store the snapshot data, or clone pairs.
+2. Use an S-VOL.
+Related tasks
+Splitting Thin Image pairs to store snapshot data
+Universal Volume Manager and external volumes used as pool-VOLs
+You can use Universal Volume Manager (UVM) to connect VSP 5000 series and VSP E series to other storage
+systems.
+In UVM, VSP 5000 series and VSP E series are referred to as a local storage system, and the other storage
+systems are referred to as external storage systems. With UVM installed, you can use external and internal
+volumes as pool-VOLs. Volumes in local storage systems are referred to as internal volumes, and volumes in
+external storage systems are referred to as external volumes.
+Note: Using external volumes increases the likelihood of a failure, and disaster recovery is more complex and
+challenging. Using multiple external volumes as pool-VOLs in a pool increases the likelihood of the pool being
+blocked.
+To minimize the adverse effects of failure, use only one pool per external storage system. An external pool-VOL
+that is blocked due to a failure blocks the pool. You must restore blocked pools.
+For more information about external storage systems and disaster recovery methods for external volumes, see
+the Hitachi Universal Volume Manager User Guide.
+Related concepts
+Simultaneous processing of multiple Thin Image pair tasks
+Some Thin Image pair task operations are processed in the background after the requested task is accepted.
+The total number of instances of each pair task that can be simultaneously processed in a storage system is
+limited by the number of MP units in the storage system.
+For each of the following pair tasks, the number of simultaneous instances processed in the background is equal
+to the total number of MP units in the storage system.
+Item Number of CBX
+Pairs
+Creating Pairs Restoring Pairs Deleting snapshot
+data and pairs
+Number of pairs that
+can be processed
+simultaneously
+1 30 60 60*
+2 62 124 124*
+3 62 124 124*
+* The total number of Deleting snapshot data and Deleting pairs.
+When you execute additional pair task operations above these limits, the tasks are processed in the order
+requested.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 65/285
+
+=== Page 66 ===
+Related concepts
+Related tasks
+Creating Thin Image pairs using Device Manager - Storage Navigator
+Restoring Thin Image pairs
+Resynchronizing Thin Image pairs
+Deleting Thin Image pairs
+Pair operations when pairs are cascaded
+The following table explains pair operations according to the pair status. The status of pair B is SMPL.
+Pair type Pair A
+status
+Operation for pair B
+Pair with snapshot attribute Pair with clone
+attribute
+Snapshot
+/ clone
+attribute
+common
+Create Split Resync Restore Create Split Delete
+With the
+snapshot
+attribute
+COPY(PD) N N N N N N YN
+PAIR Y N N N Y N YN
+PSUS Y N N N Y N YN
+COPY(RS) N N N N N N YN
+COPY(RS-
+R)
+N N N N N N YN
+PSUE N N N N N N YN
+SMPL(PD) N N N N N N YN
+With the
+clone
+attribute
+COPY(PD) N N N N N N YN
+PAIR Y N N N Y N YN
+PSUS(SP) Y N N N Y N YN
+PSUE N N N N N N YN
+SMPL(PD) N N N N N N YN
+Y: Operation successful.
+YN: Operation not performed, process terminated.
+N: Process terminated abnormally.
+The following table explains operations of cascaded pair B when pair B has the snapshot attribute, and its pair
+status is COPY(PD).
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 66/285
+
+=== Page 67 ===
+Pair Type Pair A
+status
+Operation for pair B
+Pair with snapshot attribute Pair with clone
+attribute
+Snapshot
+/ clone
+attribute
+common
+Create Split Resync Restore Create Split Delete
+With the
+snapshot
+attribute
+COPY(PD) N/A N/A N/A N/A N/A N/A N/A
+PAIR YN N YN YN N N N
+PSUS YN N YN YN N N N
+COPY(RS) YN N YN YN N N N
+COPY(RS-
+R)
+YN N YN YN N N N
+PSUE YN N YN YN N N N
+SMPL(PD) N/A N/A N/A N/A N/A N/A N/A
+With the
+clone
+attribute
+COPY(PD) YN N YN YN N N N
+PAIR YN N YN YN N N N
+PSUS(SP) YN N YN YN N N N
+PSUE YN N YN YN N N N
+SMPL(PD) N/A N/A N/A N/A N/A N/A N/A
+Y: Operation successful.
+YN: Operation not performed, process terminated.
+N: Process terminated abnormally.
+The following table explains operations of cascaded pair A when pair B has the snapshot attribute, and its pair
+status is COPY(PD).
+Pair Type Pair A
+status
+Operation for pair A
+Pair with snapshot attribute Pair with clone
+attribute
+Snapshot
+/ clone
+attribute
+common
+Create Split Resync Restore Create Split Delete
+With the
+snapshot
+attribute
+COPY(PD) N/A N/A N/A N/A N/A N/A N/A
+PAIR N Y YN YN N N N
+PSUS N YN Y Y N N N
+COPY(RS) YN N YN YN N N N
+COPY(RS-
+R)
+YN N YN YN N N N
+PSUE YN N YN YN N N N
+SMPL(PD) N/A N/A N/A N/A N/A N/A N/A
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 67/285
+
+=== Page 68 ===
+Pair Type Pair A
+status
+Operation for pair A
+Pair with snapshot attribute Pair with clone
+attribute
+Snapshot
+/ clone
+attribute
+common
+Create Split Resync Restore Create Split Delete
+With the
+clone
+attribute
+COPY(PD) N N N N N N N
+PAIR N N N N N Y N
+PSUS(SP) N N N N N YN N
+PSUE N N N N N N N
+SMPL(PD) N/A N/A N/A N/A N/A N/A N/A
+Y: Operation successful.
+YN: Operation not performed, process terminated.
+N: Process terminated abnormally.
+The following table explains operations of cascaded pair B when pair B has the clone attribute, and its pair status
+is COPY(PD).
+Pair Type Pair A
+status
+Operation for pair B
+Pair with snapshot attribute Pair with clone
+attribute
+Snapshot
+/ clone
+attribute
+common
+Create Split Resync Restore Create Split Delete
+With the
+snapshot
+attribute
+COPY(PD) N/A N/A N/A N/A N/A N/A N/A
+PAIR N N N N N N Y
+PSUS N N N N N N Y
+COPY(RS) N N N N N N Y
+COPY(RS-
+R)
+N N N N N N Y
+PSUE N N N N N N Y
+SMPL(PD) N/A N/A N/A N/A N/A N/A N/A
+With the
+clone
+attribute
+COPY(PD) N N N N N N Y
+PAIR N N N N N N Y
+PSUS(SP) N N N N N N Y
+PSUE N N N N N N Y
+SMPL(PD) N/A N/A N/A N/A N/A N/A N/A
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 68/285
+
+=== Page 69 ===
+Pair Type Pair A
+status
+Operation for pair B
+Pair with snapshot attribute Pair with clone
+attribute
+Snapshot
+/ clone
+attribute
+common
+Create Split Resync Restore Create Split Delete
+Y: Operation successful.
+N: Process terminated abnormally.
+The following table explains operations of cascaded pair A when pair B has the clone attribute, and its pair status
+is COPY(PD).
+Pair type Pair A
+status
+Operation for pair A
+Pair with snapshot attribute Pair with clone
+attribute
+Snapshot
+/ clone
+attribute
+common
+Create Split Resync Restore Create Split Delete
+With the
+snapshot
+attribute
+COPY(PD) N/A N/A N/A N/A N/A N/A N/A
+PAIR N Y YN YN N N N
+PSUS N YN Y Y N N N
+COPY(RS) YN N YN YN N N N
+COPY(RS-
+R)
+YN N YN YN N N N
+PSUE N N N N N N N
+SMPL(PD) N/A N/A N/A N/A N/A N/A N/A
+With the
+clone
+attribute
+COPY(PD) N N N N N N N
+PAIR N N N N N Y N
+PSUS(SP) N N N N N YN N
+PSUE N N N N N N N
+SMPL(PD) N/A N/A N/A N/A N/A N/A N/A
+Y: Operation successful.
+YN: Operation not performed, process terminated.
+N: Process terminated abnormally.
+The following table explains operations of cascaded pair B when pair B has the snapshot attribute and its pair
+status is PAIR.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 69/285
+
+=== Page 70 ===
+Pair type Pair A
+status
+Operation for pair B
+Pair with snapshot attribute Pair with clone
+attribute
+Snapshot
+/ clone
+attribute
+common
+Create Split Resync Restore Create Split Delete
+With the
+snapshot
+attribute
+COPY(PD) N N YN YN N N Y
+PAIR N N YN YN N N Y
+PSUS N Y YN YN N N Y
+COPY(RS) N N YN YN N N Y
+COPY(RS-
+R)
+N N YN YN N N Y
+PSUE N/A N/A N/A N/A N/A N/A N/A
+SMPL(PD) N/A N/A N/A N/A N/A N/A N/A
+With the
+clone
+attribute
+COPY(PD) N N YN YN N N Y
+PAIR N N YN YN N N Y
+PSUS(SP) N Y YN YN N N Y
+PSUE N/A N/A N/A N/A N/A N/A N/A
+SMPL(PD) N/A N/A N/A N/A N/A N/A N/A
+Y: Operation successful.
+YN: Operation not performed, process terminated.
+N: Process terminated abnormally.
+The following table explains operations of cascaded pair A when pair B has the snapshot attribute, and its pair
+status is PAIR.
+Pair type Pair A
+status
+Operation for pair A
+Pair with snapshot attribute Pair with clone
+attribute
+Snapshot
+/ clone
+attribute
+common
+Create Split Resync Restore Create Split Delete
+With the
+snapshot
+attribute
+COPY(PD) YN N YN YN N N N
+PAIR N Y YN YN N N N
+PSUS N YN Y Y N N N
+COPY(RS) YN N YN YN N N N
+COPY(RS-
+R)
+YN N YN YN N N N
+PSUE N/A N/A N/A N/A N/A N/A N/A
+SMPL(PD) N/A N/A N/A N/A N/A N/A N/A
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 70/285
+
+=== Page 71 ===
+Pair type Pair A
+status
+Operation for pair A
+Pair with snapshot attribute Pair with clone
+attribute
+Snapshot
+/ clone
+attribute
+common
+Create Split Resync Restore Create Split Delete
+With the
+clone
+attribute
+COPY(PD) N N N N N N N
+PAIR N N N N N Y N
+PSUS(SP) N N N N N YN N
+PSUE N/A N/A N/A N/A N/A N/A N/A
+SMPL(PD) N/A N/A N/A N/A N/A N/A N/A
+Y: Operation successful.
+YN: Operation not performed, process terminated.
+N: Process terminated abnormally.
+The following table explains operations of cascaded pair B when pair B has the clone attribute and its pair status
+is PAIR.
+Pair type Pair A
+status
+Operation for pair B
+Pair with snapshot attribute Pair with clone
+attribute
+Snapshot
+/ clone
+attribute
+common
+Create Split Resync Restore Create Split Delete
+With the
+snapshot
+attribute
+COPY(PD) N N N N N N Y
+PAIR N N N N N N Y
+PSUS N N N N N Y Y
+COPY(RS) N N N N N N Y
+COPY(RS-
+R)
+N N N N N N Y
+PSUE N/A N/A N/A N/A N/A N/A N/A
+SMPL(PD) N/A N/A N/A N/A N/A N/A N/A
+With the
+clone
+attribute
+COPY(PD) N N N N N N Y
+PAIR N N N N N Y Y
+PSUS(SP) N N N N N Y Y
+PSUE N/A N/A N/A N/A N/A N/A N/A
+SMPL(PD) N/A N/A N/A N/A N/A N/A N/A
+Y: Operation successful.
+YN: Operation not performed, process terminated.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 71/285
+
+=== Page 72 ===
+Pair type Pair A
+status
+Operation for pair B
+Pair with snapshot attribute Pair with clone
+attribute
+Snapshot
+/ clone
+attribute
+common
+Create Split Resync Restore Create Split Delete
+N: Process terminated abnormally.
+The following table explains operations of cascaded pair A when pair B has the clone attribute, and its pair status
+is PAIR.
+Pair type Pair A
+status
+Operation for pair A
+Pair with snapshot attribute Pair with clone
+attribute
+Snapshot
+/ clone
+attribute
+common
+Create Split Resync Restore Create Split Delete
+With the
+snapshot
+attribute
+COPY(PD) YN N YN YN N N N
+PAIR N Y YN YN N N N
+PSUS N YN Y Y N N N
+COPY(RS) YN N YN YN N N N
+COPY(RS-
+R)
+YN N YN YN N N N
+PSUE N/A N/A N/A N/A N/A N/A N/A
+SMPL(PD) N/A N/A N/A N/A N/A N/A N/A
+With the
+clone
+attribute
+COPY(PD) N N N N N N N
+PAIR N N N N N Y N
+PSUS(SP) N N N N N YN N
+PSUE N/A N/A N/A N/A N/A N/A N/A
+SMPL(PD) N/A N/A N/A N/A N/A N/A N/A
+Y: Operation successful.
+YN: Operation not performed, process terminated.
+N: Process terminated abnormally.
+The following table explains operations of cascaded pair B when the status of pair B is not SMPL, COPY(PD),
+and PAIR.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 72/285
+
+=== Page 73 ===
+Pair
+type
+Pair A
+status
+Pair B
+status
+Operation for pair B
+Pair with snapshot attribute Pair with clone
+attribute
+Snapshot
+/ clone
+attribute
+common
+Create Split Resync Restore Create Split Delete
+With the
+snapshot
+attribute
+PSUS PSUS 1 N YN Y Y N N Y
+PSUS COPY(RS)
+1
+YN N YN YN N N N
+PSUS COPY(RS-
+R) 1
+YN N YN YN N N N
+PSUS PSUE 1 N N Y N N N Y
+PSUS SMPL(PD)
+1
+N N N N N N YN
+PSUS PSUS(SP)
+2
+N N N N N N Y
+With the
+clone
+attribute
+PSUS(SP) PSUS(SP)
+2
+N N N N N N Y
+PSUS(SP) PSUE 2 N N N N N N Y
+PSUS(SP) SMPL(PD)
+2
+N N N N N N YN
+PSUS(SP) PSUS 1 N YN Y Y N N N
+Y: Operation successful.
+YN: Operation not performed, process terminated.
+N: Process terminated abnormally.
+Notes
+1. Pair B has snapshot attribute.
+2. Pair B has clone attribute.
+The following table explains operations of cascaded pair A when the status of pair B is not SMPL, COPY(PD),
+and PAIR.
+Pair
+type
+Pair A
+status
+Pair B
+status
+Operation for pair A
+Pair with snapshot attribute Pair with clone
+attribute
+Snapshot
+/ clone
+attribute
+common
+Create Split Resync Restore Create Split Delete
+With the
+snapshot
+attribute
+PSUS PSUS 1 N YN N N N N N
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 73/285
+
+=== Page 74 ===
+Pair
+type
+Pair A
+status
+Pair B
+status
+Operation for pair A
+Pair with snapshot attribute Pair with clone
+attribute
+Snapshot
+/ clone
+attribute
+common
+Create Split Resync Restore Create Split Delete
+PSUS COPY(RS)
+1
+N YN N N N N N
+PSUS COPY(RS-
+R) 1
+N YN N N N N N
+PSUS PSUE 1 N YN N N N N N
+PSUS SMPL(PD)
+1
+N YN N N N N N
+PSUS PSUS(SP)
+2
+N YN N N N N N
+With the
+clone
+attribute
+PSUS(SP) PSUS(SP)
+2
+N N N N N YN N
+PSUS(SP) PSUE 2 N N N N N YN N
+PSUS(SP) SMPL(PD)
+2
+N N N N N YN N
+PSUS(SP) PSUS 1 N N N N N YN N
+Y: Operation successful.
+YN: Operation not performed, process terminated.
+N: Process terminated abnormally.
+Notes
+1. Pair B has snapshot attribute.
+2. Pair B has clone attribute.
+Related concepts
+Pair operations when pairs are not cascaded
+The following table explains pair operations according to the pair status.
+Pair type Pair A
+status
+Operation for pair A
+Pair with snapshot attribute Pair with clone
+attribute
+Snapshot
+/ clone
+attribute
+common
+Create Split Resync Restore Create Split Delete
+N/A SMPL Y N N N Y N YN
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 74/285
+
+=== Page 75 ===
+Pair type Pair A
+status
+Operation for pair A
+Pair with snapshot attribute Pair with clone
+attribute
+Snapshot
+/ clone
+attribute
+common
+Create Split Resync Restore Create Split Delete
+With the
+snapshot
+attribute
+COPY(PD) YN N YN YN N N N
+PAIR N Y YN YN N N Y
+PSUS N YN Y Y N N Y
+COPY(RS) YN N YN YN N N N
+COPY(RS-
+R)
+YN N YN YN N N N
+PSUE N N Y N N N Y
+SMPL(PD) N N N N N N YN
+With the
+clone
+attribute
+COPY(PD) N N N N N N Y
+PAIR N N N N N Y Y
+PSUS(SP) N N N N N YN Y
+PSUE N N N N N N Y
+SMPL(PD) N N N N N N YN
+Y: Operation successful.
+YN: Operation not performed, process terminated.
+N: Process terminated abnormally.
+Related concepts
+Pair operations when the root volume is shared by multiple pairs
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 75/285
+
+=== Page 76 ===
+The following table explains pair operations according to the pair status.
+Pair type Pair
+status of
+Pair A
+Operation for Pair B
+Pair with snapshot attribute Pair with clone
+attribute
+Snapshot
+/ clone
+attribute
+common
+Create Split Resync Restore Create Split Delete
+With the
+snapshot
+attribute
+COPY(PD) Y Y Y Y Y Y Y
+PAIR Y Y Y Y Y Y Y
+PSUS Y Y Y Y Y Y Y
+COPY(RS) Y Y Y Y Y Y Y
+COPY(RS-
+R)
+Y N Y N Y N Y
+PSUE N Y Y Y N Y Y
+SMPL(PD) Y Y Y Y Y Y Y
+With the
+clone
+attribute
+COPY(PD) Y Y Y Y Y Y Y
+PAIR Y Y Y Y Y Y Y
+PSUS(SP) Y Y Y Y Y Y Y
+PSUE N Y Y Y N Y Y
+SMPL(PD) Y Y Y Y Y Y Y
+Y: Operation successful.
+N: Process terminated abnormally.
+Related concepts
+Pair operations when a node volume is shared by multiple pairs
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 76/285
+
+=== Page 77 ===
+The following table lists pair operations according to the pair status.
+Pair type Pair
+status of
+Pair A
+Operation for Pair B
+Pair with snapshot attribute Pair with clone
+attribute
+Snapshot/clone
+attribute
+common
+Create Split Resync Restore Create Split Delete
+With the
+snapshot
+attribute
+COPY(PD) Y Y Y Y Y Y Y
+PAIR Y Y Y Y Y Y Y
+PSUS Y Y Y Y Y Y Y
+COPY(RS) Y Y Y Y Y Y Y
+COPY(RS-
+R)
+Y N Y N Y N Y
+PSUE N Y Y Y N Y Y
+SMPL(PD) Y Y Y Y Y Y Y
+With the
+clone
+attribute
+COPY(PD) Y Y Y Y Y Y Y
+PAIR Y Y Y Y Y Y Y
+PSUS(SP) Y Y Y Y Y Y Y
+PSUE N Y Y Y N Y Y
+SMPL(PD) Y Y Y Y Y Y Y
+Y: Operation successful
+N: Process terminated abnormally
+Related concepts
+Data backup and recovery differences between ShadowImage and Thin
+Image
+The following table lists and describes the differences between data backup and recovery for ShadowImage (SI)
+and Thin Image (HTI).
+Item ShadowImage Thin Image
+P-VOL physical failures such as
+hard disks
+P-VOL data can be recovered using
+the S-VOL.
+P-VOL data cannot be guaranteed.
+P-VOL logical failures such as data
+update errors or viruses
+P-VOL data can be recovered using
+the S-VOL.
+P-VOL data can be recovered using
+the S-VOL.
+Capacity required for backup More capacity is required for
+backup because all data in the P-
+VOL is retained.
+Less capacity is required for
+backups because only differential
+data of the P-VOL is retained.1
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 77/285
+
+=== Page 78 ===
+Item ShadowImage Thin Image
+Impact on P-VOL performance
+when accessing backed up data
+P-VOL performance is not affected
+because the P-VOL and the S-VOL
+can be disconnected.
+P-VOL performance is affected
+because data in the P-VOL is
+shared.2
+S-VOL or pool physical failures If a physical failure occurs in an S-
+VOL, data in the S-VOL cannot be
+guaranteed.
+If a physical failure occurs in a
+pool3, data in all S-VOLs that use
+the pool cannot be guaranteed.
+Notes:
+1. For snapshot pairs. When a cloned pair is created, all data in the P-VOL is retained and more capacity
+is required for backup.
+2. For snapshot pairs. When a cloned pair is created, the P-VOL and the S-VOL can be separated and the
+P-VOL performance is not affected.
+3. When a pool is full (the depletion threshold is exceeded in a pool for which the capacity for TI pairs is
+limited), data in all S-VOLs using the pool cannot be guaranteed.
+Recommended usage
+To maintain backed up data for long periods, save it on magnetic tapes or other media. For temporary backups
+use HTI or SI. When backing up data to magnetic tapes use SI. To reduce the capacity necessary for backups
+use HTI, but note that this affects P-VOL performance.
+Use SI to minimize the impact from P-VOL physical failures. If you need four or more generations of backups,
+use both SI and HTI as shown in the following figure.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 78/285
+
+=== Page 79 ===
+Use HTI to minimize P-VOL logical failures.
+Related concepts
+Removing Thin Image
+Use this procedure to remove Thin Image from HDvM - SN.
+1. Delete all Thin Image pairs.
+2. Delete all HTI pools and all HDP pools that contain HTI pairs.
+3. Disable or remove the Thin Image license. For details about disabling and removing licenses, see the
+System Administrator Guide for your storage system.
+Related tasks
+Deleting Thin Image pairs
+Deleting pools
+Configuring Thin Image
+You can create data pools, LDEVs, and apply settings of the command device to configure Thin Image.
+Prerequisites for configuring Thin Image
+Before you perform Thin Image configuration tasks, complete the following tasks:
+Install a sufficient amount of shared memory.
+For more information about installing shared memory, contact customer support.
+Create a V-VOL management area in the shared memory. This area is automatically created when you
+install additional shared memory.
+Workflow for configuring Thin Image
+Use this workflow to configure Thin Image.
+The following image shows the configuration tasks workflow and the workflow for creating and managing Thin
+Image pairs.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 79/285
+
+=== Page 80 ===
+Steps for configuring Thin Image:
+Note: The V-VOL management area must be created in shared memory. It is created automatically when shared
+memory is added. For details, contact customer support.
+1. Create the Thin Image data pools (see Creating Thin Image data pools).
+2. Create and register the V-VOLs for the pair (see Workflow for registering virtual volumes).
+3. Review the local replica options and change settings as needed (see Changing local replica options that
+affect Thin Image performance).
+4. Create and manage the Thin Image pairs (see Workflow for creating and managing Thin Image pairs).
+Creating Thin Image data pools
+You can create Thin Image data pools using HDvM - SN. For information about the creation of DP pools, see the
+Provisioning Guide for your storage system.
+According to the capacity of the pool to create, you must add shared memory. For details about the relation
+between shared memory to add and the pool capacity, see Thin Image shared memory requirements.
+Note: You can only register volumes that you have not already registered as a pool-VOL.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 80/285
+
+=== Page 81 ===
+For more information about data pool requirements, including the maximum number of pool-VOLs, see Thin
+Image data pool requirements.
+You can add external and internal volumes to data pools.
+Note: There are limitations to adding external and internal volumes to data pools. For more information about
+these limitations, see the requirements for Thin Image pool-VOLs listed in Thin Image volume requirements.
+You must have the Storage Administrator (Provisioning) role.
+In CCI, use the raidcom add snap_pool command.
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, and then click Pools.
+2. In the Pools window, select Create Pools.
+3. In the Create Pools window of the Create Pools wizard, complete the following items for the pool you
+want to create, and then click Add:
+Pool Type
+Select Thin Image as the pool type.
+Default: Dynamic Provisioning
+Required: Yes
+System Type
+Value: Open
+Default: Open
+Pool Volume Selection
+Select the pool volume you want to use for the pool. Complete the following:
+Drive Type/RPM: Select your pool-VOL’s data drive. Select External Storage when you use
+external volumes (for HTI pool-vols).
+RAID Level: Select your pool-VOL’s RAID level. If you selected External Storage in the previous
+step, a hyphen (-) is displayed for this item and this item is unavailable.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 81/285
+
+=== Page 82 ===
+Default: Mixable
+Required: Yes
+Pool Name
+Enter a name for the pool, using 32 alphanumeric characters or fewer. This field is case sensitive.
+Initial Pool ID
+The initial pool identifier. Enter 0 and an integer number.
+Integer number range: 0 - 127
+Default: The smallest available number displays as the default. If no available pool ID exists, no
+number appears. If an already registered pool ID is entered, the smallest available pool ID that is
+larger than the one entered is used.
+Warning Threshold
+The data pool capacity threshold.
+Range (%): 20 - 95
+Default (%): 80
+The pool-VOL is added to the Selected Pools table of the Create Pools window. Up to 1,024 volumes can
+be added to a pool.
+Note: If you are adding an LDEV belonging to a parity group for which accelerated compression is
+enabled, see the related section in the Provisioning Guide for your storage system.
+4. Click Finish, and then confirm the settings.
+5. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except the following:
+\ / : , ; * ? " < > |
+6. If you want to monitor the task after submitting it, select Go to tasks window for status.
+7. Click Apply to submit the task.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 82/285
+
+=== Page 83 ===
+Select the pool volumes.
+Related tasks
+Selecting pool volumes
+Increasing pool capacity
+Selecting pool volumes
+You can select a pool-VOL to add when creating pools. The selected pool-VOL’s information is used to calculate
+Total Selected Pool Volumes and Total Selected Capacity in the Create Pools window.
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, and then click Pools.
+2. In the Pools window, select Create Pools.
+3. In the Create Pools window of the Create Pools wizard, in the Pool Volume Selection section, click Select
+Pool VOLs.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 83/285
+
+=== Page 84 ===
+4. In the Select Pool VOLs window, from the Available Pool Volumes table, select the pool-VOL you want to
+add to the pool, and then click Add.
+The pool-VOL is added to the Selected Pool Volumes table. You can add a maximum of 1,024 volumes in
+a pool.
+Note: Before you add an LDEV belonging to a parity group which has the accelerated compression
+setting enabled, see the information about whether accelerated compression can be enabled in the
+Provisioning Guide for Open Systems.
+Note: Note the following when you add an external volume:
+External volumes with cache mode enabled and external volumes with cache mode disabled
+cannot be contained in the same pool.
+External volumes with cache mode disabled and internal volumes cannot be contained in the
+same pool.
+When setting the tier rank of an external volume to a value other than Middle, select the tier rank
+from External LDEV Tier Rank, and then click Add.
+Note:
+To specify conditions to display pool volumes, click Filter to open the menu, specify the filtering
+conditions, and then click Apply.
+To select all pool-VOLs in the table, click Select All Pages. To cancel the selection, click Select All
+Pages again.
+To specify the unit or the number of rows to be displayed, click Options.
+5. Click OK.
+The selected pool-VOL is shown in the Selected Pools table in the Create Pools window.
+Pool creation and data drive type priority
+Creating pools automatically sets the new pool-VOL with system area according to the priority of data drive
+types.
+The following table shows the priority of pool-VOLs with system area when creating pools.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 84/285
+
+=== Page 85 ===
+Priority Data drive type
+1 HDD/7.2Krpm
+2 HDD/10Krpm
+4 SSD
+5 External volume
+If more than one pool-VOL of the same data drive type exists in the storage system, the pool-VOL priority is
+determined according to the storage system’s internal index information.
+Workflow for registering virtual volumes
+Use this workflow to register virtual volumes.
+1. (VSP 5000 series) Check the SSID of the V-VOL you want to register to the pool-VOL’s paired volume,
+and edit the SSID as needed (see Editing the SSID for virtual volumes).
+2. Check the V-VOL settings and change the settings as needed (see Changing V-VOL settings).
+3. Register the V-VOL (see Creating V-VOLs for Thin Image S-VOLs).
+4. If you plan to use an existing V-VOL that has capacity saving enabled and assigned pages as an S-VOL
+of a clone pair, prepare the V-VOL first (see Using an existing V-VOL as an S-VOL in a clone pair).
+Editing the SSID for virtual volumes
+Before registering a V-VOL, you may need to edit the control unit’s (CU) SSID, which you use to create new
+LDEVs. Use the Change SSIDs window to edit a V-VOL’s SSID.
+You must have the Storage Administrator (Provisioning) role.
+For more information about registering V-VOLs, see Creating V-VOLs for Thin Image S-VOLs.
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, and then click Pools.
+2. In the Pools window, in the Pools tab, click Create LDEVs.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 85/285
+
+=== Page 86 ===
+3. In the Create LDEVs window of the Create LDEVs wizard, in the Selected LDEVs table, click Edit SSIDs.
+In the Edit SSIDs window, in the SSIDs table, existing SSIDs and those to be generated are shown in the
+list.
+4. In the Edit SSIDs window, select the row of the SSID you want to edit, and then click Change SSIDs.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 86/285
+
+=== Page 87 ===
+5. In the Change SSIDs window, for Initial SSID, enter the new SSID and click OK.
+The available numbers are assigned to the subsequent SSIDs in ascending order.
+6. In the Edit SSIDs window, click OK.
+7. Click Finish, and then confirm the settings.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 87/285
+
+=== Page 88 ===
+Related tasks
+Monitoring pool information
+Related reference
+Replication window
+Changing V-VOL settings
+You can edit the V-VOL settings before registering a V-VOL.
+You must have the Storage Administrator (Provisioning) role.
+In CCI, use the raidcom modify ldev command.
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, and then click Pools.
+2. In the Pools window, in the Pools tab, click Create LDEVs.
+3. In the Create LDEVs window of the Create LDEVs wizard, in the Selected LDEVs table, select an LDEV,
+and then click Change LDEV Settings.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 88/285
+
+=== Page 89 ===
+4. In the Change LDEV Settings window, complete the following items, and then click OK:
+LDEV Name
+Enter the prefix characters and the initial number for the LDEV. The available numbers are
+assigned to the subsequent LDEV names in ascending order.
+Initial LDEV ID
+Enter the LDKC, CU, and LDEV numbers, and the interval. To confirm used LDEVs, click View
+LDEV IDs. The available IDs are assigned to the subsequent LDEV IDs in ascending order with
+the specified interval.
+MP Unit ID
+Select the MP Unit ID to which you want to assign the LDEV. To specify an MP Unit ID, select the
+MP Unit ID. To assign an arbitrary MP Unit ID, click Auto. The MP Unit ID that you can select
+depends on the storage system model.
+5. Click Finish, and then confirm the settings.
+6. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except the following:
+\ / : , ; * ? " < > |
+7. If you want to monitor the task after submitting it, select Go to tasks window for status.
+8. Click Apply to submit the task.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 89/285
+

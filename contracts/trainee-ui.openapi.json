@@ -1,0 +1,446 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Hitachi VSP 5600 Trainee UI Read Models API",
+    "version": "1.0.0",
+    "description": "Authoritative read models optimized for trainee UI presentation."
+  },
+  "paths": {
+    "/api/v1/trainee/overview": {
+      "get": {
+        "summary": "Get system overview and health summary",
+        "operationId": "getOverview",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OverviewSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/trainee/hardware": {
+      "get": {
+        "summary": "Get hardware component tree, positions, LEDs, and FRU state",
+        "operationId": "getHardwareTree",
+        "responses": {
+          "200": {
+            "description": "Hardware component tree",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HardwareComponentTree"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/trainee/storage": {
+      "get": {
+        "summary": "Get storage topology (pools, parity groups, LDEVs, resource groups, VSM)",
+        "operationId": "getStorageTopology",
+        "responses": {
+          "200": {
+            "description": "Storage topology",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageTopology"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/trainee/ports": {
+      "get": {
+        "summary": "Get front-end Fibre Channel and iSCSI ports",
+        "operationId": "getPorts",
+        "responses": {
+          "200": {
+            "description": "Port inventory",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/trainee/hosts": {
+      "get": {
+        "summary": "Get host groups, initiators, and LUN mappings",
+        "operationId": "getHostGroups",
+        "responses": {
+          "200": {
+            "description": "Host groups list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HostGroupList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/trainee/host-simulator": {
+      "get": {
+        "summary": "Get host environment simulation (HBAs, paths, multipath state)",
+        "operationId": "getHostSimulator",
+        "responses": {
+          "200": {
+            "description": "Host simulator state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HostSimulatorState"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/trainee/replication": {
+      "get": {
+        "summary": "Get all replication pairs (SI, TI, TC, UR, GAD), journals, and quorums",
+        "operationId": "getReplicationOverview",
+        "responses": {
+          "200": {
+            "description": "Replication overview",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplicationOverview"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/trainee/monitoring": {
+      "get": {
+        "summary": "Get health status across all subsystems",
+        "operationId": "getMonitoringHealth",
+        "responses": {
+          "200": {
+            "description": "Monitoring health report",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonitoringHealth"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/trainee/alerts": {
+      "get": {
+        "summary": "Get active system alerts",
+        "operationId": "getTraineeAlerts",
+        "responses": {
+          "200": {
+            "description": "Alert list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/TraineeAlert" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/trainee/sims": {
+      "get": {
+        "summary": "Get Service Information Message (SIM) event log",
+        "operationId": "getSimLog",
+        "responses": {
+          "200": {
+            "description": "SIM log list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/SimRecord" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/trainee/users": {
+      "get": {
+        "summary": "Get storage system user accounts and permissions",
+        "operationId": "getUsers",
+        "responses": {
+          "200": {
+            "description": "User list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/UserRecord" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/trainee/audit": {
+      "get": {
+        "summary": "Get administrative audit trail",
+        "operationId": "getAuditLog",
+        "responses": {
+          "200": {
+            "description": "Audit records",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/AuditRecord" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/trainee/array-info": {
+      "get": {
+        "summary": "Get array model, microcode version, licenses, and capability gating",
+        "operationId": "getArrayInfo",
+        "responses": {
+          "200": {
+            "description": "Array information",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArrayInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "OverviewSummary": {
+        "type": "object",
+        "required": ["model", "serial", "overall_status", "subsystems"],
+        "properties": {
+          "model": { "type": "string" },
+          "serial": { "type": "integer" },
+          "overall_status": { "type": "string" },
+          "clock_time": { "type": "number" },
+          "ldev_count": { "type": "integer" },
+          "pool_count": { "type": "integer" },
+          "port_count": { "type": "integer" },
+          "active_alerts": { "type": "integer" },
+          "subsystems": {
+            "type": "object",
+            "additionalProperties": { "type": "string" }
+          }
+        }
+      },
+      "HardwareComponent": {
+        "type": "object",
+        "required": ["component_id", "component_type", "status", "is_fru"],
+        "properties": {
+          "component_id": { "type": "string" },
+          "component_type": { "type": "string" },
+          "parent_id": { "type": ["string", "null"] },
+          "chassis_id": { "type": "integer" },
+          "slot_id": { "type": ["string", "null"] },
+          "status": { "type": "string" },
+          "led_state": { "type": "string" },
+          "is_fru": { "type": "boolean" },
+          "details": { "type": "object" },
+          "children": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/HardwareComponent" }
+          }
+        }
+      },
+      "HardwareComponentTree": {
+        "type": "object",
+        "required": ["chassis_count", "nodes", "drive_boxes", "components"],
+        "properties": {
+          "chassis_count": { "type": "integer" },
+          "nodes": { "type": "array", "items": { "type": "object" } },
+          "drive_boxes": { "type": "array", "items": { "type": "object" } },
+          "components": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/HardwareComponent" }
+          }
+        }
+      },
+      "StorageTopology": {
+        "type": "object",
+        "required": ["pools", "parity_groups", "ldevs"],
+        "properties": {
+          "pools": { "type": "array", "items": { "type": "object" } },
+          "parity_groups": { "type": "array", "items": { "type": "object" } },
+          "ldevs": { "type": "array", "items": { "type": "object" } },
+          "resource_groups": { "type": "array", "items": { "type": "object" } },
+          "vsm_instances": { "type": "array", "items": { "type": "object" } }
+        }
+      },
+      "PortList": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["port_id", "protocol", "speed_gbps", "status", "wwn"],
+          "properties": {
+            "port_id": { "type": "string" },
+            "protocol": { "type": "string" },
+            "speed_gbps": { "type": "integer" },
+            "status": { "type": "string" },
+            "wwn": { "type": "string" },
+            "host_group_count": { "type": "integer" }
+          }
+        }
+      },
+      "HostGroupList": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["port_id", "host_group_id", "host_group_name"],
+          "properties": {
+            "port_id": { "type": "string" },
+            "host_group_id": { "type": "integer" },
+            "host_group_name": { "type": "string" },
+            "host_mode": { "type": "string" },
+            "initiator_wwns": { "type": "array", "items": { "type": "string" } },
+            "lun_mappings": { "type": "array", "items": { "type": "object" } }
+          }
+        }
+      },
+      "HostSimulatorState": {
+        "type": "object",
+        "required": ["hosts"],
+        "properties": {
+          "hosts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "host_id": { "type": "string" },
+                "host_name": { "type": "string" },
+                "os_type": { "type": "string" },
+                "hbas": { "type": "array", "items": { "type": "object" } },
+                "paths": { "type": "array", "items": { "type": "object" } },
+                "multipath_status": { "type": "string" }
+              }
+            }
+          }
+        }
+      },
+      "ReplicationOverview": {
+        "type": "object",
+        "properties": {
+          "shadowimage_pairs": { "type": "array", "items": { "type": "object" } },
+          "thinimage_pairs": { "type": "array", "items": { "type": "object" } },
+          "truecopy_pairs": { "type": "array", "items": { "type": "object" } },
+          "ur_pairs": { "type": "array", "items": { "type": "object" } },
+          "gad_pairs": { "type": "array", "items": { "type": "object" } },
+          "journals": { "type": "array", "items": { "type": "object" } },
+          "quorums": { "type": "array", "items": { "type": "object" } }
+        }
+      },
+      "MonitoringHealth": {
+        "type": "object",
+        "required": ["overall_status", "subsystems"],
+        "properties": {
+          "overall_status": { "type": "string" },
+          "subsystems": { "type": "object" }
+        }
+      },
+      "TraineeAlert": {
+        "type": "object",
+        "required": ["alert_id", "severity", "timestamp", "message"],
+        "properties": {
+          "alert_id": { "type": "string" },
+          "severity": { "type": "string" },
+          "timestamp": { "type": "number" },
+          "source": { "type": "string" },
+          "resource": { "type": "string" },
+          "message": { "type": "string" },
+          "state": { "type": "string" }
+        }
+      },
+      "SimRecord": {
+        "type": "object",
+        "required": ["sim_code", "severity", "message"],
+        "properties": {
+          "sim_code": { "type": "string" },
+          "severity": { "type": "string" },
+          "timestamp": { "type": "number" },
+          "refcode": { "type": "string" },
+          "message": { "type": "string" }
+        }
+      },
+      "UserRecord": {
+        "type": "object",
+        "required": ["user_id", "role", "status"],
+        "properties": {
+          "user_id": { "type": "string" },
+          "role": { "type": "string" },
+          "status": { "type": "string" },
+          "permissions": { "type": "array", "items": { "type": "string" } }
+        }
+      },
+      "AuditRecord": {
+        "type": "object",
+        "required": ["timestamp", "actor", "operation", "result"],
+        "properties": {
+          "timestamp": { "type": "number" },
+          "actor": { "type": "string" },
+          "operation": { "type": "string" },
+          "resource": { "type": "string" },
+          "result": { "type": "string" },
+          "request_id": { "type": "string" }
+        }
+      },
+      "ArrayInfo": {
+        "type": "object",
+        "required": ["model", "serial", "firmware_version", "licenses"],
+        "properties": {
+          "model": { "type": "string" },
+          "serial": { "type": "integer" },
+          "firmware_version": { "type": "string" },
+          "licenses": {
+            "type": "object",
+            "additionalProperties": { "type": "boolean" }
+          },
+          "capabilities": {
+            "type": "object",
+            "additionalProperties": { "type": "boolean" }
+          }
+        }
+      }
+    }
+  }
+}

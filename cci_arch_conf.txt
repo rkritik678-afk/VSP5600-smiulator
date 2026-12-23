@@ -1,0 +1,743 @@
+=== PAGE 12 ===
+User execution environments for the Hitachi Vantara features, including the commands, a command
+log, and a monitoring function.
+The CCI commands also have interface considerations (see CCI and the SCSI command interface).
+CCI components on the RAID storage system
+Command device
+CCI commands are issued by the CCI software to the RAID storage system command device. The command
+device is a user-selected, dedicated logical volume on the storage system that functions as the interface to the
+CCI software on the host. The command device is dedicated to CCI communications and cannot be used by
+any other applications. The command device accepts CCI read and write commands that are issued by the
+storage system. The command device also returns read requests to the host. The volume designated as the
+command device is used only by the storage system and is blocked from the user. The command device uses
+32 MB, and the remaining volume space is reserved for CCI and its utilities. The command device can be any
+OPEN-x device (for example, OPEN-V) that is accessible to the host. A LUN Expansion volume cannot be
+used as a command device. A Virtual LVI/Virtual LUN volume as small as 36 MB (for example, OPEN-3-CVS)
+can be used as a command device.
+CAUTION:
+Make sure the volume to be selected as the command device does not contain any user data. The command
+device will be inaccessible to the host.
+The CCI software on the host issues read and write commands to the command device. When CCI receives an
+error notification in reply to a read or write request to the RAID storage system, the CCI software switches to
+an alternate command device, if one is defined. If a command device is blocked (for example, for online
+maintenance), you can switch to an alternate command device manually. If no alternate command device is
+defined or available, all TrueCopy and ShadowImage commands terminate abnormally, and the host will not be
+able to issue commands to the storage system. Therefore, one or more alternate command devices (see
+Alternate command device function.) must be set to avoid data loss and storage system downtime.
+If the CCI version is 01-68-03/00 or later, a volume (namespace) connected using NVMe-oF can be defined as
+a command device. To use a device file for NVMe-oF, specify the -n option when running the command or set
+the HORCC_NVME environment variable before the operation. Also, set HORCM_NVME to ENABLE in the
+configuration definition file. For details about HORCM_NVME, see HORCM_NVME.
+A namespace can only be defined as a command device by using CCI on Linux x64. For more information
+about the platforms supported when a namespace is defined as a command device, see the Command Control
+Interface Installation and Configuration Guide.
+Each command device can be set by using the raidcom modify ldev command. For the storage systems other
+than VSP One B20, the command device can also be set using the LUN Manager software on Storage
+Navigator. In addition, for using a Provisioning command, user authentication is required. Set the security
+attribute of the command device with user authentication. For information and instructions on setting a
+command device, see the Provisioning Guide for the storage system.
+Each command device must also be defined in the HORCM_CMD section of the configuration definition file for
+the CCI instance on the attached host. If an alternate command device is not defined in the configuration
+definition file, the CCI software might not be able to use the device.
+The CCI Data Protection Facility uses an enhanced command device that has an attribute to indicate
+protection ON or OFF.
+Note:
+For Solaris operations, the command device must be labeled.
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 12/858
+
+=== PAGE 13 ===
+To enable dual path of the command device, make sure to include all paths to the command device on a single
+line in the HORCM_CMD section of the configuration definition file. The following shows an example with two
+controller paths to the command device. Putting the path information on separate lines might cause parsing
+issues, and failover might not occur unless the HORCM startup script is restarted.
+HORCM_CMD #dev_name dev_name dev_name /dev/rdsk/c1t66d36s2 /dev/rdsk/c2t66d36s2
+Command device guarding
+In the customer environment, a command device might be attacked by the maintenance program of the Solaris
+Server, after that usable instance will be exhausted, and CCI instance would not start up on all servers (except
+attacked server). This might happen due to incorrect operation of the maintenance personnel for the UNIX
+Server. In this case, the command device should be protected against operator error, as long as it can be seen
+as the device file from the maintenance personnel.
+Thus, the RAID microcode (for the command device) and CCI support this protection in order to guard from
+similar access.
+Guarding method
+Currently, assignment of the instance via the command device is ONE phase. Therefore, if the command
+device reads a special allocation area of the instance through the maintenance tool and so on, then it causes a
+fault of full space of the instance, because the command device interprets as assignment of the instance from
+CCI.
+CCI has TWO phases that it reads to acquire usable LBA, and writes with the acquired LBA in attaching
+sequence to the command device, so the command device can confirm whether it was required as the
+assignment for CCI or not, by detecting and adding two status bits to the instance assignment table.
+The following figure shows the current assignment sequence.
+The following figure shows improved assignment sequence.
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 13/858
+
+=== PAGE 14 ===
+The command device performs the assignment of an instance through TWO phases that have "temporary
+allocation (1 0)" and "actual allocation (1 1)" to the instance assignment table.
+If the command device is attacked, the instance assignment table is filled with "temporary allocation (1 0)"
+status. After that, the command device will detect a fault of full space as the instance assignment, clear up all
+"temporary allocation (1 0)", and then reassign the required instance automatically.
+This does not require a service representative to switch the command device "OFF/ON" to clear up the
+instance table.
+Verifying the CCI instance number
+CCI provides a way to verify the number of "temporary allocations (1 0)" and "actual allocations (1 1)" on the
+instance table so that you can confirm validity of the CCI instance number in use. The horcctl -DI command
+shows the number of CCI instances since HORCM was started as follows.
+Example without command device security:
+# horcctl -DI
+Current control device = /dev/rdsk/c0t0d0 AI = 14 TI = 0 CI = 1
+Example with command device security:
+# horcctl -DI
+Current control device = /dev/rdsk/c0t0d0* AI = 14 TI = 0 CI = 1
+AI
+NUM of actual instances in use
+TI
+NUM of temporary instances in RAID
+CI
+NUM of instances using current (own) instance
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 14/858
+
+=== PAGE 15 ===
+Alternate command device function
+The CCI software issues commands to the command device via the UNIX/PC raw I/O interface. If the
+command device fails in any way, all CCI commands are terminated abnormally, and you cannot use any
+commands. Because the use of alternate I/O path is platform dependent, restrictions are placed upon it. For
+example, on HP-UX systems, only devices subject to the LVM can use the alternate path PV-LINK. To avoid
+command device failure, CCI supports an alternate command device function.
+Note: When you set a redundant path to the command device by using alternate path software, make sure that
+path switching occurs only in case of a failure. For example, you cannot use round robin.
+Definition of alternate command devices: To use an alternate command device, you must define two or
+more command devices for the HORCM_CMD item in the configuration definition file. When two or
+more devices are defined, they are recognized as alternate command devices. Create all alternate
+command devices within the same resource group of the same storage system.
+Timing of alternate command devices: When the HORCM receives an error notification in reply from the
+operating system via the raw I/O interface, the alternate command device is used. You can also change
+to the alternate command device forcibly by using the  horcct1 -C switch command. However, if you
+specified HORCM_CMD for the volume belonging to a virtual storage machine that you created, you
+cannot use the horcct1 -C switch command, and therefore you cannot switch to the alternate
+command device forcibly.
+Operation of alternating command: If the command device is blocked due to online maintenance, the
+switch command should be issued in advance. If the switch command is issued again after completion
+of the online maintenance, the previous command device is activated.
+Multiple command devices on HORCM startup: If at least one command device is available during one
+or more command devices described to the configuration definition file, then HORCM can start with a
+warning message to the startup log by using the available command device. Confirm that all command
+devices can be changed by using the horcctl -C command option, or HORCM has been started without
+the warning message to the HORCM startup log.
+The following figure shows the alternate command device function.
+Remote command device
+A remote command device is a command device on an external (UVM) storage system that is mapped as a
+command device of the local storage system. When commands are issued to a remote command device, the
+UR/URz journal operations are processed using the UVM FC path between the arrays. Use of a remote
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 15/858
+
+=== PAGE 16 ===
+command device provides improved performance for 3DC configurations by providing separate paths for
+UR/URz journal processing and data replication.
+The remote command device is defined using Device Manager - Storage Navigator. For more information, see
+the Hitachi Universal Volume Manager User Guide.
+A volume (namespace) connected using NVMe-oF cannot be defined as a remote command device.
+The remote command device is defined by using the raidcom add external_grp command. For the storage
+systems other than VSP One B20, Device Manager - Storage Navigator can also be used to set the remote
+command device. For details, see the Hitachi Universal Volume Manager User Guide.
+CCI and the SCSI command interface
+When CCI commands are converted into a special SCSI command format, a SCSI through driver that can send
+specially formatted SCSI commands to the RAID storage system is needed. As a result, OS support for CCI
+depends on the OS capabilities. It is necessary to use a read/write command that can easily be issued by
+many UNIX/PC server platforms. For example, ioctl() can be used for the following platforms: HP-UX, Linux,
+Solaris, Windows, IRIX64, OpenVMS and zLinux.
+SCSI command format used: Use a RD/WR command that can be used with special LDEVs, since they
+should be discriminated from the normal RD/WR command.
+Recognition of the control command area (LBA#): The host issues control commands through the raw
+I/O special file of a special LDEV. Since the specific LU (command device) receiving these commands
+is viewed as a normal disk by the SCSI interface, the OS can access its local control area. The RAID
+storage system must distinguish such accesses from the control command accesses. Normally, several
+megabytes of the OS control area are used starting at the initial LBA#. To avoid using this area, a
+specific LBA# area is decided and control commands are issued within this area. The command LBA#
+recognized by the storage system is shown below, provided the maximum OS control area is 16 MB.
+The following figure shows the relationship of the special file to the special LDEV.
+Acceptance of commands: A command is issued in the LBA area of the special LDEV explained above.
+The RD/WR command meeting this requirement should be received especially as a CCI command. A
+command is issued in the form of WR or WR-RD. When a command is issued in the form of RD, it is
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 16/858
+
+=== PAGE 17 ===
+regarded as an inquiry (equivalent to a SCSI inquiry), and a CCI recognition character string is
+returned.
+Command competition
+The CCI commands are asynchronous commands issued via the SCSI interface. As a result, if several
+processes issue these commands to a single LDEV, the storage system cannot take the proper action. To
+avoid such a problem, two or more write commands should not be issued to a single LDEV. The command
+initiators should not issue two or more write commands to a single LDEV unless the storage system can
+receive commands with independent initiator number * LDEV number simultaneously.
+The following figure shows the HORCM and command issue process.
+Command flow
+This figure shows the flow of read/write command control for a specified LBA#.
+Issuing commands for LDEVs within a LUSE device
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 17/858
+
+=== PAGE 18 ===
+A LUSE device is a group of LDEVs regarded as a single logical unit. Because it is necessary to know the
+configuration of the LDEVs when issuing a command, a new command is used to specify a target LU and
+acquire LDEV configuration data, as shown in the following figure.
+CCI instance components on the host server
+HORCM operational environment
+The HORCM operates as a daemon process on the host server and is activated either automatically when the
+server machine starts up or manually by the startup script. HORCM reads the definitions specified in the
+configuration file upon startup. The environment variable HORCM_CONF is used to define the location of the
+configuration file to be referenced. The following figure shows the HORCM operational environment.
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 18/858
+
+=== PAGE 19 ===
+CCI instance configurations
+The basic unit of the CCI software structure is the CCI instance. A CCI instance consists of HORC manager
+(HORCM), CCI commands, the user-defined configuration definition file, and the log function for maintenance.
+Each instance uses its own configuration definition file to manage volume relationships while maintaining
+awareness of the other CCI instances. Each CCI instance normally resides on separate servers (one node per
+instance). If two or more instances are run on a single server (for example, for test operations), it is possible to
+activate two or more instances using instance numbers. The CCI commands to be used are selected by the
+environment variable (HORCC_MRCF). The default command execution environment for CCI is TrueCopy.
+The CCI instance shown in the following figure has a remote execution link and a connection to the RAID
+storage system. The remote execution link is a network connection to another PC to allow you to execute CCI
+functions remotely. The connection between the CCI instance and the storage system illustrates the connection
+between the CCI software on the host and the command device. The command device accepts CCI
+commands and communicates read and write I/Os between the host and the volumes on the storage system.
+The host does not communicate CCI commands directly to the volumes on the storage system -- the CCI
+commands always go through the command device.
+The following figure illustrates CCI instance configuration and components.
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 19/858
+
+=== PAGE 20 ===
+The four possible CCI instance configurations are:
+One host connected to one storage system: Connecting one host to one storage system allows you to
+maintain multiple copies of your data for testing purposes or as an offline backup. Each CCI instance
+has its own operation manager, server software, and scripts and commands, and each CCI instance
+communicates independently with the command device. The RAID storage system contains the
+command device that communicates with the CCI instances as well as the primary and secondary
+volumes of both CCI instances.
+One host connected to two storage systems: Connecting the host to two storage systems enables you
+to migrate data or implement disaster recovery by maintaining duplicate sets of data in two different
+storage systems. You can implement disaster recovery solutions by placing the storage systems in
+different geographic areas. Each CCI instance has its own operation manager, server software, and
+scripts and commands, and each CCI instance communicates independently with the command device.
+Each RAID storage system has a command device that communicates with each CCI instance
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 20/858
+
+=== PAGE 21 ===
+independently. Each storage system contains the primary volumes of its connected CCI instance and
+the secondary volumes of the other CCI instance (located on the same host in this case).
+Two hosts connected to one storage system: Having two attached hosts to one storage system, one
+host for the primary volume and the other host for the secondary volume, allows you to maintain and
+administer the primary volumes while the secondary volumes can be taken offline for testing. The CCI
+instances of separate hosts are connected via the LAN so that they can maintain awareness of each
+other. The RAID storage system contains the command device that communicates with both CCI
+instances (one on each host) and the primary and secondary volumes of both CCI instances
+Two hosts connected to two storage systems: Two hosts connected to two storage systems also allows
+the most flexible disaster recovery plan, because both sets of data are administered by different hosts.
+This guards against storage system failure as well as host failure.The CCI instances of separate hosts
+are connected via the LAN so that they can maintain awareness of each other. Each RAID storage
+system has a command device that communicates with each CCI instance independently. Each storage
+system contains the primary volumes of its connected CCI instance and the secondary volumes of the
+other CCI instance (located on a different host in this case).
+Host machines that can be paired
+When you perform a pair operation, the version of CCI should be the same on the primary and secondary sites.
+As a particular application uses HORC, users sometimes use a HORC volume as the data backup volume for
+the server. In this case, CCI requires that the CCI instance correspond to each OS platform that is located on
+the secondary site for the pair operation of data backup on the primary servers of each OS platform.
+However, it is possible to prepare only one server at a secondary site by supporting CCI communications
+among different OSs (including the converter for little-endian vs. big-endian).
+The following figure represents CCI's communication among different OSs, and the table below shows the
+supported communication (32-bit, 64-bit) among different OSs. Please note the following terms that are used in
+the example:
+RM-H: Value of HORCMFCTBL environment variable for an HP-UX CCI instance on Windows
+RM-S: Value of HORCMFCTBL environment variable for a Solaris CCI instance on Windows
+Restriction: CCI's communications among different operating systems is supported on HP-UX, Solaris, AIX,
+Linux, and Windows (this is not supported on Tru64 UNIX/Digital UNIX). Also, CCI does not require that the
+HORCMFCTBL environment variable be set—except for RM-H and RM-S instances (to ensure that the
+behavior of the operating system platform is consistent across different operating systems).
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 21/858
+
+=== PAGE 22 ===
+HORCM HORCM 32 bit HORCM 64 bit
+little big little big
+32 bit little AV AV AV -
+big AV AV AV -
+64 bit little AV AV AV -
+big - - - -
+Configuration definition file
+Note: When you specify a character string containing a raw device name (such as a special file name or a path
+name), you need to specify the string using 63 characters or less. If you want to specify a name consisting of
+64 characters or more for such as a UNIX device path, create a symbolic link to the name and make sure that
+the name you specify consists of 63 characters or less.
+For example, creating a symbolic link with "by-path" specified to a command device name consisting of 64
+characters or more:
+Original path name: /dev/disk/by-path/pci-0000:08:00.0-fc-0x50060e8010311940-lun-100
+Symbolic link name: /dev/disk/by-path/mydev
+Command: ln -s /dev/disk/by-path/pci-0000:08:00.0-fc-0x50060e8010311940-lun-100 /dev/disk/by-
+path/mydev
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 22/858
+
+=== PAGE 23 ===
+The CCI configuration definition file is a text file that defines a CCI instance. The connected hosts, volumes
+and groups known to the CCI instance are defined in the configuration definition file. Physical volumes (special
+files) used independently by the servers are combined when paired logical volume names and group names
+are given to them. The configuration definition file describes the correspondence between the physical volumes
+used by the servers and the paired logical volumes and the names of the remote servers connected to the
+volumes. See the Command Control Interface Installation and Configuration Guide for instructions on creating
+the CCI configuration definition file.
+The following figure illustrates the configuration definition of paired volumes.
+Configuration file example — UNIX-based servers
+Note that # at the beginning of a line indicates a comment.
+HORCM_MON
+#ip_address service poll(10ms) timeout(10ms)
+HST1         horcm  1000       3000
+HORCM_CMD
+#unitID 0... (seq#30014)
+#dev_name dev_name dev_name
+/dev/rdsk/c0t0d0
+#unitID 1... (seq#30015)
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 23/858
+
+=== PAGE 24 ===
+#dev_name dev_name dev_name
+/dev/rdsk/c1t0d0
+HORCM_DEV
+#dev_group dev_name port# TargetID LU# MU#
+oradb      oradb1   CL1-A       3   1   0
+oradb      oradb2   CL1-A       3   1   1
+oralog     oralog1  CL1-A       5   0
+oralog     oralog2  CL1-A1      5   0
+oralog     oralog3  CL1-A1      5   1
+oralog     oralog4  CL1-A1      5   1  h1
+HORCM_INST
+#dev_group ip_address service
+oradb      HST2        horcm
+oradb      HST3        horcm
+oralog     HST3        horcm
+Configuration file example — Windows servers
+The following table lists the parameters defined in the configuration file and specifies the default value, type,
+and limit for each parameter.
+Parameter Default Type Limit
+ip_address None Character string 63 characters
+Service None Character string or numeric value 15 characters
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 24/858
+
+=== PAGE 25 ===
+Parameter Default Type Limit
+poll (10 ms) 1000 Numeric value1 None
+timeout (10 ms) 3000 Numeric value1 None
+dev_name for
+HORCM_CMD
+None Character string 63 characters
+Recommended value = 8
+char. or fewer
+dev_name for
+HORCM_DEV
+None Character string 31 characters
+dev_group None Character string 31 characters
+Recommended value = 8
+char. or less
+port #3 None Character string 31 characters
+target ID None Numeric value1 7 characters
+LU# None Numeric value1 7 characters
+MU# 0 Numeric value1 7 characters
+Serial#2 None Numeric value1 12 characters
+CU:LDEV(LDEV#) None Numeric value 6 characters
+dev_name for
+HORCM_CMD
+None Character string 63 characters
+Recommended value = 8
+char. or less
+Notes:
+1. Use decimal notation for numeric values (not hexadecimal).
+2. For VSP G1x00 and VSP F1500, add a “3” at the beginning of the serial number. For example, for
+serial number 12345, enter 312345.
+3. Use CLx-y format. For example, CL1 indicates the first three characters of the port number (CLx-y).
+The ranges that can be set for parameters (x/y) vary depending on the storage system types. For
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 25/858
+
+=== PAGE 26 ===
+Parameter Default Type Limit
+details about the parameter setting ranges, see the Provisioning Guide.
+Do not edit the configuration definition file while CCI is running. Shut down CCI, edit the configuration file as
+needed, and then restart CCI.
+When you change the system configuration, it is required to shut down CCI once and rewrite the configuration
+definition file to match with the change and then restart CCI.
+When you change the storage system configuration (microprogram, cache capacity, LU path, CHB removal,
+NVM subsystem port removal, and so on), you need to restart CCI regardless of the necessity of the
+configuration definition file editing.
+When you restart CCI, confirm that there is no contradiction in the connection configuration by using the -c
+option of pairdisplay command and raidqry command. But you cannot confirm the consistency of the P-VOL
+and S-VOL capacity with the -c option of pairdisplay command. Confirm the capacity of each volume by using
+the raidcom command.
+Do not mix pairs created with the "At-Time Split" option (-m grp) and pairs created without this option in the
+same group defined in the CCI configuration file. If you do, a pairsplit operation might end abnormally, or S-
+VOLs of the P-VOLs in the same consistency group (CTG) might not be created correctly at the time the
+pairsplit request is received.
+Configuration definition file settings
+This section describes the settings in the configuration definition file:
+HORCM_MON
+HORCM_CMD (in-band method)
+HORCM_CMD (out-of-band method)
+HORCM_DEV
+HORCM_INST
+HORCM_LDEV
+HORCM_LDEVG
+HORCM_INSTP
+HORCM_ALLOW_INST
+HORCM_NVME
+HORCM_SUPROW
+HORCM_MON
+The monitor parameter (HORCM_MON) defines the following values:
+Ip_address: Specifies the local host name or the IP address of the local host. When you specify the
+name of a local host that has multiple IP addresses, one of the IP addresses is selected at random and
+used. If you want to use all IP addresses, specify NONE for IPv4 or NONE6 for IPv6. For details about
+how to specify an IP address, see the section on how to specify IP addresses in the Command Control
+Interface Command Reference.
+Service: Specifies the UDP port name assigned to the HORCM communication path, which is
+registered in "/etc/services" ("%windir%\system32\drivers\etc\services" in Windows, "SYS$SYSROOT:
+[000000.TCPIP$ETC]SERVICES.DAT" in OpenVMS). If a port number is specified instead of a port
+name, the port number will be used.
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 26/858
+
+=== PAGE 27 ===
+Note: As the port number to be specified for the HORCM_MON service, the value (34001 + <instance-
+number>) for each instance running on the host server cannot be specified.
+Poll: The interval for monitoring paired volumes. To reduce the HORCM daemon load, make this
+interval longer. If set to -1, the paired volumes are not monitored. The value of -1 is specified when two
+or more CCI instances run on a single machine.
+Timeout: The time-out period of communication with the remote server.
+If HORCM_MON is not specified, then the following are set as defaults.
+HORCM_MON
+#ip_address   service       poll(10ms)   timeout(10ms)
+NONE          default_port       1000            3000H
+Default_port:
+For none specified HORCM instance: "31000 + 0"
+For instance HORCM X : "31000 + X + 1"
+HORCM_CMD (in-band method)
+When using the in-band method, define the UNIX device path or Windows physical device number and specify
+a command device that can be accessed by CCI for HORCM_CMD. You can specify multiple command
+devices in HORCM_CMD to provide failover in case the original command device becomes unavailable.
+Tip: To enhance redundancy, you can make multiple command devices available for a single storage system.
+This configuration is called command device alternative configuration. For this configuration, command devices
+are listed horizontally in a line in the configuration definition file. CMD1 and CMD2 in the following example are
+command devices of the same storage system:
+HORCM_CMD
+CMD1 CMD2
+Aside from the command device alternative configuration, to control multiple storage systems in one
+configuration definition file, you can list command devices of each storage system in one configuration
+definition file. In this case, command devices are listed vertically. CMD1 and CMD2 in the following example
+are command devices of different storage systems:
+HORCM_CMD
+CMD1
+CMD2
+If command devices on multiple different storage systems are described in the configuration definition file,
+some cautions apply to enable the command device authentication setting. For details, see User
+authentication.
+Tip: When you specify a command device, you can enter up to 4095 characters per line. If you enter more than
+4095 characters in a line, the exceeding part is processed as the characters in the next line.
+The command device must be mapped to the SCSI/iSCSI/Fibre/NVMe using LUN Manager first. The mapped
+command devices can be identified by the "-CM" at the end of product ID displayed by the inqraid command.
+The following are the examples for the inqraid command.
+Example for the inqraid command (UNIX host)
+# ls /dev/rdsk/c1t0* | /HORCM/usr/bin/inqraid -CLI -sort 
+DEVICE_FILE PORT SERIAL LDEV CTG H/M/12 SSID R:Group PRODUCT_ID
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 27/858
+
+=== PAGE 28 ===
+c1t0d0s2 CL2-E 63502 576 - - - - OPEN-V-CM
+c1t0d1s2 CL2-E 63502 577 - s/s/ss 0006 1:02-01 OPEN-V -SUN
+c1t0d2s2 CL2-E 63502 578 - s/s/ss 0006 1:02-01 OPEN-V -SUN
+The command device is /dev/rdsk/c1t0d2s2.
+Example for the inqraid command (displaying a device file for NVMe-oF on Linux)
+# ls /dev/nvme* | /HORCM/usr/bin/inqraid -CLI -sort -n
+DEVICE_FILE PORT SERIAL LDEV CTG H/M/12 SSID R:Group PRODUCT_ID
+nvme4n1 CL1-D 500054 1536 - - 0011 A:00002 OPEN-V-CM
+nvme2n1 CL1-H 500054 2049 - - 0012 A:00000 OPEN-V
+The command device is /dev/nvme4n1.
+Example for the inqraid command (Windows host)
+D:\HORCM\etc>inqraid $Phys -CLI 
+\\.\PhysicalDrive1: 
+# Harddisk1 -> [VOL61459_449_DA7C0D92] [OPEN-3 ]
+\\.\PhysicalDrive2:
+# Harddisk2 -> [VOL61459_450_DA7C0D93] [OPEN-3-CM ]
+The command device is \\.\PhysicalDrive2.
+After the process of command device mapping, set HORCM_CMD of the configuration definition file as follows.
+\\.\CMD-<Serial Number>:<Device special file name>
+<Serial Number>: Sets the serial number. For VSP G1x00 and VSP F1500, add a “3” at the beginning of the
+serial number. For example, for serial number 12345, enter 312345.
+<Device special file name>: Sets the device special file name of a command device.
+Example with serial number 64015 and device special file name, /dev/rdsk/*is
+specified:
+HORCM_CMD
+#dev_name dev_name dev_name
+\\.\CMD-64015:/dev/rdsk/*
+CAUTION:
+To enable dual path of the command device under UNIX systems, make sure to include all paths to the
+command device on a single line in the HORCM_CMD section of the configuration definition file. Entering path
+information on separate lines might cause syntax parsing issues, and failover might not occur unless the
+HORCM startup script is restarted on the UNIX system.
+When two or more storage systems are connected, CCI identifies each storage system using unit IDs. The unit
+ID is assigned sequentially in the order described in HORCM_CMD of the configuration definition file. For a
+command device alternative configuration, a special file for multiple command devices is written.
+CAUTION:
+When storage systems are shared by two or more servers, unit IDs and serial numbers must be consistent
+among the servers. List serial numbers of the storage systems in HORCM_CMD of the configuration definition
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 28/858
+
+=== PAGE 29 ===
+file in the same order. The following figure illustrates unit IDs when multiple servers share multiple storage
+systems.
+The following figure shows the configuration and unit IDs for multiple storage systems.
+Specifying command devices for Windows
+Normally, physical drives are specified for command devices in storage systems. However, CCI provides a
+method that is not affected by changes of physical drives in Windows by using the following naming format to
+specify the serial number, LDEV number, and port number in that order:
+\\.\CMD-Ser#-ldev#-Port#
+When specifying the serial number for VSP 5000 series, add a “5” at the beginning of the serial number.
+For example, for serial number 12345, enter 512345.
+When specifying the serial number for VSP G1x00 and VSP F1500, add a “3” at the beginning of the
+serial number. For example, for serial number 12345, enter 312345.
+The following example specifies 30095 for the storage system's serial number, 250 for the LDEV number, and
+CL1-A for the port number:
+HORCM_CMD
+#dev_name dev_name dev_name
+\\.\CMD-30095-250-CL1-A
+Minimum specification
+For the command device with serial number 30095, specify as follows:
+\\.\CMD-30095
+Command devices in the multi-path environment
+Specify serial number 30095, and LDEV number 250 as follows:
+\\.\CMD-30095-250
+Other specifications
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 29/858
+
+=== PAGE 30 ===
+Specify serial number 30095, LDEV number 250, and port number CLI-A as follows:
+\\.\CMD-30095-250-CL1-A
+or
+\\.\CMD-30095-250-CL1
+Specifying command devices for UNIX
+Device files are specified for command devices in UNIX. However, CCI provides a method that is not affected
+by changes of device files in UNIX by using the following naming format specifying the serial number, LDEV
+number, and port number in that order:
+\\.\CMD-Ser#-ldev#-Port#:HINT
+When specifying the serial number for VSP 5000 series, add a “5” at the beginning of the serial number.
+For example, for serial number 12345, enter 512345.
+When specifying the serial number for VSP G1x00 and VSP F1500, add a “3” at the beginning of the
+serial number. For example, for serial number 12345, enter 312345.
+The following example specifies 30095 for the storage system's serial number, 250 for the LDEV number, and
+CL1-A for the port number:
+HORCM_CMD
+#dev_name dev_name dev_name
+\\.\CMD-30095-250-CL1-A:/dev/rdsk/
+HINT provides a path to scan and specifies a directory ending with a slash (/) or a name pattern including the
+directory. Device files are searched via a name filter similar to the inqraid command.
+To find command devices from /dev/rdsk/, enter: ' /dev/rdsk/* 
+To find command devices from /dev/rdsk/c10, enter: ' /dev/rdsk/c10*
+To find command devices from /dev/rhdisk, enter: ' /dev/rhdisk*
+For a command device alternative configuration, HINT of the second command device can be omitted. In this
+case, command devices are searched from the device file that was scanned first.
+HORCM_CMD
+#dev_name dev_name dev_name
+\\.\ CMD-30095-CL1:/dev/rdsk/ \\.\ CMD-30095-CL2
+Minimum specification: For the command device of a storage system with serial number 30095, specify
+as follows.
+\\.\CMD-30095:/dev/rdsk/
+Command devices in the multi-path environment: Specify storage system’s serial number 30095 and
+LDEV number 250 as follows.
+\\.\CMD-30095-250:/dev/rdsk/
+Other specifications: An alternate path with storage system’s serial number 30095 and LDEV number
+250 can be specified as follows.
+\\.\CMD-30095-250-CL1:/dev/rdsk/  \\.\CMD-30095-250-CL2
+\\.\CMD-30095:/dev/rdsk/c1  \\.\CMD-30095:/dev/rdsk/c2
+Note: If the hardware configuration is changed during the time an OS is running in Linux, the name of a special
+file corresponding to the command device might be changed. At this time, if HORCM was started by specifying
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 30/858
+
+=== PAGE 31 ===
+the special file name in the configuration definition file, HORCM cannot detect the command device, and the
+communication with the storage system might fail.
+To prevent this failure, specify the path name allocated by udev to the configuration definition file before
+booting HORCM. Use the following procedure to specify the path name. In this example, the path name for /de
+v/sdgh can be found.
+1. Find the special file name of the command device by using inqraid command. Command example:
+[root@myhost ~]# ls /dev/sd* | /HORCM/usr/bin/inqraid -CLI | grep CM sda CL1-B 3009
+5 0 - - 0000 A:00000 OPEN-V-CM sdgh CL1-A 30095 0 - - 0000 A:00000 OPEN-V-CM [root@
+myhost ~]#
+2. Find the path name from the by-path directory. Command example:
+[root@myhost ~]# ls -l /dev/disk/by-path/ | grep sdgh lrwxrwxrwx. 1 root root 10 Ju
+n 11 17:04 2015 pci-0000:08:00.0- fc-0x50060e8010311940-lun-0 -> ../../sdgh [root@m
+yhost ~]#
+In this example, "pci-0000:08:00.0-fc-0x50060e8010311940-lun-0" is the path name.
+3. Enter the path name to HORCM_CMD in the configuration definition file as follows.
+HORCM_CMD /dev/disk/by-path/pci-0000:08:00.0-fc-0x50060e8010311940-lun-0
+4. Boot the HORCM instance as usual.
+c1 and c2 in the device special file of the command device indicate the first two characters of the device file
+name.
+HORCM_CMD (out-of-band method)
+When executing commands using the out-of-band method, use a virtual command device instead of a
+command device. By specifying the location to create a virtual command device in HORCM_CMD, you can
+create a virtual command device.
+The location where the virtual command device can be created is different according to the type of the storage
+system. For details about locations, see System configuration using CCI. For details about how to specify an IP
+address, see the section on how to specify IP addresses in the Command Control Interface Command
+Reference.
+Tip: To enhance redundancy, you can make multiple command devices available for a single storage system.
+This configuration is called command device alternative configuration. For this configuration, command devices
+are listed horizontally in a line in the configuration definition file. CMD1 and CMD2 in the following example are
+command devices of the same storage system:
+HORCM_CMD
+CMD1 CMD2
+Aside from the command device alternative configuration, to control multiple storage systems in one
+configuration definition file, you can list command devices of each storage system in one configuration
+definition file. In this case, command devices are listed vertically. CMD1 and CMD2 in the following example
+are command devices of different storage systems:
+HORCM_CMD
+CMD1
+CMD2
+If command devices on multiple different storage systems are described in the configuration definition file,
+some cautions apply to enable the command device authentication setting. For details, see User
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 31/858
+
+=== PAGE 32 ===
+authentication.
+To create a virtual command device on an SVP
+Specify the following to HORCM_CMD of the configuration definition file.
+\\.\IPCMD-<SVP IP address>-<UDP communication port number>[-Unit ID]
+<SVP IP address>: Specifies an IPv4 address of the SVP. Specifying an IPv6 address is not supported.
+<UDP communication port number>: Sets the UDP communication port number.
+For VSP 5000 series, VSP G1x00, and VSP F1500: This value is fixed at 31001.
+For VSP E series, VSP G/F350, G/F370, G/F700, G/F900, VSP G200, G400, G600, G800, VSP
+F400, F600, F800: Specify the UDP communication port number of the CCI server running on
+the SVP.
+[-Unit ID]: Sets the unit ID of the storage system for the multiple units connection configuration. This
+can be omitted.
+To create a virtual command device on the maintenance utility
+Specify the following to HORCM_CMD of the configuration definition file:
+\\.\IPCMD-<GUM/ESM IP address>-<UDP communication port number>[-Unit ID]
+<GUM or ESM IP address>: Specifies an IPv4 address of GUM or ESM. Specifying an IPv6 address is
+not supported. To specify an IPv4 address of ESM, specify the IP address of each controller. Do not
+specify a service IP address of ESM.
+<UDP communication port number>: Sets the UDP communication port number. These values (31001
+and 31002) are fixed.
+[-Unit ID]: Sets the unit ID of the storage system for the multiple units connection configuration. This
+can be omitted.
+Note: To use the maintenance utility, set the combination of all GUM IP addresses in the storage
+system and the UDP communication port numbers by an alternative configuration. For details about
+how to set the combination, see the Example for case of alternative configuration of the combination of
+all GUM IP addresses in the storage system and the UDP communication port numbers below.
+Using a CCI server port as a virtual command device:
+Specify the following in HORCM_CMD of the configuration definition file:
+\\.\IPCMD-<CCI server IP address>-<CCI port number>[-Unit ID]
+<CCI server IP address>: Sets the IP address of the CCI server. Either an IPv4 address or an IPv6
+address can be specified.
+<CCI port number>: Sets the CCI port number. Specify the port number defined in HORCM_MON in
+the configuration definition file of the instance running on the CCI server. If HORCM_MON is not
+defined in the configuration definition file, the following CCI port numbers are specified:
+When the instance number is available: a port number that is the instance number plus 31001 is
+specified.
+When no instance numbers are available: a port number of 31000 is specified.
+[-Unit ID]: Sets the unit ID of the storage system for the multiple units connection configuration. This
+can be omitted.
+Example for the case of IPv4
+HORCM_CMD
+#dev_name dev_name dev_name 
+\\.\IPCMD-158.214.135.113-31001
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 32/858
+
+=== PAGE 33 ===
+Example for the case of IPv6
+HORCM_CMD
+#dev_name dev_name dev_name 
+\\.\IPCMD-fe80::209:6bff:febe:3c17-31001
+Example for the case when both the in-band and out-band methods are used
+HORCM_CMD
+#dev_name dev_name dev_name
+\\.\CMD-64015:/dev/rdsk/*  \\.\IPCMD-158.214.135.113-31001
+Example for the case when both the in-band and out-band methods are used in a
+command device alternative configuration
+HORCM_CMD
+#dev_name dev_name
+\\.\CMD-64015:/dev/rdsk/*  \\.\IPCMD-158.214.135.113-31001
+HORCM_CMD
+#dev_name dev_name
+\\.\IPCMD-158.214.135.113-31001  \\.\CMD-64015:/dev/rdsk/*
+Example for the case of virtual command devices in a cascade configuration (three
+units)
+HORCM_CMD
+#dev_name dev_name dev_name
+\\.\IPCMD-158.214.135.113-31001
+\\.\IPCMD-158.214.135.114-31001
+\\.\IPCMD-158.214.135.115-31001
+Example for case of alternative configuration of the combination of all GUM/ESM IP
+addresses in the storage system and the UDP communication port numbers. In this
+case, enter the IP address without a line feed.
+HORCM_CMD#dev_name dev_name dev_name\\.\IPCMD-192.168.0.16-31001\\.\IPCMD-192.168.0.17-31
+001\\.\IPCMD-192.168.0.16-31002\\.\IPCMD-192.168.0.17-31002
+An IP address and a port number can be expressed using a host name and a service name.
+HORCM_DEV
+The device parameter (HORCM_DEV) defines the RAID storage system device addresses for the paired
+logical volume names. When the server is connected to two or more storage systems, the unit ID is expressed
+by port# extension. Each group name is a unique name discriminated by a server that uses the volumes, the
+attributes of the volumes (such as database data, redo log file, UNIX file), recovery level, etc. The group and
+paired logical volume names described in this item must reside in the remote server. The hardware iSCSI/Fibre
+port, target ID, and LUN as hardware components need not be the same.
+The following values are defined in the HORCM_DEV parameter:
+dev_group
+Names a group of paired logical volumes. A command is executed for all corresponding volumes
+according to this group name.
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 33/858
+
+=== PAGE 34 ===
+dev_name
+Names the paired logical volume within a group (that is, name of the special file or unique logical
+volume). The name of paired logical volume must be different to the dev name in another group.
+Port#
+Defines the RAID storage system port number of the volume that connects to the dev_name volume.
+The following "n" shows unit ID when the server is connected to two or more storage systems (for
+example, CL1-A1 = CL1-A in unit ID 1). If the "n" option is omitted, the unit ID is 0. The port is not case
+sensitive (for example, CL1-A = cl1-a = CL1-a = cl1-A).
+- Basic Option Option Option
+CL1 An Bn Cn Dn En Fn Gn Hn Jn Kn Ln Mn Nn Pn Qn Rn
+CL2 An Bn Cn Dn En Fn Gn Hn Jn Kn Ln Mn Nn Pn Qn Rn
+The following ports can be specified only for the 9900V:
+- Basic Option Option Option
+CL3 an bn cn dn en fn gn hn jn kn ln mn nn pn qn rn
+CL4 an bn cn dn en fn gn hn jn kn ln mn nn pn qn rn
+For 9900V, CCI supports four types of port names for host groups:
+Specifying the port name without a host group: CL1-A CL1-An, where n is the unit ID if there are
+multiple RAID storage systems
+Specifying the port name with a host group: CL1-A-g, where g is the host group CL1-An-g,
+where n-g is the host group g on CL1-A in unit ID=n
+The following ports can be specified for USP V/VM:
+- Basic Option Option Option
+CL5 an bn cn dn en fn gn hn jn kn ln mn nn pn qn rn
+CL6 an bn cn dn en fn gn hn jn kn ln mn nn pn qn rn
+CL7 an bn cn dn en fn gn hn jn kn ln mn nn pn qn rn
+CL8 an bn cn dn en fn gn hn jn kn ln mn nn pn qn rn
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 34/858
+

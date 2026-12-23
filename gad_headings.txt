@@ -1,0 +1,364 @@
+Page 2: Overview of global-active device
+Page 2: An overview of the global-active device feature helps you to understand its components and capabilities.
+Page 3: quorum disk, a virtual storage machine, paths and ports, alternate path software, and cluster software.
+Page 4: models and microcode versions of the storage systems. For details, see Requirements and restrictions.
+Page 4: secondary storage systems using Universal Volume Manager, is required for the quorum disk.
+Page 5: The quorum disk is used to determine the storage system on which server I/O should continue when a storage
+Page 5: system or path failure occurs. The quorum disk is virtualized from an external storage system that is connected
+Page 5: based virtual servers (for example, running in Azure), can be used as a quorum disk if the server is supported
+Page 6: In a server-cluster configuration with global-active device, the cluster software is used to perform server
+Page 8: System configurations for GAD solutions
+Page 8: You have the option of implementing three different system configurations: a single-server configuration, a
+Page 8: server-cluster configuration, and a cross-path configuration. The system configuration depends on the GAD
+Page 8: The following table lists the GAD solutions and specifies the system configuration for each solution.
+Page 9: configuration
+Page 10: Server-cluster configuration
+Page 10: In a server-cluster configuration, servers are located at both the primary and secondary sites. The primary
+Page 11: In a cross-path configuration, primary-site and secondary-site servers are connected to both the primary and
+Page 11: Note: In the cross-path configuration with the preferred and nonpreferred path settings using ALUA enabled,
+Page 14: The following illustration shows the GAD pair status transitions.
+Page 15: Pair status Description
+Page 15: creation of a GAD pair that does not perform data copy). A quorum disk
+Page 20: Server I/O (GAD status: Mirroring or Quorum disk blocked or no
+Page 20: quorum disk volume)
+Page 20: When the GAD status is Mirroring or Quorum disk blocked or no volume is set for the quorum disk, the I/O
+Page 22: Quorum disk and server I/O
+Page 22: The quorum disk is used to determine the storage system on which server I/O should continue when a path or
+Page 23: If the primary storage system cannot detect from the quorum disk that the secondary storage system cannot
+Page 24: The following describes the differences between the configuration with a volume set for the quorum disk and
+Page 25: for quorum disks
+Page 26: for quorum disks
+Page 27: wrote the communication stoppage to the quorum disk will continue to receive read/write after the stoppage.
+Page 27: Read/write processing depends on the pair status and I/O mode of the volume that did not detect the write as
+Page 27: When the pair status is PAIR, read/write continues.
+Page 28: PSUE (Block) depending on the timing of the remote path disconnection after the quorum disk is
+Page 28: blocked or if no volume is set for the quorum disk.
+Page 28: Before the pair status of the S-VOL and the I/O mode change to PAIR (Block), reading data might be delayed.
+Page 29: You need to check the status of the quorum disk before you replace the external storage system currently used
+Page 29: by the quorum disk while you keep GAD pairs.
+Page 29: You can check the quorum disk status using the raidcom get quorum command. For details, see the Command
+Page 29: You can replace the external storage system currently used by the quorum disk with a new external storage
+Page 31: For details about storage system support (microcode) for consistency groups, see Requirements and
+Page 37: quorum disk is blocked. The data is duplicated.
+Page 38: Unintended switchover in a cross-path configuration with the preferred
+Page 39: Unintended failover in a server cluster configuration
+Page 42: System requirements
+Page 42: You should understand all requirements and restrictions for global-active device operations.
+Page 42: Requirements and restrictions
+Page 43: Item Requirements and restrictions
+Page 44: Item Requirements and restrictions
+Page 45: Item Requirements and restrictions
+Page 46: Item Requirements and restrictions
+Page 47: Item Requirements and restrictions
+Page 48: Item Requirements and restrictions
+Page 49: Item Requirements and restrictions
+Page 50: Item Requirements and restrictions
+Page 51: Item Requirements and restrictions
+Page 51: configurations.
+Page 52: Volume type Used as GAD P-VOL? Used as GAD S-VOL? Used as quorum
+Page 53: Volume type Used as GAD P-VOL? Used as GAD S-VOL? Used as quorum
+Page 54: Volume type Used as GAD P-VOL? Used as GAD S-VOL? Used as quorum
+Page 55: Volume type Used as GAD P-VOL? Used as GAD S-VOL? Used as quorum
+Page 55: 6. You cannot encrypt a nonencrypted quorum disk in the external storage system from the primary or
+Page 56: requirements.
+Page 72: pair status
+Page 73: configuration, set a volume for a quorum disk.
+Page 74: The CCI remote command device is not required in GAD+UR configurations.
+Page 74: Volumes in a 3DC GAD+UR configuration cannot be shared with the following volumes:
+Page 74: UR volumes in a 3DC multi-target configuration with TC and UR
+Page 87: without changing system configuration, even if your system is designed for disaster recovery. The following
+Page 87: migrated while maintaining the configuration of the disaster recovery system using TrueCopy, you can maintain
+Page 97: You can add shared memory if the size of your shared memory does not meet the requirements.
+Page 99: When you perform Asymmetric Logical Unit Access (ALUA) in a cross-path configuration, you can specify the
+Page 100: For example, if servers and storage systems are connected in a cross-path configuration, I/O response is
+Page 101: Planning physical paths
+Page 111: In a two-site configuration, you install the external storage system at the primary site. If failure occurs at the
+Page 111: At the secondary site, you cannot install any external storage system for quorum disks.
+Page 112: Tip: If you are planning to manage many GAD pairs using one quorum disk, if more than 8 physical paths are
+Page 112: necessary for the remote connection, you can configure the system with one quorum disk for two or more
+Page 112: When all paths used in the remote connection are blocked, the GAD pairs will be suspended in units of quorum
+Page 112: disks. In the configuration shown below, the GAD pairs that are using remote connection 1 will be suspended
+Page 113: The GAD pair that uses the normal remote connection, quorum disk and path to the quorum disk, can keep the
+Page 114: 7 Path to the quorum disk 2 Not suspended Not suspended
+Page 114: 8 Quorum disk 2 Not suspended Not suspended
+Page 114: Suspended pairs depending on failure location (quorum disk shared)
+Page 114: When a quorum disk is shared by more than one connections, all GAD pairs which share a quorum disk are
+Page 115: 5 Path to the quorum disk 1 Not suspended Not suspended
+Page 115: 6 Quorum disk 1 Not suspended Not suspended
+Page 115: Relationship between quorum disks and consistency groups
+Page 115: A single quorum disk can be shared by multiple consistency groups.
+Page 116: You should monitor the response time of the quorum disks regularly using Performance Monitor on the primary
+Page 116: If the response time from the external storage system for quorum disks is delayed for more than one second,
+Page 117: the write-pending rate of the CLPR to which the quorum disks are assigned (specify Cache > Write
+Page 117: 2. If the write-pending rate exceeds 70%, review your configuration and consider the following actions:
+Page 122: Global-active device system configuration
+Page 122: The following illustration shows a completed GAD system configuration, which includes the following key
+Page 123: The primary storage system components used in the procedures and examples in this chapter have the
+Page 126: CCI server configuration
+Page 128: The required management software for your configuration, alternate path and /or cluster
+Page 130: Creating the configuration definition files
+Page 134: In a configuration where the following storage systems are connected with each other, you cannot
+Page 143: Use the raidcom modify ldev or raidcom add quorum command. If you do not set a volume for the
+Page 143: quorum disk, use the raidcom add quorum command.
+Page 143: raidcom modify ldev -ldev_id 0x8888 -quorum_enable 511111 R900 -quorum_id 0 -IH1
+Page 178: When you specify the virtual storage machine for HORCM_VCMD in the configuration definition file and
+Page 181: Specify 0 for the quorum disk ID and specify 2 for the consistency group ID to create a GAD pair.
+Page 183: In a cross-path configuration, if the ALUA mode is enabled for the first time, all paths including cross paths
+Page 184: GAD 3DC delta resync system configuration
+Page 184: The following figure shows a sample GAD 3DC delta resync (GAD+UR) configuration.
+Page 184: The examples and procedures in this chapter describe this sample GAD+UR configuration.
+Page 184: The GAD+UR configuration spans the following four sites:
+Page 185: Quorum site: Site at which the external storage system containing the GAD quorum disk operates.
+Page 185: The GAD+UR configuration includes the following storage systems:
+Page 185: and external volume for the quorum disk. The P-VOL and the JNL VOL are virtual volumes of DP and
+Page 186: Cluster software at the UR secondary site: Provides clustering of the active-passive configuration in
+Page 193: CCI server configuration
+Page 196: Installation and Configuration Guide.
+Page 197: (GAD+UR) configuration.
+Page 197: 1. Creating the configuration definition file
+Page 220: 2. Checking UR delta resync pair status and mirror status: Confirm in the GAD secondary storage system
+Page 220: the UR delta resync pair status and the mirror status of the journal. Confirm that the UR delta resync
+Page 223: statuses to change to Suspended. If the pair statuses do not change to Suspended after a few minutes, the
+Page 223: pair status transitions might have failed due to some error condition.
+Page 223: For details about storage system support (microcode) for consistency groups, see Requirements and
+Page 226: P-VOL Pair status: PSUS or PSUE
+Page 226: S-VOL Pair status: SSWS
+Page 227: Due to a failure in the storage system, the pair status is PSUE and the I/O mode is Block for both the P-
+Page 227: requires time for recovery because the pair status and I/O mode cannot be checked. The S-VOL, or P-
+Page 228: Pair status I/O mode Is the operation available
+Page 229: 2. Resynchronize the GAD pair by specifying the P-VOL to recover the GAD pair status.
+Page 230: environment. If this is the case, perform the optional deletion and reconfiguration steps on the UR pair and the
+Page 231: pair status.
+Page 232: environment. If this is the case, perform the optional deletion and reconfiguration steps on the UR pair and the
+Page 233: pair status.
+Page 234: For details about storage system support (models, microcode) for GAD+UR operations, see Requirements and
+Page 235: Pair status and mirror status must be as follows:
+Page 235: Pair type Pair status Mirror status
+Page 236: Pair type Pair status Mirror status
+Page 237: The system requirements for the GAD+UR configuration are met.
+Page 238: For details about storage system support (models, microcode) for GAD+UR operations, see Requirements and
+Page 239: For details about storage system support (models, microcode) for GAD+UR operations, see Requirements and
+Page 247: Pair status and I/O mode Pair status and I/O mode Volume accessible
+Page 248: Pair status and I/O mode Pair status and I/O mode Volume accessible
+Page 251: Pair status and I/O mode Pair status and I/O mode Volume accessible
+Page 257: The following table shows the transitions for pair status and I/O mode, the volumes that are accessible from the
+Page 257: Pair status and I/O mode Pair status and I/O mode Volume accessible
+Page 262: c. Confirm that the P-VOL and S-VOL pair statuses have changed to PAIR (Mirror (RL)).
+Page 263: Pair status and I/O mode Pair status and I/O mode Volume accessible
+Page 264: 2. Confirm the quorum disk status. If the quorum disk is blocked, recover from the blockade. If you do not
+Page 264: set a volume for the quorum disk, you can skip this step.
+Page 266: Pair status and I/O mode Pair status and I/O mode Volume accessible
+Page 267: 2. Confirm the quorum disk status. If the quorum disk is blocked, recover from the blockade. If you do not
+Page 267: set a volume for the quorum disk, you can skip this step.
+Page 268: c. Confirm that the P-VOL and S-VOL pair statuses change to PAIR (Mirror (RL)).
+Page 269: Pair status and I/O mode Pair status and I/O mode Volume accessible
+Page 272: Pair status and I/O mode Pair status and I/O mode Volume accessible
+Page 274: recommended action, see Troubleshooting related to remote path status. If the remote path failure
+Page 274: 2. Confirm the quorum disk status. If the quorum disk is blocked, recover from the blockade. If you do not
+Page 275: When no volume is set for the quorum disk and the pair status is PAIR, if the GAD pair is suspended due to a
+Page 276: Pair status and I/O mode Pair status and I/O mode Volume accessible
+Page 277: Pair status I/O mode
+Page 278: Pair status I/O mode
+Page 279: Pair status I/O mode
+Page 285: The following table shows transitions for pair status and I/O mode, the volumes accessible from the server, and
+Page 288: Pair status I/O mode
+Page 289: Pair status I/O mode
+Page 291: Pair status and I/O mode Pair status and I/O mode Volume accessible
+Page 294: The following table shows transitions for pair status and I/O mode, the volumes that are accessible from the
+Page 294: storage system to the quorum disk's external storage system.
+Page 298: Pair status and I/O mode Pair status and I/O mode Volume accessible
+Page 299: Note: The following procedure is also used for re-creating the quorum disk when it has been mistakenly
+Page 300: - LBA capacity (the capacity must be larger than the quorum disk before the failure occurred)
+Page 302: f. Confirm that the P-VOL and S-VOL pair statuses change to PAIR (Mirror (RL)).
+Page 304: If a GAD pair is not specified for the same quorum disk ID, delete the quorum disk first, and then re-create a
+Page 304: quorum disk. When a GAD pair is not specified for the same quorum disk ID, if you replace the external volume
+Page 304: for the quorum disk with a new one, the replacement might fail. When you re-create a quorum disk, create
+Page 305: raidcom get quorum -quorum_id 1 -IH0
+Page 306: raidcom replace quorum -quorum_id 1 -ldev_id 1234 -IH0
+Page 306: b. On the primary storage system, confirm that the status of the quorum disk is REPLACING.
+Page 306: raidcom get quorum -quorum_id 1 -IH0
+Page 307: 6. Confirm that the status of the quorum disk is NORMAL.
+Page 308: If the status of the replaced quorum disk is FAILED, the primary storage system and the secondary
+Page 308: storage system might be connected to different quorum disks.
+Page 310: raidcom get quorum -quorum_id 1 -IH1
+Page 311: Pair status and I/O mode Pair status and I/O mode Volume accessible
+Page 312: Pair status and I/O mode Pair status and I/O mode Volume accessible
+Page 318: 3. At the primary storage system, change the pair statuses of the S-VOLs to SSWS to suspend the pairs
+Page 323: Pair status I/O mode
+Page 324: Pair status I/O mode
+Page 325: Pair status I/O mode
+Page 326: Pair status I/O mode
+Page 327: Pair status I/O mode
+Page 328: Pair condition and recovery: quorum disk and primary-to-secondary
+Page 328: If a failure occurs in the quorum disk, the pair status of the P-VOL and S-VOL does not change from PAIR
+Page 329: After quorum disk failure After primary-to-secondary path failure
+Page 329: Pair status and I/O mode Pair status and I/O mode Volume accessible
+Page 330: 1. Recover the quorum disk failure and the path to the external storage system.
+Page 330: a. Recover the quorum disk.
+Page 332: The pair suspension operation fails, but the S-VOL pair status changes to PSUE.
+Page 334: Pair type Pair status Pair type Pair status
+Page 335: configuration is automatically re-created.
+Page 339: 4. Confirm that the GAD P-VOL and S-VOL pair statuses change to PAIR.
+Page 340: GAD 3DC delta resync (GAD+UR) configuration.
+Page 341: failure occurs at the secondary site, the GAD pair statuses at the primary site and the secondary site change to
+Page 341: Overview of failure recovery
+Page 346: After a reserve journal volume is added, the UR delta resync pair status changes to PSUE (HLDE for
+Page 349: 1. Remove the failure on the quorum disk.
+Page 351: 5. Remove the failure on the quorum disk.
+Page 356: b. On the secondary storage system, confirm that the status of the quorum disk is BLOCKED.
+Page 357: c. On the secondary storage system, replace the current external volume for the quorum disk with
+Page 357: raidcom replace quorum -quorum_id 1 -ldev_id 1234 -IH1
+Page 357: d. On the secondary storage system, confirm that the status of the quorum disk is REPLACING.
+Page 358: b. On the secondary storage system, confirm that the status of the quorum disk is NORMAL.
+Page 358: raidcom get quorum -quorum_id 1 -IH1
+Page 362: Expansion order in a point to point configuration of the GAD pair
+Page 363: You can expand the capacity of DP-VOLs when pairs are created in a 3DC delta resync configuration with
+Page 370: 8. Verify that both the pair statuses of the P-VOL and S-VOL in each pair of the GAD pair have changed to
+Page 373: 3DC delta resyc configuration
+Page 373: configuration share the same volumes with local replications
+Page 374: When the remote replications in a 3DC configuration share the same volumes with the local replications (SI/TI),
+Page 374: 3DC delta resync configuration, expand the volume capacity in the same way.
+Page 377: 2. On the storage system at the secondary site, suspend the GAD pairs to change the pair status of the S-
+Page 377: 3. Verify that the pair status of P-VOLs of theGAD pairs has changed to PSUS(Block) and that the pair
+Page 379: quorum disk do not have any blocked parts.
+Page 380: 4. On the primary and secondary storage systems, establish connections to the quorum disks.
+Page 381: 6. Confirm that the pair status of the P-VOLs and S-VOLs of the GAD pairs has changed to PAIR (Mirror
+Page 383: 3. Confirm that the pair status of the P-VOLs of the GAD pairs has changed to PSUS(Local) and that the
+Page 383: pair status of the S-VOLs has changed to SSUS(Block).
+Page 384: If you do not set a volume for the quorum disk, you do not need to power off or on the external storage system
+Page 385: 7. Check for SIMs about quorum disk blockade, and complete the SIMs.
+Page 385: 8. Confirm that the pair status of the P-VOLs of the GAD pairs is PSUS(Local) and that the pair status of
+Page 386: Pair type Pair status Pair type Pair status
+Page 391: If you do not set a volume for the quorum disk, you do not need to power off or on the external storage system
+Page 392: If you do not set a volume for the quorum disk, you do not need to power off or on the external storage system
+Page 393: as quorum disks.
+Page 393: 8. On the primary and GAD secondary storage systems, check for SIMs about quorum disk blockade, and
+Page 394: See information about using CCI for configuration and pair management. The data on the volumes is
+Page 394: Note: When migrating data using GAD, you do not have to set a volume for the quorum disk.
+Page 398: Requirements for GAD pair migration
+Page 398: The following table lists the requirements for migrating a GAD pair.
+Page 402: Device name Mirror Quorum ID Usage
+Page 403: Device name Mirror Quorum ID Usage
+Page 404: Device name Mirror Quorum ID Usage
+Page 405: Device name Mirror Quorum ID Usage
+Page 406: operating GAD environment can migrate to a new storage system by performing the following steps. Make sure
+Page 406: to set a volume for the quorum disk on the target GAD pair.
+Page 407: For the P-VOL of the temporary GAD pair, specify the same volume as the P-VOL of the operating
+Page 407: source GAD pair. For the mirror ID and the quorum disk ID, specify a different ID from the one of the
+Page 407: source GAD pair. You are creating the temporary GAD pair in a configuration with no volumes set for
+Page 407: the quorum disk because it is temporary.
+Page 410: suspended by specifying the P-VOL until the temporary GAD pair is migrated from the COPY to PAIR status.
+Page 410: To shorten this time, suspend the operating source GAD pair while the synchronization rate of the temporary
+Page 411: After the temporary GAD pair is migrated to the PAIR status, the S-VOL of the temporary GAD pair can be
+Page 412: The temporary GAD pair has the PAIR status.
+Page 413: target GAD pair is complete, the target GAD pair is migrated from the COPY to PAIR status.
+Page 418: The following table lists the pair status (in the upper row) and I/O mode (in the lower row) in phases 1 to 6 of a
+Page 420: 2. Verify that the pair status (I/O mode) of the temporary GAD pair is PSUE(Local) for the P-VOL and
+Page 421: 9. Wait until the copy operation for the source GAD pair is complete, and then verify that the pair status
+Page 427: 2. Wait until the copy operation for the target GAD pair is complete, and then verify that the pair status has
+Page 428: The following table lists the pair status (in the upper row) and I/O mode (in the lower row) in phases 1 to 6 of a
+Page 430: 2. Verify that the pair status (I/O mode) of the P-VOL of the source GAD pair is PSUE(Local).
+Page 430: If the pair status is PAIR(MirrorRL), issue an update I/O, and confirm it is PSUE(Local).
+Page 431: The following table lists the pair status (in the upper row) and I/O mode (in the lower row) in phases 1 to 6 of a
+Page 436: The pair status becomes PAIR after the copy operation is complete, however this does not cause any
+Page 438: The following table lists the pair status (in the upper row) and I/O mode (in the lower row) in phases 1 to 6 of a
+Page 441: The following table lists the pair status (in the upper row) and I/O mode (in the lower row) in phases 1 to 6 of a
+Page 446: The following table lists the pair status (in the upper row) and I/O mode (in the lower row) in phases 1 to 6 of a
+Page 449: The following table lists the pair status (in the upper row) and I/O mode (in the lower row) in phases 1 to 6 of a
+Page 454: 10. Wait until the copy operation for the source GAD pair is complete, and then verify that the pair status
+Page 455: The following table lists the pair status (in the upper row) and I/O mode (in the lower row) in phases 1 to 6 of a
+Page 457: The following table lists the pair status (in the upper row) and I/O mode (in the lower row) in phases 1 to 6 of a
+Page 459: The following table lists the pair status (in the upper row) and I/O mode (in the lower row) in phases 1 to 6 of a
+Page 461: If the pair status (I/O mode) of the S-VOL of the source GAD pair is SSWS(Local):
+Page 463: the pair status has changed to PAIR.
+Page 464: The following table lists the pair status (in the upper row) and I/O mode (in the lower row) in phases 1 to 6 of a
+Page 466: 3. Verify that the pair status of the temporary GAD pair has changed to COPY.
+Page 467: The following table lists the pair status (in the upper row) and I/O mode (in the lower row) in phases 1 to 6 of a
+Page 469: 4. Wait until the copy operation for the temporary GAD pair is complete, and then verify that the pair status
+Page 470: The following table lists the pair status (in the upper row) and I/O mode (in the lower row) in phases 1 to 6 of a
+Page 472: 3. Verify that the copy operation from the target GAD pair is completed and that the pair status has
+Page 473: The following table lists the pair status (in the upper row) and I/O mode (in the lower row) in phases 1 to 6 of a
+Page 475: 3. Perform either of the following recovery procedures depending on the pair status (I/O mode).
+Page 475: If the pair status (I/O mode) of the S-VOL of the target GAD pair is SSWS(Local):
+Page 476: described in Chapter 11: Planned outage of global-active device storage systems.
+Page 477: GAD pair status in a different mirror
+Page 478: GAD pair status in a different mirror
+Page 479: Configuration after migration
+Page 479: The GAD+UR pair migration is possible by using GAD only in the configuration with the models and
+Page 486: 3. Add the information of the target GAD pair to the configuration definition file for the CCI instance you
+Page 487: 1. Create a CCI configuration definition file to operate the storage system at the UR secondary site, and
+Page 489: 6. Verify that the pair status of the target GAD pair becomes PAIR and that the pair status of the target UR
+Page 489: After the pair status of both pairs becomes PAIR, the pair status of the target UR delta resync pair
+Page 497: 14. Verify that the pair status of the source GAD pair becomes PAIR.
+Page 497: If you continue issuing host I/Os after the pair status becomes PAIR, the pair status of the source UR
+Page 499: 5. Verify that the pair status of the source GAD pair becomes PAIR.
+Page 500: The pair status for the P-VOL and S-VOL of the different pairs will be as follows:
+Page 501: The pair status for the P-VOL and S-VOL of the different pairs will be as follows:
+Page 503: In this configuration, the pair status of the target GAD pair does not change to PAIR and remains
+Page 504: pair status back to the status during migration to the target GAD+UR environment. If a failure (LDEC blockade)
+Page 504: occurs in the P-VOL at the source GAD primary site, the pair status of the GAD pair changes to PSUE/SSWS
+Page 508: 16. Confirm that the pair status of the source UR delta resync pair changes to PSUS after update I/O is
+Page 509: The procedure for recovering from a failure in the P-VOL of the target GAD pair changes the pair status back to
+Page 512: 4. Verify that the pair status of the source GAD pair becomes PAIR and that the pair status of the source
+Page 513: In this configuration, the pair status of the temporary GAD pair used for migration does not change to
+Page 514: In this configuration, the pair status of the temporary GAD pair used for migration does not change to
+Page 517: In this configuration, the pair status of the temporary GAD pair used for migration does not change to
+Page 518: Change the configuration from Figure 1 to 2 by performing the following steps:
+Page 518: 2. Wait until the GAD pair status becomes PAIR.
+Page 519: The UR environment migration is possible by using GAD only in the configuration with the models at
+Page 520: A 3DC configuration with GAD, UR, and Delta Resync UR cannot be created from the configuration in
+Page 521: Storage system configuration example at source UR primary site
+Page 521: The following storage system configuration at the source UR primary site is used in the UR migration example.
+Page 524: The CCI server configuration used in the procedures and examples in this chapter has the following settings.
+Page 524: CCI instance number CCI configuration definition file Usage
+Page 526: Setting a volume for a quorum disk is not required for the UR environmental migration by using GAD.
+Page 528: 1. Creating the CCI configuration definition files
+Page 529: following example, the configuration definition file created when creating the GAD pair is used for instance 3.
+Page 534: You must edit the CCI configuration definition files to create the target UR pairs.
+Page 534: 1. Edit the horcm.3.conf file, the configuration definition file for the target UR primary storage system and
+Page 534: Use the following example of editing the configuration definition file for a Windows host.
+Page 535: Creating the target UR pairs by using instances for operating target UR primary storage system. For the mirror
+Page 537: 2. Confirm that the pair status of the GAD P-VOL is PSUS and the pair status of the GAD S-VOL is
+Page 539: 2. Edit the CCI configuration definition files by deleting the GAD pair information from the CCI
+Page 539: configuration definition files shared by the GAD pair and the target UR pair.
+Page 539: The following is an example of editing the configuration definition files for Windows. To follow the edit,
+Page 539: remove the oraHA00 lines from the horcm3.conf file (configuration definition file for operating the target
+Page 541: Pair type Pair status before failure Pair status after failure
+Page 542: 10. Confirm that the source UR pair status has changed to PAIR.
+Page 548: The table below shows the changes in the pair status before and after a failure.
+Page 548: Pair type Pair status before failure Pair status after failure
+Page 550: 18. Confirm that the source UR pair status has changed to PAIR.
+Page 552: Pair type Pair status before failure Pair status after failure
+Page 554: Pair type Pair status before failure Pair status after failure
+Page 555: 9. Confirm that the UR pair status has changed to PAIR.
+Page 558: Pair type Pair status before failure Pair status after failure
+Page 560: Pair type Pair status before failure Pair status after failure
+Page 561: The table below shows the changes in the pair status before and after a failure.
+Page 561: Pair type Pair status before failure Pair status after failure
+Page 562: 3. Confirm that the UR pair status has changed to PAIR.
+Page 563: Pair type Pair status before failure Pair status after failure
+Page 563: 1. The pair status depends on the settings of the system option modes (SOMs) 448 and 449. For VSP
+Page 563: 5000 series, the pair status depends on the settings of SOMs 15 and 16.
+Page 564: Pair type Pair status before failure Pair status after failure
+Page 565: 6. Confirm that the UR pair status has changed to PAIR.
+Page 567: The table below shows the changes in the pair status before and after a failure.
+Page 567: Pair type Pair status before failure Pair status after failure
+Page 569: 3. Confirm that the GAD pair status has changed to PAIR.
+Page 571: Pair type Pair status before failure Pair status after failure
+Page 572: The table below shows the changes in the pair status before and after a failure.
+Page 572: Pair type Pair status before failure Pair status after failure
+Page 576: The following procedures are based on the system configuration in which the procedures shown in the
+Page 577: Pair type Pair status
+Page 578: 9. Confirm that the source UR pair status has changed to PAIR.
+Page 578: 12. Confirm that the pair status of each pair has changed as shown in the following table.
+Page 578: Pair type Pair status
+Page 579: Pair type Pair status
+Page 581: If the pair status remains unchanged when no hardware
+Page 588: FA07 The pair status of the volume that has been specified as the primary volume is not
+Page 600: The pair status of the specified volume is not SMPL.
+Page 602: The pair status of the volume paired with the volume specified for the swap
+Page 604: but the request was rejected because the status of the quorum disk meets one of the
+Page 606: Restoring pair statuses in the consistency group when the primary
+Page 606: restore pair statuses in the consistency group after recovering from the failure.
+Page 608: Table. Correspondence between GUI operations and CCI commands: configuration operations
+Page 613: Check quorum

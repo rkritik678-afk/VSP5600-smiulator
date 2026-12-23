@@ -1,0 +1,290 @@
+H1: Virtual Storage Platform Block Storage REST API Reference
+H2: A3-05-4x, A0-05-4x
+H3: Virtual Storage Platform One Block
+H2: Table of Contents
+H1: Introduction
+H2: For Simple API
+H2: For Detailed API
+H2: New in this release
+H1: Overview of the REST API
+H2: System configuration of the REST API
+H3: Notes on managing VSP One B85, VSP One B20 series
+H3: Notes on managing VSP 5000 series storage systems
+H2: Requirements for SSL communications
+H3: SSL communication between the REST API clients and the REST API server
+H3: SSL communication between the REST API servers
+H2: Specifying the resource to be managed
+H2: Specifying an object ID
+H2: Supported HTTP methods
+H2: User authentication
+H2: Session management
+H2: Request headers
+H2: Response headers
+H2: HTTP status codes
+H2: Request and response formats
+H2: Query parameters
+H2: Data type
+H2: Output format
+H2: Data object
+H2: Error object
+H2: Action template object
+H2: Locking resources
+H1: Common operations in the REST API
+H2: Getting the Version Information
+H2: Getting a List of Sessions
+H2: Getting Information About a Specific Session
+H2: Generating Sessions
+H2: Discarding Sessions
+H2: Locking a Resource Group
+H2: Unlocking a Resource Group
+H1: User management and access control
+H2: Overview of user management and access control
+H2: Workflow for user management and access control
+H2: Input rules for user IDs and passwords
+H2: Getting a List of Resource Groups
+H2: Getting Information About a Specific Resource Group
+H2: Creating a Resource Group
+H2: Adding a Resource to a Resource Group
+H2: Removing a Resource from a Resource Group
+H2: Deleting a Resource Group
+H2: Getting a List of User Groups
+H2: Getting Information About a Specific User Group
+H2: Creating a User Group
+H2: Changing User Group Settings
+H2: Assigning Resource Groups to a User Group
+H2: Releasing Resource Groups from a User Group
+H2: Deleting a User Group
+H2: Getting a List of Users
+H2: Getting Information About a Specific User
+H2: Creating a User Account
+H2: Changing the password of the user
+H2: Adding Users to User Groups
+H2: Removing Users from User Groups
+H2: Deleting a User Account
+H1: Sample coding
+H2: Overview of sample coding
+H2: Sample coding for volume allocation
+H2: Sample coding for ShadowImage pair operations
+H2: Sample coding for registering remote storage system information
+H2: Sample coding for TrueCopy pair operations
+H2: Sample coding for uploading files (specifying the transfer destinations of audit log files)
+H2: Sample coding for downloading a file (backing up encryption keys)
+H2: Sample coding for re-creating a parity group (data encryption)
+H2: Functions used in the sample coding
+H1: Simple API and Detailed API
+H2: About Simple API and Detailed API
+H2: Management models for pool creation (drives, parity groups, pool volumes, and pools)
+H2: Volume allocation (server management and host group management)
+H3: Switching to server management from host group management
+H4: Requirements for managing host groups (or iSCSI targets) from a server
+H4: Using a server to manage host groups (or iSCSI targets)
+H3: Switching to host group management from server management
+H2: Snapshot (Thin Image Advanced)
+H2: Universal Volume Manager
+H1: Getting configuration information (including additional information) from the SVP
+H2: About getting additional information from the SVP
+H2: API requests for getting information from the SVP
+H2: Updating the cache of storage system configuration information
+H1: Implementing retry processing
+H2: Implementing retry processing
+H1: Operations performed by using REST API requests that include simple in the request line
+H2: Operations on QoS groups
+H3: Getting a list of QoS groups
+H3: Getting information for a specific QoS group
+H3: Getting performance information for a specific QoS group
+H2: Operations to obtain performance information for resources
+H3: Getting a list of performance information for ports
+H3: Getting performance information for a specific port
+H3: Getting a list of performance information for port failures
+H3: Getting performance information for a specific port failure
+H3: Getting a list of performance information for volumes
+H3: Getting performance information for a specific volume
+H3: Getting a list of performance information for caches
+H3: Getting performance information for a specific cache
+H3: Getting a list of performance information for MPs
+H3: Getting performance information for a specific MP
+H1: Checking the physical configuration and setting information of the storage system
+H2: About checking the physical configuration and setting information of the storage system
+H2: Creating a configuration report
+H2: Getting the status of configuration report creation
+H2: Downloading a configuration report
+H1: DKC power control
+H2: DKC power control
+H2: Getting the status of the DKC power
+H2: Changing the status of the DKC power
+H1: About the Data in Place upgrade of VSP 5000 series storage systems
+H2: Notes on performing a Data in Place upgrade
+H2: Re-registering a storage system after a Data in Place upgrade
+H1: Audit log messages for the Simple API
+H2: List of audit log messages for the Simple API
+H1: Notes and restrictions
+H2: Notes and restrictions (Simple API)
+H2: Notes and restrictions (Detailed API)
+H1: Getting started
+H2: Servers
+H2: Authentication methods
+H1: simple/gui-settings
+H2: Getting setting information for server management
+H2: Changing setting information for server management
+H1: simple/storage
+H2: Getting information about a storage system
+H1: simple/drives
+H2: Getting drive information
+H2: Getting information about a specific drive
+H1: simple/pools
+H2: Getting pool information
+H2: Creating a pool
+H2: Getting information about a specific pool
+H2: Deleting a pool
+H2: Changing pool settings
+H2: Expanding the capacity of a pool
+H1: simple/all-types-of-pools
+H2: Getting pool information (all-types)
+H2: Getting information about a specific pool (all-types)
+H1: simple/volumes
+H2: Getting volume information
+H2: Creating a volume
+H2: Clear virtual information of volumes
+H2: Deleting multiple volumes
+H2: Changing the ALUA mode settings of multiple volumes
+H2: Changing the nicknames of multiple volumes
+H2: Changing the capacity saving settings of multiple volumes
+H2: Getting information about a specific volume
+H2: Deleting a volume
+H2: Changing the volume settings
+H2: Expanding the capacity of a volume
+H2: Getting information about the QoS settings of a specific volume
+H2: Changing the QoS settings of a volume
+H1: simple/volume-server-connections
+H2: Getting information about the connections between volumes and servers
+H2: Attaching a volume to a server
+H2: Detaching multiple volumes from servers
+H2: Getting information about the connection between a volume and a specific server
+H2: Detaching a volume from a specific server
+H1: simple/volume-policies
+H2: Getting volume policy information
+H2: Creating a volume policy
+H2: Getting information about a specific volume policy
+H2: Deleting a volume policy
+H1: simple/snapshots
+H2: Getting snapshot information
+H2: Creating a snapshot
+H2: Getting information about a specific snapshot
+H2: Deleting a snapshot
+H2: Mapping a snapshot
+H2: Restoring a snapshot
+H1: simple/snapshot-groups
+H2: Getting a list of snapshot group names
+H2: Getting information about a specific snapshot group
+H2: Deleting a snapshot group
+H1: simple/snapshot-schedules
+H2: Getting snapshot schedule information
+H2: Creating a snapshot schedule
+H2: Getting information about a specific snapshot schedule
+H1: simple/snapshot-schedule-logs
+H2: Getting a list of snapshot schedule logs
+H1: simple/servers
+H2: Getting server information
+H2: Registering a server
+H2: Adding information about the WWNs of HBAs (iSCSI names) to multiple servers
+H2: Registering multiple servers
+H2: Adding multiple path information to servers
+H2: Deleting multiple path information from servers
+H2: Getting information about a specific server
+H2: Deleting a server
+H2: Changing server settings
+H2: Getting information about the WWN of an HBA (iSCSI name)
+H2: Adding information about the WWN of an HBA (iSCSI name)
+H2: Getting information about the WWN of an HBA (iSCSI name) of a specific server
+H2: Deleting information about the WWN of an HBA (iSCSI name) from a server
+H2: Getting a list of server path information
+H2: Adding path information to a server
+H2: Getting information about the paths between a server and a specific port
+H2: Deleting path information from a server
+H2: Getting information about iSCSI targets
+H2: Getting information about a specific iSCSI target
+H2: Changing the settings of an iSCSI target
+H2: Adding host groups (iSCSI target) to a server
+H2: Synchronizing a host group name (iSCSI target name) with a server nickname
+H1: simple/ports
+H2: Getting port information
+H2: Getting information about a specific port
+H2: Changing port settings
+H1: simple/qos-groups
+H2: Getting QoS group information
+H2: Creating a QoS group
+H2: Getting information for a specific QoS group
+H2: Changing QoS settings for a QoS group
+H2: Deleting a QoS group
+H2: Adding volumes to a QoS group
+H2: Deleting volumes from a QoS group
+H1: simple/parity-groups
+H2: Getting parity group information
+H2: Getting information about a specific parity groups
+H1: simple/external-volumes
+H2: Getting external volume information
+H2: Creating an external volume
+H2: Getting information about a specific external volume
+H2: Changing the nickname of an external volume
+H1: simple/external-path-groups
+H2: Getting information about external path groups
+H2: Getting information about a specific external path group
+H1: simple/external-parity-groups
+H2: Getting information about external volume groups
+H2: Getting information about a specific external volume group
+H1: simple/quorum-disks
+H2: Getting information about quorum disks
+H2: Registering information about a quorum disk
+H2: Getting information about a specific quorum disk
+H2: Deleting information about a quorum disk
+H1: simple/command-status
+H2: Getting status information about an API function that performs asynchronous processing
+H2: Deleting status information about an API function that performs asynchronous processing
+H2: Getting status information about multiple API functions that perform asynchronous processing
+H1: simple/performances
+H2: Getting performance information for a specific QoS group
+H1: simple/health-status
+H2: Getting the operating status of snapshots and pools and GAD Pairs
+H1: simple/all-types-of-volume-ids
+H2: Getting volume ID information (all-types)
+H2: Getting information about a specific volume ID (all-types)
+H1: simple/all-types-of-volumes
+H2: Getting a list of volume information of all types
+H2: Getting information about volumes of all types
+H1: detail/version
+H2: Getting the version information
+H1: detail/storages
+H2: Getting a list of storage systems
+H2: Getting information about a specific storage system
+H1: detail/actions
+H2: Uploading the files required to set the transfer destination of audit log files or alert notifications
+H1: detail/alert-email-settings
+H2: Getting information about the alert notification email settings
+H2: Specifying settings for alert notification emails
+H2: Adding a destination address for alert notification emails
+H2: Deleting a destination address for alert notification emails
+H2: Sending a test alert notification email
+H1: detail/alert-syslog-settings
+H2: Getting information about the transfer destinations of alert notifications
+H2: Specifying the transfer destinations of alert notifications
+H2: Sending test messages to the transfer destinations of alert notifications
+H1: detail/alerts
+H2: Getting a list of alert information
+H1: detail/auditlog-syslog-servers
+H2: Getting information about the transfer destinations of audit log files
+H2: Specifying the transfer destinations of audit log files
+H2: Sending test messages to the transfer destinations of audit log files
+H1: detail/channel-boards
+H2: Getting information about channel boards
+H1: detail/chap-users
+H2: Getting information about CHAP users
+H2: Setting the CHAP user name for the iSCSI target
+H2: Deleting the CHAP user from the iSCSI target
+H2: Getting information about a specific CHAP user
+H2: Setting a secret for the CHAP user
+H1: detail/clprs
+H2: Getting information about CLPRs
+H2: Creating a CLPR
+H2: Deleting a CLPR
+H2: Getting information about a specific CLPR
+H2: Changing the settings of a CLPR

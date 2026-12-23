@@ -1,0 +1,665 @@
+=== PAGE 68 ===
+Aug 24 12:24:27 raidmanager raidcom: PID:06857 COMMAND ERROR : EUserID for HORC : root(0) 
+Fri Aug 24 12:24:19 2012
+Aug 24 12:24:27 raidmanager raidcom: PID:06857 CMDLINE : raidcom get command_status
+Aug 24 12:24:27 raidmanager raidcom: PID:06857 [raidcom] User for Serial#[64568] : user12
+34
+Aug 24 12:24:27 raidmanager raidcom: PID:06857 [raidcom] User authentication has failed o
+n Serial#(64568).
+Aug 24 12:24:27 raidmanager raidcom: PID:06857 [raidcom] [EX_ENAUTH] Authentication faile
+d with User
+Aug 24 12:24:27 raidmanager raidcom: PID:06857 [raidcom] [exit(202)]
+User-created files
+CCI supports scripting to provide automated and unattended copy operations. A CCI script contains a list of
+CCI commands that describes a series of TrueCopy and/or ShadowImage operations. The scripted commands
+for UNIX-based platforms are defined in a shell script file. The scripted commands for Windows-based
+platforms are defined in a text file. The host reads the script file and sends the commands to the command
+device to execute the TrueCopy/ShadowImage operations automatically.
+The CCI scripts are:
+HORCM startup script (horcmstart.sh, horcmstart.exe): A script that starts HORCM (/etc/horcmgr), sets
+environment variables as needed (for example, HORCM_CONF, HORCM_LOG, HORCM_LOGS), and
+starts HORCM.
+HORCM shutdown script. (horcmshutdown.sh, horcmshutdown.exe): A script for stopping the HORCM
+(/etc/horcmgr).
+HA control script: A script for executing takeover processing automatically when the cluster manager
+(CM) detects a server error.
+When constructing the HORCM environment, the system administrator should make a copy of the horcm.conf
+file. It is recommended to back up the copied horcm.conf file, in case of a failure in the CCI operating
+environment. The copied file should be set according to the system environment and registered as the
+following file (* is the instance number):
+UNIX systems: /etc/horcm.conf or /etc/horcm*.conf
+Windows systems:%windir%\horcm.conf or %windir%\horcm*.conf
+User environment variable
+When HORCM or command is invoked, environment variable can be specified.
+CCI functions
+This guide describes the CCI functions.
+System configuration using CCI
+This section describes system configurations using the in-band method or out-of-band method. In addition, a
+system configuration for connecting to an in-band CCI server by using the out-of-band method is also
+described. For an overview of the in-band and out-of-band methods, see Command execution by the in-band
+and out-of-band methods.
+In-band system configurations and out-of-band system configurations
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 68/858
+
+=== PAGE 69 ===
+Values to specify for HORCM_CMD in the configuration definition file are different between in-band and out-of-
+band method system configurations.
+In-band method. This method specifies the device special file of command device in the configuration
+definition file. For details about contents to specify for HORCM_CMD, see HORCM_CMD (in-band
+method) topic.
+Out-of-band method. This method specifies the SVP for creating virtual command devices or IP
+addresses of GUM/ESM in the command definition file. For details about contents to specify for
+HORCM_CMD, see HORCM_CMD (out-of-band method) topic.
+The location of the virtual command device depends on the type of storage system. The following table lists the
+storage system types and indicates the allowable locations of the virtual command device.
+Storage system type Location of virtual command device
+SVP GUM/ESM CCI
+server1
+VSP One Block
+Not allowed OK OK
+VSP E series,
+VSP Gx00 models, VSP Fx00 models
+OK2 OK OK
+VSP 5000 series,
+VSP G1x00, VSP F1500
+OK Not allowed OK
+1. A CCI server is a remote CCI server connected via LAN.
+2. CCI on the SVP must be configured as a CCI server in advance.
+The following figures show a system configuration example and a setting example of a command device and a
+virtual command device using the in-band and out-of-band methods.
+Note: For the out-of-band method using the maintenance utility (GUM/ESM) of VSP Gx00 models and VSP
+Fx00 models, the command might time out if a controller with GUM/ESM is maintained. Before the
+maintenance, change command devices so that you use a virtual command device of the other GUM/ESM. For
+details about how to switch command devices, see Alternate command device function.
+The following figure shows system configuration example of in-band and out-of-band methods (VSP).
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 69/858
+
+=== PAGE 70 ===
+In the following figure, CCI B is the CCI server of CCI A. Users can issue a command from CCI A to a storage
+system via a virtual command device of CCI B. Commands can also be issued directly from CCI B without
+using CCI A.
+The following figure shows a system configuration example of in-band and out-of-band methods (VSP G800,
+VSP F800).
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 70/858
+
+=== PAGE 71 ===
+Note: In the out-of-band method using the SVP of your storage system, a command times out if the microcode
+of the SVP is changed. Execute the command again after the microcode change completes.
+System configuration for connecting to a CCI server connected by the
+in-band method using the out-of-band method
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 71/858
+
+=== PAGE 72 ===
+In the out-of-band method, CCI server ports can be specified as virtual command devices. Specifying a CCI
+server port as a virtual command device allows you to use the out-of-band method to connect to a CCI server
+connected to a storage system using the in-band method. For details about settings for HORCM_CMD in the
+configuration definition file of this configuration, see HORCM_CMD (out-of-band method) topic.
+Tip: If you specify a CCI server port as a virtual command device, it achieves better performance than the out-
+of-band method which specifies SVP or GUM/ESM as a virtual command device.
+The following figure shows a system configuration example when a CCI server is connected to a storage
+system using the in-band method.
+Connecting to CCI server already connected by In-Band method using Out-of-Band
+method
+In Out-of-Band method, CCI server port can also be specified as a virtual command device. For this reason,
+CCI server which connected to a storage system in In-Band method can be connected in Out-of-Band method.
+If a CCI server is specified as a virtual command device, it provides better performance than the Out-of-Band
+method with specified SVP/GUM/ESM as a virtual command device.
+Hardware requirements
+CCI uses SCSI path through driver to issue I/O for command device. To use CCI server port as virtual
+command device, the virtual command device interface needs to be converted to the actual SCSI path through
+interface. Following is the environment for using CCI server port as a virtual command device.
+CCI server which can set virtual command devices
+CCI support platform except Tru64UNIX and the environment can be used SCSI path through driver
+Client PC which can issue commands to virtual command devices
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 72/858
+
+=== PAGE 73 ===
+It must be CCI support platform.
+Initiator port
+CCI on the client PC that issues commands to virtual command devices uses the following UDP port as
+the initiator port.
+Following is the default port number.
+If not specified the instance number: 34000
+If specified instance number (X): 34000 + X + 1
+If you change the default port number, use following environment variables.
+$HORCM_IPSCPORT=<services>*
+* <services>: port number or service name
+For details about supported platforms, see the Command Control Interface Installation and Configuration
+Guide.
+I/O Traffic Control
+Synchronized I/O is issued from a virtual command device. The queueing time might occur because of the
+heavy I/O traffic because the virtual command device has to relay the command to the next virtual command
+device in the cascade configuration using the virtual command device. To improve the response in this
+environment, define the configuration so that asynchronous I/O is issued using the following environment
+variables.
+$HORCM_IPSCPAIO=1
+Security setting
+Following security can be set.
+Specifying security of IP address and port number
+By defining IP address and port number of the client PC that issues command to virtual command
+device to HORCM_ALLOW_INST in the configuration definition file, users who can use virtual
+command device can be restricted. For the details about the settings to HORCM_ALLOW_INST, please
+refer to "Configuration definition file".
+Security setting for virtual command device
+By using the following environment variable, security can be set to virtual command device.
+$HORCM_IPCMDSEC=<value>
+Security setting for virtual command device
+Specify the number (from 0 to 7) to <value> depending on the contents of the security which you want, in
+reference with the following table.
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 73/858
+
+=== PAGE 74 ===
+Value specified
+for <value>
+Command device setting
+Security setting User
+authentication
+Device group
+definition
+Security to be set (see
+Notes)
+0 OFF OFF OFF No security
+1 OFF OFF ON Only HORCM_DEV
+allowed
+2 OFF ON OFF User authentication
+required
+3 OFF ON ON User authentication
+required
+Only HORCM_DEV
+allowed
+4 ON OFF OFF CMD security
+5 ON OFF ON CMD security
+Only HORCM_DEV
+allowed
+6 ON ON OFF CMD security
+User authentication
+required
+7 ON ON ON CMD security
+User authentication
+required
+Only HORCM_DEV
+allowed
+Notes:
+ON: Enabled
+OFF: Disabled
+Only HORCM_DEV allowed: the operation can be performed only for paired logical volumes
+described in HORCM_DEV.
+User authentication required: only commands issued by authorized users can be executed.
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 74/858
+
+=== PAGE 75 ===
+Value specified
+for <value>
+Command device setting
+Security setting User
+authentication
+Device group
+definition
+Security to be set (see
+Notes)
+CMD security: only devices recognizable from the host can be operated. For details about CMD
+security, see Data Protection facility.
+User authentication
+CCI allows user authentication by using the operation authority of a user set by:
+Storage Navigator
+Device Manager - Storage Navigator
+Maintenance utility
+User authentication is arbitrary in the Replication operation in the in-band method while the operation by user
+authentication is mandatory in the configuration information operation and in the out-of-band method.
+To enable the user authentication function, the user authentication mode of the command device accessed by
+CCI must be enabled.
+If the user authentication function is enabled, when the user performs login operation, the user authentication is
+performed in CCI. The following shows the workflow of user authentication and session information generation.
+1. When the user runs the login command or enters the user ID and the password in the interactive
+interface, CCI issues user authentication requests to the storage system.
+2. The authentication module (SVP/GUM/ESM) on the storage system verifies the user ID and the
+password sent from CCI and performs authentication.
+3. If the user ID and password which are sent by CCI are authenticated, the storage system generates the
+session information. The storage system stores the session information, the user ID, and the client ID.
+4. The storage system sends back the session information to CCI. CCI stores the session information with
+the storage system ID. If the session information is stored, when the user runs the command, the
+stored session information is added to the command and is sent to the storage system by CCI. If the
+session information which is added to the command is valid, the storage system permits the command
+execution.
+If you want to perform user administration by using user account security policies for the following GUM/ESM
+firmware versions, you usually need to use the maintenance utility.
+VSP E series: 93-07-22/00 or later
+VSP G130, G/F350, G/F370, G/F700, G/F900: 88-08-15/00 or later
+VSP G200, G400, G600, G800, and VSP F400, F600, F800: 83-06-23/00 or later, or 83-05-52/00 or
+later and before 83-06-00/00
+For details about user account security policies, and the methods of user administration by using user account
+security policies, see the descriptions about user account security policies in the System Administrator Guide
+for your storage system.
+A storage system can store only one session information for the same user ID and the same client ID at the
+same time. If the storage system received the login command with the user ID and client ID, corresponding to
+the session information which has already been stored, the storage system sends back the stored session
+information to CCI without authentication. During executing the login command, if another login command is
+input with the same user ID from the same client, the authentication result of the subsequent login command
+will be the same as the authentication result of login command being executed.
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 75/858
+
+=== PAGE 76 ===
+If the user logs out from CCI, the generated session information is deleted from both CCI and the storage
+system.
+Note:
+The only function that can be used if the user authentication function is disabled is the Replication
+function (replication command). If the user authentication function is disabled, the Provisioning function
+(configuration setting command) cannot be used. If you use the global storage virtualization function,
+see the table in Controlling user resources. For details about global storage virtualization, see the
+Provisioning Guide for Open Systems or Provisioning Guide.
+If the specific user information or authority information is changed, perform the user authentication
+processing on CCI again.
+CCI stores the session information for each user ID (managed by OS) which is used for login to the
+client OS. Therefore, if users having the different user ID (managed by OS) use the same client,
+execute CCI login command for each user ID (managed by OS).
+If a user who already logged in to the client OS using a certain user ID (for example, user ID A) logs in
+to a storage system (for example, storage system B), the session information for storage system B is
+stored in the memory area for user ID A. If the user re-executes the raidcom -login command while the
+previous session information exists in the memory area, another session information is written into the
+memory area. If the user executes another command while session information is being written, the
+command fails with EX_ENAUTH. To prevent this failure, observe either of the following rules:
+1. If you already logged in to the client OS using a certain user ID (for example, user ID A) and you
+are executing the raidcom -login command for a storage system (for example, storage system
+B), avoid using the same user ID (A) to execute another command for the same storage system
+(B).
+2. If you cannot observe rule 1 because you have multiple tasks that need to be executed
+simultaneously for the same storage system (B) using the same user ID (A), use the
+HORCC_AUTH_UID environment variable to specify a unique value consisting of 10 or less
+characters for each task, and then execute the tasks. By doing so, each task can have a
+specific memory area for storing session information.
+For the value of the HORCC_AUTH_UID environment variable, specify characters available for
+a file name supported on an OS that you use.
+Windows domain user IDs are case sensitive for CCI. CCI recognizes users with different cases as
+different users when they log in to the OS. To use a session being maintained by CCI, log in to the OS
+by using the same user ID (case sensitive) as the ID used for that session. If you log in to the OS by
+using an ID with different cases, a warning for the session might appear when a CCI command is run.
+If the storage system is turned off or on, the user ID, client ID, and session information stored in the
+storage system are deleted. Perform the user authentication processing on CCI again.
+If a user executes the logout command, all users logging in to the same client are logged out. This is
+because the storage system can store only one session information item for the client and cannot
+identify the user who logged out.
+If multiple command devices for different storage systems are written in a configuration definition file,
+user authentication must be performed for all storage systems that require user authentication.
+If multiple command devices for different storage systems are written in a configuration definition file,
+running the logout command causes you to log out from all corresponding storage systems.
+Note:
+The following cautions apply when command devices on multiple different storage systems are described in
+the configuration definition file.
+User authentication must be performed for all storage systems that require user authentication
+described in the configuration definition file. For details on how to log in, see User authentication using
+CCI.
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 76/858
+
+=== PAGE 77 ===
+If the user runs the logout command, the user is logged out from all storage systems listed in the
+configuration definition file.
+User authentication using CCI
+When using CCI to log in to the storage system that requires user authentication, there are two ways to enter
+the user ID and the password. The following shows the use cases and the information about how to log in for
+each way:
+Specifying the user ID and the password as command parameters
+To log in by specifying the user ID and the password as command parameters, run the raidcom command by
+specifying the user ID and the password with the -login option. The following shows the command output
+example.
+When logging in with the username: USER and the password: PASSWORD
+raidcom -login USER PASSWORD
+If the entered user ID and password are not correct, an EX_ENAUTH error occurs. If the login is successful,
+nothing is displayed. If you want to automatically log in for batch processing and so on, use this method to log
+in.
+Note: If command devices on multiple different storage systems are described in one configuration definition
+file, when the command is used to log in, the specified user ID and password are used to log in to all storage
+systems that require authentication described in the configuration definition file. If the user IDs and the
+passwords for logging in to the storage system are different for each storage system, log in in the interactive
+mode.
+Entering the user ID and the password at the interactive prompt
+There are two ways to log in by entering the user ID and the password at the interactive prompt:
+Run the raidcom command without specifying the user ID and the password by using the -login option.
+If user authentication is not performed, perform provisioning operations.
+Logging in at the interactive prompt displays the following prompt. Enter the user ID and the password
+according to the displayed information.
+Example:
+When the raidcom -login command is run for the storage system with serial #500001
+C:\HORCM\etc>raidcom -login
+User for Serial#[500001] : <USER>
+Password :
+When the raidcom -login command is run on an instance in which two storage systems with serial numbers
+#500001 and #500002 are registered in the configuration definition file
+C:\HORCM\etc>raidcom -login
+User for Serial#[500001] : <USER>
+Password :
+User for Serial#[500002] : <USER>
+Password :
+If the entered user ID and password are not correct, the serial number of the storage system for which
+authentication cannot be performed and an EX_ENAUTH error are displayed after entering the login
+information about all storage systems.
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 77/858
+
+=== PAGE 78 ===
+If you need to manually log in to the storage system, use the interactive prompt.
+Command operation authority and user authentication
+When CCI is used with the user authentication function enabled, commands are executed complying with the
+operation authority of a user set by:
+Storage Navigator
+Device Manager - Storage Navigator
+Maintenance utility (GUM/ESM)
+Controlling User Role
+CCI verifies whether or not the user executing the command on the host was already authenticated by
+checking the command device being in the authentication mode. After that, CCI obtains the execution authority
+of the command that is configured on the user role, and then compares the relevant command and the
+execution authority.
+Checking the execution authority
+If the configuring commands authenticated are compared with the execution authorities of commands
+configured on the user role and they do not correspond, CCI rejects the command with an error code
+"EX_EPPERM".
+Normally, the user role needs to be the consistent and integrated authority among the large storage systems.
+In case of HORCM instances that are configured by the multiple large storage systems, the execution
+authorities are obtained by the serial number of the storage systems. If the user role is for the multiple storage
+systems and is not consistent among these storage systems, CCI makes the integrated authority by performing
+the logical AND of the execution authorities among the storage systems.
+Target commands
+CCI checks execution authorities on the following commands that use command devices.
+horctakeover, horctakeoff
+paircreate, pairsplit, pairresync
+raidvchkset
+Controlling user resources
+CCI verifies the user who executes the command has been authenticated already. After that, CCI obtains the
+access authority of the resource groups that are configured on the user roles, and then compares the access
+authority of the user and the specified resources.
+Checking resource authorities
+If the access is not permitted by comparing the access authorities of the resource groups configured on the
+user roles and the specified resource, CCI rejects the command with an error code "EX_EGPERM". If the
+resource groups are defined among the large storage systems, the specified resource is compared with the
+resource specified by obtaining the access authority configured to each large storage system.
+Target commands
+CCI checks resource authorities on the following commands that use command devices.
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 78/858
+
+=== PAGE 79 ===
+pairXX commands
+horctakeover, horctakeoff, paircurchk, paircreate, pairsplit, pairresync, pairvolchk, pairevtwait,
+pairsyncwait, pairmon
+raidscan (-find verify, -find inst, -find sync except for [d]), pairdisplay, raidar, raidqry (except for -l
+and -r)
+raidvchkset, raidvchkscan, raidvchkdsp
+raidcom commands (commands for setting configurations)
+Relation between user authentication and resource groups
+In user authentication mode, CCI verifies the access authority of the target resource based on the user
+authentication and the role of it. Also, on the user authentication unnecessary mode and the undefined
+resource groups, CCI checks the access authorities shown in the following table.
+Resources Commands
+pairXX1 raidcom1
+Not authenticated
+user2
+Authenticated user Not authenticated
+user2, 7
+Authenticated
+user
+Undefined
+resource3
+Permitted Permitted by the
+authority of resource
+ID 0
+EX_EPPERM4 Permitted by the
+authority of
+resource ID 0
+Defined
+resource
+EX_EGPERM4 Permitted by the
+authority of the target
+resource ID
+EX_EGPERM4
+EX_EPPERM
+Permitted by the
+authority of the
+target resource ID
+Virtual storage
+machine5
+Permitted6 Permitted by the
+authority of the target
+resource ID
+EX_EGPERM4
+EX_EPPERM
+Permitted by the
+authority of the
+target resource ID
+Notes:
+1. See the commands specified in Target commands.
+2. User who uses the mode without the command authentication.
+3. Undefined as the resource group.
+4. Command execution is rejected by the relevant error.
+5. The resource group that is defined as the virtual storage machine by the global storage virtualization
+function. For details about global storage virtualization, see the Provisioning Guide for the storage
+system.
+6. When you specify a volume that belongs to meta_resouce or a virtual command device for
+HORCM_VCMD in the configuration definition file, the resource operation for the entire resource
+group in the virtual storage machine which specifies HORCM_VCMD is permitted. If you do not
+specify the virtual storage machine for HORCM_VCMD, EX_EGPERM is returned. When you specify
+a volume that belongs to the virtual storage machine that you created for HORCM_CMD in the
+configuration definition file, the resource operation for the entire resource group in the virtual storage
+machine to which the volume belongs is permitted. For details about specifying the virtual storage
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 79/858
+
+=== PAGE 80 ===
+Resources Commands
+pairXX1 raidcom1
+Not authenticated
+user2
+Authenticated user Not authenticated
+user2, 7
+Authenticated
+user
+machine to HORCM_VCMD, see Configuration definition file settings with global storage
+virtualization.
+7. If an unauthorized user runs the command, it might result in an EX_ENOSUP error. Some commands
+to view information might be able to display information even in an environment where the user
+authentication is not implemented, however, make sure to use the command in an environment where
+the user authentication can be implemented.
+Checking the access authority when you operate a pair
+When you use the commands other than raidcom commands, which are described in "Target commands"
+above, whether the user who executes the command has an access authority to the resource is checked.
+Usually, only one resource in the volumes which configures a pair is checked, the resource is managed by the
+instance which executes the pair operation command. However, when you operate a pair of a local copy, if the
+HOMRCF_CHECK_RSGID environment variable is defined, an access authority of the command execution
+user to both volumes which configure a pair can be checked.
+The following figure shows an example of a pair operation when you do not define the
+HOMRCF_CHECK_RSGID environment variable. The command execution user can create a pair even if one
+of the volume which configures the pair is a resource to which the user does not have an authority.
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 80/858
+
+=== PAGE 81 ===
+The following figure shows an example of a local copy pair operation when you define the
+HOMRCF_CHECK_RSGID environment variable. You can avoid creating a pair which includes the volume
+without authority, therefore whether the both volumes which configure a pair are authenticated or not is
+checked.
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 81/858
+
+=== PAGE 82 ===
+Target resources
+The following objects are arbitrarily defined as the resource groups by each user.
+LDEV
+Physical port
+Host group
+RAID group
+External connection group
+Commands executed depending on operation authorities
+The following table lists the commands executed depending on operation authority of a user set by:
+Storage Navigator
+Device Manager - Storage Navigator
+Maintenance utility
+For information about creating user accounts, registering user accounts to user groups, and user group
+authorities, see the System Administrator Guide for the storage system.
+The following table shows the executable commands executed depending on operation authority of a user set
+by Storage Navigator, Device Manager - Storage Navigator, or maintenance utility.
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 82/858
+
+=== PAGE 83 ===
+Operation Operation
+target
+Authority Executable command Operation authority
+(Role)
+Initial
+configuration
+Program
+product
+License
+management
+authority
+raidcom add license (VSP
+One B20, VSP E series
+and VSP Fx00 models,
+VSP Gx00 models)
+raidcom delete license
+(VSP One B20, VSP E
+series and VSP Fx00
+models, VSP Gx00
+models)
+raidcom modify license
+(VSP One B20, VSP 5000
+series, VSP E series and
+VSP Fx00 models, VSP
+Gx00 models)
+Storage
+Administrator (Initial
+configuration)
+Storage
+system
+Storage initial
+configuration
+setting
+raidcom modify system -
+system_operation
+{set_description|reset_description}
+raidcom modify system -
+system_operation
+{cpu_power_saving -
+cpu_power_saving_mode {enable
+| disable} -request_id auto |
+cpu_power_saving -
+cpu_power_saving_monitor_time
+<time(min)> -request_id auto}
+Storage
+Administrator (Initial
+configuration)
+Advanced
+system
+settings
+Storage initial
+configuration
+setting
+raidcom modify user_system_opt
+(VSP E590, VSP E790)
+Storage
+Administrator (Initial
+configuration)
+Overall
+setting
+MP blade or
+MP unit
+MP blade setting
+authority
+raidcom modify ldev
+raidcom modify external_grp
+Storage
+Administrator
+(System Resource
+Management),
+Storage
+Administrator
+(Provisioning)
+raidcom modify journal Storage
+Administrator
+(System Resource
+Management),
+Storage
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 83/858
+
+=== PAGE 84 ===
+Operation Operation
+target
+Authority Executable command Operation authority
+(Role)
+Administrator
+(Remote Copy)
+Ownership
+setting authority
+raidcom modify system -
+system_operation
+set_mpu_assignment
+Storage
+Administrator
+(System Resource
+Management)
+CLPR Parity group
+migration
+authority
+raidcom modify clpr Storage
+Administrator
+(System Resource
+Management)
+CLPR creation
+authority
+raidcom add clpr Storage
+Administrator
+(System Resource
+Management)
+CLPR deletion
+authority
+raidcom delete clpr Storage
+Administrator
+(System Resource
+Management)
+Resource
+group
+Resource group
+creation
+authority
+raidcom add resource
+raidcom modify resource
+Storage
+Administrator (View
+& Modify)
+Resource group
+creation
+authority or
+virtual ID setting
+authority
+raidcom map resource Storage
+Administrator (View
+& Modify) or Storage
+Administrator
+(Provisioning)*
+Resource group
+deletion
+authority
+raidcom delete resource Storage
+Administrator (View
+& Modify)
+Resource group
+deletion
+authority or
+virtual ID setting
+authority
+raidcom unmap resource Storage
+Administrator (View
+& Modify) or Storage
+Administrator
+(Provisioning)*
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 84/858
+

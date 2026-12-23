@@ -1,0 +1,520 @@
+[1] NO_REQ_LINE | Getting setting information for server management
+    Permission: None
+    Sample: get /simple/configuration/gui-settings (Synchronous Command) You can obtain setting information for server management by using VSP One Block Administrator.
+
+[2] NO_REQ_LINE | Changing setting information for server management
+    Permission: None
+    Sample: patch /simple/configuration/gui-settings (Synchronous Command) You can change setting information for server management by using VSP One Block Administrator.
+
+[3] NO_REQ_LINE | Getting information about a storage system
+    Permission: None
+    Sample: get /simple/v1/objects/storage (Synchronous Command) The following request obtains information about a storage system.
+
+[4] NO_REQ_LINE | Getting drive information
+    Permission: None
+    Sample: get /simple/v1/objects/drives (Synchronous Command) The following request gets information about drives. You can specify filter conditions.
+
+[5] NO_REQ_LINE | Getting information about a specific drive
+    Permission: None
+    Sample: get /simple/v1/objects/drives/{location} (Synchronous Command) The following request gets information about a specific drive by using the specified drive location.
+
+[6] NO_REQ_LINE | Getting pool information
+    Permission: None
+    Sample: get /simple/v1/objects/pools (Synchronous Command) The following request gets information about the pool. You can specify filter conditions. In VSP One B85, the pools for Mainframe are not retrieved.
+
+[7] NO_REQ_LINE | Creating a pool
+    Permission: None
+    Sample: post /simple/v1/objects/pools (Asynchronous Command) The following request creates a pool by using the specified pool name and drive information. Note: This API can be used when the storage system is VSP One B20 series. If the differential data of a snapshot is stored in a pool and the usage rate of
+
+[8] NO_REQ_LINE | Getting information about a specific pool
+    Permission: None
+    Sample: get /simple/v1/objects/pools/{id} (Synchronous Command) The following request gets information about a specific pool by using the specified pool ID. In VSP One B85, the pools for Mainframe are not retrieved.
+
+[9] NO_REQ_LINE | Deleting a pool
+    Permission: None
+    Sample: delete /simple/v1/objects/pools/{id} (Asynchronous Command) The following request deletes a pool by using the specified pool ID. This API can be used when the storage system is VSP One B20 series.
+
+[10] NO_REQ_LINE | Changing pool settings
+    Permission: None
+    Sample: patch /simple/v1/objects/pools/{id} (Synchronous Command) The following request changes pool settings (pool name, threshold values,etc.) by using the specified pool ID. Note: This API can be used on open system pools only. If the differential data of a snapshot is stored in a pool and the usage rate
+
+[11] NO_REQ_LINE | Expanding the capacity of a pool
+    Permission: None
+    Sample: post /simple/v1/objects/pools/{id}/actions/expand/invoke (Asynchronous Command) The following request expands the capacity of the pool by adding a drive to the pool. For details on how drives are assigned for DDP when expanding the capacity of a pool using VSP One Block Administrator, see the Provis
+
+[12] NO_REQ_LINE | Getting pool information (all-types)
+    Permission: None
+    Sample: get /simple/v1/objects/all-types-of-pools (Synchronous Command) The following request gets information about all types of pools including both open systems and mainframe systems. This API can be used when the storage system is VSP One B85.
+
+[13] NO_REQ_LINE | Getting information about a specific pool (all-types)
+    Permission: None
+    Sample: get /simple/v1/objects/all-types-of-pools/{id} (Synchronous Command) The following request gets information about a specific pool among all types of pools by using the specified pool ID. This API can be used when the storage system is VSP One B85.
+
+[14] NO_REQ_LINE | Getting volume information
+    Permission: None
+    Sample: get /simple/v1/objects/volumes (Synchronous Command) The following request obtains volume information. You can also specify filter conditions. This API obtains volume information for open systems only. Query parameters With each request, you can obtain information about a maximum of 500 volumes. To 
+
+[15] NO_REQ_LINE | Creating a volume
+    Permission: None
+    Sample: post /simple/v1/objects/volumes (Asynchronous Command) The following request creates a volume with the specified capacity and nickname. Only virtual volumes are created. External volumes and other volumes are not created. In VSP One B85, virtual volumes for Mainframe are not created. Processing more
+
+[16] NO_REQ_LINE | Clear virtual information of volumes
+    Permission: None
+    Sample: post /simple/v1/objects/volumes/actions/clear-virtualization/invoke (Asynchronous Command) The following request deletes the virtual information (model name and serial number of the virtual storage machine, virtual emulation type, virtual SSID, virtual volume ID, and reserve attribute of global-acti
+
+[17] NO_REQ_LINE | Deleting multiple volumes
+    Permission: None
+    Sample: post /simple/v1/objects/volumes/actions/delete/invoke (Asynchronous Command) The following request deletes multiple volumes. You can delete a maximum of 1,000 volumes in a single request. Processing more than 2,000 resources concurrently on asynchronous APIs may cause an error. If the error occurs, 
+
+[18] NO_REQ_LINE | Changing the ALUA mode settings of multiple volumes
+    Permission: None
+    Sample: post /simple/v1/objects/volumes/actions/edit-alua-settings/invoke (Synchronous Command) The following request changes the ALUA mode settings for multiple volumes. You can change the settings of a maximum of 16 volumes in a single request. This API can be used when the storage system is VSP One B20 s
+
+[19] NO_REQ_LINE | Changing the nicknames of multiple volumes
+    Permission: None
+    Sample: post /simple/v1/objects/volumes/actions/edit-nicknames/invoke (Synchronous Command) The following request changes the nicknames of multiple volumes. You can change the nicknames of a maximum of 32 volumes in a single request. This API can be used when the storage system is VSP One B20 series. This A
+
+[20] NO_REQ_LINE | Changing the capacity saving settings of multiple volumes
+    Permission: None
+    Sample: post /simple/v1/objects/volumes/actions/edit-saving-settings/invoke (Asynchronous Command) The following request changes the capacity saving (deduplication and compression) of multiple volumes. You can change the settings of a maximum of 1,000 volumes in a single request. Processing more than 2,000 
+
+[21] NO_REQ_LINE | Getting information about a specific volume
+    Permission: None
+    Sample: get /simple/v1/objects/volumes/{id} (Synchronous Command) The following request gets information about the volume for the specified volume ID. This API obtains volume information for open systems only.
+
+[22] NO_REQ_LINE | Deleting a volume
+    Permission: None
+    Sample: delete /simple/v1/objects/volumes/{id} (Asynchronous Command) The following request deletes the volume corresponding to the specified volume ID. Note: This API can be used on open system volumes only. If you delete a volume on which the virtual storage machine is automatically set, the following vir
+
+[23] NO_REQ_LINE | Changing the volume settings
+    Permission: None
+    Sample: patch /simple/v1/objects/volumes/{id} The following request changes the volume setting for the specified volume. (Synchronous Command) nickname, ALUA mode (Asynchronous Command) capacity saving setting Note: This API can be used on open system volumes only. When the storage system is VSP One B20 ser
+
+[24] NO_REQ_LINE | Expanding the capacity of a volume
+    Permission: None
+    Sample: post /simple/v1/objects/volumes/{id}/actions/expand/invoke (Asynchronous Command) The following request expands the capacity of the volume for the specified volume ID. This API can be used on open system volumes only.
+
+[25] NO_REQ_LINE | Getting information about the QoS settings of a specific volume
+    Permission: None
+    Sample: get /simple/v1/objects/volumes/{id}/qos-setting (Synchronous Command) The following request gets information about the QoS settings of the volume for which the volume ID is specified.
+
+[26] NO_REQ_LINE | Changing the QoS settings of a volume
+    Permission: None
+    Sample: patch /simple/v1/objects/volumes/{id}/qos-setting (Asynchronous Command) The following request changes the QoS settings of the volume for which the volume ID is specified.
+
+[27] NO_REQ_LINE | Getting information about the connections between volumes and servers
+    Permission: None
+    Sample: get /simple/v1/objects/volume-server-connections (Synchronous Command) The following request gets information about the connections between volumes and servers by using the server IDs or server nicknames of the specified servers. Note: This API can be used on open system volumes only. Query paramete
+
+[28] NO_REQ_LINE | Attaching a volume to a server
+    Permission: None
+    Sample: post /simple/v1/objects/volume-server-connections (Asynchronous Command) The following request connects all paths between a server and a volume. Processing more than 2,000 resources concurrently on asynchronous APIs may cause an error. If the error occurs, please wait a moment and retry. Note: This 
+
+[29] NO_REQ_LINE | Detaching multiple volumes from servers
+    Permission: None
+    Sample: post /simple/v1/objects/volume-server-connections/actions/disconnect/invoke (Asynchronous Command) The following request detaches the connection settings for all paths that are registered between the specified servers and volumes. The volumes and servers are specified by their volume IDs and server 
+
+[30] NO_REQ_LINE | Getting information about the connection between a volume and a specific server
+    Permission: None
+    Sample: get /simple/v1/objects/volume-server-connections/{volumeId},{serverId} (Synchronous Command) The following request gets information about the connection between a volume and a specific server by using a specified volume ID and server ID. This API can be used on open system volumes only. Request mess
+
+[31] NO_REQ_LINE | Detaching a volume from a specific server
+    Permission: None
+    Sample: delete /simple/v1/objects/volume-server-connections/{volumeId},{serverId} (Asynchronous Command) The following request disconnects all paths that are registered between a volume and server. The volume and server are specified by the volume ID and server ID, respectively. Note: This API can be used o
+
+[32] NO_REQ_LINE | Getting volume policy information
+    Permission: None
+    Sample: get /simple/v1/objects/volume-policies (Synchronous Command) The following request obtains information about volume policies. You can specify filter condition. This API can be used when the storage system is VSP One B20 series.
+
+[33] NO_REQ_LINE | Creating a volume policy
+    Permission: None
+    Sample: post /simple/v1/objects/volume-policies (Synchronous Command) The following request creates a volume policy by specifying the volume policy name and the IDs of the volumes to register. You can register a maximum of 500 volumes in a single volume policy. A maximum of 200 volume policies can be create
+
+[34] NO_REQ_LINE | Getting information about a specific volume policy
+    Permission: None
+    Sample: get /simple/v1/objects/volume-policies/{id} (Synchronous Command) The following request gets information about the volume policy for the specified volume policy ID. This API can be used when the storage system is VSP One B20 series.
+
+[35] NO_REQ_LINE | Deleting a volume policy
+    Permission: None
+    Sample: post /simple/v1/objects/volume-policies/actions/delete/invoke (Synchronous Command) The following request deletes the volume policies corresponding to the specified volume policy IDs. This API can be used when the storage system is VSP One B20 series. Note: When a volume policy is deleted, the assoc
+
+[36] NO_REQ_LINE | Getting snapshot information
+    Permission: None
+    Sample: get /simple/v1/objects/snapshots (Synchronous Command) The following request gets information about snapshots. You can specify filter conditions. Query parameters With each request, you can obtain information for a maximum of 1000 snapshots. To obtain information for more than 1000 snapshots, execut
+
+[37] NO_REQ_LINE | Creating a snapshot
+    Permission: None
+    Sample: post /simple/v1/objects/snapshots (Asynchronous Command) The following request creates a snapshot to back up data. Processing more than 2,000 resources concurrently on asynchronous APIs may cause an error. If the error occurs, please wait a moment and retry.
+
+[38] NO_REQ_LINE | Getting information about a specific snapshot
+    Permission: None
+    Sample: get /simple/v1/objects/snapshots/{masterVolumeId},{snapshotId} (Synchronous Command) The following request gets information about the snapshot for the specified master volume ID of the snapshot and the specified snapshot ID.
+
+[39] NO_REQ_LINE | Deleting a snapshot
+    Permission: None
+    Sample: delete /simple/v1/objects/snapshots/{masterVolumeId},{snapshotId} (Asynchronous Command) The following request deletes a snapshot for the specified master volume ID of the snapshot and the specified snapshot ID.
+
+[40] NO_REQ_LINE | Mapping a snapshot
+    Permission: None
+    Sample: post /simple/v1/objects/snapshots/{masterVolumeId},{snapshotId}/actions/map/invoke (Asynchronous Command) The following request maps snapshots based on the specified master volume ID of the snapshot and the specified snapshot ID. Mapping a snapshot enables you to use the volume created from the spec
+
+[41] NO_REQ_LINE | Restoring a snapshot
+    Permission: None
+    Sample: post /simple/v1/objects/snapshots/{masterVolumeId},{snapshotId}/actions/restore/invoke (Asynchronous Command) The following request restores snapshots based on the specified master volume ID of the snapshot and the specified snapshot ID. This request overwrites the data of the specified master volum
+
+[42] NO_REQ_LINE | Getting a list of snapshot group names
+    Permission: None
+    Sample: get /simple/v1/objects/snapshot-groups (Synchronous Command) The following request gets a list of snapshot group names.
+
+[43] NO_REQ_LINE | Getting information about a specific snapshot group
+    Permission: None
+    Sample: get /simple/v1/objects/snapshot-groups/{name} (Synchronous Command) Getting information about a specific snapshot group
+
+[44] NO_REQ_LINE | Deleting a snapshot group
+    Permission: None
+    Sample: delete /simple/v1/objects/snapshot-groups/{name} (Asynchronous Command) The following request deletes a snapshot group and all snapshots in the snapshot group for the specified snapshot group name. Note: Do not specify a snapshot group name that contains a slash (/) or a backslash (\). To delete a s
+
+[45] NO_REQ_LINE | Getting snapshot schedule information
+    Permission: None
+    Sample: get /simple/v1/objects/snapshot-schedules (Synchronous Command) The following request gets information about snapshot schedules. This API can be used when the storage system is VSP One B20 series.
+
+[46] NO_REQ_LINE | Creating a snapshot schedule
+    Permission: None
+    Sample: post /simple/v1/objects/snapshot-schedules (Synchronous Command) The following request creates a snapshot schedule associated with the volume policy. You can manage the creation of snapshots by specifying the creation time, creation cycle, and so on. By associating a volume policy ID with the snapsh
+
+[47] NO_REQ_LINE | Getting information about a specific snapshot schedule
+    Permission: None
+    Sample: get /simple/v1/objects/snapshot-schedules/{id} (Synchronous Command) The following request gets information about the snapshot schedule for the specified snapshot schedule ID. This API can be used when the storage system is VSP One B20 series.
+
+[48] NO_REQ_LINE | Getting a list of snapshot schedule logs
+    Permission: None
+    Sample: get /simple/v1/objects/snapshot-schedule-logs (Synchronous Command) The following request gets a list of snapshot schedule logs. You can specify filter conditions. This API can be used when the storage system is VSP One B20 series. Query parameters With each request, you can obtain information for a
+
+[49] NO_REQ_LINE | Getting server information
+    Permission: None
+    Sample: get /simple/v1/objects/servers (Synchronous Command) The following request obtains information about servers managed by VSP One Block Administrator. You can specify filter conditions.
+
+[50] NO_REQ_LINE | Registering a server
+    Permission: None
+    Sample: post /simple/v1/objects/servers (Asynchronous Command) The following request registers information about a server in a storage system. You can also create a server to which host groups are added by specifying only the nickname of that server. Note: When the storage system is VSP One B20 series, you 
+
+[51] NO_REQ_LINE | Adding information about the WWNs of HBAs (iSCSI names) to multiple servers
+    Permission: None
+    Sample: post /simple/v1/objects/servers/actions/add-hbas/invoke (Asynchronous Command) The following request adds information about the WWNs of HBAs (or iSCSI names) to multiple servers. You can add the WWN (or iSCSI name) information to a maximum of 32 servers in a single request. Processing more than 2,00
+
+[52] NO_REQ_LINE | Registering multiple servers
+    Permission: None
+    Sample: post /simple/v1/objects/servers/actions/create/invoke (Asynchronous Command) The following request registers information about multiple servers in a storage system. You can register a maximum of 100 servers in a single request. You can also create a server to which host groups are added by specifyin
+
+[53] NO_REQ_LINE | Adding multiple path information to servers
+    Permission: None
+    Sample: post /simple/v1/objects/servers/actions/add-paths/invoke (Asynchronous Command) The following request adds multiple path information entries to servers. You can add path information to a maximum of 64 servers in a single request. Processing more than 2,000 resources concurrently on asynchronous APIs
+
+[54] NO_REQ_LINE | Deleting multiple path information from servers
+    Permission: None
+    Sample: post /simple/v1/objects/servers/actions/remove-paths/invoke (Asynchronous Command) The following request deletes multiple path information entries from servers. You can delete path information from a maximum of 64 servers in a single request. Processing more than 2,000 resources concurrently on asyn
+
+[55] NO_REQ_LINE | Getting information about a specific server
+    Permission: None
+    Sample: get /simple/v1/objects/servers/{id} (Synchronous Command) The following request gets information about the server corresponding to the specified server ID.
+
+[56] NO_REQ_LINE | Deleting a server
+    Permission: None
+    Sample: delete /simple/v1/objects/servers/{id} (Asynchronous Command) The following request deletes information registered in a storage system about the server corresponding to the specified server ID.
+
+[57] NO_REQ_LINE | Changing server settings
+    Permission: None
+    Sample: patch /simple/v1/objects/servers/{id} (Asynchronous Command) The following request changes the settings of the server corresponding to the specified server ID.
+
+[58] NO_REQ_LINE | Getting information about the WWN of an HBA (iSCSI name)
+    Permission: None
+    Sample: get /simple/v1/objects/servers/{id}/hbas (Synchronous Command) The following request obtains information about the WWN of an HBA (or the iSCSI name) of the server that corresponds to the specified server ID.
+
+[59] NO_REQ_LINE | Adding information about the WWN of an HBA (iSCSI name)
+    Permission: None
+    Sample: post /simple/v1/objects/servers/{id}/hbas (Asynchronous Command) The following request adds information about the WWN of an HBA (or iSCSI name) to the server corresponding to the specified server ID. Processing more than 2,000 resources concurrently on asynchronous APIs may cause an error. If the er
+
+[60] NO_REQ_LINE | Getting information about the WWN of an HBA (iSCSI name) of a specific server
+    Permission: None
+    Sample: get /simple/v1/objects/servers/{id}/hbas/{hbaWwn} (Synchronous Command) The following request obtains information about the WWN of an HBA (or iSCSI name) of a specific server. Request message Combines multiple object IDs that are specified. To specify the WWN of the HBA Specify the serverId value an
+
+[61] NO_REQ_LINE | Deleting information about the WWN of an HBA (iSCSI name) from a server
+    Permission: None
+    Sample: delete /simple/v1/objects/servers/{id}/hbas/{hbaWwn} (Asynchronous Command) The following request deletes information about the WWN of an HBA (or the iSCSI name) from a specific server. Request message Combines multiple object IDs that are specified To specify the WWN of the HBA Specify the serverId
+
+[62] NO_REQ_LINE | Getting a list of server path information
+    Permission: None
+    Sample: get /simple/v1/objects/servers/{id}/paths (Synchronous Command) The following request obtains the path information of the specific server that corresponds to the specified server ID. You can also specify filter conditions.
+
+[63] NO_REQ_LINE | Adding path information to a server
+    Permission: None
+    Sample: post /simple/v1/objects/servers/{id}/paths (Asynchronous Command) The following request adds path information to the specific server that corresponds to the specified server ID. Note: When the storage system is VSP One B20 series, you can also add multiple path information entries to servers in a si
+
+[64] NO_REQ_LINE | Getting information about the paths between a server and a specific port
+    Permission: None
+    Sample: get /simple/v1/objects/servers/{id}/paths/{hbaWwn},{portId} (Synchronous Command) The following request obtains information about the paths between the server and the specific port that corresponds to the specified server ID, WWN of an HBA (or iSCSI name), and port ID. Combine multiple object IDs sp
+
+[65] NO_REQ_LINE | Deleting path information from a server
+    Permission: None
+    Sample: delete /simple/v1/objects/servers/{id}/paths/{hbaWwn},{portId} (Asynchronous Command) The following request deletes path information from a specific server. Note: When the storage system is VSP One B20 series, you can also delete multiple path information entries from servers in a single request. Fo
+
+[66] NO_REQ_LINE | Getting information about iSCSI targets
+    Permission: None
+    Sample: get /simple/v1/objects/servers/{id}/target-iscsi-ports (Synchronous Command) The following request obtains information about the iSCSI target that corresponds to the specified server ID.
+
+[67] NO_REQ_LINE | Getting information about a specific iSCSI target
+    Permission: None
+    Sample: get /simple/v1/objects/servers/{id}/target-iscsi-ports/{portId} (Synchronous Command) The following request obtains information about the iSCSI target that corresponds to the specified server ID and port ID.
+
+[68] NO_REQ_LINE | Changing the settings of an iSCSI target
+    Permission: None
+    Sample: patch /simple/v1/objects/servers/{id}/target-iscsi-ports/{portId} (Asynchronous Command) The following request changes the iSCSI name of the iSCSI target that corresponds to the specified server ID and port ID.
+
+[69] NO_REQ_LINE | Adding host groups (iSCSI target) to a server
+    Permission: None
+    Sample: post /simple/v1/objects/servers/{id}/actions/add-host-groups/invoke (Asynchronous Command) The following request adds host groups (iSCSI target) to a specified server (specified by its server ID). Processing more than 2,000 resources concurrently on asynchronous APIs may cause an error. If the error
+
+[70] NO_REQ_LINE | Synchronizing a host group name (iSCSI target name) with a server nickname
+    Permission: None
+    Sample: post /simple/v1/objects/servers/{id}/actions/sync-host-group-names/invoke (Asynchronous Command) The following request synchronizes the name of a host group (or the name of an iSCSI target) associated with the server corresponding to the specified server ID with the nickname of the server.
+
+[71] NO_REQ_LINE | Getting port information
+    Permission: None
+    Sample: get /simple/v1/objects/ports (Synchronous Command) The following request obtains information about ports.
+
+[72] NO_REQ_LINE | Getting information about a specific port
+    Permission: None
+    Sample: get /simple/v1/objects/ports/{id} (Synchronous Command) This request gets information about the port for a specified port ID.
+
+[73] NO_REQ_LINE | Changing port settings
+    Permission: None
+    Sample: patch /simple/v1/objects/ports/{id} (Synchronous Command) The following request changes the settings of the port for the specified port ID. In VSP One B85, the ports for Mainframe are not changed. Note:This API can only be executed in the case of open system ports.
+
+[74] NO_REQ_LINE | Getting QoS group information
+    Permission: None
+    Sample: get /simple/v1/objects/qos-groups (Synchronous Command) This request gets a list of QoS group information.
+
+[75] NO_REQ_LINE | Creating a QoS group
+    Permission: None
+    Sample: post /simple/v1/objects/qos-groups (Asynchronous Command) This request creates a QoS group.
+
+[76] NO_REQ_LINE | Getting information for a specific QoS group
+    Permission: None
+    Sample: get /simple/v1/objects/qos-groups/{id} (Synchronous Command) This request gets information about a specific QoS group.
+
+[77] NO_REQ_LINE | Changing QoS settings for a QoS group
+    Permission: None
+    Sample: patch /simple/v1/objects/qos-groups/{id} (Asynchronous Command) This request changes the QoS settings of a specified QoS group.
+
+[78] NO_REQ_LINE | Deleting a QoS group
+    Permission: None
+    Sample: delete /simple/v1/objects/qos-groups/{id} (Asynchronous Command) This request deletes a QoS group. However, if the QoS group includes a volume, the QoS group cannot be deleted.
+
+[79] NO_REQ_LINE | Adding volumes to a QoS group
+    Permission: None
+    Sample: post /simple/v1/objects/qos-groups/{id}/actions/add-volumes/invoke (Asynchronous Command) This request adds volumes to a QoS group. Processing more than 2,000 resources concurrently on asynchronous APIs may cause an error. If the error occurs, please wait a moment and retry.
+
+[80] NO_REQ_LINE | Deleting volumes from a QoS group
+    Permission: None
+    Sample: post /simple/v1/objects/qos-groups/{id}/actions/remove-volumes/invoke (Asynchronous Command) This request deletes volumes from a QoS group. Processing more than 2,000 resources concurrently on asynchronous APIs may cause an error. If the error occurs, please wait a moment and retry.
+
+[81] NO_REQ_LINE | Getting parity group information
+    Permission: None
+    Sample: get /simple/v1/objects/parity-groups (Synchronous Command) The following request gets information about parity groups. This API can be used when the storage system is VSP One B85.
+
+[82] NO_REQ_LINE | Getting information about a specific parity groups
+    Permission: None
+    Sample: get /simple/v1/objects/parity-groups/{id} (Synchronous Command) The following request gets information about a specific parity groups using the specified parity groups ID. This API can be used when the storage system is VSP One B85.
+
+[83] NO_REQ_LINE | Getting external volume information
+    Permission: None
+    Sample: get /simple/v1/objects/external-volumes (Synchronous Command) The following request obtains information about external volumes. You can also specify filter conditions. In VSP One B85, the external volumes for Mainframe are not retrieved. Note: External volume group: An object created by mapping the 
+
+[84] NO_REQ_LINE | Creating an external volume
+    Permission: None
+    Sample: post /simple/v1/objects/external-volumes (Asynchronous Command) Create an external volume group by mapping the volumes of an externally connected storage system to the storage system, and then create external volumes from the external volume group. At the same time, an external path group and an ext
+
+[85] NO_REQ_LINE | Getting information about a specific external volume
+    Permission: None
+    Sample: get /simple/v1/objects/external-volumes/{id} (Synchronous Command) The following request gets information about the external volume corresponding to the specified external volume ID. In VSP One B85, the external volumes for Mainframe are not retrieved.
+
+[86] NO_REQ_LINE | Changing the nickname of an external volume
+    Permission: None
+    Sample: patch /simple/v1/objects/external-volumes/{id} (Synchronous Command) You can specify the ID of an external volume and then change the nickname of the external volume. In VSP One B85, the external volumes for Mainframe are not changed.
+
+[87] NO_REQ_LINE | Getting information about external path groups
+    Permission: None
+    Sample: get /simple/v1/objects/external-path-groups (Synchronous Command) You can obtain a list of information about external path groups and about related external paths.
+
+[88] NO_REQ_LINE | Getting information about a specific external path group
+    Permission: None
+    Sample: get /simple/v1/objects/external-path-groups/{id} (Synchronous Command) You can specify the ID of an external path group and obtain information about the specific external path group.
+
+[89] NO_REQ_LINE | Getting information about external volume groups
+    Permission: None
+    Sample: get /simple/v1/objects/external-parity-groups (Synchronous Command) You can obtain information about external volume groups. Query parameters With each request, you can obtain information about a maximum of 200 external volume groups. To obtain information about additional external volume groups, ex
+
+[90] NO_REQ_LINE | Getting information about a specific external volume group
+    Permission: None
+    Sample: get /simple/v1/objects/external-parity-groups/{id} (Synchronous Command) You can specify the ID of an external volume group and obtain information about the external volume group.
+
+[91] NO_REQ_LINE | Getting information about quorum disks
+    Permission: None
+    Sample: get /simple/v1/objects/quorum-disks (Synchronous Command) The following request gets information about quorum disks. You can also use this request to get information if quorum disk information is registered without an external volume.
+
+[92] NO_REQ_LINE | Registering information about a quorum disk
+    Permission: None
+    Sample: post /simple/v1/objects/quorum-disks (Asynchronous Command) In the storage system, you can register information about the quorum disk to use for global-active device.
+
+[93] NO_REQ_LINE | Getting information about a specific quorum disk
+    Permission: None
+    Sample: get /simple/v1/objects/quorum-disks/{id} (Synchronous Command) The following request gets information about a quorum disk by using the specified quorum disk ID. Note:To also delete external volumes, you must execute the API request that unmapping an external volume before you delete those volumes. F
+
+[94] NO_REQ_LINE | Deleting information about a quorum disk
+    Permission: None
+    Sample: delete /simple/v1/objects/quorum-disks/{id} (Asynchronous Command) You can delete information about a quorum disk from the storage system by specifying the Quorum disk ID. Note:To also delete external volumes, you must execute the API request that unmapping an external volume before you delete those
+
+[95] NO_REQ_LINE | Getting status information about an API function that performs asynchronous processing
+    Permission: None
+    Sample: get /simple/v1/objects/command-status/{id} (Synchronous Command) The following request obtains the status information about an API function that performs asynchronous processing. For the Authorization header of the request, specify the token of the session that was used when an API function that per
+
+[96] NO_REQ_LINE | Deleting status information about an API function that performs asynchronous processing
+    Permission: None
+    Sample: delete /simple/v1/objects/command-status/{id} (Synchronous Command) The following request deletes status information about an API function that performs asynchronous processing. Note: To delete status information for multiple entries, execute this API multiple times.
+
+[97] NO_REQ_LINE | Getting status information about multiple API functions that perform asynchronous processing
+    Permission: None
+    Sample: get /simple/v1/objects/command-status (Synchronous Command) The following request obtains the status information about multiple API functions that perform asynchronous processing, as specified by the query parameters. For the Authorization header of the request, specify the token of the session that
+
+[98] NO_REQ_LINE | Getting performance information for a specific QoS group
+    Permission: None
+    Sample: get /simple/v1/objects/performances/qos-groups/{id} (Synchronous Command) The following request gets performance information about a QoS group for the specified QoS group ID.
+
+[99] NO_REQ_LINE | Getting the operating status of snapshots and pools and GAD Pairs
+    Permission: None
+    Sample: get /simple/v1/objects/health-status (Synchronous Command) The following request gets status information about pools and snapshots, and GAD pairs, and enables you to check the operating status of storage resources.
+
+[100] NO_REQ_LINE | Getting volume ID information (all-types)
+    Permission: None
+    Sample: get /simple/v1/objects/all-types-of-volume-ids (Synchronous Command) The following request gets information about the ID of volumes. You can get information about ID of all types of volumes, regardless of the type of volume (virtual volume, internal volume, external volume), implementation status (i
+
+[101] NO_REQ_LINE | Getting information about a specific volume ID (all-types)
+    Permission: None
+    Sample: get /simple/v1/objects/all-types-of-volume-ids/{id} (Synchronous Command) The following request gets information about ID of a specific volume by using the specified volume ID. This API can be used when the storage system is VSP One B85.
+
+[102] NO_REQ_LINE | Getting a list of volume information of all types
+    Permission: None
+    Sample: get /simple/v1/objects/all-types-of-volumes (Synchronous Command) The following request gets information about a list of volume information of all types. This API can be used when the storage system is VSP One B85.
+
+[103] NO_REQ_LINE | Getting information about volumes of all types
+    Permission: None
+    Sample: get /simple/v1/objects/all-types-of-volumes/{id} (Synchronous Command) The following request gets information about volumes of all types. This API can be used when the storage system is VSP One B85.
+
+[104] NO_REQ_LINE | Getting the version information
+    Permission: None
+    Sample: get /configuration/version The following request gets information about the version of the REST API. No role is required to run this API request. This API request does not require authorization. Therefore, the Authorization header does not need to be specified.
+
+[105] NO_REQ_LINE | Getting a list of storage systems
+    Permission: None
+    Sample: get /v1/objects/storages The following request gets a list of the storage systems that can be operated from the REST API. You can check information about storage systems, such as the storage device ID and the serial number of the storage system.
+
+[106] NO_REQ_LINE | Getting information about a specific storage system
+    Permission: None
+    Sample: get /v1/objects/storages/instance The following request gets information about the storage system for which an operation is to be performed.
+
+[107] NO_REQ_LINE | Uploading the files required to set the transfer destination of audit log files or alert notifications
+    Permission: None
+    Sample: post /v1/objects/actions/file-upload/invoke The following request uploads the files required to set the transfer destination of audit log files or alert notifications. The files are uploaded from a REST API client to the storage system. In the request header of this API function, specify multipart/f
+
+[108] NO_REQ_LINE | Getting information about the alert notification email settings
+    Permission: None
+    Sample: get /v1/objects/alert-email-settings/instance The following request gets information about settings related to the sending of email notifications for the service information messages (SIMs) of storage systems.
+
+[109] NO_REQ_LINE | Specifying settings for alert notification emails
+    Permission: None
+    Sample: patch /v1/objects/alert-email-settings/instance The following request specifies settings related to the sending of email notifications for the service information messages (SIMs) of storage systems. You can specify, in a batch operation, the server that sends the alert notification emails, additiona
+
+[110] NO_REQ_LINE | Adding a destination address for alert notification emails
+    Permission: None
+    Sample: post /v1/objects/alert-email-settings/instance/actions/add-recipient-address/invoke You can add a destination address for alert notification emails. These notification emails are used to report service information messages (SIMs) of storage systems. This API allows you to add one destination address
+
+[111] NO_REQ_LINE | Deleting a destination address for alert notification emails
+    Permission: None
+    Sample: post /v1/objects/alert-email-settings/instance/actions/remove-recipient-address/invoke You can delete a destination address for alert notification emails. These notification emails are used to report service information messages (SIMs) of storage systems. This API allows you to delete one destinatio
+
+[112] NO_REQ_LINE | Sending a test alert notification email
+    Permission: None
+    Sample: post /v1/objects/alert-email-settings/instance/actions/send-email-test/invoke The following request sends a test alert notification email to verify that the settings related to the sending of email notifications for the service information messages (SIMs) of storage systems are correctly specified. 
+
+[113] NO_REQ_LINE | Getting information about the transfer destinations of alert notifications
+    Permission: None
+    Sample: get /v1/objects/alert-syslog-settings/instance The following request gets information, specified for a storage system, about the settings related to the transfer of alert notifications to the syslog servers. Note: You can use this API function for VSP 5000 series.
+
+[114] NO_REQ_LINE | Specifying the transfer destinations of alert notifications
+    Permission: None
+    Sample: patch /v1/objects/alert-syslog-settings/instance The following request specifies settings related to the transfer of alert notifications from a storage system to the syslog servers. Run this API function with https specified as the protocol to be used. Note: You can use this API function for VSP 500
+
+[115] NO_REQ_LINE | Sending test messages to the transfer destinations of alert notifications
+    Permission: None
+    Sample: post /v1/objects/alert-syslog-settings/instance/actions/send-test/invoke The following request sends test messages to the syslog servers to verify that the settings related to the transfer destinations of alert notifications are correctly specified. Note: You can use this API function for VSP 5000 s
+
+[116] NO_REQ_LINE | Getting a list of alert information
+    Permission: None
+    Sample: get /v1/objects/alerts The following request gets a list of alerts related to the error information (SIM) of a storage system. [Note] This API request can be used when the storage system is VSP One B85, VSP One B20 series, VSP E series, VSP G350, G370, G700, G900, VSP F350, F370, F700, F900. [Import
+
+[117] NO_REQ_LINE | Getting information about the transfer destinations of audit log files
+    Permission: None
+    Sample: get /v1/objects/auditlog-syslog-servers/instance The following request gets information, specified for a storage system, about the settings related to the transfer of audit log files to the syslog servers.
+
+[118] NO_REQ_LINE | Specifying the transfer destinations of audit log files
+    Permission: None
+    Sample: patch /v1/objects/auditlog-syslog-servers/instance The following request specifies settings related to the transfer of audit log files from a storage system to the syslog servers. Run this API function with https specified as the protocol to be used. [Note] If SSL communication is to be used to tran
+
+[119] NO_REQ_LINE | Sending test messages to the transfer destinations of audit log files
+    Permission: None
+    Sample: post /v1/objects/auditlog-syslog-servers/instance/actions/send-test/invoke The following request sends test messages to the syslog servers to verify that the settings related to the transfer destinations of audit log files are correctly specified. [Note] If you locked the resources of the target sto
+
+[120] NO_REQ_LINE | Getting information about channel boards
+    Permission: None
+    Sample: get /v1/objects/channel-boards This request gets information about all channel boards. [Note] You can use this API function for VSP 5000 series. To get up-to-date information, you must run the API request that refreshes the storage system's cache before running this request. For details, see "Updati
+
+[121] NO_REQ_LINE | Getting information about CHAP users
+    Permission: None
+    Sample: get /v1/objects/chap-users Using the specified port and iSCSI target, the following request gets the CHAP user information that is specified for the iSCSI target. Note that if the iSCSI target name or CHAP user name contains a single-byte space, the CHAP user name cannot be obtained.
+
+[122] NO_REQ_LINE | Setting the CHAP user name for the iSCSI target
+    Permission: None
+    Sample: post /v1/objects/chap-users The following request sets the CHAP user name for the iSCSI target. Two types of CHAP user names can be set, the CHAP user name of the iSCSI target side and the CHAP user name of the host (iSCSI initiator) that connects to the iSCSI target.
+
+[123] NO_REQ_LINE | Deleting the CHAP user from the iSCSI target
+    Permission: None
+    Sample: delete /v1/objects/chap-users/{portId},{hostGroupNumber},{wayOfChapUser},{chapUserName} The following request deletes the CHAP user name specified for the iSCSI target.
+
+[124] NO_REQ_LINE | Getting information about a specific CHAP user
+    Permission: None
+    Sample: get /v1/objects/chap-users/{portId},{hostGroupNumber},{wayOfChapUser},{chapUserName} The following request gets information about the specified CHAP user. Note that if the iSCSI target name or CHAP user name contains a space, the CHAP user name cannot be obtained.
+
+[125] NO_REQ_LINE | Setting a secret for the CHAP user
+    Permission: None
+    Sample: patch /v1/objects/chap-users/{portId},{hostGroupNumber},{wayOfChapUser},{chapUserName} The following request sets a secret for the specified CHAP user. If a secret is already set for the specified CHAP user, the current secret is overwritten.
+
+[126] NO_REQ_LINE | Getting information about CLPRs
+    Permission: None
+    Sample: get /v1/objects/clprs Obtain a list of CLPRs. You can obtain information such as the cache capacity, cache usage rate, and resident cache capacity.
+
+[127] NO_REQ_LINE | Creating a CLPR
+    Permission: None
+    Sample: post /v1/objects/clprs Create a CLPR. [Note] If you locked any resources of the target storage system by using the REST API, you will not be able to use this API function. In such cases, unlock the resources before running the API function.
+
+[128] NO_REQ_LINE | Deleting a CLPR
+    Permission: None
+    Sample: delete /v1/objects/clprs/{clprId} Delete a CLPR. Before deleting a CLPR, move any resources that are currently allocated to the CLPR to be deleted to other CLPRs. [Note] If you locked any resources of the target storage system by using the REST API, you will not be able to use this API function. In 
+
+[129] NO_REQ_LINE | Getting information about a specific CLPR
+    Permission: None
+    Sample: get /v1/objects/clprs/{clprId} Obtain information about a specific CLPR by specifying the CLPR ID. You can obtain information such as the cache capacity, cache usage rate, and resident cache capacity.
+
+[130] NO_REQ_LINE | Changing the settings of a CLPR
+    Permission: None
+    Sample: patch /v1/objects/clprs/{clprId} Change the name, cache size, and other settings of a CLPR. [Note] If you locked any resources of the target storage system by using the REST API, you will not be able to use this API function. In such cases, unlock the resources before running the API function.
+

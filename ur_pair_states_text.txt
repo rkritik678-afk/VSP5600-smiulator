@@ -1,0 +1,1209 @@
+--- PAGE 13 ---
+The required number of bitmap areas is based on the number of volumes being replicated and the size of the
+volumes. This affects the maximum number of pairs that can be created in the system.
+When you use a DP-VOL in a pair under one of the following conditions, the differential data is managed by the
+pool to which the UR pair volume is related:
+You create a UR pair by using a DP-VOL that is larger than 4,194,304 MB (8,589,934,592 blocks). In
+this case, additional pool capacity (up to 4 pages, depending on the software configuration) is required
+for each increase of user data size by 4 TB (4,123,168,604,160 bytes).
+You resynchronize a UR pair that contains a DP-VOL of any size with Advanced System Settings No. 5
+and No. 6 enabled.
+Advanced System Setting No. 6: Switch the control of differential bitmaps of volumes used for
+TC/TCMF/UR/URMF/GAD pairs whose capacity is 4TB or less (for open volumes)/262,668Cyl or less (for MF
+volumes) at creation of pairs.
+For a TC, TCMF, UR, URMF, or GAD pair that uses an open volume (only DP-VOL) with user capacity of
+4,194,304 MB or less, or a mainframe volume with user capacity of 262,668 Cyl or less, the differential data
+management for the target volume is enabled by the hierarchical difference at the new pair creation
+(hierarchical difference management). In addition, for a TC, TCMF, UR, URMF, or GAD pair that uses an open
+volume (only DP-VOL) with user capacity exceeding 4,194,304 MB, or a mainframe volume with user capacity
+exceeding 262,668 Cyl, the differential data management for the target volume is enabled by the hierarchical
+difference at the new pair creation regardless of this setting.
+Advanced System Setting No. 5: Switch the control of differential bitmaps of volumes used for
+TC/TCMF/UR/URMF/GAD pairs whose capacity is 4TB or less (for open volumes)/262,668Cyl or less (for MF
+volumes) at creation or resynchronization of pairs.
+For a TC, TCMF, UR, URMF, or GAD pair that uses an open volume (only DP-VOL) with user capacity of
+4,194,304 MB or less, or a mainframe volume with user capacity of 262,668 Cyl or less, the differential data
+management for the target volume is enabled by the hierarchical difference at the new pair creation or the pair
+resynchronization (hierarchical difference management). In addition, for a TC, TCMF, UR, URMF, or GAD pair
+that uses an open volume (only DP-VOL) with user capacity exceeding 4,194,304 MB, or a mainframe volume
+with user capacity exceeding 262,668 Cyl, the differential data management for the target volume is enabled
+by the hierarchical difference at the new pair creation regardless of this setting.
+When these Advanced System Settings (6 and 5) are enabled, the differential data is managed by the pool to
+which the pair volume is related even if the volume is smaller than 4 TB. This enables the total capacity of the
+pair volumes to be increased over 1.8 PB. If you want the differential data to be managed by the shared
+memory again after you create pairs whose total capacity is larger than 1.8 PB, you must reduce the total
+capacity of the pairs that are smaller than 4 TB to 1.8 PB by deleting some pairs. When the differential data is
+managed by the shared memory, the maximum total capacity of all remote copy pairs (including TC/TCz,
+UR/URz, and GAD) is 1.8 PB. For example, if the total capacity of the UR pairs is already 1.8 PB, you cannot
+create any TC pairs.
+Note: After you create a pair whose differential data is managed in a pool, data management might fail due to
+insufficient pool capacity. In this case, all of the P-VOL data is copied to the S-VOL in units of tracks when the
+pair is resynchronized.
+S-VOL write option
+When splitting a pair, you can set the S-VOL write option (Secondary Volume Write) to allow write I/O to the S-
+VOL. The S-VOL write option can be specified only when you are connected to the primary storage system,
+and it applies only to the specified pairs. When you resynchronize a split pair whose S-VOL is write-enabled,
+the secondary storage system sends the S-VOL track bitmap to the primary storage system, which merges the
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 13/477
+
+
+--- PAGE 14 ---
+P-VOL and S-VOL bitmaps to determine the tracks that need to be updated. This ensures proper
+resynchronization of the pair based on the P-VOL data.
+Pair status
+The pair status of a volume indicates the synchronization status of the pair to which it belongs. When a pair
+operation is performed, the pair status of the volumes changes. The pair status of a volume determines the
+operations that can be performed on the pair. For example, you can only split a pair when the pair status of the
+volumes is COPY or PAIR.
+During normal operations you need to monitor the pair status to ensure that you can perform the desired
+operations and to verify that operations completed successfully.
+Related reference
+Pair status definitions
+Pair status definitions
+Device Manager - Storage Navigator displays both the Device Manager - Storage Navigator pair status name
+and the CCI pair status name, except when the names are the same. When they are the same, the CCI status
+is not displayed.
+The following table lists and describes the pair status names.
+HDvM - SN
+status
+CCI status Description P-VOL
+access
+S-VOL
+access
+(Unpaired-
+no HDvM -
+SN status)
+SMPL The volume is not assigned to a pair and is
+not in a journal.
+Read/Write Read/Write
+ COPY COPY The initial copy operation is in progress. Read/Write Read Only
+ PAIR PAIR The pair is synchronized. Updates to the P-
+VOL are duplicated on the S-VOL.
+Read/Write Read Only
+HDvM - SN
+displays this
+status as 
+PAIR
+PFUL If data in the journal volume exceeds the
+threshold (80 %), pair status changes to
+PFUL. The pair is not suspended; the copy
+operation continues.
+If the journal option, Inflow Control, is set to
+Enable in HDvM - SN, or the modify journal
+command is executed in CCI when status
+changes to PFUL, host I/O is delayed
+because update I/O to the journal volume is
+delayed.
+Read/Write Read Only
+ PSUS PSUS The pair has been split by the user and the
+P-VOL and S-VOL are no longer
+Read/Write Read Only,
+but if you
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 14/477
+
+
+--- PAGE 15 ---
+HDvM - SN
+status
+CCI status Description P-VOL
+access
+S-VOL
+access
+SSUS synchronized.
+The primary and secondary storage
+systems keep track of journal data
+discarded during the split operation.
+When the operation is performed on
+the primary storage system, the
+status of both the P-VOL and S-VOL
+changes to PSUS.
+When the operation is performed on
+the secondary storage system, the
+status of the S-VOL changes to
+PSUS, and the primary storage
+system detects this and changes the
+P-VOL status to PSUS.
+SSUS is the S-VOL’s split status name.
+See also UR PSUS types and behaviors.
+enable the
+Secondary
+Volume Write
+option then
+split the pair
+from the
+primary site,
+it is
+Read/Write
+(Default is
+Disable).
+ PSUE PSUE The pair is suspended by the system due to
+an error; it is not synchronized.
+The primary and secondary storage
+systems keep track of journal data
+discarded during the suspension
+operation.
+The primary storage system keeps
+track of P-VOL tracks that are
+updated while the pair is suspended.
+When a UR suspension condition is
+detected, the primary storage system
+changes the P-VOL and S-VOL
+status to PSUE. If the secondary
+storage system detects the condition,
+it changes the S-VOL status to
+PSUE, and the primary storage
+system detects this and changes the
+P-VOL status to PSUE.
+See also UR PSUS types and behaviors.
+HDvM - SN:
+Read/Write
+CCI:
+Read/Write
+if no error in
+P-VOL
+Read Only
+Suspending
+(No equivalent
+CCI status)
+The pair is not synchronized and in transition
+from the PAIR or COPY status to PSUS or
+PSUE status.
+Read/Write Read Only
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 15/477
+
+
+--- PAGE 16 ---
+HDvM - SN
+status
+CCI status Description P-VOL
+access
+S-VOL
+access
+Deleting (No equivalent
+CCI status)
+The pair relationship is being deleted. When
+the operation is complete, the status
+changes to unpaired.
+Read/Write Read Only
+ HOLD (No equivalent
+CCI status)
+When used with TC, this status
+indicates that the creation of a delta
+resync pair is completed. Delta
+resync might not be executed
+depending on the internal process
+status even if the creation of the
+delta resync pair is completed. When
+used with GAD, this status indicates
+that delta resync can be executed. If
+the P-VOL status is HOLD, the
+updated data of the TC or GAD S-
+VOL is stored in the master journal
+volume.
+Operations allowed:
+- Delta resync
+- Pair-delete
+- Change pair options
+Read/Write1 Read/Write2
+HOLDING 3
+(No equivalent
+CCI status)
+When used with TC, this status indicates
+that the pair status is changing to HOLD so
+that the delta resync pair can be created.
+Operations allowed on pairs in HOLDING
+status:
+Delta resync operation
+Pair release
+Change pair options
+If the delta resync operation is run on a pair
+in HOLDING status, the operation could fail.
+If you specify Entire Copy for the Delta
+Resync Failure option (Change Journal
+Option dialog box), differential data is copied
+to an S-VOL.
+When used with GAD, preparing for delta
+resync. Delta resync execution will fail if the
+pair status is HOLDING. Specification of
+Entire Copy is invalid for the Delta Resync
+Failure option. Resync the UR pair in case of
+delta resync failure.
+Read/Write1 -
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 16/477
+
+
+--- PAGE 17 ---
+HDvM - SN
+status
+CCI status Description P-VOL
+access
+S-VOL
+access
+ HLDE (No equivalent
+CCI status)
+An error occurred on a pair in HOLD
+status.
+When P-VOL status is HLDE,
+incoming write data for the TC or
+GAD S-VOL is not stored in the
+master journal volume.
+Operations allowed on pairs in HLDE
+status:
+- Recover pair status to standby
+(HOLD)
+- Pair delete
+- Change pair options
+Read/Write1 -
+(No
+equivalent
+HDvM - SN
+status)
+PFUS This status results when the journal volume
+becomes full and suspends. Pair status
+changes from COPY, PAIR or PFUL to
+PFUS. The UR pair is suspended and the
+copy operation stops. Make sure to review
+configuration of the remote path and journal
+volume.
+If a Dynamic Provisioning virtual
+volume (DP-VOL) is used as the UR
+S-VOL, and the capacity of a pool-
+VOL is nearly full, UR status
+becomes PFUS and the pair is
+suspended.
+If the journal option Inflow Control is
+set to Yes when status changes to
+PFUS, the pair is not suspended for
+the time set in the Data Overflow
+Watch field in HDvM - SN, or for the
+time specified by the raidcom modify
+journal command with the -
+data_overflow_watch option in CCI,
+even when the journal volume
+becomes full. During the time it takes
+for the journal data area to clear, the
+response to host I/O is delayed.
+See Changing options used by
+journals for details about Data
+Overflow Watch.
+Read /Write Read Only,
+unless the
+write option is
+enabled.
+(No
+equivalent
+SSWS After Takeover, SSWS is the status of the S-
+VOL. With this status, data can be written to
+Read Only Read/Write
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 17/477
+
+
+--- PAGE 18 ---
+HDvM - SN
+status
+CCI status Description P-VOL
+access
+S-VOL
+access
+HDvM - SN
+status)
+the S-VOL.
+The copy flow between P-VOL and S-VOL is
+reversed by running the CCI horctakeover
+command or pairsplit -RS. Therefore, the S-
+VOL is ready for host write operations.
+During disaster recovery, the host can write
+data to the S-VOL in SSWS status at the
+intermediate site or secondary site.
+However, in a 3DC configuration in which
+three UR sites are combined, the host
+cannot write data to the S-VOL if the volume
+is shared by the mirror that includes the UR
+delta resync pair.
+Notes:
+1. Access to the P-VOL depends on the status of the TC or GAD pair that shares the volume.
+2. The UR S-VOL in HOLD status uses two mirrors. In a 3DC configuration combined with TrueCopy,
+accessing the S-VOL depends on the status of the mirror that is not HOLD. In a 3DC configuration in
+which three UR sites are combined, the host cannot write data to the S-VOL regardless of the mirror
+status.
+3. HOLDING indicates either that differential data used for a delta resync operation does not exist or
+that the system cannot judge whether the delta resync can be performed without the differential data.
+When differential data does not exist in the secondary TC or GAD site, even after the S-VOL is
+updated, the differential data might be discarded due to the one of the following reasons:
+The cache or shared memory was added to or removed from the system during maintenance
+work.
+The system was powered off during maintenance work.
+The UR, TC, or GAD pair was suspended and then resynchronized.
+After the system is back to normal, differential data is stored again in the TC S-VOL if you update the
+data in the primary site.
+The delta resync operation can be executed without differential data if the primary site has not
+received a data update or if data in the TC or GAD S-VOL and the UR S-VOL is the same.
+Even if the delta resync operation without differential data is executable, the pair status changes to
+HOLD even when the differential data exists if the conditions for discarding the differential data are
+satisfied. To change the status of the pair to HOLD, update the data in the primary storage system
+after the recovery from the condition of the differential data discarding.
+If you cannot connect to the secondary site of TC or GAD due to failures or disasters, the transition
+from HOLDING to HOLD is not performed correctly. When used with GAD, keep updating I/O from
+the server to GAD P-VOL or S-VOL for about two minutes.
+Additional information on pair status
+You should know what happens when you split or suspend a pair.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 18/477
+
+
+--- PAGE 19 ---
+When a pair is split by the user or suspended by the system, the primary storage system notifies the
+hosts by issuing a service information message (SIM). If SNMP is installed and operational, this SIM
+results in an SNMP trap indicating the reason for suspension.
+When you suspend a pair, the status changes to Suspending first, and then to PSUS. When you delete
+a pair, the status changes to Deleting first, and then to SMPL. However, Suspending and Deleting are
+not displayed as the pair status in CCI.
+If you split a pair in Flush mode, it takes some time for the pair status to change to PSUS. To shorten
+the time, select Purge for Split Mode in HDvM - SN, or execute the pairsplit -P command in CCI before
+splitting a pair. If a pair is split in Flush mode, the status changes to Suspending first, and then it
+changes to PSUS when all journals in the master journal are restored to the restore journal. The time
+for a pair to change to PSUS can be calculated as follows (the actual time might vary depending on the
+internal processing status of storage systems):
+time-for-Suspending (sec.) = C x U / V 
+where:
+C is the total capacity (GB) of the master journal volume.
+U is the usage rate of data (%) in the master journal volume.
+V is the line speed (GB/sec) between the primary and the secondary storage systems.
+The total capacity (GB) can be checked in the Journals tab of the Journals window or using the raidcom
+get ldev command.
+The data usage rate can be checked in the Performance Monitor window in Performance Monitor or
+using the raidcom get journal command. For details about Performance Monitor, see the Performance
+Guide.
+When using CCI to monitor the time until the status changes to PSUS in Flush mode, specify a value
+equal to or greater than the calculated time (in seconds) for the -t option of the pairsplit command.
+UR PSUS types and behaviors
+The PSUS status, which indicates that a pair is split or suspended, can be set by the user or by the system
+from the primary or secondary storage system.
+You can check the types of PSUS in Status of the View Pair Properties window. The following table lists and
+describes the PSUS status types.
+PSUS type Applies to Description
+S-VOL by Operator P-VOL, S-VOL The user split the pair from the primary or
+secondary storage system using the S-VOL-write
+option.
+CCI displays this PSUS type as SSWS.
+By MCU S-VOL The secondary storage system received a request
+from the primary storage system to split the pair.
+The P-VOL PSUS type is S-VOL by Operator.
+CCI displays this PSUS type as SSWS.
+By RCU P-VOL, S-VOL The primary storage system suspended the pair
+after detecting an error condition on the secondary
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 19/477
+
+
+--- PAGE 20 ---
+PSUS type Applies to Description
+storage system.
+The S-VOL suspend type is S-VOL Failure.
+CCI displays this suspend type as PSUE.
+Pairsplit-S to RCU P-VOL The primary storage system detected that the S-
+VOL is unpaired after the user released the pair
+from the secondary storage system.
+The pair cannot be resynchronized.
+JNL Cache Overflow P-VOL, S-VOL The pair was suspended because the journal
+volume was near capacity.
+CCI displays this PSUS type as SSWS.
+A pair can be split after the initial copy is complete.
+A pair must be split to perform maintenance on the P-VOL, or to enable write-access to the S-VOL.
+After the status changes to PSUS, the primary storage system performs the following tasks:
+Stops journal-obtain operations
+Continues to accept write I/Os from hosts to the P-VOL
+Keeps track of the updated P-VOL tracks
+When the UR pair is split by the user, the primary storage system and secondary storage system will
+either execute suspended update copy, synchronize the pair then split or delete suspended update
+copy then split the pair based on the user specified Split Mode option (Flush or Purge). The journal data
+that is deleted during UR pair split is stored in the primary and secondary storage systems. When the
+pair status becomes PSUS, the primary storage system will stop obtaining the journal for the pair and
+accept write I/O for split UR P-VOL and record the updated P-VOL track during pair split.
+If you enable the S-VOL write option (Secondary Volume Write) when splitting the pair, the secondary
+storage system keeps track of updated S-VOL tracks. When the pair is resynchronized, the secondary
+storage system sends the S-VOL track bitmap to the primary storage system, which then merges P-
+VOL and S-VOL bitmaps to synchronize the tracks.
+A split or suspended S-VOL has a separate consistency status, which indicates the S-VOL’s update
+sequence consistency with respect to the other S-VOLs in the associated journal. The consistency
+status is displayed only on the secondary storage system. The following table lists and describes the S-
+VOL consistency statuses.
+Table. S-VOL consistency statuses
+Consistency status Description
+Volume Only the current pair was split or suspended.
+Update sequence consistency between this S-VOL and other S-VOLs in the
+associated journal is not ensured.
+This S-VOL cannot be used for disaster recovery at the secondary site.
+This status is indicated when:
+The pair is split by the user using the Split Pairs window (Suspend
+Range-Volume (LU) pairsplit option).
+The pair is suspended due to a failure that did not affect the entire
+journal.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 20/477
+
+
+--- PAGE 21 ---
+Consistency status Description
+Mirror The pair was split or suspended along with the other pairs in the associated
+mirror.
+Update sequence consistency between this S-VOL and other S-VOLs in this
+mirror is ensured.
+This S-VOL can be used for disaster recovery on the secondary storage
+system.
+This status is indicated when:
+The mirror is split using the Split Mirrors window (or by specifying
+mirror of the CCI pairsplit -r option).
+All pairs in the associated mirror are suspended due to a failure that
+affected the entire group, for example, path failure.
+One pair in the mirror was suspended due to a failure that did not
+affect the entire group.
+UR PSUE types and behaviors
+The PSUE status, which indicates that a pair is suspended, can be set only by the primary or secondary
+storage system. The primary storage system suspends a pair and changes its status to PSUE when it detects
+any of the following conditions:
+The user has released the pair on the secondary storage system.
+An error condition related to the S-VOL or an update copy operation.
+The primary storage system is not able to communicate with the secondary storage system.
+A Universal Replicator suspension condition is detected by the system.
+The following table lists and describes the PSUE status types.
+PSUE Type Applies to Description
+S-VOL Failure P-VOL, S-VOL The primary storage system detected an error during
+communication with the secondary storage system or during update
+copying.
+S-VOL PSUE type is usually PSUE-S-VOL Failure.
+CCI might display this status as SSWS.
+MCU IMPL P-VOL, S-VOL The primary storage system could not find valid control information
+in its nonvolatile memory during IMPL (initial microprogram load).
+This condition occurs if the primary storage system is without power
+for more than 48 hours (power failure and fully discharged backup
+batteries).
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 21/477
+
+
+--- PAGE 22 ---
+PSUE Type Applies to Description
+Initial Copy
+Failed
+P-VOL, S-VOL The pair was suspended before the initial copy operation was
+complete. The data on the S-VOL is not identical to the data on the
+P-VOL.
+CCI might display this status as SSWS.
+MCU P/S OFF S-VOL The primary storage system is powered off.
+CCI displays this as SSUS.
+When a pair is suspended, the primary storage system stops performing journal-obtain operations for the pair.
+However, the primary storage system continues the following operations:
+Continues accepting write I/Os for the suspended P-VOL
+Keeps track of the P-VOL cylinders/tracks that are updated
+Keeps track of journal data discarded during the pair suspension. (Both primary and secondary storage
+systems do this.)
+A split or suspended S-VOL has a separate consistency status that indicates its update sequence consistency
+with respect to the other S-VOLs in the associated journal. Consistency status displays on the secondary
+storage system only. Table 1 describes S-VOL consistency statuses.
+When the pair is resynchronized, the primary and secondary storage systems perform the following operations:
+The secondary storage system sends the S-VOL bitmap to the primary storage system
+The primary storage system merges the P-VOL and S-VOL bitmaps to synchronize the tracks
+These actions ensure that all cylinders/tracks containing journal data discarded on the secondary storage
+system are resynchronized.
+3DC configurations with three UR sites
+You create a 3DC multi-target or 3DC cascade configuration by combining three Universal Replicator sites. A
+3DC multi-target configuration involves one primary site and two secondary sites. A 3DC cascade configuration
+involves a primary site, an intermediate site, and a secondary site.
+The following table describes the combinations of storage systems and DKCMAIN microcode versions that can
+be used in the 3DC configuration with three Universal Replicator sites.
+Storage system that supports 3DC configuration
+with three UR sites
+Storage systems that can be connected to
+VSP 5000 series (90-08-22-xx/xx or later) VSP E series (93-06-22-xx/xx or later)
+VSP 5200, VSP 5600 (90-08-61-xx/xx or later) VSP G/F700, VSP G/F900 (88-08-08-xx/xx or later)
+VSP E590, VSP E790 (93-06-22-xx/xx or later) VSP 5000 series, VSP E series
+VSP E990 VSP 5000 series, VSP G1x00, VSP F1500, VSP E
+series, VSP G/F900, VSP G800, VSP F800
+VSP E1090 (93-06-22-xx/xx or later) VSP 5000 series, VSP E series
+VSP E1090 (93-06-61-xx/xx or later) VSP 5000 series, VSP E series
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 22/477
+
+
+--- PAGE 23 ---
+Storage system that supports 3DC configuration
+with three UR sites
+Storage systems that can be connected to
+VSP G700, VSP F700 (88-08-08-xx/xx or later)
+VSP G/F900 (88-08-08-xx/xx or later)
+Note: A 3DC multi-target or 3DC cascade configuration created by combining three Universal Replicator sites is
+not supported for a volume connected to a host using NVMe-oF.
+3DC multi-target configuration with three UR sites
+With Universal Replicator, you can set up two secondary sites for one primary site.
+The following illustration shows the 3DC multi-target configuration with three UR sites:
+UR primary site
+UR secondary site (copies data with a mirror whose ID is an arbitrary number (M in the illustration) from
+the primary site).
+UR secondary site (copies data with a mirror whose ID is an arbitrary number (N in the illustration) from
+the primary site).
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 23/477
+
+--- PAGE 199 ---
+When a system is powered on, you must wait five (5) minutes before performing Universal Replicator
+operations. If not, the pairs might be suspended with a failure.
+When power is removed from primary or secondary storage system
+If power is removed from the primary storage system during remote copy operations, the primary
+storage system assumes that a failure has occurred and splits all pairs. When the primary storage
+system splits pairs, the secondary storage system also assumes that a failure occurs and splits all
+pairs.
+If power is removed from the secondary storage system during remote copy operations, the secondary
+storage system assumes that a failure has occurred and splits all pairs. When the secondary storage
+system splits pairs, the primary storage system also assumes that a failure occurs and splits all pairs.
+When power is removed from network relay devices
+If power is removed from a network relay device during remote copy operations, the primary and secondary
+storage systems assume that a failure has occurred and split all pairs.
+Planned outage of storage systems and network devices
+This topic provides instructions for performing a planned outage of storage systems and network relay devices.
+Note: When you are planning to intentionally power off the primary or secondary storage system, contact your
+Hitachi Vantara account team and ask them to power off the system.
+To power off primary and secondary storage systems at the same time, see Powering-off primary and
+secondary storage systems at the same time.
+Powering-off the primary or secondary storage system
+Use the following procedure to power off the primary or secondary storage system.
+1. Ensure that all pairs or mirrors are split and that the status of all the pairs is PSUS. Otherwise the pairs
+could be suspended due to failure.
+2. Turn power off.
+3. When ready, power on the system.
+CAUTION:
+Wait five (5) minutes after powering on a system before performing Universal Replicator operations;
+otherwise the pairs could be suspended with a failure.
+4. When the system is ready to resume copy operations, on the primary site, resynchronize the pairs that
+have been split.
+5. Confirm that the status of the pairs is COPY or PAIR.
+Correcting errors made when powering-off
+If a secondary storage system remains in Suspending status because you powered-off while the primary
+storage system was copying data, delete the pair forcibly in both primary and secondary storage system, and
+then re-create the pair.
+Powering-off primary and secondary storage systems at the same time
+The primary storage system must be powered off before the secondary storage system is powered off. When
+you are ready to power the systems on, the secondary storage system must be powered on before the primary
+storage system.
+Use the following procedure to power off the primary and secondary storage systems at the same time.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 199/477
+
+
+--- PAGE 200 ---
+1. Split all pairs that will be affected. For example, if two primary storage systems and one secondary
+storage system are connected to each other and you want to power off one of the primary storage
+system and the secondary storage system, you must split the pairs on all three systems since they are
+all affected.
+2. After the pairs are split, confirm that their status is PSUS at the primary storage system.
+3. Power off the primary storage system.
+4. Power off the secondary storage system.
+5. Power on the secondary storage system.
+6. When the secondary storage system is ready to resume copy operations, power on the primary storage
+system.
+CAUTION:
+Wait five (5) minutes after powering on a system before performing Universal Replicator operations;
+otherwise the pairs could be suspended with a failure.
+7. When the primary storage system is ready to resume copy operations, resynchronize the pairs that
+have been split at the primary storage system. Confirm that the status of the pairs is changed to COPY
+or PAIR.
+After turning power on or off for both the primary and secondary storage system at the same time, if pair status
+at primary storage system is PSUS and a status of a pair of secondary storage system is PAIR, use Device
+Manager - Storage Navigator to suspend the pair of the secondary storage system. After confirming that the
+statuses of the pair on both systems is PSUS, resynchronize the pair at the primary storage system.
+Powering-off network relay devices
+Use the following procedure to power off network relay devices.
+1. Ensure that all pairs or mirrors are split and that the status of all the pairs is PSUS.
+2. Power off the device.
+3. When ready power on the network relay device.
+4. When the network relay device is ready for copy operations, from the primary site, resynchronize the
+pairs that have been split.
+5. Confirm that pair status is COPY or PAIR.
+Planned outage of storage systems in a GAD 3DC delta resync environment (VSP
+5000 series)
+This topic describes and provides instructions for performing planned outages of storage systems in a GAD
+3DC delta resync (GAD+UR) environment. For details about I/O modes, see the Global-Active Device User
+Guide.
+Powering off the GAD+UR primary storage system
+Use the following procedure to power off the primary storage system in a GAD 3DC delta resync environment.
+1. Using the alternate path software, stop I/O from servers to the primary storage system.
+Direct server I/O to the GAD secondary storage system.
+2. On the GAD secondary storage system, suspend the GAD pairs by specifying the S-VOL (swap
+suspension).
+Command example: pairsplit -g oraHA -RS -IH1
+3. Confirm that the pair types and the pair statuses are changed as shown in the following table.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 200/477
+
+
+--- PAGE 201 ---
+Before the GAD pair suspension After the GAD pair suspension
+Pair type Pair status Pair type Pair status
+P-VOL S-VOL P-VOL S-VOL
+GAD pair PAIR
+(Mirror(RL))
+PAIR
+(Mirror(RL))
+GAD pair PSUS (Block) SSWS
+(Local)
+UR pair PAIR PAIR UR delta resync
+pair
+PSUE1 SSUS2
+UR delta resync
+pair
+PSUS2 SSUS2 UR pair PAIR PAIR
+Notes:
+a. Device Manager - Storage Navigator displays HOLDING.
+b. Device Manager - Storage Navigator displays HOLD.
+4. Power off the primary storage system.
+Powering on the GAD+UR primary storage system
+Use the following procedure to power on the primary storage system in a GAD 3DC delta resync environment.
+1. Power on the primary storage system.
+2. Confirm that the storage systems do not have any blocked parts.
+If any parts are blocked, recover them.
+3. Check for SIMs about path blockage, and delete the SIMs.
+4. On the GAD secondary storage system, resynchronize the GAD pair by specifying the S-VOL (swap
+resync).
+Command example: pairresync -g oraHA -swaps -IH1
+A volume on the primary storage system changes to an S-VOL, and a volume on the secondary storage
+system changes to a P-VOL.
+5. Confirm that the pair statuses are changed as shown in the following table.
+Pair type Before the GAD pair resync After the GAD pair resync
+P-VOL S-VOL P-VOL S-VOL
+GAD pair PSUS (Block) SSWS (Local) PAIR
+(Mirror(RL))
+PAIR
+(Mirror(RL))
+UR delta resync pair PSUE1 SSUS2 PSUE1 SSUS2
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 201/477
+
+
+--- PAGE 202 ---
+Pair type Before the GAD pair resync After the GAD pair resync
+P-VOL S-VOL P-VOL S-VOL
+UR pair PAIR PAIR PAIR PAIR
+Notes:
+a. Device Manager - Storage Navigator displays HOLDING.
+b. Device Manager - Storage Navigator displays HOLD.
+6. Keep updating I/O to the P-VOL or GAD S-VOL for two minutes.
+The information on the system configuration is reported among the primary, GAD secondary, and UR
+secondary storage systems. At the time, the UR delta resync pair status is changed from PSUE to
+PSUS. The mirror status of the journal is displayed as PJNS. Confirm that no failure SIMs are
+displayed.
+The GAD P-VOL and S-VOL are now reversed compared to the original configuration before the planned
+outage. To restore the original configuration, reverse the GAD P-VOL and S-VOL.
+Related tasks
+Reversing the GAD P-VOL and S-VOL (GAD+UR)
+Powering off the GAD secondary storage system
+Use the following procedure to power off the GAD secondary storage system in a GAD 3DC delta resync
+environment.
+1. Using the alternate path software, stop I/O from servers to the GAD secondary storage system.
+Direct server I/O to the primary storage system.
+2. On the primary storage system, resynchronize the GAD pair by specifying the P-VOL.
+Command example: pairsplit -g oraHA -IH0
+3. Confirm that the pair statuses are changed as shown in the following table.
+Pair type Before the GAD pair suspension After the GAD pair
+suspension
+P-VOL S-VOL P-VOL S-VOL
+GAD pair PAIR (Mirror(RL)) PAIR
+(Mirror(RL))
+PSUS (Local) PSUS
+(Block)
+UR pair PAIR PAIR PAIR PAIR
+UR delta resync pair PSUS1 SSUS1 PSUE2 SSUS1
+Notes:
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 202/477
+
+
+--- PAGE 203 ---
+Pair type Before the GAD pair suspension After the GAD pair
+suspension
+P-VOL S-VOL P-VOL S-VOL
+a. Device Manager - Storage Navigator displays HOLD.
+b. Device Manager - Storage Navigator displays HOLDING.
+4. Power off the GAD secondary storage system.
+Powering on the GAD secondary storage system
+Use the following procedure to power on the GAD secondary storage system in a GAD 3DC delta resync
+environment.
+1. Power on the GAD secondary storage system.
+2. Confirm that the primary and secondary storage systems and the external storage system for the
+quorum disk do not have any blocked parts.
+If any parts are blocked, recover them.
+3. Check for SIMs about path blockage, and delete the SIMs.
+4. On the primary storage system, resynchronize the GAD pairs by specifying the P-VOL.
+Command example: pairresync -g oraHA -IH0
+5. Confirm that the pair statuses are changed as shown in the following table.
+Pair type Before the GAD pair resync After the GAD pair resync
+P-VOL S-VOL P-VOL S-VOL
+GAD pair PSUS (Local) PSUS (Block) PAIR
+(Mirror(RL))
+PAIR
+(Mirror(RL))
+UR pair PAIR PAIR PAIR PAIR
+UR delta resync pair PSUE1 SSUS2 PSUE1 SSUS2
+Notes:
+a. Device Manager - Storage Navigator displays HOLDING.
+b. Device Manager - Storage Navigator displays HOLD.
+6. Keep updating I/O to P-VOL or GAD S-VOL for two minutes.
+The information on the system configuration is reported among the primary, GAD secondary, and UR
+secondary storage systems. At the time, the UR delta resync pair status is changed from PSUE to
+PSUS. The mirror status of the journal is displayed as PJNS. Confirm that no failure SIMs are
+displayed.
+Powering off the UR secondary storage system
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 203/477
+
+
+--- PAGE 204 ---
+Use the following procedure to power off the UR secondary storage system in a GAD 3DC delta resync
+environment.
+1. On the primary storage system, suspend the UR pairs by specifying the P-VOL.
+Command example: pairsplit -g oraREMOTE -IH0
+2. Confirm that the pair statuses are changed as shown in the following table.
+Pair type Before the GAD pair suspension After the GAD pair
+suspension
+P-VOL S-VOL P-VOL S-VOL
+GAD pair PAIR (Mirror(RL)) PAIR
+(Mirror(RL))
+PAIR
+(Mirror(RL))
+PAIR
+(Mirror(RL))
+UR pair PAIR PAIR PSUS PSUS
+UR delta resync pair PSUS1 SSUS1 PSUE2 SSUS1
+Notes:
+a. Device Manager - Storage Navigator displays HOLD.
+b. Device Manager - Storage Navigator displays HOLDING.
+3. Power off the UR secondary storage system.
+Powering on the UR secondary storage system
+Use the following procedure to power on the UR secondary storage system in a GAD 3DC delta resync
+environment.
+1. Power on the UR secondary storage system.
+2. Confirm that the primary and secondary storage systems and the external storage system for the
+quorum disk do not have any blocked parts.
+If any parts are blocked, recover them.
+3. Check for SIMs about path blockage, and delete the SIMs.
+4. On the primary storage system, resynchronize the UR pairs by specifying the P-VOL.
+Command example: pairresync -g oraREMOTE -IH0
+5. Confirm that the pair statuses are changed as shown in the following table.
+Pair type Before the GAD pair resync After the GAD pair resync
+P-VOL S-VOL P-VOL S-VOL
+GAD pair PAIR (Mirror(RL)) PAIR
+(Mirror(RL))
+PAIR
+(Mirror(RL))
+PAIR
+(Mirror(RL))
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 204/477
+
+
+--- PAGE 205 ---
+Pair type Before the GAD pair resync After the GAD pair resync
+P-VOL S-VOL P-VOL S-VOL
+UR pair PSUS PSUS PAIR PAIR
+UR delta resync pair PSUE1 SSUS2 PSUE1 SSUS2
+Notes:
+a. Device Manager - Storage Navigator displays HOLDING.
+b. Device Manager - Storage Navigator displays HOLD.
+6. Keep updating I/O to P-VOL or GAD S-VOL for two minutes.
+The information on the system configuration is reported among the primary, GAD secondary, and UR
+secondary storage systems. At the time, the UR delta resync pair status is changed from PSUE to
+PSUS. The mirror status of the journal is displayed as PJNS. Confirm that no failure SIMs are
+displayed.
+Powering off the external storage system, I/O at primary site
+(GAD+UR)
+Use the following procedure to power off the external storage system when server I/O continues to the primary
+storage system in a GAD 3DC delta resync environment.
+1. Using the alternate path software, stop I/O from servers to the GAD secondary storage system.
+Direct server I/O to the primary storage system.
+2. On the primary storage system, resynchronize the GAD pair by specifying the P-VOL.
+Command example: pairsplit -g oraHA -IH0
+3. Confirm that the pair statuses are changed as shown in the following table.
+Pair type Before the GAD pair suspension After the GAD pair
+suspension
+P-VOL S-VOL P-VOL S-VOL
+GAD pair PAIR (Mirror(RL)) PAIR
+(Mirror(RL))
+PSUS (Local) PSUS
+(Block)
+UR pair PAIR PAIR PAIR PAIR
+UR delta resync pair PSUS1 SSUS1 PSUE2 SSUS1
+Notes:
+a. Device Manager - Storage Navigator displays HOLD.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 205/477
+
+
+--- PAGE 206 ---
+Pair type Before the GAD pair suspension After the GAD pair
+suspension
+P-VOL S-VOL P-VOL S-VOL
+b. Device Manager - Storage Navigator displays HOLDING.
+4. On the primary and GAD secondary storage systems, disconnect the quorum disks.
+Command example: raidcom disconnect external_grp -ldev_id 0x9999 -IH0
+Note: When you disconnect a quorum disk, SIM (def0zz) (quorum disk blockade) might be issued (zz:
+quorum disk ID). If this SIM is issued, delete the SIM after powering on the storage system and
+reconnecting the quorum disk.
+5. Power off the external storage system.
+Powering on the external storage system, I/O at primary site
+(GAD+UR)
+Use the following procedure to power on the external storage system when server I/O continues to the primary
+storage system in a GAD 3DC delta resync environment.
+1. Power on the external storage system.
+2. Confirm that the primary and secondary storage systems and the external storage system for the
+quorum disk do not have any blocked parts.
+If any parts are blocked, recover them.
+3. Check for SIMs about path blockage, and delete the SIMs.
+4. On the primary and GAD secondary storage systems, establish the connections to the quorum disks.
+Command example: raidcom check_ext_storage external_grp -ldev_id 0x9999 -IH0
+5. On the primary and GAD secondary storage systems, confirm that the connections to the quorum disks
+have been established.
+Command example: raidcom get external_grp -external_grp_id 1-1 -IH0
+6. Confirm that the external volumes of the primary and GAD secondary storage systems are recognized
+as quorum disks.
+Command example: raidcom get ldev -ldev_id 0x9999 -IH0
+7. On the primary and GAD secondary storage systems, check for SIMs about quorum disk blockade, and
+delete the SIMs.
+8. Wait for more than 5 minutes after completing step 4, and then resynchronize the GAD pairs on the
+primary storage system by specifying the P-VOL.
+Command example: pairresync -g oraHA -IH0
+9. Confirm that the pair statuses are changed as shown in the following table.
+Pair type Before the GAD pair resync After the GAD pair resync
+P-VOL S-VOL P-VOL S-VOL
+GAD pair PSUS (Local) PSUS (Block) PAIR
+(Mirror(RL))
+PAIR
+(Mirror(RL))
+UR pair PAIR PAIR PAIR PAIR
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 206/477
+
+
+--- PAGE 207 ---
+Pair type Before the GAD pair resync After the GAD pair resync
+P-VOL S-VOL P-VOL S-VOL
+UR delta resync pair PSUE1 SSUS2 PSUE1 SSUS2
+Notes:
+a. Device Manager - Storage Navigator displays HOLDING.
+b. Device Manager - Storage Navigator displays HOLD.
+10. Keep updating I/O to P-VOL or GAD S-VOL for two minutes.
+The information on the system configuration is reported among the primary, GAD secondary, and UR
+secondary storage systems. At the time, the UR delta resync pair status is changed from PSUE to
+PSUS. The mirror status of the journal is displayed as PJNS. Confirm that no failure SIMs are
+displayed.
+Related tasks
+Reversing the GAD P-VOL and S-VOL (GAD+UR)
+Powering off external storage system, I/O at secondary site (GAD+UR)
+Use the following procedure to power off the external storage system when server I/O continues to the GAD
+storage system in a GAD 3DC delta resync environment.
+1. Using the alternate path software, stop I/O from servers to the primary storage system. Direct server
+I/O to the GAD secondary storage system.
+2. On the GAD secondary storage system, suspend the GAD pairs by specifying the S-VOL (swap
+suspension).
+Command example: pairsplit -g oraHA -RS -IH1
+3. Confirm that the pair types and the pair statuses are changed as shown in the following table.
+Before the GAD pair suspension After the GAD pair suspension
+Pair type Pair status Pair type Pair status
+P-VOL S-VOL P-VOL S-VOL
+GAD pair PAIR
+(Mirror(RL))
+PAIR
+(Mirror(RL))
+GAD pair PSUS (Block) SSWS
+(Local)
+UR pair PAIR PAIR UR delta resync
+pair
+PSUE1 SSUS2
+UR delta resync
+pair
+PSUS2 SSUS2 UR pair PAIR PAIR
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 207/477
+
+
+--- PAGE 208 ---
+Before the GAD pair suspension After the GAD pair suspension
+Pair type Pair status Pair type Pair status
+P-VOL S-VOL P-VOL S-VOL
+Notes:
+a. Device Manager - Storage Navigator displays HOLDING.
+b. Device Manager - Storage Navigator displays HOLD.
+4. On the primary and GAD secondary storage systems, disconnect the quorum disks.
+Command example: raidcom disconnect external_grp -ldev_id 0x8888 -IH1
+Note: When you disconnect a quorum disk, SIM (def0zz) (quorum disk blockade) might be issued (zz:
+quorum disk ID). If this SIM is issued, delete the SIM after powering on the storage system and
+reconnecting the quorum disk.
+5. Power off the external storage system.
+Powering on external storage system, I/O at secondary site (GAD+UR)
+Use the following procedure to power on the external storage system when server I/O continues to the GAD
+storage system in a GAD 3DC delta resync environment.
+1. Power on the external storage system.
+2. Confirm that the primary and secondary storage systems and the external storage system for the
+quorum disk do not have any blocked parts.
+If any parts are blocked, recover them.
+3. Check for SIMs about path blockage, and delete the SIMs.
+4. On the primary and GAD secondary storage systems, establish the connections to the quorum disks.
+Command example: raidcom check_ext_storage external_grp -ldev_id 0x8888 -IH1
+5. On the primary and GAD secondary storage systems, confirm that the connections to the quorum disks
+have been established.
+Command example: raidcom get external_grp -external_grp_id 1-2 -IH1
+6. Confirm that the external volumes of the primary and GAD secondary storage systems are recognized
+as quorum disks.
+Command example: raidcom get ldev -ldev_id 0x8888 -IH1
+7. On the primary and GAD secondary storage systems, check for SIMs about quorum disk blockade, and
+delete the SIMs.
+8. Wait for more than 5 minutes after completing step 4, and then resynchronize the GAD pairs on the
+GAD secondary storage system by specifying the S-VOL (swap resync).
+Command example: pairresync -g oraHA -swaps -IH1
+A volume on the primary storage system changes to an S-VOL, and a volume on the secondary storage
+system changes to a P-VOL.
+9. Confirm that the pair statuses are changed as shown in the following table.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 208/477
+
+
+--- PAGE 209 ---
+Pair type Before the GAD pair resync After the GAD pair resync
+P-VOL S-VOL P-VOL S-VOL
+GAD pair PSUS (Block) SSWS (Local) PAIR
+(Mirror(RL))
+PAIR
+(Mirror(RL))
+UR delta resync pair PSUE1 SSUS2 PSUE1 SSUS2
+UR pair PAIR PAIR PAIR PAIR
+Notes:
+a. Device Manager - Storage Navigator displays HOLDING.
+b. Device Manager - Storage Navigator displays HOLD.
+10. Keep updating I/O to P-VOL or GAD S-VOL for two minutes.
+The information on the system configuration is reported among the primary, GAD secondary, and UR
+secondary storage systems. At the time, the UR delta resync pair status is changed from PSUE to
+PSUS. The mirror status of the journal is displayed as PJNS. Confirm that no failure SIMs are
+displayed.
+The GAD P-VOL and S-VOL are reversed compared to the original configuration (before the planned outage).
+To restore the original configuration, reverse the GAD P-VOL and S-VOL.
+Related tasks
+Reversing the GAD P-VOL and S-VOL (GAD+UR)
+UR disaster recovery operations
+You can perform disaster recovery operations using Command Control Interface, including general recovery
+planning and procedures, recovery for 3DC configurations, and recovery for UR/ShadowImage shared
+configurations.
+Overview of disaster recovery operations
+The primary reason for using Universal Replicator and other remote replication software is disaster recovery.
+With copies of data at a secondary location, you can transfer operations to the secondary site, restore the lost
+or damaged information at the primary site, and then restore operations to the original configuration when
+recovery is complete.
+Maintaining copies in multiple secondary locations increases the level of data security, but some recovery
+procedures can be complex.
+Workflow for disaster recovery
+Workflow for disaster recovery operations
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 209/477
+
+
+--- PAGE 210 ---
+1. Prepare your data centers for disaster recovery, including identifying the data to be backed up,
+establishing the copy pairs, and installing and configuring the host failover software.
+See Preparing for disaster recovery.
+2. Establish file and database recovery procedures before disaster or failure occurs, as part of the UR
+planning process.
+See Preparing for file and database recovery.
+3. When a disaster or failure occurs at the primary site, switch host operations to the secondary site.
+See Switching host operations to the secondary site.
+4. While host operations continue at the secondary site, recover the primary site, and then reverse the
+copy direction of the volume pairs to copy the current host data from the secondary site back to the
+primary site.
+See Reversing copy direction from secondary to primary site.
+5. When the copy pairs are again synchronized, resume host operations at the primary site, and re-
+establish the original copy direction of the volume pairs.
+See Resuming host operations at the primary site.
+Preparing for disaster recovery
+Perform the following tasks to prepare for disaster recovery:
+Identify the data volumes that you want to back up for disaster recovery.
+Pair the important volumes using Universal Replicator.
+Install and configure the required software for host failover between the primary and secondary sites.
+Preparing for file and database recovery
+File recovery procedures are necessary when the primary or secondary storage system suspends a pair due to
+a disaster or failure. When this occurs, the S-VOL might contain in-process data resulting from an open data
+set or transactions that could not complete. File recovery procedures in these circumstances are the same as
+when a data volume becomes inaccessible due to control unit failure.
+You detect and re-create lost updates by checking database log files and other current information at the
+primary site.
+Design your recovery plan so that detection and retrieval of lost updates is performed after the application is
+started at the secondary site. The detection and retrieval process can take some time.
+Prepare for file and database recovery using files for file recovery (for example, database log files that have
+been verified as current).
+Remote copy and disaster recovery procedures are inherently complex. Consult your Hitachi Vantara account
+team about recovery procedures.
+Switching host operations to the secondary site
+Use these instructions for pairs in one or more primary or secondary storage systems.
+The first recovery task is to switch host operations to the secondary site using the CCI horctakeover command.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 210/477
+
+
+--- PAGE 211 ---
+The horctakeover command checks the pair status of S-VOLs and splits journals. Splitting the pairs in
+the journals ensures consistency and usability in the S-VOLs.
+The horctakeover command attempts to resynchronize pairs to reverse P-VOLs and S-VOLs.
+If a failure occurs after the one volume capacity of a UR pair can be expanded, the creation, resync,
+swap resync, and horctakeover operations of the UR pair cannot be performed because the capacity of
+both the volumes is not the same. Make sure to expand the other volume capacity so that the capacity
+of both the volumes is the same, and then retry the operation.
+If the horctakeover command runs successfully, host operations are taken over by the secondary site
+using the S-VOLs. For detailed information about CCI and horctakeover, see Command Control
+Interface User and Reference Guide.
+Reversing copy direction from secondary to primary site
+When host operations have been switched to the secondary site, restore the primary site and re-establish the
+UR system from the secondary to the primary site.
+1. Restore the primary storage system and data paths.
+2. Bring up the host servers at the primary site.
+3. Make sure that all UR components are operational.
+4. Do all of the following, as applicable:
+a. At the primary site, locate P-VOLs whose status is COPY or PAIR. Locate corresponding S-
+VOLs at the secondary site whose status is SSWS, which indicates that data is being written to
+the S-VOLs. At the primary site, split these pairs.
+b. At the primary site, locate P-VOLs whose status is other than unpaired. Locate corresponding
+S-VOLs at the secondary site whose status is unpaired. At the primary site, release the pairs.
+c. At the primary site, locate pairs whose status is unpaired. At the secondary site, release the
+pairs.
+5. On pairs that were split and in which S-VOL status is now SSWS, run the pairresync -swaps command.
+This reverses P-VOLs and S-VOLs and resynchronizes the pairs. The replication is from secondary site
+to original primary site.
+Note: When you run the pairresync -swaps command, you can use the -d option to specify a data
+volume. However, the command is rejected if the restore journal where the data volume belongs is in
+Active, Halting, or Stopping status.
+6. For S-VOLs whose status is unpaired, re-create the UR pairs specifying the S-VOLs as P-VOLs. This
+creates pairs in which P-VOLs and S-VOLs are reversed.
+7. Verify that pair status of all new S-VOLs (which were originally P-VOLs) changes from COPY to PAIR.
+When the pair status is changed to PAIR, initial copy operations are finished and consistency is
+maintained.
+Data in the secondary site is now reflected on the primary site.
+Resuming host operations at the primary site
+When UR pairs are established in the reverse direction between the secondary and primary sites, you can
+return host operations to the original configuration. This means resuming host operations at the primary site
+and reestablishing the original flow of data from primary to secondary storage systems. The following
+procedure explains how to resume normal operations at the primary site.
+1. At both sites, make sure that UR components are operational.
+2. Make sure that pair status of all P-VOLs and S-VOLs in all UR pairs is PAIR.
+3. Stop host applications at the secondary site.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 211/477
+
+
+--- PAGE 212 ---
+4. Issue a request for splitting pairs to master journals (these were originally the restore journals on the
+secondary site): use the Flush option when splitting pairs. If an error occurs when splitting pairs, fix the
+error, resume host operations at the secondary site, and then go back to step 1.
+5. If no errors occur, wait until suspension finishes. After suspension finishes, check for an S-VOL on the
+primary site whose status is not PSUS. If such a pair exists, fix the error and go back to step 1 after
+resuming your business task at the secondary site.
+6. When all S-VOLs at the primary site are in PSUS status, data in P-VOLs and S-VOLs are the same. S-
+VOLs at the primary site are ready for host read/write activity. Resume applications at the primary site.
+7. Run the pairresync -swaps command, which reverses P-VOLs and S-VOLs and resynchronizes the
+pairs. The replication is from the primary site to the secondary site (disaster recovery site).
+If a failure occurs after the one volume capacity of a UR pair can be expanded, the creation, resync,
+swap resync, and horctakeover operations of the UR pair cannot be performed because the capacity of
+both the volumes is not the same. Make sure to expand the other volume capacity so that the capacity
+of both the volumes is the same, and then retry the operation.
+Note: When you run the pairresync -swaps command, you can use the -d option to specify a data
+volume. However, the command is rejected if the restore journal where the data volume belongs is in
+Active, Halting or Stopping status.
+Recovery for configurations with multiple primary systems and secondary systems
+This topic provides recovery procedures for configurations with multiple primary systems and secondary
+systems.
+Switching from the primary to secondary site (multiple storage
+systems)
+If a disaster or a failure occurs in the primary site in a configuration with multiple primary and secondary
+systems, the operation continues at the secondary site, and data consistency within CCI CTG is maintained.
+If a disaster or a failure occurs at the primary site, switch the operation from the primary site to the secondary
+site first.
+1. Switch the operation from the primary site to the secondary site.
+2. From the secondary site, specify the swap option to split the pair (pairsplit –RS).
+3. Check if the UR S-VOLs of all storage systems at the secondary site are in the SSWS status.
+4. Resume the operation at the secondary site using the data volume in the SSWS status of storage
+systems at the secondary site.
+Transferring operations back to the primary site (multiple storage
+systems)
+After operations at the secondary site have resumed, if the other failures are corrected, operations at the
+primary site can be resumed.
+1. Make sure that the status of the UR secondary volumes of all secondary systems are SSWS.
+2. In the secondary site, specify the swap option to resynchronize the pairs (pairresync -swaps).
+If a failure occurs after the one volume capacity of a UR pair can be expanded, the creation, resync,
+swap resync, and horctakeover operations of the UR pair cannot be performed because the capacity of
+both the volumes is not the same. Make sure to expand the other volume capacity so that the capacity
+of both the volumes is the same, and then retry the operation.
+3. Switch operation from the secondary site to the primary site.
+4. In the primary site, execute the horctakeover command.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 212/477
+
+
+--- PAGE 213 ---
+Recovery for 3DC configurations with three UR sites
+This topic provides recovery procedures for 3DC configurations with three UR sites.
+Recovery for 3 UR DC multi-target configuration (when the delta
+operation resync is performed)
+In the event of a failure in the primary site, you can transfer production operations from the primary site to
+either one of the secondary sites. After the failure is corrected, you can transfer production operations back to
+the primary site.
+Before performing the following procedures, refer to Workflow for 3DC multi-target configuration with three UR
+sites to confirm that the configuration is correct. If the correct configuration is not established, delete the delta
+resync UR pair, and perform the recovery operations according to Switching from the primary to secondary site
+(multiple storage systems).
+Moving business operations to the secondary site
+You keep business operations running in the event of a failure at the primary site by moving those operations
+to a secondary site.
+1. Run the pairsplit -RS command on the pair at the alternative secondary site.
+2. Check the execution result of the pairsplit -RS command.
+3. Perform the delta resync operation by running the pairresync -swaps command on the delta resync
+pair.
+If a failure occurs after the one volume capacity of a UR pair can be expanded, the creation, resync,
+swap resync, and horctakeover operations of the UR pair cannot be performed because the capacity of
+both the volumes is not the same. Make sure to expand the other volume capacity so that the capacity
+of both the volumes is the same, and then retry the operation.
+4. Check that the P-VOL of the pair for delta resync at the secondary site changes to the P-VOL of the
+pair at the primary site and that the status of the P-VOL for delta resync at the secondary site changes
+to PAIR.
+You can use the P-VOL at the alternative secondary site to resume business operations after
+confirming these changes.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 213/477
+
+
+--- PAGE 214 ---
+Moving business operations back to the primary site
+You can return business operations from the secondary site back to the primary site after removing failures at
+the primary site and other sites.
+1. Stop business operations at the secondary site.
+2. If the secondary site to be reversed and the primary site pair are suspended, resynchronize the pair
+(pairresync -swaps), and then reverse the pair's primary and secondary volumes.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 214/477
+
+
+--- PAGE 215 ---
+If a failure occurs after the one volume capacity of a UR pair can be expanded, the creation, resync,
+swap resync, and horctakeover operations of the UR pair cannot be performed because the capacity of
+both the volumes is not the same. Make sure to expand the other volume capacity so that the capacity
+of both the volumes is the same, and then retry the operation.
+3. Run the pairsplit -RS command for the pair between the secondary site to be reversed and the primary
+site.
+4. Run the pairresync -swaps in the primary site, which reverses the primary and the secondary volumes
+to restore and resynchronize the pair.
+5. Check the execution result of pairresync -swaps command.
+If a failure occurs after the one volume capacity of a UR pair can be expanded, the creation, resync,
+swap resync, and horctakeover operations of the UR pair cannot be performed because the capacity of
+both the volumes is not the same. Make sure to expand the other volume capacity so that the capacity
+of both the volumes is the same, and then retry the operation.
+6. Resume business operations at the primary site.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 215/477
+

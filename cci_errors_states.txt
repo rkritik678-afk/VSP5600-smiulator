@@ -1,0 +1,390 @@
+=== PAGE 41 ===
+HORCM_SUPROW
+Make sure to specify ENABLE for the HORCM_SUPROW parameter to perform the Thin Image Advanced pair
+operations by using the pairXX command.
+To perform these operations, specify the following:
+HORCM_SUPROW 
+ENABLE
+If HORCM_SUPROW environment variables are set while the CCI instance starts, the behavior is the same as
+when HORCM_SUPROW is set to ENABLE in the configuration definition file.
+If the DKCMAIN version is A3-03-01-XX or later, HORCM_SUPROW can be specified.
+The following restrictions apply when HORCM_SUPROW and the HORCM_SUPROW environment variables
+are used:
+HORCM_SUPROW and the HORCM_SUPROW environment variables can only be used to perform
+the following operations:
+Perform Thin Image Advanced pair operations by using Hitachi Replication Manager, RM
+Shadow Copy Provider, and RM Storage Replication Adapter.
+Build the environment to perform Thin Image Advanced pair operations by using Hitachi
+Replication Manager, RM Shadow Copy Provider, and RM Storage Replication Adapter.
+In other cases, if you want to perform Thin Image Advanced pair operations, use the raidcom
+commands, such as raidcom add snapshot, raidcom get snapshot, or raidcom modify snapshot.
+If a volume belonging to a virtual storage machine created by a user is specified for HORCM_CMD in
+the configuration definition file, the paircreate, pairresync, or pairsplit command cannot be run for a Thin
+Image Advanced pair. If the command is run, an EX_CMDRJE (SSB1=2EF3, SSB2=9300) error is
+displayed.
+Do not use the pairXX command to perform the operations in a Thin Image Advanced pair created by
+using the raidcom add snapshot command. In addition, use the raidcom command to perform the
+operations in a Thin Image Advanced pair created by using the paircreate command only when the pair
+is no longer deleted by using the pairsplit -S command.
+Correspondence of the configuration definition file for cascading
+volume and mirror descriptors
+The CCI software (HORCM) is capable of keeping a record of the multiple pair configurations per LDEV. CCI
+distinguishes the records of the each pair configuration by MU#. You can assign 64 MU#s for local copy
+products and 4 MU#s for remote copy products as the following figure, you can define up to 68 device groups
+(records of pair configuration) in the configuration definition file.
+See the following figure for management of pair configuration by mirror descriptors.
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 41/858
+
+=== PAGE 67 ===
+Item Output example
+Title for performed
+command
+CMDLINE:
+Performed command raidcom modify ldev -ldev_id 1234 -status nml
+Display information of the result rows
+Item Output example
+Syslog fixed output part
+(Including the host name)
+Jun 27 10:15:13 rmsolx86 raidcom: [ID 702911 user.info]
+*It varies depending on the host OS.
+Process ID PID:1234
+[raidcom] [raidcom]
+Rows for the error
+information
+[EX_CMDRJE] An order to the control/command device was rejected It was
+rejected due to SKEY=0x05, ASC=0x26, ASCQ=0x00, SSB=0x2E11,0x2205
+on Serial#(64568)
+Result of
+get_command_status
+HANDLE SSB1 SSB2 ERR_CNT Serial# Description 00c4 - - 0 200414 -
+Rows for the returned
+values of a command
+[exit(0)]
+See the following display examples (It might vary depending on the host OS):
+Logs: during normal operation
+Aug 24 12:24:37 raidmanager raidcom: PID:06864 COMMAND NORMAL : EUserID for HORC : root
+(0) Fri Aug 24 12:24:36 2012
+Aug 24 12:24:37 raidmanager raidcom: PID:06864 CMDLINE : raidcom get command_status -ldev
+_id 0001
+Aug 24 12:24:37 raidmanager raidcom: PID:06864 [raidcom] HANDLE   SSB1    SSB2    ERR_CNT        
+Serial#     Description
+Aug 24 12:24:37 raidmanager raidcom: PID:06864 [raidcom] 00c3        -       -          0          
+64568     -
+Aug 24 12:24:37 raidmanager raidcom: PID:06864 [raidcom] [exit(0)]
+Logs: during abnormal operation
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 67/858
+
+=== PAGE 155 ===
+Storage system with
+P-VOL
+Storage system with S-VOL
+VSP G1000
+VSP G1500
+VSP F1500
+VSP Gx00
+models
+VSP Fx00 models
+VSP E series VSP 5000 series
+VSP F1500
+VSP Gx00 models
+VSP Fx00 models
+- - Not allowed Not allowed
+VSP E series - - - -
+VSP 5000 series - - - -
+Not allowed: CCI cannot operate on remote copy volume pairs.
+-: CCI can operate on remote copy volume pairs.
+If CCI issues a command to operate on a remote copy volume pair that belongs to a restricted combination, the
+command returns an EX_CMDRJE error and outputs the following SSB code:
+SSB1: B90A
+SSB2: B942
+If you do not need to use CCI to operate on a volume pair, use Device Manager - Storage Navigator. If you
+need to use CCI, observe the following rules in the CCI configuration definition files for managing secondary
+volumes.
+Do not define HORCM_VCMD.
+Do not define the command device belonging to a user-defined virtual storage machine for
+HORCM_CMD.
+Starting up CCI
+This guide helps you to get started with the CCI software. After you have installed the CCI software, you set the
+command device, create the configuration definition file(s), and (for OpenVMS only) follow the porting
+requirements and restrictions. One or two instances of CCI can be used simultaneously in the UNIX, Windows,
+and OpenVMS operating system environments.
+Starting up on UNIX systems
+Starting up one instance of CCI on a UNIX system
+1. Modify /etc/services to register the port name/number (service) of each configuration definition file.
+Make the port name/number the same on all servers:
+horcm xxxxx/udp xxxxx = the port name/number for horcm.conf
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 155/858
+
+=== PAGE 259 ===
+Restrictions for ShadowImage cascading volumes
+Pair Creation:
+Pair creation of S-VOL (oradb1) can only be performed after the pair creation of S/P-VOL (oradb). If you create
+the oradb1 pair first without creating the oradb, the subsequent oradb creation will be rejected with
+EX_CMDRJE or EX_CMDIOE.
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 259/858
+
+=== PAGE 260 ===
+Pair splitting:
+Pair splitting of S-VOL (oradb1) can only be performed after the S/P-VOL (oradb) is in a SMPL or PSUS state,
+since ShadowImage copies are asynchronous. If pair splitting of the S-VOL (oradb1) is attempted while the
+S/P-VOL (oradb) is in a COPY or PAIR state, the pairsplit command is rejected with EX_CMDRJE or
+EX_CMDIOE.
+Pair restore:
+Pair restore (resync from S-VOL (oradb1) to S/P-VOL) can only be performed when the S-VOL (oradb) and the
+P-VOL (oradb2) on the S/P-VOL are in the SMPL and PSUS states. If the pair restore of S-VOL (oradb1) is
+performed while either the S-VOL (oradb) or P-VOL (oradb2) on the S/P-VOL are in a COPY, PAIR or PSUS
+state, the pairresync -restore command is rejected with EX_CMDRJE or EX_CMDIOE.
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 260/858
+
+=== PAGE 261 ===
+Restriction for TrueCopy/ShadowImage cascading volumes
+Pair restore (resynchronization from S-VOL (oradb1) to S/P-VOL) can only be performed when the TrueCopy
+S-VOL (oradb) and the P-VOL (oradb2) on the S/P-VOL are in the SMPL or PSUS(SSUS) state. If pairresync of
+S-VOL (oradb1) is performed when the S/P-VOL (oradb or oradb2) is in any other state, the pairresync -restore
+option command is rejected with EX_CMDRJE or EX_CMDIOE.
+TrueCopy operations
+CCI TrueCopy commands operate in conjunction with the software on the UNIX/PC servers and the TrueCopy
+functions of the RAID storage systems. The CCI software provides failover and other functions such as backup
+commands to allow mutual hot standby in cooperation with the failover product on the UNIX/PC server (for
+example, MC/ServiceGuard, FirstWatch, HACMP).
+Note: For proper maintenance of TrueCopy operations, it is important to determine if there are any faults in
+paired volumes, recover the volumes from the failures as soon as possible, and continue operation in the
+original system.
+Note: For information about the operational requirements and specifications for TrueCopy, please see the
+Hitachi TrueCopy® User Guide for your storage system.
+TrueCopy takeover commands
+The figure given below illustrates a high-availability (HA) environment. When a server software error or a node
+error is detected, the HA failover software causes the cluster manager (CM) to monitor server programs and
+causes the CM of the standby node to automatically activate the HA control script of the corresponding server
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 261/858
+
+=== PAGE 262 ===
+program. The HA control script usually contains database recovery procedures, server program activation
+procedures, and other related recovery procedures. The TrueCopyCCI takeover commands are also activated
+by the HA control script.
+Legend
+CM (Cluster Manager): Demon process that keeps the consistency of the cluster by monitoring the
+node and server program in the cluster.
+Script: Shell script that automatically performs takeover process when CM detects the server failure.
+In an HA environment, a package is a group of applications that are scripted to run on the secondary host in
+the event of a primary host failure. When using the HA software (for example, MC/ServiceGuard), the package
+can be transferred to the standby node as an operation executed by the system administrator (see the figure
+given below for package transfer on high availability (HA) software).
+Note: If the operation is performed when CCI and TrueCopy are being used, the volume is switched from
+primary to secondary as if an error had occurred, even though data consistency is assured. When restoral of
+the original node occurs along with its original package (group of applications), it is necessary to copy the data
+on the secondary volume onto the primary volume; this operation can take as much time as the initial copy
+operation for the pair. In actual operation, no package can be transferred when TrueCopy is being used. The
+secondary package is switched to the primary package, and vice versa, when the primary volume is switched
+to the secondary volume. Therefore, the primary and secondary TrueCopy volumes should be switched
+depending on the package state.
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 262/858
+
+=== PAGE 263 ===
+The swap option of the takeover command allows swapping of the primary and secondary volume
+designations, so if the primary and secondary volume are switched due to a server error or package transfer,
+pair operation can be continued using the reversed volumes. When control is handed back over to the original
+node, swapping the volume designations again eliminates the need of copying them. In addition, the takeover
+command has the option to allow the secondary volume to be logically separated (for the purpose of recovery
+from a disaster at the original operating site). The takeover command has four functions designed for HA
+software operation: Takeoverswitch, swap-takeover, SVOL-takeover, and PVOL-takeover. This command is not
+available for ShadowImage.
+Takeover-switch function
+The control scripts activated by HA software are used by all nodes of a cluster in exactly the same manner so
+they have no discrimination between primary and secondary pair volumes (they just know the near and far disk
+in a pair). Thus, the takeover command, when activated by a control script, must check the combination of
+attributes of volumes possessed by the local and remote nodes and determine the proper takeover action. The
+table below shows the takeover actions, like Near/Local and Far/Remote Volume Attributes and Takeover
+ActionsNear/Local and Far/Remote Volume Attributes and Takeover Actions.
+Local node (Takeover node) Remote node Takeover action
+Volume
+attribute
+Fence and status Volume
+attribute
+P-VOL status
+SMPL - SMPL - Reject
+P-VOL - Nop-takeover1
+S-VOL - Unconformable
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 263/858
+
+=== PAGE 264 ===
+Local node (Takeover node) Remote node Takeover action
+Volume
+attribute
+Fence and status Volume
+attribute
+P-VOL status
+Unknown - Reject
+P-VOL
+(primary)
+Fence == Data or Status
+&& pair status == PSUE
+or PDUB or MINAP == 0
+SMPL - Reject
+P-VOL - Unconformable
+S-VOL - PVOL-Takeover2
+Unknown - PVOL-Takeover2
+Others SMPL - Reject
+P-VOL - Unconformable
+S-VOL - Nop-takeover1
+Unknown - Nop-takeover1
+S-VOL
+(secondary)
+Status == SSWS (After
+SVOL_SSUStakeover)
+- - Nop-takeover1
+Other than SSWS SMPL - Unconformable
+P-VOL PAIR or PFUL Swap-takeover2
+Others SVOL-takeover2
+S-VOL - Unconformable
+Unknown - SVOL-takeover2
+Notes:
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 264/858
+
+=== PAGE 265 ===
+Local node (Takeover node) Remote node Takeover action
+Volume
+attribute
+Fence and status Volume
+attribute
+P-VOL status
+1. No action needed to allow local writes.
+2. Required to allow local writes.
+Nop-takeover
+No operation is done to allow local writes, though the takeover command is accepted. Personality
+swaps must be accomplished in another way.
+Unconformable
+A pair of volumes are not conformable to each other as a pair (that is, one P-VOL, one S-VOL). The
+takeover command execution terminates abnormally.
+Reject
+The takeover command is rejected, and the operation terminates abnormally.
+Unknown
+The attribute of the remote node is unknown and cannot be identified. This means that the remote node
+system has gone down or cannot communicate over the LAN.
+SSWS
+Since the SSWS state is referring to a Suspend for Swapping with S-VOL Side only, the SSWS state is
+displayed as SSUS (SVOL_PSUS) by all commands except the -fc option of the pairdisplay command.
+Swap-takeover function
+The P-VOL status at the remote node is PAIR or PFUL (TrueCopy Async and over high-water mark) and the S-
+VOL has mirroring consistency. In such a state, it is possible to swap the primary and secondary volume
+designations to continue operation. The takeover command internally executes the operating commands
+(explained later) step by step, to swap the primary and secondary volume designations. Swapping can be
+specified at the granularity of volume pair, consistency group, or volume group.
+The swap-takeover function does not use Simplex and No Copy mode for Swapping in order to guarantee
+mirror consistence more surely, and it is included as a function of SVOL-takeover.
+1. As the preliminary step of swap-takeover, the command orders a Suspend for Swapping (SSWS) for
+the local volume (S-VOL). If this step fails, the swap-takeover function is disabled and it will be returned
+at an error.
+2. The command orders a Resync for Swapping for switch to the primary volume that the local volume (S-
+VOL) is swapped as the NEW_PVOL and re-synchronizes the NEW_SVOL based on the NEW_PVOL.
+As for the number of simultaneous copy tracks, if the remote host is known then the command will use
+the value of P-VOL specified at paircreate time, else (remote host is Unknown) the command will use a
+default of 3 as the number of tracks for Resync for Swapping.
+If this step fails, the swap-takeover function will be returned at SVOL-SSUS-takeover, and the local
+volume (S-VOL) is maintained in SSUS(PSUS) state which permits WRITE and maintaining delta data
+(BITMAP) for the secondary volume. Also this special state is displayed as SSWS state using -fc option
+of pairdisplay command.
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 265/858
+
+=== PAGE 266 ===
+TrueCopy Async/Universal Replicator specific behavior for swap-takeover:
+The S-VOL side CCI will issue a Suspend for Swapping to the S-VOL side storage system. Non-transmitted
+data which remains in the FIFO queue (sidefile) of the primary volume will be copied to the S-VOL side and a
+Resync for Swapping operation will be performed (after the copy process). The Swap operation is required to
+copy Nontransmitted P-VOL data within a given timeout value (specified by the -t <timeout> option).
+SVOL-takeover function
+The function makes it so the takeover node alone can use the secondary volume (except in COPY state) in
+SSUS(PSUS) state (i.e., reading and writing are enabled), on the assumption that the remote node
+(possessing the primary volume) cannot be used.
+The data consistency of the secondary volume is judged by its status and fence level. If this check proves that
+data is not consistent, the SVOL-takeover function fails. If this check proves that data is consistent then this
+function will try to switch the S-VOL to a primary volume using a Resync for Swapping, and if it succeeds then
+this function will return Swap-takeover, else this function will return SVOL-SSUS-takeover as the return value
+of horctakeover command. In case of a Host failure, this function will be returned as Swap-takeover. In case of
+a FICON® or P-VOL site failure, this function will be returned as SVOL-SSUS-takeover. A SVOL-takeover can
+be specified by the granularity of a paired logical volume, consistency group, or volume group. If a SVOL-
+takeover is specified for a volume group, a data consistency check is executed for all volumes in the group.
+Inconsistent volumes are picked out and displayed in the execution log file as shown below:
+Example
+Group Pair vol Port targ# lun# LDEV#...Volstat Status Fence To be...
+oradb1 ora001 CL1-A 1 5 145...S-VOL PAIR NEVER Analyzed
+oradb1 ora002 CL1-A 1 6 146...S-VOL PSUS STATUS Suspected
+Even so, the SVOL-takeover function enables the secondary volume to be used (i.e., reading and writing are
+enabled) since it assumes that the remote node (possessing the primary volume) cannot be used.
+TrueCopy Async/Universal Replicator specific behavior for SVOL-takeover:
+The S-VOL side CCI will issue a Suspend for Swapping to the S-VOL side storage system. Non-transmitted P-
+VOL data will be copied to the S-VOL and a Resync for Swapping operation will be performed (after the copy
+process).
+In case of a Host failure, this data synchronize operation will be accomplished and the SVOL-takeover function
+will return as Swaptakeover after attempting a Resync for Swapping.
+In case of a FICON® or P-VOL site failure, this data synchronization operation might fail. Even so, the SVOL-
+takeover function will do Suspend for Swapping, and enable the secondary volume to be used.
+As a result, this function will return as SVOL-SSUS-takeover. Through this behavior, you will be able to judge
+that non-transmitted data of the primary volume was not transmitted completely when a SVOL-takeover returns
+SVOL-SSUS-takeover.
+CAUTION:
+The SVOL-takeover operation is required to copy Nontransmitted P-VOL data within a given timeout value
+(specified by the -t <timeout> option).
+If the timeout occurs (before the SVOL-takeover operation has completed all S-VOL changes to a SSWS
+state), the horctakeover command will fail with EX_EWSTOT. If the horctakeover has failed due to a timeout
+then you need to try for a recovery as shown below.
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 266/858
+
+=== PAGE 267 ===
+Wait until the S-VOL state becomes SSWS' via pairdisplay -g <group> -l -fc command, and try to the
+start-up again for the HA Control Script.
+Make an attempt to re-synchronize the original P-VOL based on the S-VOL using pairresync -g
+<group> -swaps -c <size> for a Fast Failback operation.
+If this operation fails with [EX_CMDRJE] or [EX_CMDIOE], this is due to a FICON® link down or site
+failure. After a recovery from the failure, perform the operation again.
+Therefore this timeout value should be a greater than (or equal) to the start-up timeout value for the MC & CC
+Control Script.
+PVOL-takeover function
+A PVOL-takeover relinquishes the pair state for a volume or group in order to make the P-VOL writable
+following some type of error (for example, link down with DATA fence). This function makes it so the takeover
+node alone can use the primary volume (that is, reading and writing are enabled), on the assumption that the
+remote node (possessing the secondary volume) cannot be used.
+The PVOL-takeover function has two functions: PVOL-PSUE-takeover, and PVOL-SMPL-takeover. A PVOL-
+PSUE-takeover forces the primary volume to suspend (PSUE, PSUS) state which permits WRITEs to all
+primary volumes of the group (even if the fence level is data). Therefore PSUE and/or PSUS are intermingled
+in the volume group through the action of this PVOL-PSUE-takeover. This intermingled pair status creates
+PSUE as the group status, therefore the pairvolchk command results give precedence to PSUE (PDUB) status
+over PSUS for the group.
+This special state returns back to its original state by issuing the pairresync command. A PVOL-SMPL-takeover
+forces the primary volume to simplex (SMPL) state so the pair is destroyed. At first, PVOL-takeover executes
+PVOL-PSUE-takeover. If PVOL-PSUE-takeover fails, it then executes PVOL-SMPL-takeover. PVOL-takeover
+can be specified per paired logical volume or per volume group.
+TrueCopy Async/Universal Replicator specific behavior for PVOL-takeover:
+PVOL-takeover will not be executed. It will become a Nop-Takeover, since the fence level will be Async which
+is equal to Never so it is not needed to allow P-VOL writes.
+TrueCopy remote commands
+The CCI TrueCopy remote commands assist the system operation with volume backups among UNIX servers
+and their operating system management functions. The TrueCopy remote pair commands are also used to
+copy volumes in server failover configurations and to restore the volumes to their original state after a server
+failover has been recovered.
+Pair creation command: Creates a new volume pair. Volume pairs can be created in units of volume or
+group.
+Pair splitting command: Splits a volume pair and allows read and write access to the secondary
+volume.
+Pair resynchronization command: Resynchronizes a split volume pair based on the primary volume.
+The primary volume remains accessible during resynchronization.
+Swaps(p) option (TrueCopy only). Swaps volume from the S-VOL(P-VOL) to the P-VOL(S-VOL)
+when the S-VOL(P-VOL) is in the suspended state and resynchronizes the NEW_SVOL based
+on the NEW_PVOL. At the result of this operation, the volume attributes of the host of reference
+(local host) are used as the attributes for the NEW_PVOL(SVOL).
+Event waiting command: Used to wait for the completion of volume pair creation or resynchronization
+and to check the pair status.
+10/6/26, 8:49 PM Command Control Interface User and Reference Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7b5dbafd-1142-40ef-9edf-83e7a3a8ee8d 267/858
+

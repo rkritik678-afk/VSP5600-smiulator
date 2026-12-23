@@ -1,0 +1,3088 @@
+=== PAGE 315 ===
+Examples
+Changing the data overflow watch time for journal "6" to 15 seconds.
+# raidcom modify journal -journal_id 6 -data_overflow_watch 15
+Changing the settings for journal 6: data overflow watch time to 15 seconds, and the timer type to the system
+clock of the mainframe host.
+# raidcom modify journal -journal_id 6 -data_overflow_watch 15 
+-timer_type system
+Changing the the MP blade ID for journal "6" to 2.
+# raidcom modify journal -journal_id 6 -mp_blade_id 2
+Changing the setting for journal "6" to store journal data in the secondary journal to the cache.
+# raidcom modify journal -journal_id 6 -cache_mode y
+Changing the path block monitoring time of mirror ID 1 for journal "6" to 59 minutes.
+# raidcom modify journal -journal_id 6 -path_blocked_watch 59 
+-mirror_id 1
+Changing the setting for journal "6" to set the remote command device of LDEV number 1 for mirror ID 1.
+# raidcom modify journal -journal_id 6 -mirror_id 1 -command_device y -ldev_id 1
+Changing the setting for journal "6" to release the remote command device of mirror ID 1.
+# raidcom modify journal -journal_id 6 -mirror_id 1 -command_device n
+raidcom add ldev
+Adds an LDEV to the specified parity group or the external volume group. Or this adds V-VOL for Dynamic
+Provisioning, Dynamic Provisioning for Mainframe, Dynamic Tiering, active flash, Dynamic Tiering for
+Mainframe, active flash for mainframe, Thin Image, or Copy-on-Write Snapshot to the specified pool.
+Alternatively, this command creates V-VOL for Dynamic Provisioning associated with a pool volume having
+the data direct mapping attribute.
+When an LDEV is created in the specified DDP parity group, all available space in the parity group is
+assigned to the LDEV. The number and capacity of LDEVs are set automatically. The created LDEV is only
+available for a pool volume.
+This command is executed asynchronously with the command input. Check the completion of this process
+on the raidcom get command_status command.
+There is a limit to the number of asynchronous commands that can be accepted simultaneously. For details,
+see Maximum number of asynchronous commands
+Note:
+For VSP One Block 85, VSP 5000 series, VSP One B28, VSP E1090, VSP E990, and VSP E790, if the total
+cache initialization capacity for open system DP-VOLs created at once is large, the processing might time
+out.
+If the number of DP-VOLs to be created by using this command exceeds 256, 256 DP-VOLs are created per
+creation on the storage system.
+To prevent this processing from timing out, the total cache initialization capacity for up to 256 DP-VOLs to be
+created should be at most 8 PB. If 8 PB is exceeded, limit the total cache initialization capacity for DP-VOLs
+to be created at once to less than 8 PB, verify that the processing is complete by using the raidcom get
+command_status command, and then run the command to create the next DP-VOLs.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 315/620
+
+=== PAGE 316 ===
+For more information about how to calculate the initialization capacity of the cache, see the Provisioning
+Guide for your storage system.
+Note: If a failure occurs in a processor on an MP blade or a controller, this command cannot be run even on
+an MP blade or a controller on which no failure occurs.
+If cache memory is blocked, a DP-VOL cannot be created. If CHB, DKB, or cache memory is blocked, a V-
+VOL in Thin Image cannot be created.
+Syntax
+When creating an LDEV or V-VOL in the specified parity group, external volume group, or pool.
+raidcom add ldev {-parity_grp_id <gno-sgno>| 
+   -external_grp_id <gno-sgno> | -pool {<pool ID#> |
+    <pool naming> | snap}} {-ldev_id <ldev#> | 
+   -tse_ldev_id <ldev#> | -ese_ldev_id <ldev#> | -ldev_id auto -request_id auto 
+   [-resource_id <resource group id>] [-ldev_range <range>]} 
+   {-capacity <size> | -offset_capacity <size> | -cylinder <size>} 
+   [-emulation <emulation type>][-location <lba>]
+   [-mp_blade_id <mp#>][-clpr <clpr#>]
+   [-t10pi_enable]
+   [-status {enable_fullallocation | disable_fullallocation} | -capacity_saving {compre
+ssion | deduplication_compression} 
+   [-capacity_saving_mode <saving_mode>] [-compression_acceleration {enable | disable} 
+-request_id auto] | [-drs -request_id auto]
+   -capacity_saving disable[-drs -request_id auto][-virtual_ldev_id reserve]]
+When creating a V-VOL for Dynamic Provisioning associated with a pool volume having the data direct
+mapping attribute.
+raidcom add ldev -ldev_id <ldev#> -mapping_ldev_id <ldev id>
+When creating an LDEV in a DDP parity group and automatically assigning the LDEV ID.
+raidcom add ldev -parity_grp_id <gno-sgno> -ldev_id auto [-resource_id <resource group 
+id>] [-ldev_range <range>] [-emulation <emulation type>] [-mp_blade_id <mp#>] -ddp_ldev 
+-request_id auto
+Options and parameters
+-parity_grp_id <gno-sgno>
+Specifies the parity group number (gno:1-52, sgno:1-32) (for example, 3-1).
+-external_grp_id <gno-sgno>
+Specifies the external volume group number (gno:1-16384, sgno:1-4096) (for example, 52-11 ("E" is
+not required)).
+-pool {<pool ID#> | <pool naming> | snap}
+Specifies a Pool ID or Pool name for Dynamic Provisioning, Dynamic Provisioning for Mainframe,
+Dynamic Tiering, active flash, Dynamic Tiering for Mainframe, or active flash for mainframe when V-
+VOL is created to Dynamic Provisioning, Dynamic Provisioning for Mainframe, Dynamic Tiering,
+active flash, Dynamic Tiering for Mainframe, or active flash for mainframe pool.
+When only a number is specified, it is recognized as a pool ID. Therefore, when you specify a pool
+that the pool name is only a number, specify the pool ID instead of the pool name.
+When creating V-VOL for a Thin Image or Copy-on-Write Snapshot pool, specify "snap".
+-ldev_id <ldev#> | -tse_ldev_id <ldev#> | -ese_ldev_id <ldev#>
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 316/620
+
+=== PAGE 317 ===
+Specifies the LDEV number (0-65279).
+If you specify the -tse_ldev_id option, the TSE-VOL that is used by Compatible FlashCopy® SE is
+created. When you specify the -ese_ldev_id option, ESE-VOL is created. You can specify the -
+ese_ldev_id option to VSP One Block 85 and VSP 5000 series. TSE-VOL and ESE-VOL can be
+created in the pool of Dynamic Provisioning for Mainframe only. If you want to create TSE-VOL and
+ESE-VOL, specify the pool of Dynamic Provisioning for Mainframe by using the -pool option. For
+example:
+-ldev_id 200
+-tse_ldev_id 400
+-ese_ldev_id 600
+If you use the -tse_ldev_id or -ese_ldev_id option in a command other than the raidcom add ldev
+command, that option functions as the -ldev_id option.
+-ldev_id auto -request_id auto [-resource_id <resource group id>] [-ldev_range <range>]
+This option can be specified only when a V-VOL of which emulation type is OPEN-V is created in a
+Dynamic Provisioning or Dynamic Tiering pool.
+Specify this option to automatically assign an LDEV number to the LDEV you created. From the
+unused numbers of the LDEVs for which the user has operation permission, the smallest LDEV
+number is assigned. To limit the range of the LDEV numbers to be assigned, use any of the following
+options:
+-request_id auto: Effective only when "auto" is specified as the -request_id option. If other
+option than "auto" is specified, EX_INVARG or EX_REQARG is replied.
+-resource_id <resource grp id>: Assigns the smallest LDEV number from the numbers of the
+unused LDEVs with the specified resource group ID.
+-ldev_range <range>: Assigns the smallest LDEV number from the numbers of the unused
+LDEVs with the LDEV number specified by <range>. If the -resource_id <resource grp id> is
+specified with this option, the smallest LDEV number from the numbers of the unused LDEVs
+that have the LDEV number in <range> and the specified resource group number is assigned.
+Specify <range> in the format of <starting-LDEV-number-ending-LDEV-number>. LDEV numbers
+must be specified in decimal or hexadecimal. To specify in hexadecimal, add 0x at the beginning of
+the LDEV number.
+For example, to specify LDEV numbers from 300 to 305:
+-ldev_range 300-305
+-ldev_range 0x12c-0x131
+-ldev_range 0x12c-305
+(You can combine decimal and hexadecimal numbers.)
+You can check the selected LDEV numbers using the raidcom get command_status command.
+The request ID is output in the following format after completion of the raidcom add ldev command:
+REQID : <request#>
+Where <request#> is a request ID assigned each time the command is executed. For details,
+see Request ID function.
+Unused LDEV numbers in the resource group where you create an LDEV and in the LDEV number
+range must satisfy the following requirements:
+The unused LDEV numbers are not in the same range (grouped by every 32 LDEV numbers)
+as the installed LDEV in an emulation group other than OPEN-V. If this requirement is not
+satisfied, the command might fail with EX_CMDRJE (SSB1=2E30, SSB2=0026).
+The unused LDEV numbers are not used as an alias of PAV. If this requirement is not
+satisfied, the command might fail with EX_CMDRJE (SSB1=2E30, SSB2=0025).
+The unused LDEV numbers can be used in the shared memory installed in the storage
+system. If this requirement is not satisfied, the command might fail with EX_CMDRJE
+(SSB1=2E23, SSB2=0001).
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 317/620
+
+=== PAGE 318 ===
+When using a mainframe volume in the same storage system, SSID that is not used by the
+mainframe volume is assigned to the unused LDEV numbers.
+The storage system might execute multiple raidcom add ldev commands at the same time. In such a
+batch operation, if one command fails, the others also fail. You can display command error
+information by executing raidcom get command_status -request_id <request#>, where you must
+specify the Request ID output when the command is executed. For errors caused due to batch
+operation, 'O' is displayed in column R, while for errors caused for other reason, 'T' is displayed in the
+same column. For example, if a user issues two raidcom add ldev -ldev_id auto commands at the
+same time to a storage system having only one free LDEV number, the system attempts to execute
+the commands in a batch, causing both of them to fail. Check the command status by executing
+raidcom get command_status -request_id <request#> with the Request ID. If 'O' is displayed under
+column R, retry the command.
+The command cannot be run if either of the following conditions is met:
+1. There are not enough unimplemented LDEVs to create an LDEV in the resource group with
+the smallest resource group ID for which the user has operation permission or in the resource
+group specified in the -resource_id <resource group id> option.
+2. When the -ldev_range <range> option is specified, in addition to condition 1, there are not
+enough unimplemented LDEVs to create an LDEV among the LDEV numbers specified in
+<range>.
+Before running the command, use the raidcom get ldev -ldev_list undefined -resource
+<resource_grp_id> command to verify whether there are enough unimplemented LDEVs to create
+the LDEV. If there are not enough unimplemented LDEVs to create the LDEV, use the raidcom add
+resource -ldev_id <ldev#> command or the raidcom delete resource -ldev_id <ldev#> command to
+move the unimplemented LDEV numbers to the target resource group, or use the raidcom delete
+ldev command to delete unnecessary LDEVs.
+-capacity <size>
+Specifies the capacity. The size can be specified in bytes or blocks. When specifying in bytes, the
+unit is t/T (terabyte), g/G (gigabyte), m/M (megabyte), or k/K (kilobyte). If this unit is omitted, block
+(512 bytes) is used.
+When specifying in bytes, note the following:
+When creating an open volume, no size adjustment is performed. When creating a mainframe
+volume, the size is adjusted to be an integral multiple of the track size.
+If the capacity of LDEVs that are created by GUI and by CLI are the same, a copy pair might
+not be created. To create a pair with an LDEV that was created by GUI, create the LDEV by
+specifying blocks.
+Example of specification:
+1GB (gigabyte) is:
+-capacity 1G, -capacity 1g, -capacity 1024M, -capacity 1024m, -capacity 1048576K, -capacity
+1048576k, -capacity 2097152
+In the case of volumes other than OPEN-V, more free space than the capacity that was actually
+specified is required. For details, see the Provisioning Guide for the storage system.
+When you specify "all" instead of digits to create an OPEN-V LDEV and no LDEV has been created
+in the specified parity group* or the external volume group, the system allocates all empty space for
+the LDEV. If the empty space is larger than the maximum capacity of an LDEV, the system creates
+the LDEV with the maximum capacity and leaves the rest of the space as an empty space.
+*: "all" cannot be specified depending on the combination of the drive type and drive level because of
+the LDEV control area allocation, and so on. In this case specify bytes or blocks.
+-offset_capacity <size>
+Specifies capacity. This option is only used when using HDvM - SN.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 318/620
+
+=== PAGE 319 ===
+The same correction is performed as when Capacity Compatibility Mode (Offset boundary) is
+specified on HDvM - SN. The capacity can be specified in bytes or blocks. When specifying byte, the
+unit is t/T (terabyte), g/G (gigabyte), m/M (megabyte), or k/K (kilobyte).
+-cylinder <size>
+Specifies the size in cylinder unit. When specifying, the unit is t/T (teracylinder), g/G (gigacylinder),
+m/M (megacylinder), or k/K (kilocylinder). Cylinder is applied if you do not specify the unit.
+When an open-systems emulation type is specified, this option cannot be specified.
+[-location <lba>]
+Specifies the Location (the starting point of the LDEV to be created in the parity group/external
+volume group). If this specification is omitted, create a LDEV and close up in the free space.
+[-emulation <emulation type> ]
+Specifies the emulation type (for example, OPEN-V).
+If this specification is omitted, OPEN-V is specified.
+If this specification is omitted when the virtual volume is crated, the following emulation type is
+specified.
+OPEN-V: Dynamic Provisioning, Dynamic Tiering, or active flash
+3390-A: Dynamic Provisioning for Mainframe, Dynamic Tiering for Mainframe, or active flash
+for mainframe
+The values that can be specified for <emulation type> are:
+OPEN-3, OPEN-8, OPEN-9, OPEN-E, OPEN-L, OPEN-V
+3390-1, 3390-2, 3390-3, 3390-A, 3390-3A, 3390-3B, 3390-3C, 3390-3R, 3390-9, 3390-9A,
+3390-9B, 3390-9C, 3390-L, 3390-LA, 3390-LB, 3390-LC, 3390-M, 3390-MA, 3390-MB, 3390-
+MC, 3390-V
+3380-3, 3380-3A, 3380-3B, 3380-3C
+Some emulation types cannot be specified depending on the emulation type.
+CAUTION:
+You can specify 3390-3 or 3390-3R as the emulation type, but these are unable to be mixed. You can
+specify the 3380 series or the 3390 series as the emulation type for each parity group, but they are
+unable to be mixed for each 32 address boundary because of the OS restriction.
+[-mp_blade_id <mp#> ]
+Specifies the MP blade ID (0-15). If this specification is omitted, it is allocated automatically.
+[-clpr <clpr#> ]
+When you create virtual volumes by specifying the -pool <pool#> option, specify the CLPR ID. If you
+omit this option, the ID number of CLPR to which the pool is allocated is used.
+[-status {enable_fullallocation | disable_fullallocation}]
+Specifies an availability of Full Allocation when the virtual volume is used for Dynamic Provisioning,
+Dynamic Tiering, or active flash. If this specification is omitted, Full Allocation is disabled.
+enable_fullallocation: Enables Full Allocation. If all areas equivalent to the sum of the pool
+capacities the specified volume requires can be reserved, it is guaranteed that all areas of
+DP-VOL are writable.
+disable_fullallocation: Disables Full Allocation.
+When you create a volume whose capacity saving setting is compression, or deduplication and
+compression, this option cannot be specified to enable.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 319/620
+
+=== PAGE 320 ===
+[-t10pi_enable]
+Enables the T10 PI attribute.
+-mapping_ldev_id <ldev id>
+Creates the V-VOL for Dynamic Provisioning associated with the pool volume having the data direct
+mapping attribute. When you specify this option, the data direct mapping attribute is automatically set
+to the V-VOL to be created.
+[-compression_acceleration {enable | disable} -request_id auto]
+Supported storage systems:
+VSP One Block 85
+VSP 5000 series
+VSP One Block 26 and VSP One B28
+VSP E1090
+Specifies whether compression accelerator is enabled or disabled. If you omit this option, it will be
+enabled when COMPRESSION_ACCELERATION of raidcom get system -key dedupe_compression
+is AVAILABLE. It will be disabled when COMPRESSION_ACCELERATION of raidcom get system -
+key dedupe_compression is UNAVAILABLE.
+enable: Compression accelerator is enabled.
+disable: Compression accelerator is disabled.
+<request #> is the Request ID assigned for each command execution. For details, see Request ID
+function.
+[-capacity_saving <capacity saving>]
+Specifies the capacity saving setting. If you omit this option, a volume is created with the capacity
+saving function disabled.
+compression: Enables compression.
+deduplication_compression: Enables deduplication and compression.
+disable: Disables capacity saving.
+For VSP One B20 series and VSP One B85, this option must be specified except when the -
+drs option is not specified, such as for a journal volume in Universal Replicator.
+For VSP One B20 series, specify compression or deduplication_compression. Omit this
+option or specify disable only when the -drs option is not specified, such as when creating a
+volume for journal volumes.
+For VSP One B85, specify disable, compression, or deduplication_compression. Omit this
+option or specify disable only when creating a volume for a journal volume.
+(VSP One Block 85, VSP 5000 series, VSP One B20 series, and VSP E series) Compressed
+volumes for accelerated compression and volumes for deduplication and compression can be
+created only for pools whose subscription limit is set to 65535 (unlimited). An error occurs if
+compression or deduplication_compression is specified for a pool whose subscription limit is other
+than 65535 (unlimited).
+[-capacity_saving_mode <saving mode>]
+When you enable capacity saving, specifies the post-process mode or inline mode as the capacity
+saving processing mode for DP-VOLs. For details about the capacity saving processing modes, see
+the Provisioning Guide for your storage system.
+post_process: Sets the post-process mode for capacity saving processing.
+inline: Sets the inline mode for capacity saving processing.
+For VSP G1x00, VSP F1500, VSP G200, G400, G600, G800, and VSP F400, F600, F800,
+post_process is the default. For VSP 5000 series, VSP One B20 series, VSP E series, and VSP
+G/F350, G/F370, G/F700, G/F900, inline is the default.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 320/620
+
+=== PAGE 321 ===
+[-drs -request_id auto]
+Supported storage systems:
+VSP One Block 85
+VSP 5000 series
+VSP One B20 series
+VSP E series
+Specify this option to create a data reduction shared volume (DRS-VOL).
+<request #> is the Request ID assigned for each command execution. For details, see Request ID
+function.
+[-virtual_ldev_id reserve]
+Supported storage system:
+VSP One Block 85
+VSP One B20 series
+Specify this option to set the global-active device reserve attribute.
+When specifying the -virtual_ldev_id option, also specify the -pool option at the same time.
+However, do not specify snap for the -pool option. If the -virtual_ldev_id option is specified
+without specifying the -pool option at the same time, an EX_REQARG error occurs.
+-ddp_ldev -request_id auto
+Specify this option to create an LDEV in a DDP parity group.
+-request_id is a request ID assigned for each time the command is run. For details, see Request ID
+function.
+Examples
+Creating an LDEV: 100 of size 10 GB (gigabytes) in a parity group: 5-2.
+Location in the parity group: automatic allocation, LDEV Emulation type: OPEN-V
+# raidcom add ldev -parity_grp_id 5-2 -ldev_id 100 -capacity 10G
+Creating an LDEV with the following conditions: Parity group: 5-3, location of the parity group: automatic
+allocation, Emulation type: 3390-3, Size: 10 M cylinder (Cylinder specification), LDEV: 120.
+# raidcom add ldev -parity_grp_id 5-3 -ldev_id 120 -cylinder 10m -emulation 3390-3
+Creating an LDEV in a DDP parity group: 1-2, and then automatically assigning an unused LDEV number.
+# raidcom add ldev -parity_grp_id 1-2 -ldev_id auto -ddp_ldev -request_id auto
+Creating an LDEV of position in the external volume group: allocated automatically, emulation type: OPEN-V,
+External volume group: 01-02, Capacity: 200 MB (megabytes), and LDEV number: 200.
+# raidcom add ldev -external_grp_id 01-02 -ldev_id 200 -capacity 200m
+Creating an LDEV of external volume group: 01-03, position in the external volume group: allocated
+automatically, emulation type: OPEN-V, External volume size: takeover, and LDEV number: 220.
+# raidcom add ldev -external_grp_id 01-03 -ldev_id 220 -capacity all
+Creating a V-VOL of Capacity: 300 MB and number: 300, to a pool for Dynamic Provisioning, Dynamic
+Provisioning for Mainframe, Dynamic Tiering, active flash, Dynamic Tiering for Mainframe, or active flash for
+mainframe.
+# raidcom add ldev -pool 4 -ldev_id 300 -capacity 300m
+Creating a V-VOL of capacity: 300 MB and LDEV number: 400, to a pool for Thin Image or Copy-on-Write
+Snapshot.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 321/620
+
+=== PAGE 322 ===
+# raidcom add ldev -pool snap -ldev_id 400 -capacity 300m
+Creating a DRS-VOL with capacity: 10 GB, LDEV number: 200, and capacity saving setting: compression in
+the Dynamic Provisioning pool with pool ID: 1, and set the GAD reserve attribute.
+# raidcom add ldev -pool 1 -ldev_id 200 -capacity 10G -virtual_ldev_id reserve -request
+_id auto -drs -capacity_saving compression
+Creating a V-VOL of capacity: 300 MB, LDEV number: 300, and Full Allocation: enable, to the pool ID: 4 for
+Dynamic Provisioning.
+# raidcom add ldev -pool 4 -ldev_id 300 -capacity 300m -status enable_fullallocation
+Creating a V-VOL (LDEV ID: 44:44) for Dynamic Provisioning associated with the pool volume (LDEV ID:
+22:22) that has the data direct mapping attribute in the Dynamic Provisioning pool.
+#raidcom add ldev -ldev_id 44:44 -mapping_ldev_id 22:22
+Creating a V-VOL of capacity: 300 MB, LDEV number: 300, and the T10 PI attribute: valid, in a pool (pool ID:
+4) for Dynamic Provisioning, Dynamic Provisioning for Mainframe, Dynamic Tiering, active flash, Dynamic
+Tiering for Mainframe, or active flash for mainframe.
+# raidcom add ldev -pool 4 -ldev_id 300 -capacity 300m -t10pi_enable
+Creating a V-VOL of capacity: 300 MB, LDEV number: 300, and capacity saving setting: compression, in the
+pool (ID: 4) for Dynamic Provisioning.
+# raidcom add ldev -pool 4 -ldev_id 300 -capacity 300m -capacity_saving compression
+Creating a V-VOL of capacity: 300 MB, LDEV number: 300, capacity saving setting: compression, and
+compression accelerator: enable, in the pool (ID: 4) for Dynamic Provisioning.
+# raidcom add ldev -pool 4 -ldev_id 300 -capacity 300m -capacity_saving compression -co
+mpression_acceleration enable -request_id auto
+Creating a V-VOL of capacity: 300 MB, LDEV number: 300, capacity saving setting: deduplication and
+compression, and capacity saving mode: inline, in the pool (ID: 4) for Dynamic Provisioning.
+#raidcom add ldev -pool 4 -ldev_id 300 -capacity 300m -capacity_saving deduplication_co
+mpression -capacity_saving_mode inline
+Creating a V-VOL of capacity: 10 GB for a Dynamic Provisioning or Dynamic Tiering pool (pool ID: 4), and
+assigning an unused LDEV number automatically.
+# raidcom add ldev -pool 4 -ldev_id auto -request_id auto -capacity 10G
+REQID : 1
+Creating a DRS-VOL with capacity: 300 MB, LDEV number: 300, and capacity saving setting: deduplication
+and compression in a Dynamic Provisioning pool (pool ID: 4).
+#raidcom add ldev -pool 4 -ldev_id 300 -capacity 300m -capacity_saving
+deduplication_compression -drs -request_id auto
+CAUTION:
+The following message is shown whenever an LDEV larger than 4 TB is specified. It does not necessarily
+indicate that there is a problem.
+raidcom : Please check if LDEV over 4 TB will be used for replication products, and the
+n check the supported capacity. 
+raidcom delete ldev
+Deletes the specified LDEVs or V-VOLs. A device group can also be specified instead of an LDEV.
+This command is executed asynchronously with the command input. Check the completion of this process
+on the raidcom get command_status command.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 322/620
+
+=== PAGE 323 ===
+Note: If a failure occurs in a processor on an MP blade or a controller, this command cannot be run even on
+an MP blade or a controller on which no failure occurs.
+Syntax for deleting an LDEV that does not belong to a DDP parity group
+raidcom delete ldev {-ldev_id <ldev#> | -grp_opt <group option> 
+     -device_grp_name <device group name>  [<device name>] }
+     [-operation initialize_capacity_saving][-virtual_info reset]
+Syntax for deleting an LDEV belonging to a DDP parity group
+raidcom delete ldev -parity_grp_id <gno-sgno> -ddp_ldev -request_id auto 
+Options and parameters
+-ldev_id <ldev#> (0-65279)
+Specifies the LDEV number (0-65279). For example:
+-ldev_id 200
+-grp_opt <group option>
+Specifies the device information extracted from the LDEV belonging to the device group. Specify
+"ldev" (fixed). The information of LDEV belonging to the device group is used.
+-device_grp_name <device group name> [<device name>]
+Specifies the name of device group (maximum 32 characters) to be operated.
+To operate an LDEV in the device group, specify the device name of LDEV (maximum 32 characters)
+within the device group.
+If you specify the target LDEV by the device name, all devices whose names begin with the specified
+string are subject to the operation.
+If the device name is omitted, all the LDEVs belonging in the device group are operated.
+-parity_grp_id <gno-sgno> -ddp_ldev -request_id auto
+Specifies the parity group number (gno: 1-52, sgno: 1-32). For example:
+3-1
+Specify this option to delete an LDEV belonging to a DDP parity group.
+-request_id is a request ID assigned each time the command is run. For details, see Request ID
+function.
+[-operation initialize_capacity_saving]
+Deletes an LDEV for which the capacity saving setting is enabled. Specify this option if either of the
+following conditions is met:
+The LDEV is a DRS-VOL.
+The LDEV is not a DRS-VOL and CSV_Status displayed by using the raidcom get ldev
+command is ENABLED, ENABLING, REHYDRATING, DELETING, or CONVERTING.
+When you specify this option, use the raidcom get command_status command to check if the LDEV
+deletion started, and then use the raidcom get ldev command to check if VOL_TYPE of the LDEV is
+changed from REMOVING to NOT DEFINED. If you perform another operation during or immediately
+after deletion of the LDEV, the operation might fail. In this case, wait a while and then retry the
+operation.
+(VSP One Block 85, VSP 5000 series, VSP One B20 series, VSP E series, and VSP G130, G/F350,
+G/F370, G/F700, G/F900) When there are no pool-associated LDEVs for which the capacity saving
+setting is deduplication_compression or deduplicated data is enabled, the deduplication system data
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 323/620
+
+=== PAGE 324 ===
+volumes are automatically deleted asynchronously with the deletion of the LDEVs. To verify that a
+deduplication system data volume is deleted, use the raidcom get pool -key saving command to
+check the LDEV number, and use the raidcom get ldev command to verify that VOL_TYPE of the
+LDEV is changed from REMOVING to NOT DEFINED.
+Note:
+Deleting a deduplication volume using this command might take a while. Also, more
+pool/physical capacity might be used. You cannot stop the deletion operation while it is in
+process.
+If you want to delete all of the pool-associated volumes for which capacity saving is enabled,
+first execute the raidcom modify ldev command to block both the pool-associated volumes
+and the deduplication system data volumes, and then execute the raidcom initialize pool
+command. By executing the raidcom initialize pool command before deleting the volumes,
+you can shorten the time for the volume deletion process and prevent the increase of pool
+capacity to be used.
+[-virtual_info reset]
+Supported storage system:
+VSP One Block 85
+VSP One B20 series
+Specify this option to reset the virtual information about an LDEV. This option can be specified only
+when the automatic configuration of the virtual storage machine is applied. The following table shows
+the changes in the virtual information depending on whether this option is specified when the
+automatic configuration of the virtual storage machine is applied. If this option is not specified and the
+automatic configuration of the virtual storage machine is not applied, the virtual information is not
+changed
+Item Option specified Option not
+specified
+Automatic configuration of virtual storage
+machine
+Removed Removed
+Virtual storage machine Removed Removed
+Virtual LDEV ID Set to the actual LDEV
+ID
+Removed
+Virtual emulation type Removed Removed
+Virtual SSID Removed Removed
+Examples
+Deleting an LDEV: 200.
+raidcom delete ldev -ldev_id 200
+Deleting an LDEV belonging to the device group: grp1.
+raidcom delete ldev -grp_opt ldev -device_grp_name grp1
+Deleting an LDEV belonging to a DDP parity group: 1-2.
+# raidcom delete ldev -parity_grp_id 1-2 -ddp_ldev -request_id auto
+Deleting an LDEV: 200, for which capacity saving setting is enabled.
+# raidcom delete ldev -ldev_id 200 -operation initialize_capacity_saving
+Resetting the virtual information about LDEV: 200 to delete the LDEV.
+# raidcom delete ldev -ldev_id 200 -virtual_info reset
+raidcom extend ldev
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 324/620
+
+=== PAGE 325 ===
+Extends the capacity of a V-VOL for Dynamic Provisioning, Dynamic Provisioning for Mainframe, Dynamic
+Tiering, Dynamic Tiering for Mainframe, active flash, or active flash for mainframe.
+If the specified LDEV is not a V-VOL of Dynamic Provisioning, Dynamic Provisioning for Mainframe, Dynamic
+Tiering, Dynamic Tiering for Mainframe, active flash, or active flash for mainframe, the command is rejected
+with EX_ENOOBJ.
+A device group can also be specified instead of an LDEV.
+When the -request_id auto option is specified, if a failure occurs in a processor on an MP blade or a
+controller, this command cannot be run even on an MP blade or a controller on which no failure occurs.
+If you specify the -request_id option for the asynchronous command, the processing is run asynchronously
+with the command input. Verify that the processing is complete by using the raidcom get command_status
+command. There is a limit to the number of asynchronous commands that can be accepted simultaneously.
+For details, see Maximum number of asynchronous commands.
+Syntax
+raidcom extend ldev {-ldev_id <ldev#> | -grp_opt <group option> 
+     -device_grp_name <device group name> [<device name>]} 
+     -capacity <size> | -offset_capacity <size> | -cylinder <size> [-request_id auto]
+Options and parameters
+-ldev_id <ldev#> (0-65279)
+Specifies the LDEV number (0-65279). Specify LDEVs for Dynamic Provisioning, Dynamic
+Provisioning for Mainframe, Dynamic Tiering, Dynamic Tiering for Mainframe, active flash, or active
+flash for mainframe. For example:
+-ldev_id 200
+-grp_opt <group option>
+Specifies the device information extracted from the LDEV belonging to the device group. Specify
+"ldev" (fixed). The information of LDEV belonging to the device group is used.
+-device_grp_name <device group name> [<device name>]
+Specifies the name of device group (maximum 32 characters) to be operated.
+To operate an LDEV in the device group, specify the device name of LDEV (maximum 32 characters)
+within the device group.
+If you specify the target LDEV by the device name, all devices whose names begin with the specified
+string are subject to the operation.
+If the device name is omitted, all the LDEVs belonging in the device group are operated.
+-capacity <size>
+The increment size of capacity can be specified in bytes or blocks. When specifying in bytes, the unit
+is t/T (terabyte), g/G (gigabyte), m/M (megabyte), or k/K (kilobyte). If this unit is omitted, block (512
+bytes) is used.
+Example of specification:
+1GB (gigabyte) is:
+-capacity 1G, -capacity 1g, -capacity 1024M, -capacity 1024m, -capacity 1048576K, -capacity
+1048576k, -capacity 2097152
+-offset_capacity <size>
+Specifies capacity. This option is only used when using HDvM - SN.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 325/620
+
+=== PAGE 326 ===
+The same correction is performed as when Capacity Compatibility Mode (Offset boundary) is
+specified on HDvM - SN. The capacity can be specified in bytes or blocks.
+-cylinder <size>
+Specifies the size in cylinder unit. When specifying, the unit is g/G (gigabyte), m/M (megabyte), or k/K
+(kilobyte). Cylinder is applied if you do not specify the unit.
+When the emulation type for the Open System is specified, this option cannot be specified.
+-request_id auto
+(VSP One Block 85, VSP 5000 series, VSP G1x00, VSP F1500, VSP One B20 series, VSP E series,
+and VSP G130, G/F350, G/F370, G/F700, G/F900 only) Specifying this option is recommended when
+running the command. Specify this option to expand the capacity of a DRS-VOL. <request#> is a
+Request ID assigned each time the command is run. For more information, see Request ID function.
+If you refresh the Device Manager - Storage Navigator window during the capacity expansion of a
+DRS-VOL, refreshing the window might not be performed. For more information, see the
+Troubleshooting section in the System Administrator Guide.
+Examples
+Extending the capacity of a Dynamic Provisioning or Dynamic Provisioning for Mainframe V-VOL: 200 by 10
+GB (gigabytes).
+# raidcom extend ldev -ldev_id 200 -capacity 10G
+Extending the capacity of a Dynamic Provisioning or Dynamic Provisioning for Mainframe V-VOL: 201 by 200
+MB (megabytes).
+# raidcom extend ldev -ldev_id 201 -capacity 200M
+Extending the capacity of Dynamic Provisioning or Dynamic Provisioning for Mainframe V-VOL belonging to
+the device group: grp1 by 200 MB.
+# raidcom extend ldev -grp_opt ldev -device_grp_name grp1 -capacity 200M
+Extending the capacity of a Dynamic Provisioning or Dynamic Provisioning for Mainframe V-VOL: 201 by 200
+MB.
+# raidcom extend ldev -ldev_id 201 -capacity 200M –request_id auto
+REQID : 1
+raidcom get ldev
+Displays the information of the specified LDEV or the device file. A device group can also be specified
+instead of an LDEV.
+Syntax
+raidcom get ldev {-ldev_id <ldev#> … [-cnt <count>] |
+   -grp_opt <group option> -device_grp_name <device group 
+   name> [<device name>] | -ldev_list <ldev list option>}
+   [-key <keyword>][{-check_status | -check_status_not}
+   <string>... [-time <time>]] [-time_zone <time zone>][-ldev_range <range>]
+Options and parameters
+-ldev_id <ldev#> …
+Specifies the LDEV number (0-65279). For example:
+-ldev_id 200
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 326/620
+
+=== PAGE 327 ===
+-ldev_id 100-110
+-ldev_id 100 -cnt 10
+[-cnt <count> ]
+Specifies the count (2-65280).
+If this option is omitted, the count is set to one.
+-grp_opt <group option>
+Specifies the device information extracted from the LDEV belonging to the device group. Specify
+"ldev" (fixed). The information of LDEV belonging to the device group is used.
+If -device_grp_name is specified and -key access_attribute is not specified, this option is required.
+If both -device_grp_name and -key access_attribute are specified at the same time, omit this option.
+-device_grp_name <device group name> [<device name>]
+Specifies the name of device group (maximum 32 characters) to be operated.
+To operate an LDEV in the device group, specify the device name of LDEV (maximum 32 characters)
+within the device group.
+If you specify the target LDEV by the device name, all devices whose names begin with the specified
+string are subject to the operation.
+If the device name is omitted, all the LDEVs belonging in the device group are operated.
+-ldev_list <ldev list option>
+Specifies the type of LDEVs to display. Specify one of the following LDEV list options. If the LDEV
+that meets the specified condition does not exist, [EX_ENODEV] No such device is displayed.
+defined: Displays all implemented LDEVs.
+dp_volume: Displays LDEVs that have Dynamic Provisioning attributes.
+Combining this with -pool_id <pool id> specification displays LDEVs that have Dynamic
+Provisioning attributes related to the specified POOL.
+external_volume: Displays external volumes.
+undefined: Displays all LDEV numbers that are not implemented.
+mapped: Displays all LDEVs to which LU paths are defined.
+Combining this with -pool_id <pool id> specification displays LDEVs (defined the LU path)
+relate to the specified POOL.
+mapped_nvme: Displays all LDEVs that are assigned to namespaces.
+unmapped: Displays all LDEVs to which LU paths are defined. However, LDEVs, mainframe
+volumes, and namespaces that are not implemented are not displayed because they cannot
+specify the LU path.
+Combining this with -pool_id <pool id> specification displays LDEVs (not defined the LU path)
+relate to the specified POOL.
+journal -journal_id <journal id>: Displays LDEVs that belong to the specified journal.
+pool -pool_id <pool id>: Displays LDEVs that belong to the specified pool.
+If a -pool_id option is non-numeric, the specified value is recognized as a pool name to
+identify the pool ID.
+parity_grp -parity_grp_id <parity group id>: Displays LDEVs that belong to the specified parity
+group.
+mp_blade -mp_blade_id <mp#>: Displays LDEVs that are set to the specified MP blades.
+quorum: Displays LDEVs set for the quorum disks.
+clpr -clpr_id <clpr#>: Displays LDEVs belonging to the specified CLPR.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 327/620
+
+=== PAGE 328 ===
+virtual -virtual_type <Serial> <id>: (VSP One Block 85 and VSP One B20 series) Displays the
+LDEV with the specified virtual information.-virtual_type <Serial> <id> specifies virtual
+information. For details about the parameter to specify, see the descriptions of the parameters
+for the raidcom add resource command.
+[-key <keyword> ]
+Specifies a display keyword.
+If this option is omitted, basic LDEV information is displayed. If this option is specified, the following
+information is displayed. The following display keywords can be specified:
+front_end: Displays front-end information
+front_end_nvme: Displays front-end NVMe (NVMe-oF or NVMe/TCP) information
+parity_grp: Displays parity group information
+external: Displays external volume information
+tier: Displays tier information for the Dynamic Tiering or active flash V-VOL. This display
+keyword can only be specified for VSP 5000 series, VSP G1x00, VSP F1500, VSP One B20
+series, VSP E series, VSP G130, G/F350, G/F370, G/F700, G/F900, VSP G200, G400, G600,
+G800 and VSP F400, F600, F800.
+software_saving: Displays information about the capacity saved by the capacity saving
+feature for volumes with the capacity saving feature enabled.
+naa: Displays the NAA identifier of the LU (LUN WWN)
+nguid: Displays the namespace identifier (NGUID: Namespace Global Unique Identifier)
+qos: Displays the QoS setting information. This display keyword can be specified only for VSP
+One Block 85, VSP 5000 series, VSP One B20 series, VSP E series, VSP G130, G/F350,
+G/F370, G/F700, G/F900.
+qos_monitor: Displays the performance monitor information related to the QoS of the target
+LDEV. This display keyword can be specified only for VSP 5000 series, VSP One B20 series,
+VSP E series, VSP G130, G/F350, G/F370, G/F700, G/F900.
+reservation_holder: Displays the information about the host that sets a SCSI reservation.
+cmd: Displays command device information.
+This display keyword can only be displayed for VSP One B20 series and VSP One Block 85.
+ldev_status: Displays the LDEV status information.
+This display keyword can only be displayed for VSP One B20 series.
+remote_device_id: Displays the parameter information to be specified for the -
+remote_device_id option of the raidcom add remote_copy_pair command.
+If the -fx option is specified, “0x” is prefixed to the LDEV# in the display.
+vtoc: Displays the VTOC area and access attribute information.
+flash_copy: Displays information for FCv1.
+access_attribute: Displays the access attribute information of Volume Retention Manager.
+virtual: Displays the virtual information about the LDEV. This display keyword can only be
+displayed for VSP One Block 85 and VSP One B20 series.
+[-check_status <string>... [-time <time>]]
+Check if the LDEV is in the same state as the specified in <string>. If the option contains multiple
+states, the OR condition check is performed and verifies that the LDEV is in one of the states
+contained in the option.
+The following strings are specified in the <string>.
+STS
+NML: Normal
+BLK: Blocked
+BSY: Status is changing
+OPE_TYPE
+FMT: Formatting
+QFMT: Quick formatting
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 328/620
+
+=== PAGE 329 ===
+CCOPY: Data copying (Correction copy / Copy back / Drive copy / Dynamic sparing)
+CACCS: Accessing to collections
+NONE: Not in operation
+SHRD: Shredding
+ZPD: Page discarding
+SHRPL: Deleting from the pool
+RLC: Pool relocating
+RBL: Pool rebalancing
+VOL_TYPE
+NOT DEFINED: An LDEV is not installed
+DEFINING: An LDEV is being created
+REMOVING: An LDEV is being deleted
+If "-time" is specified, the status of the LDEV is checked every three seconds until the end of the
+specified <time> (seconds).
+When this option is specified, the returned values are as follows.
+The LDEV is in one of the specified states: 0
+The LDEV is in none of the specified states (without -time option): 1
+The LDEV is in none of the specified states (when the specified <time> passed):
+EX_EWSTOT
+[-check_status_not <string>... [-time <time>]]
+Check that the LDEV is not in the same state as the specified in <string>. If the option contains
+multiple states, the NOR condition check is performed and verifies that the LDEV is not in any of the
+states contained in the option.
+The following strings are specified in the <string>.
+STS
+NML: Normal
+BLK: Blocked
+BSY: Status is changing
+OPE_TYPE
+FMT: Formatting
+QFMT: Quick formatting
+CCOPY: Data copying (Correction copy / Copy back / Drive copy / Dynamic sparing)
+CACCS: Accessing to collections
+NONE: Not in operation
+SHRD: Shredding
+ZPD: Page discarding
+SHRPL: Deleting from the pool
+RLC: Pool relocating
+RBL: Pool rebalancing
+VOL_TYPE
+NOT DEFINED: An LDEV is not installed
+DEFINING: An LDEV is being created
+REMOVING: An LDEV is being deleted
+If "-time" is specified, the status of the LDEV is checked every three seconds until the end of the
+specified <time> (seconds).
+When this option is specified, the returned values are as follows.
+The LDEV is not in any of the specified states: 0
+The LDEV is in one of the specified states (without -time option): 1
+The LDEV is in one of the specified states (when the specified <time> passed): EX_EWSTOT
+[-time_zone <time zone>]
+Supported storage systems:
+VSP One B85
+VSP 5000 series
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 329/620
+
+=== PAGE 330 ===
+VSP One B20 series
+VSP E series
+VSP G130, G/F350, G/F370, G/F700, G/F900
+Specifies the time zone displayed in storage systems. If this option is omitted, the time in the time
+zone set for the storage system is displayed. This option is valid only when it is specified with the -
+key qos option or -key qos_monitor option.
+utc: Displays the time in Coordinated Universal Time (UTC).
+A hyphen (-) is displayed if the DKCMAIN microcode version is not supported.
+[-ldev_range <range>]
+Specifies the range of LDEV numbers to display. This option is used to display only a specified range
+of LDEV numbers among those output by options such as -ldev_list defined. LDEV numbers can be
+specified in either decimal or hexadecimal format. To specify a hexadecimal number, prefix the LDEV
+number with "0x".
+The following examples specify a range of LDEV numbers from 300 to 305:
+-ldev_range 300-305
+-ldev_range 0x12c-0x131
+It is also possible to specify a combination of decimal and hexadecimal numbers (for example, -ldev_range
+0x12c-305).
+Some keywords might not be displayed depending on the LDEV attribute as shown below.
+LDEV attribute Front end Parity group External Tier
+Volume that is neither a
+Pool volume nor a Journal
+volume
+Internal volume Y Y N Y
+External volume Y N Y Y
+Pool volume for Thin
+Image, Copy-on-Write
+Snapshot, Dynamic
+Provisioning, Dynamic
+Provisioning for Mainframe,
+Dynamic Tiering, active
+flash, Dynamic Tiering for
+Mainframe, or active flash
+for mainframe
+Internal volume N Y N N
+External volume N N Y N
+Journal volume Internal volume N Y N N
+External volume N N Y N
+Legend Y: Displayed, N: Not displayed
+Examples
+Internal volume examples
+External volume examples
+Dynamic Provisioning V-VOL examples
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 330/620
+
+=== PAGE 331 ===
+Deduplication system data volume example
+Volume deletion examples
+Dynamic Tiering V-VOL examples
+Thin Image primary volume example
+Pool volume example
+rmawk command examples
+Capacity saving example
+Internal volume examples
+Example 1
+Displaying the information of the LDEV number 577 (internal VOL).
+# raidcom get ldev -ldev_id 577
+Serial# : 63502 PHY_Serial#  : 302594
+LDEV : 577 PHY_LDEV : 600
+SL : 0 
+CL : 0
+VOL_TYPE : OPEN-V-CVS
+VOL_Capacity(BLK) : 2181120
+VOL_Capacity (cyl): 22720 (Displayed only for the mainframe volume)
+NUM_LDEV : 1
+LDEVs : 577
+NUM_PORT : 2
+PORTs : CL2-E-0 1 Linux_X86 : CL2-E-1 1 Solaris
+F_POOLID : NONE
+VOL_ATTR : CVS
+ACS_ATTR : RW
+RAID_LEVEL : RAID1
+RAID_TYPE : 2D+2D
+NUM_GROUP : 1
+RAID_GROUPs : 02-01
+CMP : Enable
+EXP_SPACE : V
+DRIVE_TYPE : DKS2C-K072FC
+DRIVE_Capa : 141822798
+LDEV_NAMING : Oracle_data_1
+STS : NML
+OPE_TYPE : QFMT
+OPE_RATE : 100
+FMT_STS : QFMT
+MP# : 2
+ASSIGNED_MP# : 2
+SSID:001F
+UUID : 200
+ALUA : Enable
+RSGID : 0
+PWSV_S : -
+Fenced_Status : SOFT　
+CL_MIG : Y
+Example 2
+Displaying the NAA identification information of the LDEV number 577 (internal VOL).
+# raidcom get ldev -ldev_id 577 -key naa
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 331/620
+
+=== PAGE 332 ===
+Serial# : 63502 PHY_Serial# : 302594
+LDEV : 577 PHY_LDEV : 600
+SL : 0
+CL : 0
+VOL_TYPE : OPEN-V-CVS
+VOL_Capacity(BLK) : 2181120
+VOL_Capacity(cyl) : 22720 　 (Displayed for the mainframe volume only)
+NUM_LDEV : 1
+LDEVs : 577
+NUM_PORT : 2
+PORTs : CL2-E-0 1 Linux_X86 : CL2-E-1 1 Solaris
+LUN_WWN : 60060e80160164000001016400000893
+F_POOLID : NONE
+VOL_ATTR : CVS
+ACS_ATTR : RW
+RAID_LEVEL : RAID1
+RAID_TYPE : 2D+2D
+NUM_GROUP : 1
+RAID_GROUPs : 02-01
+CMP : Enable
+EXP_SPACE : V
+DRIVE_TYPE : DKS2C-K072FC
+DRIVE_Capa : 141822798
+LDEV_NAMING : Oracle_data_1
+STS : NML
+OPE_TYPE : QFMT
+OPE_RATE : 100
+FMT_STS : QFMT
+MP# : 2
+ASSIGNED_MP# : 2
+SSID : 001F
+UUID : 200
+ALUA : Enable
+RSGID : 0
+PWSV_S : -
+Fenced_Status : SOFT
+CL_MIG : Y
+Description of each column in output example 1:
+Serial#
+Product serial number.
+The serial number of the virtual storage machine is displayed when you specify a volume that is
+virtualized by the global storage virtualization function using the virtual LDEV number.
+PHY_Serial#
+If you specify a volume that is virtualized by the global storage virtualization function using the virtual
+LDEV number, the actual serial number of the storage system is displayed. In other cases, this item
+is not displayed.
+LDEV
+LDEV number.
+PHY_LDEV
+Actual LDEV number of the storage system.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 332/620
+
+=== PAGE 333 ===
+This item is displayed only when you specify a volume that was virtualized by the global storage
+virtualization function using the virtual LDEV number.
+VIR_LDEV
+Virtual LDEV number. This item is displayed only when you specify a volume that was virtualized by
+the global storage virtualization function using the physical LDEV number under either of the
+following conditions:
+The specified physical LDEV number is different from the virtual LDEV number.
+The specified physical LDEV number belongs to a virtual storage machine created by the
+user.
+.When the virtual LDEV number is not given to the volume, "FF:FE(65534)" is displayed. When you
+set the reserve attribute of global-active device to the volume, "FF:FF(65535)" is displayed. This item
+is displayed only when the volume is virtualized by global storage virtualization, and this item is
+displayed on the place where PHY_LDEV is displayed in the example (Displaying the information of
+the LDEV number 577 (internal VOL)). This item and PHY_LDEV are not displayed at the same time.
+SL
+SLPR information ("0" is displayed for all storage systems except USP V/VM).
+CL
+CLPR information.
+VOL_TYPE
+Emulation type of the relevant LDEV. Displays the same name as the product ID of the Inquiry
+command. For open-systems LDEVs, a string is appended to the emulation type to indicate the
+LDEV attribute:
+*n: LUN Expansion (LUSE)
+-CVS: Virtual LVI/LUN
+-A: ALU
+-S: SLU
+-CM: command device
+Note: You can check the emulation type of a volume that was virtualized by the global storage
+virtualization function by running the command specifying the following instances:
+The instance for which the command device belonging to the same virtual storage machine
+as the virtualized volume is specified for HORCM_CMD in the configuration definition file
+The instance for which the serial number of the virtual storage machine that the virtualized
+volume belongs to is defined for HORCM_VCMD in the configuration definition file
+If the LDEV is not installed or is in the process of being created or deleted, the status is one of the
+following:
+NOT DEFINED: An LDEV is not installed.
+DEFINING: An LDEV is being created.
+REMOVING: An LDEV is being deleted.
+VOL_Capacity (BLK)
+Capacity of LDEV in block size.
+VOL_Capacity(cyl)
+Capacity of LDEV in cylinder size. Displayed only when the attribute is MF-VOL.
+NUM_LDEV
+Number of LDEVs that compose the LU where the specified LDEV belongs.
+LDEVs
+Number of LDEVs in the LU.
+NUM_PORT
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 333/620
+
+=== PAGE 334 ===
+Number of ports defined to the paths for relevant LDEV. When the relevant LDEV is a mainframe
+volume or a multiplatform volume without the LU path definition, the number of ports for the dummy
+LU is displayed. For details about the dummy LU, see the Command Control Interface User and
+Reference Guide.
+PORTs
+Ports defined to the paths for the relevant LDEV. It lists up the ports defined to the paths for the
+relevant LDEV. When the relevant LDEV is a mainframe volume or a multiplatform volume without
+the LU path definition, the port number of the dummy LU is displayed.
+If the number of characters for the host group name is 17 or more, a maximum of 16 characters can
+be displayed. Execute the raidcom get host_grp command to display the host group name with 17
+characters or more.
+LUN_WWN
+The NAA identifier (LUN WWN) of the first LU defined for the LDEV. A hyphen (-) is displayed if no
+value can be displayed for LUN_WWN. For details about the cases where LUN WWNs cannot be
+displayed, see Displaying NAA identifiers (LUN WWNs) and namespace identifiers (NGU IDs). This
+information is displayed only when the -key naa option is specified.
+F_POOLID
+Pool ID if the LDEV is a component of the pool. In other cases, "NONE" is displayed.
+VOL_ATTR
+Attributes of the LDEV.
+CMD: Command device (open-systems only)
+CLUN: Cache LUN (DCR)
+CVS: CVS volume
+LUSE: LUSE volume
+ALUN: Volume Migration volume
+ELUN: External volume
+OLG: Open LDEV Guard volume
+VVOL: V-VOL
+HORC: The remote copy pair volumes:
+TrueCopy/TrueCopy for Mainframe, Universal Replicator/Universal Replicator for
+Mainframe, global-active device: P-VOL or S-VOL
+MRCF: ShadowImage volume (P-VOL or S-VOL)
+QS: Thin Image or Copy-on-Write Snapshot volume (P-VOL or S-VOL)
+JNL: JNL volume
+HDP: volume for Dynamic Provisioning or Dynamic Provisioning for Mainframe
+HDT: volume for Dynamic Tiering (DT), Dynamic Tiering for Mainframe, active flash, or active
+flash for mainframe
+POOL: POOL volume
+QRD: Quorum disk
+ENCD: Encryption disk
+SYSD: System disk
+TSE: Dynamic Provisioning for Mainframe volumes that are used in Compatible FlashCopy®
+SE
+ESE: a virtual volume capable of page release by the User Directed Space Release function
+GAD: Global-active device volume
+HNASS: a volume used as the system LU of Hitachi NAS
+HNASU: a volume used as a user LU of Hitachi NAS
+MG: a volume for the data migration
+T10PI: a volume of which T10 PI is enabled
+DSD: Deduplication system data volume
+DS: Deduplication system data volume that stores duplicated data (data store)
+RCMD: Remote command device
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 334/620
+
+=== PAGE 335 ===
+DRS: Data reduction shared volume
+VCP: a volume with the vClone Parent attribute
+VC: a volume with the vClone attribute
+PAVB: PAV base volume
+PAVA: PAV alias volume
+HORCS: TC/TCMF pair volume (P-VOL or S-VOL)
+HORCA: UR/URMF pair volume (P-VOL or S-VOL)
+ACS_ATTR
+Displays the following access attributes of Volume Retention Manager:
+RW: Read/write attribute
+RO: Read only attribute
+PR: Protect attribute
+RAID_LEVEL
+RAID level (RAID1, RAID5, or RAID6).
+RAID_TYPE
+Configuration of the drives.
+NUM_GROUP
+Number of parity groups to which the relevant LDEV belongs.
+RAID_GROUPs
+Parity groups to which the relevant LDEVs belongs.
+CMP
+Accelerated compression setting for the parity group to which the LDEV belongs.
+This item is displayed only for the VSP Fx00 models and VSP Gx00 models.
+Enable: Accelerated compression is enabled.
+Disable: Accelerated compression is disabled.
+NA: Accelerated compression is not supported.
+- (hyphen): This information is invalid for this LDEV.
+For VSP G1x00, VSP F1500, a hyphen (-) is always displayed.
+EXP_SPACE
+Displays whether the LDEV uses the accelerated compression area of the parity group.
+This item is displayed only for the VSP Fx00 models and VSP Gx00 models.
+V: The LDEV uses the accelerated compression.
+R: The LDEV does not use accelerated compression.
+- (hyphen): This information is invalid for this LDEV.
+For VSP G1x00, VSP F1500, a hyphen (-) is always displayed.
+DRIVE_TYPE
+Drive type code which is set when the parity group to which the LDEV belongs is set. This drive type
+code is a typical code of a drive that is compatible with drives contained in the parity group, and
+therefore might not match the actual code of the drive contained in the parity group.
+To view the drive type code of the drive in the parity group, execute the raidcom get drive command.
+DRIVE_Capa
+Capacity of relevant HDD in the number of block (512 bytes) (decimal number).
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 335/620
+
+=== PAGE 336 ===
+LDEV_NAMING
+Nickname of the LDEV.
+STS
+Status of the LDEV:
+NML: Normal
+BLK: Blocked
+BSY: Status is changing
+NONE: unknown state (not supported)
+OPE_TYPE
+Current operation.
+FMT: Formatting
+QFMT: Quick formatting
+CCOPY: Data copying (Correction copy / Copy back / Drive copy / Dynamic sparing)
+CACCS: Accessing to collections
+NONE: Not in operation
+SHRD: Shredding
+ZPD: Page Discarding
+SHRPL: Deleting from the pool
+RLC: Pool relocating
+RBL: Pool rebalancing
+OPE_RATE
+Progress of the format or shred operation. When the status is other than formatting or shredding, 100
+is displayed. If the process ended abnormally, "BSY" is displayed on the "STS".
+FMT_STS
+Status of the format, quick format, or shredding operation for the LDEV.
+This item is not displayed if the storage system does not support the display of this information.
+The OPE_TYPE option cannot be used to determine the actual LDEV status because the
+OPE_TYPE option includes the information of the standby task to be run as an asynchronous
+command. This information is used to determine the actual LDEV status.
+FMT: Formatting
+QFMT: Quick formatting
+QFMTP: Preparing quick format
+SHRD: Shredding
+- (hyphen): Other than above
+MP#
+MP blade ID.
+ASSIGNED_MP#
+Assigned MP blade ID
+SSID
+Storage subsystem ID number (hexadecimal). VSP One B20 series, VSP E series, VSP Gx00
+models, VSP Fx00 models, and Unified Storage VM do not support SSID but display the specified
+value.
+Note: You can check the SSID of a volume that was virtualized by the global storage virtualization
+function by running the command specifying the following instances:
+The instance for which the command device belonging to the same virtual storage machine
+as the virtualized volume is specified for HORCM_CMD in the configuration definition file
+The instance for which the serial number of the virtual storage machine that the virtualized
+volume belongs to is defined for HORCM_VCMD in the configuration definition file
+ALUA
+ALUA mode
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 336/620
+
+=== PAGE 337 ===
+Enable: The ALUA mode is enabled.
+Disable: The ALUA mode is disabled.
+RSGID
+Displays the resource group ID of the resource group to which the LDEV belongs.
+CL_MIG
+Displays whether the allocation of LDEV to CLPR is changed.
+Y: The allocation of LDEV is being changed.
+N: The allocation of LDEV is not changed.
+Example 3
+Displaying front-end information of the LDEV number 577
+# raidcom get ldev -ldev_id 577 -key front_end
+ Serial# LDEV# SL CL VOL_TYPE  VOL_Cap(BLK) PID ATTRIBUTE Ports
+  PORT_No:LU#:GRPNAME …
+63502    577   0  0 OPEN-V-CVS 2181120     -         CVS 2 
+  CL2-E-0:1:Linux_X86 CL2-E-1:1:Solaris
+Description of each column in output example 3
+PID
+Pool ID for a virtual volume. If the volume is not a virtual volume, a hyphen (-) is displayed.
+ATTRIBUTE
+LDEV attribute. Same as VOL_ATTR.
+Example 4
+Displaying front-end nvme (NVMe-oF) information of the LDEV number 577
+# raidcom get ldev -ldev_id 577 -key front_end_nvme
+Serial# LDEV# SL CL VOL_TYPE 　　 VOL_Cap(BLK) 　 PID ATTRIBUTE NVMSS_ID
+NS_ID Ports 　 PORT_No
+63502 　　 577 0 　 0 OPEN-V-CVS 　 2181120 - 　 CVS 　　　 1
+1 2 　  CL2-E CL2-F
+Description of each column in output example 4
+NVMSS_ID
+NVM subsystem ID.
+NSID
+Namespace ID.
+PORT_No
+NVM subsystem port number.
+If the NVM subsystem port number is not assigned, a hyphen (-) is displayed.
+Example 5
+Displaying back-end (parity group) information of the LDEV number 577.
+# raidcom get ldev -ldev_id 577 -key parity_grp
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 337/620
+
+=== PAGE 338 ===
+ Serial# LDEV# SL CL PID ATTRIBUTE R_LVL RAID_TYPE DRV_TYPE DRV_Cap 
+GRPs RAID_GRP …
+   63502 577 0 0 - CVS RAID1 2D+2D DKS2C-K072FC 141822798 1 02-01
+Example 6
+Check if the LDEV number 577 is in normal status.
+# raidcom get ldev -ldev_id 577 -check_status NML
+Example 7
+Check if the LDEV number 577 is in blocked status.
+# raidcom get ldev -ldev_id 577 -check_status BLK
+Example 8
+Set in wait status for 30 seconds until the formatting process of LDEV number 577 is complete.
+# raidcom get ldev -ldev_id 577 -check_status_not FMT -time 30
+raidcom:[EX_EWSTOT]Timeout waiting for specified status
+Refer to the command log(/HORCM/log0/horcc_rmhost.log) for details.
+(The command fails if the FMT does not change (is not complete) in 30 seconds.)
+Example 9
+Displays information for Compatible Mirroring for IBM® FlashCopy® V2 or Compatible FlashCopy® SE. If all
+information for Compatible Mirroring for IBM® FlashCopy® V2 or Compatible FlashCopy® SE is disabled,
+nothing is displayed. If FC_VOL_ATTR includes either FCV2 or FCSE, the information is displayed. If the
+target LDEV# has both P-VOL and S-VOL attributes, the information is output in two separate lines.
+#raidcom get ldev -ldev_list defined -key flash_copy
+LDEV# P/S   FLASH_COPY_STATUS NUM_RELATION FC_VOL_ATTR
+   　　　    10 P-VOL FAILED_FULL                  5 FCV2
+           15 P-VOL NORMAL                       3 FCSE
+           15 S-VOL NORMAL                       3 FCSE
+Description of each column in output example 9
+P/S
+Displays the attributes of the relationship for the target LDEV:
+P-VOL: Indicates that the volume is a P-VOL (source volume).
+S-VOL: Indicates that the volume is an S-VOL (target volume).
+FLASH_COPY_STATUS
+Displays the relationship status of Compatible Mirroring for IBM® FlashCopy® V2 or Compatible
+FlashCopy® SE.
+NORMAL: Normal volume
+FAILED: Abnormal volume
+FULL: Abnormal volume
+FAILED_FULL: Abnormal volume
+NUM_RELATION
+Displays the number of relationships for Compatible Mirroring for IBM® FlashCopy® V2 or
+Compatible FlashCopy® SE.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 338/620
+
+=== PAGE 339 ===
+FC_VOL_ATTR
+FCV2: Volumes in a Compatible Mirroring for IBM® FlashCopy® V2 relationship.
+FCSE: Volumes in a Compatible FlashCopy® SE relationship.
+Example 10
+Display the access attribute information for LDEV number 577 (0x258). If the specified LDEV does not exist,
+the information for that LDEV will not be displayed.
+# raidcom get ldev -ldev_id 577 -key access_attribute –fx
+Serial# LDEV# ACS_ATTR
+63502    258 RW
+Example 11
+Display the access attribute information for the device group named "test". If the specified device group does
+not exist, the LDEV information will not be displayed.
+# raidcom get ldev -device_grp_name test -key access_attribute –fx
+Serial# LDEV# ACS_ATTR
+63502    258 RW
+63502    259 RW
+Description of each column in output examples 10 and 11
+ACS_ATTR
+RW: Read/Write attribute
+RO: Read Only attribute
+PR: Protect attribute
+- (Hyphen): Access attribute information invalid. (This applies to volumes other than
+mainframe volumes.)
+External volume examples
+Example 1
+Displaying the information of the LDEV number 160 (external VOL).
+# raidcom get ldev -ldev_id 160
+Serial# : 63502
+LDEV : 160
+SL : 0
+CL : 0
+VOL_TYPE : OPEN-V
+VOL_Capacity(BLK) : 4385280
+NUM_PORT : 0
+PORTs :
+F_POOLID : NONE
+VOL_ATTR : ELUN : RCMD
+ACS_ATTR : RW
+E_VendorID : HITACHI
+E_ProductID : OPEN-V
+E_VOLID :
+484954414348492052353030463830453030364100000000000000000000000000000000
+E_VOLID_C : HITACHI R500F80E006A................
+NUM_E_PORT : 1
+E_PORTs : CL2-G-0 0 50060e8004f80e34
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 339/620
+
+=== PAGE 340 ===
+LDEV_NAMING : Oracle_data_1
+STS : NML
+OPE_TYPE : QFMT
+OPE_RATE : 70
+FMT_STS : QFMT
+MP# : 2
+ASSIGNED_MP# : 2
+SSID:001F
+ALUA : Enable
+RSGID : 0
+CL_MIG : Y
+Description of columns in output example 1:
+E_VendorID
+Vendor name that the external storage system's volume notifies to the host.
+E_ProductID
+System name that the external storage system's volume notifies to the host.
+E_VOLID
+Number to identify the volume on the external storage system (hexadecimal).
+E_VOLID_C
+Number to identify the volume on the external storage system (ASCII display).
+NUM_E_PORT
+Number of alternate paths.
+E_PORTs:
+List of defined alternate paths.
+Example 2
+If the LDEV number 160 is an external volume, its back-end (RAID group) information is displayed.
+# raidcom get ldev -ldev_id 160 -key external
+Serial#  LDEV#  SL CL PID ATTRIBUTE  E_VendorID  E_ProductID  E_VOLID                              
+"E_VOLID_C"                            E_PORTs PORT_NO:LU#:WWN ...
+  63502    160   0  0   - ELUN          HITACHI     OPEN-V    4849544143484920523530304
+63830453030364100000000000000000000000000000000 "HITACHI R500F80E006A................"       
+1 CL2-G-0:0:50060e8004f80e34
+Example 3
+Displaying the information of the LDEV number 39320 (quorum disk).
+# raidcom get ldev -ldev_id 39320
+Serial#  : 302656
+LDEV : 39320
+SL : 0
+CL : 0
+VOL_TYPE : OPEN-V-CVS
+VOL_Capacity(BLK) : 31457280
+NUM_PORT : 0
+PORTs :
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 340/620
+
+=== PAGE 341 ===
+F_POOLID : NONE
+VOL_ATTR : CVS : ELUN : QRD
+E_VendorID : HITACHI
+E_ProductID : OPEN-V
+E_VOLID : 484954414348492035303330304135363132303000000000000000000000000000000000
+E_VOLID_C : HITACHI 50300A561200................
+NUM_E_PORT : 1
+E_PORTs : CL1-B-0 0 50060e80070a5630
+LDEV_NAMING :
+STS : BLK
+OPE_TYPE : NONE
+OPE_RATE : 100
+FMT_STS : -
+MP# : 0
+ASSIGNED_MP# : 2
+SSID : 004D
+QRDID : 31
+QRP_Serial# : 302646
+QRP_ID : R8
+ALUA : Disable
+RSGID : 0
+CL_MIG : Y
+Description of a column in output example 2 and 3
+QRDID
+ID of the quorum disk for GAD.
+QRP_Serial#
+Shows the serial number of the storage system when the external volume is the quorum disk for
+GAD.
+QRP_ID
+Shows the ID for identifying storage systems when the external volume is the quorum disk for GAD.
+RH20ETP: VSP One Block 85
+R9: VSP 5000 series
+R8: VSP G1x00 and VSP F1500
+M8: VSP One B20 series, VSP E series, VSP G/F350, G/F370, G/F700, G/F900, VSP G200,
+G400, G600, G800, and VSP F400, F600, F800
+Dynamic Provisioning V-VOL examples
+Example
+Displaying the information of the LDEV number 4368 (V-VOL of Dynamic Provisioning).
+# raidcom get ldev -ldev_id 4368
+Serial#  : 302614
+LDEV : 4368
+SL : 0
+CL : 0
+VOL_TYPE : OPEN-V-CVS
+VOL_Capacity(BLK) : 16777216
+NUM_PORT : 0
+PORTs :
+F_POOLID : NONE
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 341/620
+
+=== PAGE 342 ===
+VOL_ATTR : CVS : HDP
+ACS_ATTR : RW
+B_POOLID : 0
+S_POOLID : 6
+LDEV_NAMING :
+STS : BLK
+D_PM : E
+D_PM(%) : 50
+OPE_TYPE : NONE
+OPE_RATE : 100
+FMT_STS : -
+MP# : 0
+ASSIGNED_MP# : 2
+SSID : 0006
+Used_Block(BLK) : 0
+UNCMP(BLK) : 0
+FLA(MB) : Disable
+RSV(MB) : 0
+CSV_Status : ENABLING
+CSV_PROGRESS(%): 60
+CSV_Mode : DEDUP+COMPRESS
+COMPRESSION_ACCELERATION : ENABLED
+COMPRESSION_ACCELERATION_STATUS : ENABLED
+CSV_PROCESS_MODE : POST_PROCESS
+DEDUPLICATION_DATA : ENABLED
+ALUA : Disable
+RSGID : 0
+DM_LDEV : 4096
+PARENT LDEV#: 5
+PWSV_S:PS 
+CL_MIG : Y
+Description of columns in output example:
+B_POOL ID
+Pool ID to which the LDEV is associated.
+S_POOLID
+Snapshot pool ID to which the LDEV is associated. This item is displayed only for the S-VOL whose
+LDEV attribute is HDP and QS. When S_POOLID is displayed, B_POOL ID indicates the ID of the
+pool for Dynamic Provisioning, Dynamic Tiering, or active flash.
+D_PM
+Processing status of the pool for each virtual volume
+If multiple statuses coexist, the statuses are displayed separated by commas (,). A hyphen (-) is
+displayed if the DKCMAIN microcode version is not supported.
+N: Processing of the pool is not running.
+WS: The pool is waiting to shrink.
+S: The pool is shrinking.
+WRB: The pool is waiting to rebalance.
+RB: The pool is rebalancing.
+E: The pool is being expanded due to DDP expansion.
+PE: The pool expansion due to DDP expansion has been suspended.
+- (hyphen): The information is not available for this pool.
+D_PM(%)
+Percentage of progress of the processing status of the pool for each virtual volume
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 342/620
+
+=== PAGE 343 ===
+If multiple statuses coexist, the percentage of progress for each status is displayed separated by a
+comma (,). A hyphen (-) is displayed if the DKCMAIN microcode version is not supported or if the
+percentage of progress is not valid.
+Used_Block(BLK)
+Number of blocks used in the pool. This number of blocks includes the reserved blocks by Full
+Allocation. When Full Allocation is changed to enabled from disabled, the value of the
+Used_Block(BLK) will be increased by an amount equal to the number of blocks which are reserved
+by Full Allocation.
+UNCMP(BLK)
+Displays the same information as the item with the same name that is displayed when the -key
+software_saving option is specified. For more information, see the descriptions of -key
+software_saving.
+If a hyphen (-) is displayed when the -key software_saving option is specified, this item is hidden.
+FLA(MB)
+Shows the capacity (megabytes) which is reserved by Full Allocation or Proprietary Anchor. When
+Full Allocation is disabled, "Disable" is displayed.
+RSV(MB)
+Shows the capacity (megabytes) that is reserved by Full Allocation or Proprietary Anchor.
+CSV_Status
+Shows the status of capacity saving:
+DISABLED: Capacity saving is disabled.
+ENABLED: Capacity saving is enabled.
+ENABLING: Capacity saving is being enabled.
+REHYDRATING: Capacity saving is being disabled.
+DELETING: A volume which has capacity saving enabled is being deleted.
+FAILED: Consistency of the data in the deduplication system data volume cannot be
+guaranteed.
+CONVERTING: Compression method is being changed.
+CSV_PROGRESS(%)
+Shows the progress rate when the capacity saving status is ENABLING, REHYDRATING, or
+DELETING. For other statuses, a hyphen (-) is displayed.
+Note: When the status is REHYDRATING, post-processing takes time, and a hyphen (-) might be
+displayed for CSV_PROGRESS(%) for a while.
+CSV_Mode
+Shows the capacity saving setting.
+DISABLED: Capacity saving is disabled.
+COMPRESS: Compression is enabled.
+DEDUP+COMPRESS: Deduplication and compression are enabled.
+CSV_PROCESS_MODE
+Shows the capacity saving processing mode.
+POST_PROCESS: Post-process mode.
+INLINE: Inline mode.
+- (hyphen): Capacity saving is disabled.
+COMPRESSION_ACCELERATION
+Shows whether the compression accelerator setting is enabled or disabled. DKCMAIN microcode
+versions that do not support compression accelerator display - (hyphen).
+ENABLED: Compression accelerator is enabled.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 343/620
+
+=== PAGE 344 ===
+DISABLED: Compression accelerator is disabled.
+- (hyphen): This information is invalid for this LDEV.
+COMPRESSION_ACCELERATION_STATUS
+Shows whether compression accelerator is applied or not to the data in the volume. DKCMAIN
+microcode versions that do not support compression accelerator display - (hyphen).
+ENABLED: Compression accelerator is applied to all data on the volume.
+DISABLED: Compression accelerator is not applied to any data on the volume.
+HYBRID: The volume contains data that is compressed with compression accelerator and
+data that is compressed without using compression accelerator.
+- (hyphen): This information is invalid for this LDEV.
+DEDUPLICATION_DATA
+Shows whether the deduplicated data exists on a virtual volume.
+DISABLED: The deduplicated data does not exist on a virtual volume.
+ENABLED: The deduplicated data exists on a virtual volume.
+If DEDUP+COMPRESS is selected as the capacity saving setting for a virtual volume,
+ENABLED is shown even when the amount of used capacity is 0. Also, when the capacity
+saving setting is being disabled and the capacity saving status for a virtual volume is
+DISABLED, ENABLED is shown when deduplicated data exists.
+If the capacity saving setting for a virtual volume is changed from deduplication_compression
+to compression with the following DKCMAIN versions, ENABLED is shown:
+VSP One Block 85: A0-05-2x or later
+VSP One B20 series: A3-05-42 or later
+VSP E series: 93-06-88 or later and earlier than 93-07-01, or 93-07-26 or later
+VSP 5000 series: 90-08-89 or later and earlier than 90-09-01, or 90-09-27 or later
+- (hyphen): The volume is not a virtual volume, or the DKCMAIN version does not support the
+deduplication function.
+DM_LDEV
+Shows the LDEV number of the pool volume associated with a V-VOL for Dynamic Provisioning that
+has the data direct mapping attribute. All LBAs of the V-VOL for Dynamic Provisioning are mapped to
+LBAs of the pool volume one-on-one. DM_LDEV is displayed only when the LDEV has the data
+direct mapping attribute.
+PARENT LDEV#
+If the LDEV is a volume with the vClone attribute, a volume with the vClone Parent attribute, or a
+volume of a Thin Image Advanced pair, displays the LDEV number of a parent (a volume with the
+vClone Parent attribute, a root volume with the vClone Parent attribute enabled, or a root volume) in
+a family to which the LDEV belongs.
+This item is not displayed if the LDEV is not a volume with the vClone attribute, a volume with the
+vClone Parent attribute, or a volume of a Thin Image Advanced pair, or if the DKCMAIN microcode
+version is not supported.
+A hyphen (-) is displayed if all of the following conditions are met:
+HORCM_VCMD is defined in the configuration definition file. Alternatively, a command device
+that belongs to a virtual storage machine is defined in HORCM_CMD.
+The LDEV displayed in LDEV and the LDEV displayed in this item belong to different virtual
+storage machines.
+Example
+Displaying the command device information about the LDEV number 16 (V-VOL of Dynamic Provisioning).
+#raidcom get ldev -ldev_id 16 -I1 -key cmd
+Serial# : 800089
+LDEV : 16
+SL : 0
+CL : 0
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 344/620
+
+=== PAGE 345 ===
+VOL_TYPE : OPEN-V-CVS
+VOL_Capacity(BLK) : 2097152
+NUM_PORT : 2
+PORTs : CL1-A-1 16 allhosts : CL2-A-1 16 allhosts
+F_POOLID : NONE
+VOL_ATTR : CVS : DP
+CMD_SECURITY : -
+CMD_USER_AUTHENTICATION : -
+CMD_DEVICE_GROUP_DEFINITION : -
+CMP : -
+EXP_SPACE : -
+B_POOLID : 1
+LDEV_NAMING :
+STS : NML
+OPE_TYPE : NONE
+OPE_RATE : 100
+FMT_STS : -
+MP# : 0
+ASSIGNED_MP# : 0
+SSID : 0004
+Used_Block(BLK) : 0
+FLA(MB) : Disable
+RSV(MB) : 0
+CSV_Status : DISABLED
+CSV_PROGRESS(%) : -
+CSV_Mode : DISABLED
+COMPRESSION_ACCELERATION : -
+COMPRESSION_ACCELERATION_STATUS : -
+CSV_PROCESS_MODE : -
+DEDUPLICATION_DATA : DISABLED
+ALUA : Disable
+RSGID : 0
+PWSV_S : -
+CL_MIG : N
+Description of columns in output example:
+CMD_SECURITY
+Displays the command device security. This item is not displayed if displaying this information is not
+supported on the storage system:
+ENABLED: The command device security is enabled.
+DISABLED: The command device security is disabled.
+- (hyphen): This volume is not a command device. (A hyphen (-) is also displayed for the
+remote command device attribute.)
+CMD_USER_AUTHENTICATION
+Displays the user authentication settings for the command device. This item is not displayed if
+displaying this information is not supported on the storage system:
+ENABLED: The user authentication for the command device is enabled.
+DISABLED: The user authentication for the command device is disabled.
+- (hyphen): This volume is not a command device. (A hyphen (-) is also displayed for the
+remote command device attribute.)
+CMD_DEVICE_GROUP_DEFINITION
+Displays the device group definition settings for the command device. This item is not displayed if
+displaying this information is not supported on the storage system:
+ENABLED: The definition setting for the command device is enabled.
+DISABLED: The definition setting for the command device is disabled.
+- (hyphen): This volume is not a command device. (A hyphen (-) is also displayed for the
+remote command device attribute.)
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 345/620
+
+=== PAGE 346 ===
+Dynamic Provisioning V-VOL namespace examples
+Examples
+Displaying the information about the LDEV number 4368 (namespace of Dynamic Provisioning V-VOL) (VSP
+One B85, VSP 5000 series, VSP E1090)
+# raidcom get ldev -ldev_id 4368
+Serial# : 302614
+LDEV : 4368
+SL : 0
+CL : 0
+VOL_TYPE : OPEN-V-CVS
+VOL_Capacity(BLK) : 16777216
+NUM_PORT : 0
+PORTs : -
+NVM_NUM_PORT : 2
+NVM_PORTs : CL1-A CL2-B
+NSID : 2
+NVMSS_ID : 1
+F_POOLID : NONE
+VOL_ATTR : CVS : HDP
+B_POOLID : 0
+S_POOLID : 6
+LDEV_NAMING :
+STS : BLK
+OPE_TYPE : NONE
+OPE_RATE : 100
+FMT_STS : -
+MP# : 0
+ASSIGNED_MP# : 2
+SSID : 0006
+Used_Block(BLK) : 0
+FLA(MB) : Disable
+RSV(MB) : 0
+CSV_Status : ENABLING
+CSV_PROGRESS(%): 60
+CSV_Mode : DEDUP+COMPRESS
+COMPRESSION_ACCELERATION : ENABLED
+COMPRESSION_ACCELERATION_STATUS : ENABLED
+CSV_ PROCESS_MODE : POST_PROCESS
+DEDUPLICATION_DATA : ENABLED
+ALUA : Disable
+RSGID : 0
+DM_LDEV:4096
+PWSV_S : PS
+CL_MIG : Y
+Displaying the NGUID of the LDEV number 4368 (namespace of Dynamic Provisioning V-VOL) (VSP One
+B85, VSP 5000 series, VSP E1090)
+# raidcom get ldev -ldev_id 4368 -key nguid
+Serial# : 302614
+LDEV : 4368
+SL : 0
+CL : 0
+VOL_TYPE : OPEN-V-CVS
+VOL_Capacity(BLK) : 16777216
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 346/620
+
+=== PAGE 347 ===
+NUM_PORT : 0
+PORTs : -
+NVM_NUM_PORT : 2
+NVM_PORTs : CL1-A CL2-B
+NSID : 2
+NVMSS_ID : 1
+LDEV_NGUID : 12345…
+F_POOLID : NONE
+VOL_ATTR : CVS : HDP
+B_POOLID : 0
+S_POOLID : 6
+LDEV_NAMING :
+STS : BLK
+OPE_TYPE : NONE
+OPE_RATE : 100
+FMT_STS : -
+MP# : 0
+ASSIGNED_MP# : 0
+SSID : 0006
+Used_Block(BLK) : 0
+FLA(MB) : Disable
+RSV(MB) : 0
+CSV_Status : ENABLING
+CSV_PROGRESS(%): 60
+CSV_Mode : DEDUP+COMPRESS
+COMPRESSION_ACCELERATION : ENABLED
+COMPRESSION_ACCELERATION_STATUS : ENABLED
+CSV_ PROCESS_MODE : POST_PROCESS
+DEDUPLICATION_DATA : ENABLED
+ALUA : Disable
+RSGID : 0
+DM_LDEV:4096
+PWSV_S : PS
+CL_MIG : Y
+Description of columns in output example:
+NVM_NUM_PORT
+Number of NVM subsystem ports to which the LDEV is defined.
+NVM_PORTs
+NVM subsystem port number to which the LDEV is defined.
+LDEV_NGUID
+Namespace identifier (NGU ID). A hyphen (-) is displayed if the specified LDEV is used with a
+protocol other than NVMe-oF or NVMe/TCP. "Unknown" is displayed if no value can be displayed for
+NGUID for other reasons. For details about the cases where NGU IDs cannot be displayed, see
+Displaying NAA identifiers (LUN WWNs) and namespace identifiers (NGU IDs). This item is not
+displayed for DKCMAIN microcode versions that do not support NVMe-oF or NVMe/TCP.
+NSID
+Namespace ID.
+NVMSS_ID
+NVM subsystem ID.
+Example
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 347/620
+
+=== PAGE 348 ===
+Displaying the information about the host that sets a SCSI reservation on the LU of the LDEV number 4368
+#raidcom get ldev -ldev_id 4368 -key reservation_holder
+Serial#  LDEV#  PORT  LUN  WWN                  RSV_KEY
+400007  4368  CL1-A-1  1  1234567890123456 1234567890123456
+Description of columns in output example:
+PORT
+Displays the host group for the LU set with the SCSI reservation in the port-host-group-ID format.
+LUN
+Displays the ID of the LU set with the SCSI reservation.
+WWN
+Displays the WWN of the host that sets the SCSI reservation. A hyphen (-) is displayed if the host
+uses iSCSI to set the SCSI reservation.
+RSV_KEY
+Displays the key information about the host that sets the SCSI reservation if the type of the SCSI
+reservation is persistent reservation. A hyphen (-) is displayed for the following cases:
+The type of the SCSI reservation is not persistent reservation.
+Persistent reservation is in progress.
+For details about the types of SCSI reservations, see the “Description of each column in output
+example” in raidcom get lun.
+In the following cases, the information about the hosts that set SCSI reservations is not displayed.
+No SCSI reservation is set on any LU of any LDEV number.
+The DKCMAIN microcode version does not support display of the information about hosts that set
+SCSI reservations.
+CAUTION:
+Use the raidcom get lun command to check whether SCSI reservations are set. If the information
+about the host that sets a SCSI reservation is not displayed even if the SCSI reservation is set on the
+LU, check the DKCMAIN microcode version. The following DKCMAIN microcode versions support
+display of the information about hosts that set SCSI reservations (-key reservation holder option):
+For VSP 5000 series:
+90-09-21 or later
+90-09-02 or later and earlier than 90-09-21
+90-08-84 or later and earlier than 90-09-01
+90-08-64 or later and earlier than 90-08-81
+For VSP G1x00, VSP F1500:
+80-06-94 or later
+For VSP One Block 85: All versions
+For VSP One B20 series:
+All versions
+For VSP E series:
+93-07-21 or later
+93-07-02 or later and earlier than 93-07-21
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 348/620
+
+=== PAGE 349 ===
+93-06-83 or later and earlier than 93-07-01
+93-06-64 or later and earlier than 93-06-81
+For VSP G130, G/F350, G/F370, G/F700, G/F900:
+88-08-11 or later
+For VSP G100, G200, G400, G600, G800, and VSP F400, F600, F800:
+83-06-21 or later, and 83-05-49 or later and earlier than 83-06-01
+When a host sets a SCSI reservation on a volume contained in a GAD pair, the volume targeted by
+the host’s SCSI reservation command and the volume paired with the target volume are reserved.
+For GAD pair volumes, the raidcom get ldev command displays the information about the host that
+sets a SCSI reservation only when you specify the volume for which the host issues the SCSI
+reservation command.
+To view the information about GAD pair volumes, specify the volume for which the host issues the
+SCSI reservation command when you execute the raidcom get ldev command.
+If you cannot identify the volume for which the host issued the SCSI reservation command, execute
+the raidcom get ldev command for both the P-VOL and the S-VOL of the target GAD pair.
+If a host sets a SCSI reservation on an external volume whose cache mode is set to cache through
+mode, the raidcom get ldev command does not display the information about the host that sets the
+SCSI reservation.
+Examples
+Displaying the LDEV status information about the LDEV number 4368.
+#raidcom get ldev -ldev_id 4368 -key ldev_status
+Serial# LDEV# FMT_STS
+400007 4368 QFMT
+Description of columns in output example:
+FMT_STS
+Displays the LDEV status of formatting, quick formatting, or shredding:
+FMT: Formatting the LDEV is in process.
+QFMT: Quick formatting the LDEV is in process.
+QFMTP: Quick formatting the LDEV is being prepared.
+SHRD: Shredding the LDEV is in process.
+- (hyphen): The LDEV is in a different status or displaying this information is not supported on
+the storage system.
+Deduplication system data volume example
+Example
+Displaying the information of the LDEV number 4368 (deduplication system data volume).
+# raidcom get ldev -ldev_id 4368
+Serial#  : 302614
+LDEV : 4368
+SL : 0
+CL : 0
+VOL_TYPE : OPEN-V-CVS
+VOL_Capacity(BLK) : 16777216
+NUM_PORT : 0
+PORTs :
+F_POOLID : NONE
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 349/620
+
+=== PAGE 350 ===
+VOL_ATTR : CVS : HDP : DSD
+B_POOLID : 0
+LDEV_NAMING :
+STS : BLK
+OPE_TYPE : NONE
+OPE_RATE : 100
+FMT_STS : -
+MP# : 0
+ASSIGNED_MP# : 2
+SSID : 0006
+Used_Block(BLK) : 0
+FLA(MB) : Disable
+RSV(MB) : 0
+CSV_Status : DISABLED
+CSV_PROGRESS(%): -
+CSV_Mode : DISABLED
+COMPRESSION_ACCELERATION : -
+COMPRESSION_ACCELERATION_STATUS : -
+CSV_PROCESS_MODE : -
+DEDUPLICATION_DATA : DISABLED
+ALUA : Disable
+RSGID : 0
+CL_MIG : Y
+Volume deletion examples
+Example 1
+Displaying the information of the LDEV being deleted (VOL_ATTR is other than HDP).
+# raidcom get ldev -ldev_id 4096
+Serial# : 64568
+LDEV : 4096
+SL : -
+CL : -
+VOL_TYPE : REMOVING
+SSID : 0005
+RSGID : 0
+Example 2
+Displaying the information of the LDEV being deleted by the raidcom delete ldev command without the -
+operation initialize_capacity_saving option (VOL_ATTR is HDP).
+# raidcom get ldev -ldev_id 4096
+Serial# : 64568
+LDEV : 4096
+SL : -
+CL : -
+VOL_TYPE : REMOVING
+CSV_Status : DISABLED
+CSV_PROGRESS(%) : -
+SSID : 0005
+RSGID : 0
+Example 3
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 350/620
+
+=== PAGE 351 ===
+Displaying the information of the LDEV being deleted by the raidcom delete ldev command with the -
+operation initialize_capacity_saving option (VOL_ATTR is HDP).
+# raidcom get ldev -ldev_id 4096
+Serial# : 64568
+LDEV : 4096
+SL : -
+CL : -
+VOL_TYPE : REMOVING
+CSV_Status : DELETING
+CSV_PROGRESS(%) : 30
+SSID : 0005
+RSGID : 0
+Dynamic Tiering V-VOL examples
+Example 1
+Displaying the information of the LDEV number 640 (V-VOL of Dynamic Tiering).
+# raidcom get ldev -ldev_id 640
+Serial# : 63502
+LDEV : 640
+SL : 0
+CL : 0
+VOL_TYPE : OPEN-V-CVS
+VOL_Capacity(BLK) : 2181120
+NUM_LDEV : 1
+LDEVs : 640
+NUM_PORT : 1
+PORTs : CL2-E-0 14 Linux_X86
+F_POOLID : NONE
+VOL_ATTR : CVS : HDP : HDT
+B_POOLID : 5
+LDEV_NAMING : Oracle_data_1
+STS : NML
+OPE_TYPE : NONE
+OPE_RATE : 100
+MP# : 2
+FMT_STS : -
+SSID : 001F 
+ASSIGNED_MP# : 2
+Used_Block(BLK) : 218112
+TIER_Relocation : Enable
+TIER_LEVEL: 6
+TIER#1(MB) : 1120
+TIER#2(MB) : 3000
+   :
+   :
+TIER_Alloc_level : H
+TIER#1_Alloc_rate : MAX : 50 : MIN : 30
+TIER#3_Alloc_rate : MAX : 50 : MIN : 30
+FLA(MB) : 980
+RSV(MB) : 980
+CSV_Status : DISABLED
+CSV_PROGRESS(%): -
+CSV_Mode : DISABLED
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 351/620
+
+=== PAGE 352 ===
+COMPRESSION_ACCELERATION : -
+COMPRESSION_ACCELERATION_STATUS : -
+CSV_PROCESS_MODE : -
+DEDUPLICATION_DATA : DISABLED
+ALUA : Enable
+RSGID : 0
+CL_MIG : Y
+Description of columns in output example 1:
+TIER_Relocation
+Status of the relocation setting:
+Enable: The status where the relocation is enabled
+Disable: The status where the relocation is disabled
+TIER_LEVEL
+Shows the level of tiering policy that is used for reallocation.
+all: Shows that all tiers of the pool to which the relevant LDEV is allocated are being used.
+1-5: Shows the tiering policy level that is configured to the relevant LDEV.
+6-31: Shows the tiering policy (customized policy (1-26)) that is configured to the relevant
+LDEV. For details, see the Provisioning Guide for the storage system.
+TIER#n(MB)
+Shows the capacity (megabytes) allocated to each tier.
+TIER_Alloc_level
+Shows the tier level of the new mapped page.
+H: High
+M: Middle
+L: Low
+TIER#1_Alloc_rate
+Shows the Tier1 Max or Min value that is set in the tiering policy.
+TIER#3_Alloc_rate
+Shows the Tier3 Max or Min value that is set in the tiering policy.
+FLA(MB)
+Shows the capacity (megabytes) that is reserved by Full Allocation. When Full Allocation is disabled,
+"Disable" is displayed.
+Example 2
+Displays the tier information about the LDEV number 640 (V-VOL of Dynamic Tiering).
+# raidcom get ldev -ldev_id 640 -key tier
+Serial# LDEV#  SL  CL VOL_TYPE VOL_Cap(BLK) PID ATTRIBUTE VOL_Used(BLK) TR TL T#1(MB) T
+#2(MB) ...
+63502 640 0 0 OPEN-V-CVS 204800 13 CVS|2181120 - CVS|VVOL|HDT 218112 E 6 1120 3000
+Description of each column in output example 2:
+TR
+Displays the enabled or disabled of the tier relocation.
+E: Enabled
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 352/620
+
+=== PAGE 353 ===
+D: Disabled
+TL
+Displays the tier level.
+0: ALL
+1-5: Level (1-5)
+6-31: Customized policy (1-26)
+T#x(MB)
+Displays the allocated volume of the relevant LDEV for Tier x. Displays up to 5 tiers. If there is no tier,
+"0" is displayed.
+Thin Image primary volume example
+Example
+Displays the information about the LDEV number 1000 (primary volume of Thin Image).
+# raidcom get ldev -ldev_id 1000
+Serial#  : 64568
+LDEV : 1000
+SL : 0
+CL : 0
+VOL_TYPE : OPEN-V-CVS
+VOL_Capacity(BLK) : 204800
+NUM_PORT : 2
+PORTs : CL1-A-0 0 1A-G00 : CL5-B-0 1 5B-G00
+F_POOLID : NONE
+VOL_ATTR : CVS : QS
+RAID_LEVEL  : RAID1
+RAID_TYPE   : 2D+2D
+NUM_GROUP : 1
+RAID_GROUPs : 01-02
+DRIVE_TYPE  : DKR2G-K146SS
+DRIVE_Capa : 285177528
+LDEV_NAMING :
+STS : NML
+OPE_TYPE : NONE
+OPE_RATE : 100
+FMT_STS : -
+MP# : 2
+ASSIGNED_MP# : 2
+SSID : 0009
+ALUA : Enable
+RSGID : 0
+Snap_Used_Pool(MB) : 100
+CL_MIG : Y
+SNAP_USED(MB) ： 126
+SNAP_GARBAGE(MB) ： 15
+DELETING_SNAP_GARBAGE ： NONE
+DELETING_SNAP_GARBAGE(%) ： -
+Description of column in output example:
+Snap_Used_Pool(MB)
+Displays the capacity (megabytes) used for the snapshot data out of the snapshot capacity assigned
+from the pool. If the used capacity is less than 1 MB, the displayed value is rounded up.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 353/620
+
+=== PAGE 354 ===
+For a volume with the vClone Parent attribute, displays the snapshot used capacity of the
+family to which the volume with the vClone Parent attribute belongs.
+For a Thin Image root volume with the vClone Parent attribute or vClone attribute disabled,
+displays the snapshot used capacity of the snapshot tree to which the volume belongs.
+In other cases, this information is not displayed.
+SNAP_USED(MB)
+For the Thin Image (TI only) root volume, displays the capacity (megabytes) in the root volume for
+the snapshot data area. If the used capacity is less than 1 MB, the displayed value is rounded up. For
+a Thin Image Advanced pair, a hyphen (-) or zero is always displayed.
+SNAP_GARBAGE(MB)
+Displays the garbage data volume (megabytes) in the snapshot data area of the specified Thin Image
+root volume. If the garbage data volume is less than 1 MB, the displayed value is rounded up. While
+the snapshot garbage data is being deleted (defragmentation is in progress), a hyphen (-) is
+displayed. This item is displayed only for VSP 5000 series. For other models, this item is not
+displayed, or a hyphen (-) is always displayed. For a Thin Image Advanced pair, a hyphen (-) is
+always displayed.
+DELETING_SNAP_GARBAGE
+Displays the execution status of the snapshot garbage data deletion process (defragmentation
+process).
+This item is displayed only for VSP 5000 series. For other models, this item is not displayed, or a
+hyphen (-) is always displayed.
+NONE: Not in operation
+PROCESSING: Processing is in progress.
+The execution status is PROCESSING even when processing is suspended.
+See the Hitachi Thin Image User Guide for the conditions when the processing is suspended.
+STOPPING: Defragmentation is being stopped (transition from PROCESSING to NONE).
+For a Thin Image Advanced pair, a hyphen (-) is always displayed.
+DELETING_SNAP_GARBAGE(%)
+Displays the progress rate of the snapshot garbage data deletion processing (defragmentation
+processing). This item is displayed only for VSP 5000 series. For other models, this item is not
+displayed, or a hyphen (-) is always displayed. For a Thin Image Advanced pair, a hyphen (-) is
+always displayed.
+Pool volume example
+Example
+Displays the information about the LDEV number 4096 (pool volume).
+# raidcom get ldev -ldev_id 4096
+Serial#  : 64568
+LDEV : 4096
+SL : 0
+CL : 0
+VOL_TYPE : OPEN-V-CVS
+VOL_Capacity(BLK) : 16777216
+NUM_LDEV : 1
+LDEVs : 4096
+NUM_PORT : 0
+PORTs :
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 354/620
+
+=== PAGE 355 ===
+F_POOLID : 127
+VOL_ATTR : CVS : POOL
+ACS_ATTR : RW
+RAID_LEVEL  : RAID5
+RAID_TYPE   : 3D+1P
+NUM_GROUP : 1
+RAID_GROUPs : 01-01
+DRIVE_TYPE  : DKR2G-K146SS
+DRIVE_Capa : 285177528
+LDEV_NAMING :
+STS : BLK
+OPE_TYPE : NONE
+OPE_RATE : 100
+FMT_STS : -
+MP# : 0
+ASSIGNED_MP# : 2
+SSID : 0005
+ALUA : Disable
+RSGID : 0
+DM_LDEV : 640
+CL_MIG : Y
+MAPPED_PAGE_CAP(PAGE) : 470
+VOL_EFFECTIVE(PAGE) : 500
+Description of column in output example:
+DM_LDEV
+Shows the LDEV number of the V-VOL for Dynamic Provisioning associated with a pool volume that
+has the data direct mapping attribute. When any V-VOL for Dynamic Provisioning is not associated
+with the pool volume, "NONE" is displayed. DM_LDEV is displayed only when the LDEV has the data
+direct mapping attribute.
+MAPPED_PAGE_CAP(PAGE)
+Displays the value corrected for each page of the allocated capacity of a pool volume in pages. This
+item is displayed only for the pool volume. This item is not displayed if displaying this information is
+not supported on the storage system.
+VOL_EFFECTIVE(PAGE)
+Displays the effective pool volume capacity. This item is displayed only when the storage system
+supports displaying this information and for the pool volume.
+rmawk command examples
+Example 1
+Displays the information of the used Tier 1 capacity for the pool ID 73 of the DT volume (using the rmawk
+command).
+# raidcom get ldev -ldev_list dp_volume -pool_id 73 -key tier |rmawk -EC @L-ne:0 @12?=a
+d:@12 -n  exe="print Total = @12?"
+Total = 8064
+Example 2
+Displays the information of each used Tier capacity for the pool ID 73 of the DT volume (using the rmawk
+command).
+# raidcom get ldev -ldev_list dp_volume -pool_id 73 -key tier |rmawk -EC @L-ne:0 @12=a
+d:@12? @13=ad:@13? @14=ad:@14? exe="print @0" -n  exe="print " exe="print Total = T#1(M
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 355/620
+
+=== PAGE 356 ===
+B): @12? T#2(MB): @13? T#3(MB): @14?"
+Serial# LDEV# SL CL VOL_TYPE   VOL_Cap(BLK) PID ATTRIBUTE      VOL_ Used(BLK) TR TL T#1
+(MB) T#2(MB)...
+64558   29440 0  0  OPEN-V-CVS 4042752      73  CVS|HDP|HDT     404 2752      E  5  0       
+0       1974    0       0
+64558   29441 0  0  OPEN-V-CVS 10924032     73  CVS|HDP|HDT    1092 4032      E  6  533
+4    0       0       0       0
+64558   29442 0  0  OPEN-V-CVS 10924032     73  CVS|HDP|HDT    1092 4032      E  13 159
+6    1638    2100    0       0
+64558   29443 0  0  OPEN-V-CVS 10924032     73  CVS|HDP|HDT    1092 4032      E  18 113
+4    3654    546     0       0
+Total = T#1(MB):8064 T#2(MB):5292 T#3(MB):4620
+Example 3
+Displays information of the LDEV (when VOL_ATTR is other than HDP) that is being deleted.
+# raidcom get ldev -ldev_id 4096
+Serial# : 64568
+LDEV : 4096
+SL : -
+CL : -
+VOL_TYPE : REMOVING
+SSID : 0005
+RSGID : 0
+Example 4
+Displays information of the LDEV that is being deleted by the raidcom delete ldev command without -
+operation initialize_capacity_saving (when VOL_ATTR is other than HDP).
+# raidcom get ldev -ldev_id 4096
+Serial# : 64568
+LDEV : 4096
+SL : -
+CL : -
+VOL_TYPE : REMOVING
+CSV_Status : DISABLED
+CSV_PROGRESS(%) : -
+SSID : 0005
+RSGID : 0
+Example 5
+Displays information of the LDEV that is being deleted by the raidcom delete ldev command without -
+operation initialize_capacity_saving (when VOL_ATTR is other than HDP).
+# raidcom get ldev -ldev_id 4096
+Serial# : 64568
+LDEV : 4096
+SL : -
+CL : -
+VOL_TYPE : REMOVING
+CSV_Status : DELETING
+CSV_PROGRESS(%) : 30
+SSID : 0005
+RSGID : 0
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 356/620
+
+=== PAGE 357 ===
+Capacity saving examples
+If the specified LDEV is a volume with the vClone attribute or an S-VOL of a Thin Image Advanced pair, no
+information is displayed. The capacity saving effect information on the volume with the vClone attribute or
+the S-VOL of the Thin Image Advanced pair is aggregated and displayed under an LDEV of a parent (a
+volume with the vClone Parent attribute, a root volume with the vClone Parent attribute enabled, or a root
+volume) in a family to which the LDEV belongs.
+Example
+Displays the information on the capacity saved by the capacity saving feature for the LDEV number 18
+(volume with the capacity saving feature enabled).
+For details about the capacity saved by the capacity saving feature, see the Provisioning Guide for your
+storage system.
+# raidcom get ldev -ldev_id 18 -key software_saving
+LDEV# TLS_R TOTAL_SAVING(BLK) CMP(BLK) DDP(BLK)
+RECLAIM(BLK) SYSTEM(BLK) PRE_USED(BLK) POOL_USED(BLK) UNCMP(BLK)
+18 4.00 15728640 6291456 8388608
+2097152 1048576 20971520 5242880 111
+Description of columns in output example:
+TLS_R
+Displays the ratio of the amount of data reduced by the capacity saving feature against the capacity
+before reduction.
+For example, if the capacity before and after reduction is 4.00 to 1, 4.00 is displayed.
+TOTAL_SAVING(BLK)
+Displays the capacity reduced by the capacity saving feature in blocks. The capacity includes the
+amount of zero data reduction, metadata, and garbage data.
+CMP(BLK)
+Displays the capacity reduced by compression of the capacity saving feature in blocks. The reduced
+capacity does not include the amount of metadata and garbage data.
+DDP(BLK)
+Displays the capacity reduced by deduplication of the capacity saving feature in blocks. The reduced
+capacity does not include the amount of metadata and garbage data.
+RECLAIM(BLK)
+Displays the capacity reduced by reclaiming the fixed data pattern using the capacity saving feature
+in blocks. The reduced capacity does not include the amount of metadata and garbage data.
+SYSTEM(BLK)
+Displays the amount of consumed system data (the amount of metadata and garbage data ) of the
+capacity saving feature in blocks. The amount of metadata capacity and garbage data for
+deduplication system data volumes is not included .
+PRE_USED(BLK)
+Displays the capacity before capacity saving of data to be deleted by the capacity saving feature in
+blocks.
+POOL_USED(BLK)
+Displays the used capacity of the pool volumes used by volumes.
+For VSP G1x00 and VSP F1500, a hyphen (-) is always displayed.
+UNCMP(BLK)
+Displays the amount of data that cannot be compressed. If the storage system does not support
+displaying this information, a hyphen (-) is displayed.
+QoS examples
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 357/620
+
+=== PAGE 358 ===
+Displays the QoS setting information of LDEV number 200 (VSP One Block 85, VSP 5000 series, VSP One
+B20 series, VSP E series, VSP G130, G/F350, G/F370, G/F700, G/F900)
+Nothing is displayed if QoS is not set. If the acquisition of QoS setting information fails, "NA" is displayed for
+items other than LDEV number.
+# raidcom get ldev –ldev_id 200 –key qos
+LDEV# UPPER_THROUGHPUT(IOps) UPPER_DATA_TRANS(MBps) UPPER_ALERT(s)
+UPPER_ALERT_NOTICE LOWER_THROUGHPUT(IOps) LOWER_DATA_TRANS(MBps)
+LOWER_ALERT(s) LOWER_ALERT_NOTICE PRIORITY RESPONSE_TARGET(ms)
+RESPONSE_ALERT(s) RESPONSE_ALERT_NOTICE
+200                         80                        100                30
+2019-07-31T10:15:20                    20
+-               0 2019-07-31T10:15:20        1
+80               100  2019-07-31T10:15:20
+Description of each column in output example:
+UPPER_THROUGHPUT(IOps)
+Displays the upper limit of the throughput.
+For more information on the upper limit of the throughput per second, see the Performance Guide.
+UPPER_DATA_TRANS(MBps)
+Displays the upper limit of the data transfer volume.
+For more information on the upper limit of the data transfer volume, see the Performance Guide.
+UPPER_ALERT(s)
+Displays the following alert notification time (second):
+The alert notification time (second) when the number of received commands continuously
+exceeds the upper limit of the throughput per second.
+The alert notification time (second) when the transfer volume of received commands
+continuously exceeds the upper limit of the data transfer volume per second.
+UPPER_ALERT_NOTICE
+Displays the last alert time of the following alert.
+The alert when the number of received commands continuously exceeds the upper limit of the
+throughput per second.
+The alert when the transfer volume of received commands continuously exceeds the upper
+limit of the data transfer volume per second.
+If the last alert time does not exist, a hyphen (-) is displayed.
+LOWER_THROUGHPUT(IOps)
+Displays the lower limit of the throughput.
+For more information on the lower limit of the throughput per second, see the Performance Guide .
+LOWER_DATA_TRANS(MBps)
+Displays the lower limit of the data transfer volume.
+For more information on the lower limit of the data transfer volume per second, see the Performance
+Guide .
+LOWER_ALERT(s)
+Displays the following alert notification times (second):
+The alert notification time (second) when the number of received commands has not
+continuously reached the lower limit of the throughput per second.
+The alert notification time (second) when the transfer volume of received commands has not
+continuously reached the lower limit of the data transfer volume per second.
+LOWER_ALERT_NOTICE
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 358/620
+
+=== PAGE 359 ===
+Displays the last alert time of the following alerts:
+The alert when the number of received commands has not continuously reached the lower
+limit of the throughput per second.
+The alert when the transfer volume of received commands has not continuously reached the
+lower limit of the data transfer volume per second.
+A hyphen (-) is displayed if the last alert time does not exist.
+PRIORITY
+Displays the I/O processing priority. 1 represents the lowest priority and a greater number represents
+a higher priority.
+RESPONSE_TARGET(ms)
+Displays the target response time.
+RESPONSE_ALERT(s)
+Displays the alert notification time (second) when the target response time is not reached.
+If the target response time has not been continuously reached for longer than the alert notification
+time, an alert is issued.
+RESPONSE_ALERT_NOTICE
+Displays the last alert time when the target response time has not been continuously reached.
+A hyphen (-) is displayed if the last alert time does not exist.
+Displays I/O monitoring information of the target LDEV (VSP One Block 85, VSP
+5000 series, VSP One B20 series, VSP E series, VSP G130, G/F350, G/F370,
+G/F700, G/F900)
+Nothing is displayed if all the monitoring information is invalid. If the acquisition of QoS monitoring
+information fails, "NA" is displayed for items other than LDEV number.
+# raidcom get ldev -ldev_id 200 -key qos_monitor
+LDEV# RCV_CMD(IOps) RCV_CMD_TRANS(KBps) THROUGHPUT(IOps)
+DATA_TRANS(KBps) RESPONSE(us) MONITOR_TIME
+200 　          3840 　                    15                2650
+10               5 　  2019-07-31T10:15:20
+Description of each column in output example:
+RCV_CMD(IOps)
+Displays the number of received commands.
+RCV_CMD_TRANS(KBps)
+Displays the data transfer volume of received commands.
+THROUGHPUT(IOps)
+Displays the throughput.
+DATA_TRANS(KBps)
+Displays the data transfer volume.
+RESPONSE(us)
+Displays the response time.
+MONITOR_TIME
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 359/620
+
+=== PAGE 360 ===
+Displays the monitoring collection time.
+FLASH_COPY_STATUS
+Displays the relationship status of Compatible FlashCopy® V2 or Compatible FlashCopy® SE:
+NORMAL: The volume that is operating normally.
+FAILED: The volume with a relationship in which an abnormality is detected and the copy
+processing is suspended.
+FULL: The volume with a relationship in which an abnormality is detected and the copy
+processing is suspended (Failed State in Compatible FlashCopy® SE.
+FAILED_FULL: The volume with relationships in which abnormalities are detected and the
+copy processing is suspended (FAILED and FULL status coexists.)
+Example of displaying the LDEV number
+Displays the LDEV number to be used as a parameter for the -remote_device_id option in the raidcom add
+remote_copy_pair command. If the specified LDEV is not defined, or if the emulation type of the specified
+LDEV is OPEN and no LU path is defined for the LDEV, the information is not displayed.
+#raidcom get ldev -ldev_id 1 -key 
+remote_device_id 
+Serial# ID   LDEV#  PORT       LUN SSID
+900061 RH20ETP  1   CL1-A       3  10
+Description of each column in output example:
+ID
+Displays the model identifier of the storage system where the LDEV exists:
+RH20ETP: VSP One B85
+R900: VSP 5000 series
+R800: VSP G1x00, VSP F1500
+M800: VSP One B20 series, VSP E series, VSP G/F350, G/F370, G/F700, G/F900, VSP
+G200, G400, G600, G800, VSP F400, F600, F800
+LDEV#
+Displays the actual LDEV number of the LDEV. If -fx is specified, the number is displayed with the
+prefix "0x".
+PORT
+Displays the port number of the LU for the LDEV. This information is displayed for the first LU found.
+For mainframe volumes or NVMe namespaces, this information refers to a dummy LU. For details
+about dummy LUs, see the Command Control Interface User and Reference Guide.
+LUN
+Displays the absolute LU number of the LU for the LDEV. This information is displayed for the first LU
+found. For mainframe volumes or NVMe namespaces, this refers to a dummy LU. For details about
+dummy LUs, see the Command Control Interface User and Reference Guide.
+SSID
+Displays the actual SSID of the LDEV.
+Examples of information about Compatible FlashCopy V2 and
+Compatible Software for IBM FlashCopy SE
+Displays the information about Compatible FlashCopy® V2 or Compatible Software for IBM® FlashCopy®
+SE.
+If all information about Compatible FlashCopy® V2 or Compatible Software for IBM® FlashCopy® SE is not
+valid, no information is displayed.
+If the FC_VOL_ATTR field contains FCV2 or FCSE, the information is displayed.
+If the target LDEV has either of the following, the information is displayed in two rows:
+Both the P ‑ VOL and S ‑ VOL attributes, or
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 360/620
+
+=== PAGE 361 ===
+Both the FCV2 and FCSE attributes
+# raidcom get ldev -ldev_list defined -key flash_copy
+LDEV# P/S   FLASH_COPY_STATUS NUM_RELATION FC_VOL_ATTR
+10    P-VOL FAILED_FULL      5            FCV2
+15    P-VOL NORMAL           3            FCSE
+15    S-VOL NORMAL           3            FCSE
+Description of output columns:
+P/S
+Displays the relationship attribute of the target LDEV:
+P-VOL: The volume is a source volume.
+S-VOL: The volume is a target volume.
+FLASH_COPY_STATUS
+Displays the relationship status of Compatible FlashCopy® V2 or Compatible Software for IBM®
+FlashCopy® SE.
+NORMAL: Normal volume.
+FAILED: Abnormal volume.
+FULL: Abnormal volume.
+FAILED_FULL: Abnormal volume.
+NUM_RELATION
+Displays the number of relationships for Compatible FlashCopy® V2 or Compatible Software for
+IBM® FlashCopy® SE.
+FC_VOL_ATTR
+FCV2: Volume in a Compatible FlashCopy® V2 relationship.
+FCSE: Volume in a Compatible Software for IBM® FlashCopy® SE relationship.
+Displays the access_attribute information of LDEV number 577 (0x258). If the specified LDEV
+does not exist, no information is displayed.
+# raidcom get ldev -ldev_id 577 -key access_attribute –fx
+Serial# LDEV# ACS_ATTR 
+6350    258   RW
+        
+Displays the access_attribute information of the device group whose name is test. If the specified
+device group does not exist, no information is displayed.
+# raidcom get ldev -device_grp_name test -key access_attribute –fx
+Serial# LDEV# ACS_ATTR
+63502    258  RW
+63502    259  RW
+Description of each column in output example:
+ACS_ATTR
+Displays the access attribute of Volume Retention Manager.
+RW: Read/Write attribute.
+RO: Read Only attribute.
+PR: Protect attribute.
+- (hyphen): Information not available (this volume is not a mainframe volume).
+Virtual information example
+Displays the virtual information about all implemented LDEVs.
+# raidcom get ldev -key virtual -ldev_list defined
+LDEV# VIR_LDEV Serial# V_Serial# V_ID V_NUMBER VOL_TYPE VIR_VOL_TYPE SSID VIR_SSID AUTO
+_VIRTUAL_STORAGE
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 361/620
+
+=== PAGE 362 ===
+258 258 904356 904356 RH20ETP 0 OPEN-V-CVS - 0004 - NO
+259 65534 904356 904356 RH20ETP 0 OPEN-V-CVS - 0004 - NO
+260 65535 904356 906827 RH20ETP 1 OPEN-V-CVS - 0004 - YES
+261 20 904356 906827 RH20ETP 1 OPEN-V-CVS OPEN-V-CVS 0004 001C YES
+V_Serial#
+Displays the serial number in the virtual storage mode:
+The serial number for VSP One Block 85 is displayed with a "9" at the beginning ("912345" =
+serial number 12345).
+The serial number for VSP 5000 series is displayed with a "5" at the beginning ("512345" =
+serial number 12345).
+The serial number for VSP G1x00 and VSP F1500 is displayed with a "3" at the beginning
+("312345" = serial number 12345).
+V_ID
+Displays the storage system model identifier in the virtual storage mode:
+RH20ETP: VSP One B85
+RH20ML2: VSP One B24
+RH20M2: VSP One B26
+RH20MH2: VSP One B28
+M900S: VSP E590
+M9SG: VSP E590H
+M9M: VSP E790
+M9MG: VSP E790H
+M9H: VSP E990
+RH10MHF: VSP E1090
+RH10MHG: VSP E1090H
+R9: VSP 5000 series
+R9F: VSP 5100, VSP 5500
+R9G: VSP 5100H, VSP 5500H
+RH10HF: VSP 5200, VSP 5600
+RH10HG: VSP 5200H, VSP 5600H
+R8: VSP G1x00, VSP F1500
+M850XS: VSP G130
+M850S1: VSP G350
+M850S1F: VSP F350
+M850S2: VSP G370
+M850S2F: VSP F370
+M850M3: VSP G700
+M850M3F: VSP F700
+M850H: VSP G900
+M850HF: VSP F900
+M8S: VSP G200
+M8M: VSP G400, VSP G600, VSP F400, VSP F600
+M8H: VSP G800, VSP F800
+V_NUMBER
+Displays the virtual storage machine number.
+VIR_VOL_TYPE
+Displays the virtual emulation type of the LDEV.
+A string indicating the LDEV attribute is added to the end of the emulation type. The following table
+shows the LDEV attributes and the corresponding strings appended to the end of the emulation type.
+If an LDEV has multiple attributes, the strings are appended in the order listed from #1 onward in the
+following table. If no information is set, a hyphen (-) is displayed.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 362/620
+
+=== PAGE 363 ===
+# LDEV attribute Strings
+1 LUSE *n
+2 CVS -CVS
+3 ALU -A
+4 SLU -S
+5 Command Device -CM
+VIR_SSID
+Displays the virtual SSID.
+If no virtual SSID is set, a hyphen (-) is displayed.
+AUTO_VIRTUAL_STORAGE
+Displays whether the automatic configuration of the virtual storage machine is applied:
+YES: Configured
+NO: Not configured
+raidcom initialize ldev
+Formats LDEVs. You can specify Quick Format, Normal Format, or Shredding.
+A device group can also be specified instead of an LDEV.
+This command is executed asynchronously with the command input. Check the completion of this process
+on the raidcom get command_status command.
+If a failure occurs in a processor on an MP blade or a controller, this command cannot be run even on an MP
+blade or a controller on which no failure occurs.
+CAUTION:
+Formatting a deduplication volume might take a while. Also, more pool/physical capacity might be
+used. You cannot stop the formatting operation while it is in process.
+If you want to format all of the pool-associated volumes for which capacity saving is enabled, first
+execute the raidcom modify ldev command to block the deduplication system data volumes, and then
+execute the raidcom initialize pool command. By executing the raidcom initialize pool command
+before formatting the volumes, you can shorten the time for the formatting operation and prevent the
+increase of pool capacity to be used.
+CAUTION:
+Make sure to run the raidcom initialize ldev command after the completion of the asynchronous
+commands including the raidcom initialize ldev command. The status of the asynchronous
+commands can be verified by using the raidcom get command_status command. For more
+information about whether the command is run either synchronously or asynchronously with the
+command input, see each command section.
+If the raidcom initialize ldev command is run before the completion of the asynchronous commands,
+the formatting or shredding operation might not be complete.
+If the Normal Format operation is performed by using CCI, the following operations might be in the
+standby status until the formatting is complete:
+Run the different asynchronous commands.
+Perform the operations by using VSP One Block Administrator.
+Perform the operations by using Storage Advisor Embedded.
+Perform the operations by using REST API.
+Note: If a failure occurs in a processor on an MP blade or a controller, this command cannot be run even on
+an MP blade or a controller on which no failure occurs.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 363/620
+
+=== PAGE 364 ===
+Note: A volume is formatted asynchronously. This allows you to format multiple V-VOLs in parallel. On the
+other hand, if you format a V-VOL whose defined capacity is 15 TiB or more and whose capacity saving is
+enabled, the processing might time out if the total defined capacity of the V-VOLs to be formatted in parallel
+exceeds 1000 TiB. For this reason, make sure to avoid overlapping processing within the same time, such as
+by staggering formatting times so that the total defined capacity is 1000 TiB or less. You can verify that the
+formatting is in process or complete by using the raidcom get command_status command in CCI.
+If the V-VOL is used as an S-VOL in one of the following pairs, formatting the V-VOL whose capacity saving
+is enabled might cause the processing to time out.
+TrueCopy
+Universal Replicator
+global-active device
+Thin Image (clone attribute)
+Thin Image Advanced
+Therefore, make sure to format the V-VOL after changing the pair status to PAIR.
+If a timeout error occurs during the volume formatting, a SIM is reported. If only SIM=410002 is reported,
+reformat the V-VOL that remains blocked. If any other SIMs are reported, contact customer support before
+taking action.
+Syntax
+raidcom initialize ldev {-ldev_id <ldev#> 
+     | -grp_opt <group option> -device_grp_name <device group 
+     name> [<device name>]} -operation <type>
+Syntax for stopping the formatting in process
+raidcom initialize ldev -operation stop_fmt
+Options and parameters
+-ldev_id <ldev#>
+Specifies the LDEV number (0-65279). For example:
+-ldev_id 200
+-grp_opt <group option>
+Specifies the device information extracted from the LDEV belonging to the device group. Specify
+"ldev" (fixed). The information of LDEV belonging to the device group is used.
+-device_grp_name <device group name> [<device name>]
+Specifies the name of device group (maximum 32 characters) to be operated.
+To operate an LDEV in the device group, specify the device name of LDEV (maximum 32 characters)
+within the device group.
+If you specify the target LDEV by the device name, all devices whose names begin with the specified
+string are subject to the operation.
+If the device name is omitted, all the LDEVs belonging in the device group are operated.
+-operation <type>
+Specifies the operation.
+The following operations can be specified. For more information about the supported formatting
+types, see the Provisioning Guide.
+fmt: Normal Format
+qfmt: Quick Format
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 364/620
+
+=== PAGE 365 ===
+shrd [<pattern>]: Shredding
+Formats the LDEV three times according to the shredding pattern which is specified to
+"pattern".
+If <pattern> is specified, format the LDEV three times according to the following order. Specify
+"pattern" in the range of 0x00000000 to 0xFFFFFFFF.
+0x00000000
+The specified shredding pattern
+0x00000000
+If <pattern> is omitted, format the LDEV three times according to the following order.
+0x00000000
+0xFFFFFFFF
+0x00000000
+stop: Stops shredding. The processing for all LDEVs stops. However, normal and quick
+format processing cannot be stopped.
+stop_fmt: Stops all normal formatting and parity-group formatting operations in process. This
+option can be specified only for VSP One Block 85and VSP One B20 series. The LDEV
+number and the device group name cannot be specified at the same time as specifying this
+option.
+Quick Format cannot be stopped. When running this command, lock all storage resource
+groups. Use the following procedure to run this command:
+1. Lock the resource group by using the raidcom lock resource command.
+2. Run this command.
+3. Wait for five minutes for the formatting to be stopped.
+4. If the formatting is not stopped after waiting for five minutes, go back to step 2.
+5. Release the resource group lock by using the raidcom unlock resource command.
+wcb: Write to control blocks. The management area of the mainframe volume is written to an
+external volume. This keyword can be specified only for VSP One Block 85.
+Examples
+Performing Quick Format for an LDEV: 200.
+# raidcom initialize ldev -operation qfmt -ldev_id 200
+Performing Quick Format for an LDEV belonging to the device group: grp1.
+# raidcom initialize ldev -operation qfmt -grp_opt ldev 
+-device_grp_name grp1
+Performing Normal Format for an LDEV: 200.
+# raidcom initialize ldev -operation fmt -ldev_id 200
+Performing Shredding (Pattern: 0x55aa55aa) for an LDEV: 200.
+# raidcom initialize ldev -operation shrd 0x55aa55aa -ldev_id 200
+Stopping Shredding.
+# raidcom initialize ldev -operation stop -ldev_id 200
+Stopping all LDEV formatting operations in process.
+# raidcom lock resource
+# raidcom initialize ldev -operation stop_fmt
+# rmawk exe="raidcom get ldev -ldev_list defined -key ldev_status " @3-ne:FMT -AT timeo
+ut=300
+# raidcom unlock resource
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 365/620
+
+=== PAGE 366 ===
+raidcom modify ldev
+Changes the following LDEV attributes:
+Blocking LDEV and restoring LDEV.
+Setting LDEV nickname.
+Setting MP blade ID of LDEV.
+Setting the Tiering policy, the new page assignment tier, or enabling or disabling of the tier relocation
+for the Dynamic Tiering, active flash, Dynamic Tiering for Mainframe, or active flash for mainframe V-
+VOL. (Only for VSP 5000 series, VSP G1x00, VSP F1500, VSP E series, VSP G130, G/F350,
+G/F370, G/F700, G/F900, VSP G200, G400, G600, G800 and VSP F400, F600, F800)
+Instructing the page discarding of V-VOL for Dynamic Provisioning, Dynamic Provisioning for
+Mainframe, Dynamic Tiering, active flash, Dynamic Tiering for Mainframe, or active flash for
+mainframe.
+Setting the SSID.
+Setting the command device attribute.
+Setting the quorum disk and releasing setting of the quorum disk.
+Setting capacity saving.
+Setting the capacity saving processing mode (post process or inline).
+Setting compression accelerator (enable or disable) (only for VSP One Block 85, VSP 5000 series,
+VSP One B20 series, and VSP E1090).
+Setting QoS (only for VSP One Block 85, VSP 5000 series, VSP One B20 series, VSP E series, VSP
+G130, G/F350, G/F370, G/F700, G/F900).
+Setting the access attribute in Volume Retention Manager (only for VSP One Block 85).
+Setting an alias device for a PAV base device (only for VSP One Block 85).
+ESE-VOL setting
+Resetting virtual information
+When blocking LDEV, restoring LDEV, setting the quorum disk, releasing the quorum disk, setting capacity
+saving, setting compression accelerator, setting QoS, setting Volume Retention Manager, setting PAV or
+resetting virtual information, this command is executed asynchronously with the command input. Check the
+completion of this process by using the raidcom get command_status command.
+Note: If a failure occurs in a processor on an MP blade or a controller, this command cannot be run even on
+an MP blade or a controller on which no failure occurs.
+There is a limit to the number of asynchronous commands that can be accepted simultaneously. For details,
+see Maximum number of asynchronous commands.
+Syntax for specifying LDEV ID
+raidcom modify ldev {-ldev_id <ldev#> | -device_grp_name <device group name> }
+   {-status <status> [<level>] [-forcible -password <One Time Password>]  
+   | -ldev_name <ldev naming> | -mp_blade_id <mp#> | -ssid <value> |
+   -command_device {y | n} [Security value] | -quorum_enable <serial#> 
+   <id> -quorum_id <quorum id> | -quorum_disable | 
+   -alua {enable|disable} | -capacity_saving <capacity saving>
+   | -capacity_saving_mode <saving mode>| -compression_acceleration 
+   {enable | disable} -request_id auto | -upper_throughput_io <upper throughput io> 
+   -request_id auto | -upper_data_trans_mb <upperdata trans mb> -request_id auto
+   | -upper_alert_time <upper alert time> -request_id auto | -lower_throughput_io 
+   <lower throughput io> -request_id auto | -lower_data_trans_mb <lower data trans mb> 
+   -request_id auto | -lower_alert_time <lower alert time> -request_id auto | 
+   -response_priority <priority> -request_id auto | -response_alert_time <response aler
+t time> 
+   -request_id auto | -ese {enable | disable} -request_id auto -access_attribute 
+   <access_attribute> | -alias_ldev_id <ldev number>… [-alias_cnt <count>] 
+   -operation set_alias -request_id auto | -virtual_info {reset | reset_and_delete_ldev
+_id} -request_id auto} 
+ 
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 366/620
+
+=== PAGE 367 ===
+Syntax for specifying pool ID
+raidcom modify ldev -pool {<pool ID#> | <pool naming>} -compression_acceleration 
+{enable | disable} -request_id auto
+Syntax for removing an alias device from a base device
+raidcom modify ldev -alias_ldev_id <ldev number>… [-alias_cnt <count>] -operation reset
+_alias -request_id auto
+Options and parameters
+-ldev_id <ldev#>
+Specifies the LDEV number (0-65279). For example:
+-ldev_id 200
+-device_grp_name <device group name>
+Specify the device group name (up to 32 characters). This option can be used only when the -
+access_attribute <access attribute> option is specified.
+-status <status> [<level>]
+Specifies the LDEV status. The following LDEV statuses can be specified.
+nml: Changes the LDEV status to Normal
+blk: Changes the LDEV status to Blockade
+{enable_reallocation [<level>]|enable_relocation [<level>]}: Relocation of LDEV (V-VOL for
+Dynamic Tiering, active flash, Dynamic Tiering for Mainframe, or active flash for mainframe)
+enabled. Defines the tier that is used for reallocation depending on the value of the level.
+all: Uses all tiers in the pool.
+1-5: Specifies the level of the tier for use. For details, see the Provisioning Guide for
+your storage system.
+This parameter can only be specified for VSP 5000 series, VSP G1x00, VSP F1500, VSP E
+series, VSP G130, G/F350, G/F370, G/F700, G/F900, VSP G200, G400, G600, G800 and
+VSP F400, F600, F800.
+disable_reallocation | disable_relocation: Relocation of LDEV (V-VOL for Dynamic Tiering,
+active flash, Dynamic Tiering for Mainframe, or active flash for mainframe) disabled
+This parameter can only be specified for VSP 5000 series, VSP G1x00, VSP F1500, VSP E
+series, VSP G130, G/F350, G/F370, G/F700, G/F900, VSP G200, G400, G600, G800 and
+VSP F400, F600, F800.
+discard_zero_page: Discarding 0 page of LDEV(V-VOL) for Dynamic Provisioning, Dynamic
+Provisioning for Mainframe, Dynamic Tiering, active flash, Dynamic Tiering for Mainframe, or
+active flash for mainframe.
+stop_discard_zero_page (only for VSP 5000 series, VSP E series, VSP G130, G/F350,
+G/F370, G/F700, G/F900): Stops the discard of LDEV (virtual volume) pages for Dynamic
+Provisioning, Dynamic Provisioning for Mainframe, Dynamic Tiering, active flash, Dynamic
+Tiering for Mainframe, or active flash for mainframe.
+enable_relocation_policy <policy_id>: Enables the LDEV relocation for Dynamic Tiering or
+active flash, and sets the level or customized policy of the Tier to be used for the relocation by
+Policy ID.
+<policy_id>:
+all: Uses all tiers in the pool.
+1-5: Specifies the level of the tier for use.
+6-31: Specifies the customized policy of the tier for use.
+This parameter can only be specified for VSP 5000 series, VSP G1x00, VSP F1500, VSP E
+series, VSP G130, G/F350, G/F370, G/F700, G/F900, VSP G200, G400, G600, G800 and
+VSP F400, F600, F800.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 367/620
+
+=== PAGE 368 ===
+new_page_allocation: Sets the Tier when new page is allocated to the LDEV for Dynamic
+Tiering or active flash (V-VOL). The value is one of high/middle/low.
+This parameter can only be specified for VSP 5000 series, VSP G1x00, VSP F1500, VSP E
+series, VSP G130, G/F350, G/F370, G/F700, G/F900, VSP G200, G400, G600, G800 and
+VSP F400, F600, F800.
+enable_fullallocation: Enables Full Allocation. If all areas equivalent to the sum of the pool
+capacities the specified volume requires can be reserved, it is guaranteed that all areas of
+DP-VOL are writable. Full Allocation cannot be enabled for a volume whose capacity saving
+setting is compression, or deduplication and compression.
+disable_fullallocation: Disables Full Allocation.
+For example:
+-status nml
+[-forcible -password <One Time Password>]
+Supported storage systems:
+VSP One B85
+VSP 5000 series
+VSP One B20 series
+VSP E series
+VSP G130, G/F350, G/F370, G/F700, G/F900
+Specify this option with a one-time password to restore an LDEV status forcibly without considering
+data consistency. For details about the password, contact customer support. This option is valid only
+if the -status nml option is specified.
+-ldev_name <ldev naming>
+Specifies the LDEV nickname (maximum 32 characters).
+-mp_blade_id <mp#>
+Specifies the MP blade ID (0-15).
+Do not change the MP blade ID during initial copying or I/O processing of TrueCopy, ShadowImage,
+Universal Replicator, or global-active device.
+To change the MP blade ID again for the same LDEV, wait for more than 30 minutes after changing
+the MP blade ID. For example:
+-mp_blade_id 2
+When you change the MP blade ID where the LDEV is allocated, both before and after the changing
+should be executed during as off-peak hours for the rate of write pending data of the MP blade as
+possible. It is recommended to execute when the rate of write pending data of all CLPRs is less than
+50%.
+Do not change the MP blade ID in regard to a lot of LDEVs at the same time. The number of LDEVs
+and I/O workload for which you can change the MP blade ID at the same time is lower than 10% of
+the total number of LDEVs where the same MP blade ID is allocated as a guideline.
+-ssid <value>
+Specifies SSID (hexadecimal number).
+When specifying SSID, specify not only unallocated SSID but also LDEV ID. In this case, LDEV ID
+must be ID for the undefined LDEV in the area where SSID is not allocated. For example:
+-ssid 0x1234 -ldev_id 200
+-command_device {y | n} [Security value]
+Configures command device attribute.
+y or yes: Command device attribute enabled.
+n or no: Command device attribute disabled.
+Specifies the value of command device security (0-7).
+You can specify 0-7 to Security value as the command device security setting:
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 368/620
+
+=== PAGE 369 ===
+0: Security: OFF, User authentication: OFF, Group information acquisition: OFF
+1: Security: OFF, User authentication: OFF, Group information acquisition: ON
+2: Security: OFF, User authentication: ON, Group information acquisition: OFF
+3: Security: OFF, User authentication: ON, Group information acquisition: ON
+4: Security: ON, User authentication: OFF, Group information acquisition: OFF
+5: Security: ON, User authentication: OFF, Group information acquisition: ON
+6: Security: ON, User authentication: ON, Group information acquisition: OFF
+7: Security: ON, User authentication: ON, Group information acquisition: ON
+-quorum_enable <serial#> <id>
+Sets quorum disk for global-active device configuration. You must also set the -quorum_id parameter.
+serial#: Serial number (of the migration source storage system)
+When specifying the serial number for VSP One Block 85, add a “9” at the beginning of the
+serial number. For example, for serial number 12345, enter 912345.
+When specifying the serial number for VSP 5000 series, add a “5” at the beginning of the
+serial number. For example, for serial number 12345, enter 512345.
+When specifying the serial number for VSP G1x00 or VSP F1500, add a “3” at the beginning
+of the serial number. For example, for serial number 12345, enter 312345.
+id: The identifier of the source storage system
+RH20ETP: VSP One Block 85
+R900: VSP 5000 series
+R800: VSP G1x00, VSP F1500
+M800: VSP One B20 series, VSP E series, VSP G/F350, G/F370, G/F700, G/F900, VSP
+G200, G400, G600, G800, VSP F400, F600, F800
+-quorum_id <quorum id>
+Specifies the quorum ID for setting the quorum disk.
+-quorum_disable
+Releases setting of the quorum disk.
+-alua {enable|disable}
+Specifies the ALUA mode. You must enable ALUA mode only when you use ALUA by global-active
+device.
+enable or yes: The ALUA mode is enabled.
+disable or no: The ALUA mode is disabled.
+For this command, you can specify "y" as an alias of "yes" or "n" as an alias of "no".
+[-capacity_saving <capacity saving>]
+Specifies the capacity saving setting:
+disable: Capacity saving is disabled.
+compression: Compression is enabled.
+deduplication_compression: Deduplication and compression are enabled.
+You can change the setting from deduplication_compression to compression with the following
+DKCMAIN versions:
+VSP One Block 85: A0-05-2x or later
+VSP One B20 series: A3-05-42 or later
+VSP E series: 93-06-88 or later and earlier than 93-07-01-xx/xx, or 93-07-26-xx/xx or later
+VSP 5000 series: 90-08-89-xx/xx or later and earlier than 90-09-01, or 90-09-27 or later
+disable can be specified for a DRS-VOL on the VSP One B85 whose DKCMAIN version is A0-05-2x
+or later.
+Note: When you change the setting from deduplication_compression to compression only:
+Data written after the setting is changed will not be deduplicated and will only be compressed.
+Data already deduplicated before the setting is changed will not be rehydrated after the
+change.
+[-capacity_saving_mode <saving mode>] When there are no pool-associated LDEVs for which
+deduplicated data is enabled, the deduplication system data volumes are automatically deleted
+asynchronously with the deletion of the LDEVs. To verify that a deduplication system data volume is
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 369/620
+
+=== PAGE 370 ===
+deleted, use the raidcom get pool -key saving command to check the LDEV number, and use the
+raidcom get ldev command to verify that VOL_TYPE of the LDEV is changed from REMOVING to
+NOT DEFINED.
+Note: Disabling the capacity saving setting for a deduplication volume might take a while to complete
+due to its data extension operation. Also, more pool/physical capacity might be used. You cannot stop
+the operation of disabling the capacity saving setting while it is in process.
+For VSP One Block 85, VSP 5000 series, VSP One B20 series, and VSP E series, compressed
+volumes for accelerated compression, or volumes for deduplication and compression can be created
+only for pools whose subscription limit is set to 65535 (unlimited). An error occurs if compression or
+deduplication_compression is specified for a pool whose subscription limit is other than 65535
+(unlimited).
+[-capacity_saving_mode <saving mode>]
+Specifies post-process mode or inline mode as the capacity saving processing mode for DP-VOLs.
+For details about the capacity saving processing modes, see the Provisioning Guide for the storage
+system.
+post_process: Sets the post-process mode for capacity saving processing.
+inline: Sets the inline mode for capacity saving processing.
+For VSP G1x00, VSP F1500, VSP G200, G400, G600, G800, and VSP F400, F600, F800, post_process is
+the default. For VSP One Block 85, VSP 5000 series, VSP One B20 series, VSP E series, and VSP G/F350,
+G/F370, G/F700, G/F900, inline is the default.
+-upper_throughput_io <upperthroughput io> -request_id auto
+Specifies the upper limit of the throughput per second. To disable it, specify 0. This option is available
+only for VSP 5000 series, VSP One B20 series, VSP E series, VSP G130, G/F350, G/F370, G/F700,
+G/F900.
+The request ID is output in the following format when the raidcom modify ldev command ends:
+REQID : <request#>
+Where <request#> is a request ID assigned each time the command is executed. For details, see
+Request ID function.
+-upper_data_trans_mb <upper datatrans mb> -request_id auto
+Specifies the upper limit of the data transfer volume (MBs per second). To disable it, specify 0. This
+option is available for VSP One B85, VSP 5000 series, VSP One B20 series, VSP E series, VSP
+G130, G/F350, G/F370, G/F700, G/F900.
+The request ID is output in the following format when the raidcom modify ldev command ends.
+REQID : <request#>
+Where <request#> is a request ID assigned each time the command is executed. For details, see
+Request ID function.
+Note: For details about the upper limit of data transfer per second (in MB), see the Quality of Service Guide
+or the Performance Guide.
+-upper_alert_time <upper alerttime> -request_id auto
+Specifies the following alert notification time (second). To disable it, specify 0. For details, see the
+Quality of Service Guide or the Performance Guide.This option is available only for VSP 5000 series,
+VSP One B20 series, VSP E series, VSP G130, G/F350, G/F370, G/F700, G/F900. If either of the
+following conditions has continued for the alert notification time or longer, an alert is issued.
+The alert notification time (second) when the number of received commands continuously
+exceeds the upper limit of the throughput per second.
+The alert notification time (second) when the transfer volume of received commands
+continuously exceeds the upper limit of the data transfer volume per second.
+The request ID is output in the following format when the execution of the raidcom modify ldev
+command ends:
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 370/620
+
+=== PAGE 371 ===
+REQID : <request#>
+Where <request#> is a request ID assigned each time the command is executed. For details, see
+Request ID function.
+-lower_throughput_io <lowerthroughput io> -request_id auto
+(For VSP One Block 85, VSP 5000 series, VSP One B20 series, VSP E series, VSP G130, G/F350,
+G/F370, G/F700, G/F900) Specifies the lower limit of the throughput per second. To disable it, specify
+0. For more information on the lower limit of the throughput per second, see the Quality of Service
+Guide or the Performance Guide.
+The request ID is output in the following format when the raidcom modify ldev command ends.
+REQID : <request#>
+Where <request#> is a request ID assigned each time the command is executed.
+For details, see Request ID function.
+- lower_data_trans_mb <lower data trans mb> -request_id auto
+(For VSP One Block 85, VSP 5000 series, VSP One B20 series, VSP E series, VSP G130, G/F350,
+G/F370, G/F700, G/F900) Specifies the lower limit of the data transfer volume in megabytes (MB) per
+second. To disable it, specify 0. For more information on the lower limit of the data transfer volume
+(MB) per second, see the Quality of Service Guide or the Performance Guide.
+The request ID is output in the following format when the raidcom modify ldev command ends.
+REQID : <request#>
+Where <request#> is a request ID assigned each time the command is executed.
+For details, see Request ID function.
+- lower_alert_time <lower alert time> -request_id auto
+(For VSP One Block 85, VSP 5000 series, VSP One B20 series, VSP E series, VSP G130, G/F350,
+G/F370, G/F700, G/F900) Specifies the following alert notification time (second). To disable it, specify
+0.
+The alert notification time (second) when the number of received commands has not
+continuously reached the lower limit of the throughput per second.
+The alert notification time (second) when the transfer volume of received commands has not
+continuously reached the lower limit of the data transfer volume per second.
+For more information on the lower limit of the alert notification time per second, see the Quality of
+Service Guide or the Performance Guide.
+The request ID is output in the following format when the execution of the raidcom modify ldev
+command ends.
+REQID : <request#>
+Where <request#> is a request ID assigned each time the command is executed.
+For details, see Request ID function.
+-response_priority <priority> -request_id auto
+(For VSP 5000 series, VSP One B20 series, VSP E series, VSP G130, G/F350, G/F370, G/F700,
+G/F900) Specifies the I/O processing priority. The valid ranges are 1-3. To disable it, specify 0. For
+more information on the I/O processing priority, see the Quality of Service Guide or the Performance
+Guide.
+The request ID is output in the following format when the execution of the raidcom modify ldev
+command ends.
+REQID : <request#>
+Where <request#> is a request ID assigned each time the command is executed.
+For details, see Request ID function.
+-response_alert_time <responsealert time> -request_id auto
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 371/620
+
+=== PAGE 372 ===
+(For VSP 5000 series, VSP One B20 series, VSP E series, VSP G130, G/F350, G/F370, G/F700,
+G/F900) Specifies the alert notification time (second) when the target response time is not reached .
+To disable it, specify 0. If the target response time has not been continuously reached for more than
+the alert notification time, an alert is issued. For more information on the alert notification time
+(second) when the target response time is not reached , see the Quality of Service Guide or the
+Performance Guide.
+The request ID is output in the following format when the execution of the raidcom modify ldev
+command ends.
+REQID : <request#>
+Where <request#> is a request ID assigned each time the command is executed.
+For details, see Request ID function.
+-compression_acceleration {enable | disable} -request_id auto
+Supported storage systems:
+VSP One Block 85
+VSP 5000 series
+VSP One B26 and VSP One B28
+VSP E1090
+Specifies whether compression accelerator is enabled or disabled.
+If you change -capacity_saving from disable to compression or deduplication_compression, and omit
+this this option, it will be enabled when COMPRESSION_ACCELERATION of raidcom get system -
+key dedupe_compression is AVAILABLE. It will be disabled when COMPRESSION_ACCELERATION
+of raidcom get system -key dedupe_compression is UNAVAILABLE.
+enable: Compression accelerator is enabled.
+disable: Compression accelerator is disabled.
+<request #> is the Request ID assigned for each command execution. For details, see Request ID
+function.
+-ese {enable | disable} -request_id auto
+Supported storage systems:
+VSP One Block 85
+VSP 5000 series
+Specifies whether to set or cancel the ESE attribute for the LDEV.
+enable: Set the ESE attribute
+disable: Cancel the ESE attribute
+<request#> is the request ID assigned each time the command is run. For details, see Request ID
+function
+[-access_attribute <access_attribute >]
+Specifies the access attribute in Volume Retention Manager.
+Supported storage systems:
+VSP One Block 85
+read_write: Configures the Read/Write attribute. The host can read data from and write data
+to the volume. The default attribute of all volumes is Read/Write.
+read_only: Configures the Read Only attribute. The host can read data from the volume, but
+cannot write data to the volume.
+protect: Configures the Protect attribute. The host cannot access the volume and cannot read
+and write data. This option can only be specified for mainframe volumes. If this option is
+specified for open or intermediate volumes, the command returns an error.
+-alias_ldev_id <ldev number>…[-alias_cnt <count>] -operation set_alias
+Configures an alias device for a base device.
+Supported storage systems:
+VSP One Block 85
+-alias_ldev_id <ldev number>…: Specifies an LDEV number (0 to 65279) of the same CU as the
+base device specified by -ldev_id. You can specify the LDEV number in either decimal or
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 372/620
+
+=== PAGE 373 ===
+hexadecimal format. When specifying in hexadecimal, add “0x” to the beginning of the LDEV number.
+Up to 255 LDEVs can be specified.
+Examples
+-alias_ldev_id 10
+-alias_ldev_id 10 12 14
+-alias_ldev_id 10 -alias_cnt 10
+-alias_ldev_id 0x000A
+When specifying -alias_cnt <count>, you can specify only one LDEV number for <ldev number>. If
+you specify duplicate LDEV numbers for <ldev number>, the command ignores the duplicates.
+If the number of specified parameters exceeds the maximum allowed by raidcom, an EW_LNGARG
+error is returned. If the EW_LNGARG error occurs, reduce the number of parameters by using the -
+alias_cnt option.
+-alias_ldev_id <ldev number>… [-alias_cnt <count>] -operation reset_alias
+Releases an alias device.
+Supported storage systems:
+VSP One Block 85
+-alias_ldev_id <ldev number>…: Specifies an LDEV number (0 to 65279). You can specify the LDEV
+number in decimal or hexadecimal format. When specifying in hexadecimal, add “0x” to the beginning
+of the LDEV number. Up to 255 LDEVs can be specified.
+Examples
+-alias_ldev_id 10
+-alias_ldev_id 10 12 14
+-alias_ldev_id 10 -alias_cnt 10
+-alias_ldev_id 0x000A
+When specifying -alias_cnt <count>, you can specify only one LDEV number for <ldev number>. If
+you specify duplicate LDEV numbers for <ldev number>, the command ignores the duplicates.
+If the number of specified parameters exceeds the maximum allowed by raidcom, an EW_LNGARG
+error is returned. If the EW_LNGARG error occurs, reduce the number of parameters by using the -
+alias_cnt option.
+[-virtual_info {reset | reset_and_delete_ldev_id} -request_id auto]
+Supported storage systems:
+VSP One B85
+VSP One B20 series
+Specify this option to reset the virtual information about an LDEV.
+This option can be specified only when the automatic configuration of virtual storage machine is
+applied.
+The following table shows the changes in virtual information depending on the options
+Item reset reset_and_delete_ldev_id
+Automatic configuration of virtual storage
+machine
+Removed Removed
+Virtual storage machine Removed Removed
+Virtual LDEV ID Set to the actual
+LDEV ID
+Removed
+Virtual emulation type Removed Removed
+Virtual SSID Removed Removed
+Examples
+Restoring the LDEV: 200.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 373/620
+
+=== PAGE 374 ===
+# raidcom modify ldev -status nml -ldev_id 200
+Blocking the LDEV: 200.
+# raidcom modify ldev -status blk -ldev_id 200
+Assigning an LDEV nickname: my_volume to LDEV: 200
+# raidcom modify ldev -ldev_id 200 -ldev_name my_volume
+Setting the LDEV owner MP blade ID of LDEV: 200 to 2
+# raidcom modify ldev -ldev_id 200 -mp_blade_id 2
+Enabling relocation of LDEV (Dynamic Tiering, active flash, Dynamic Tiering for Mainframe, or active flash
+for mainframe V-VOL): 200
+# raidcom modify ldev -ldev_id 200 -status enable_reallocation
+Disabling relocation of LDEV (Dynamic Tiering, active flash, Dynamic Tiering for Mainframe, or active flash
+for mainframe V-VOL): 200
+# raidcom modify ldev -ldev_id 200 -status disable_reallocation
+Discarding the zero page of LDEV (Dynamic Provisioning, Dynamic Provisioning for Mainframe, Dynamic
+Tiering, active flash, Dynamic Tiering for Mainframe, or active flash for mainframe V-VOL): 200
+# raidcom modify ldev -ldev_id 200 -status discard_zero_page
+Specifying 0x1234 to LDEV SSID of LDEV: 200.
+Note:
+Specify undefined LDEV number: 200 in the area that is not allocated SSID, and assign new SSID: 0x1234.
+If you specify an LDEV number that is already defined or an SSID that is already registered, an error occurs.
+# raidcom modify ldev -ssid 0x1234 -ldev_id 200
+Enabling LDEV command device attribute of LDEV: 200. Specifies 2 to the value of command device
+security.
+# raidcom modify ldev -command_device y 2 -ldev_id 200
+Disabling LDEV command device attribute of LDEV: 200.
+# raidcom modify ldev -command_device n -ldev_id 200
+Setting the relocation of LDEV for LDEV:200 by the customized policy 6.
+# raidcom modify ldev -ldev_id 200 -status enable_relocation_policy 6
+Setting the tier from which the new mapped page of LDEV: 200 is allocated to High.
+# raidcom modify ldev -ldev_id 200 -status new_page_allocation high
+Setting LDEV: 200 as the quorum disk whose quorum ID is 10.
+# raidcom modify ldev -ldev_id 200 -quorum_enable 65384 R800 -quorum_id 10
+Enabling the ALUA mode for LDEV: 200.
+# raidcom modify ldev -ldev_id 200 -alua enable
+Setting the capacity saving setting to compression for LDEV: 200.
+# raidcom modify ldev -ldev_id 200 -capacity_saving compression
+Enabling the compression accelerator setting for LDEV: 200.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 374/620
+
+=== PAGE 375 ===
+# raidcom modify ldev -ldev_id 200 -compression_acceleration enable -request_id auto
+Enabling all compression accelerator settings associated with pool ID: 1.
+# raidcom modify ldev -pool 1 -compression_acceleration enable -request_id auto
+Enabling the compression accelerator settings for all LDEVs associated with from pool ID: 0 to maximum
+128 pools.
+# raidcom get dp_pool | rmawk @L-gt:1 exe="raidcom modify ldev -pool @1 
+-compression_acceleration enable -request_id auto"
+Changing the capacity saving processing mode for LDEV: 0 to the inline mode.
+# raidcom modify ldev -ldev_id 0 -capacity_saving_mode inline
+Changing the capacity saving processing mode for LDEV: 0 to the post-process mode.
+# raidcom modify ldev -ldev_id 0 -capacity_saving_mode post_process
+Setting the upper limit of the data transfer volume to 100 MB/s for LDEV ID: 200.
+# raidcom modify ldev -ldev_id 200 -upper_data_trans_mb 100 -request_id
+auto
+Setting the lower limit of the throughput per second to 1500 IOPS for LDEV ID: 200.
+# raidcom modify ldev -ldev_id 200 -lower_throughput_io 1500 -request_id auto
+Setting the I/O processing priority to 1 for LDEV ID: 200.
+# raidcom modify ldev -ldev_id 200 -response_priority 1 -request_id auto
+Setting the alert notification time when the lower limit is not reached to 10 seconds for LDEV ID: 200.
+# raidcom modify ldev -ldev_id 200 -lower_alert_time 10 -request_id auto
+(For VSP One Block 85 and VSP 5000 series) Enabling ESE for LDEV: 200.
+# raidcom modify ldev -ldev_id 200 -ese enable -request_id auto 
+Setting the access attribute of LDEV: 200 to read_write (Read or Write attribute)
+# raidcom modify ldev -ldev_id 200 -access_attribute read_write
+Assigning alias devices: 250 (0x7DFA) through 255 0x7DFF) to base LDEV: 2000 (0x7D00)
+  # raidcom modify ldev -ldev_id 0x7D00 -alias_ldev_id 0x7DFA -alias_cnt 6 -operation s
+et_alias -request_id auto
+Releasing alias devices: 250 (0x7DFA) through 255 (0x7DFF).
+  # raidcom modify ldev -alias_ldev_id 0x7DFA -alias_cnt 6 -operation reset_alias -requ
+est_id auto
+Resetting virtual information about LDEV: 200.
+# raidcom modify ldev -ldev_id 200 -virtual_info reset -request_id auto
+raidcom add license
+Supported storage systems:
+VSP One Block 85
+VSP 5000 series
+VSP One B20 series
+VSP E series
+VSP G130, G/F350, G/F370, G/F700, G/F900
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 375/620
+

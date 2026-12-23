@@ -1,0 +1,1624 @@
+=== PAGE 86 ===
+3. On the Consistency Groups tab, click the CTG ID for the CTG you want to view properties.
+4. In the Consistency Group Properties window, view the CTG's properties, such as group information for local
+replication.
+Viewing a list of Thin Image pairs
+You can view a list of HTI pairs on the TI Root Volumes tab in the Local Replication window in HDvM - SN.
+In CCI, use the pairdisplay command.
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, and then click Replication > Local
+Replication.
+2. In the Local Replication window, select the TI Root Volumes tab.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 86/182
+
+=== PAGE 87 ===
+3. On the TI Root Volumes tab, view the list of HTI pairs.
+Monitoring pair task history
+You can review a history of the tasks you have completed on a pair from the History window in HDvM - SN. The storage
+system stores a history of up to 1,024,000 of the last tasks. If you use 1,000 or more pairs concurrently, some operation
+history might not be recorded.
+Note: You can also check the task history of SI pairs by using audit logs. For details, see the Hitachi Audit Log User Guide.
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, and then click Replication.
+2. In the Replication window, click View History, then click Local Replication.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 87/182
+
+=== PAGE 88 ===
+3. In the History window, for Copy Type, select SI.
+The Description column in the History table displays the pair tasks that you have completed.
+The following table describes the codes.
+Code Description Explanation
+4710 PAIR START The initial copy has started.
+4720 PAIR END The initial copy has completed and the pair status is PAIR.
+4730 PSUS START The pair is being split.
+4740 PSUS END The pair has been split and the pair status is PSUS.
+4750 COPY(RS)/COPY START
+COPY(RS-R)/RCPY START
+The pair resync CCI command has started.
+4760 COPY(RS)/COPY END
+COPY(RS-R)/RCPY END
+The pair resync CCI command has completed and the volumes
+are paired (PAIR status).
+4780 Unpaired The pair is deleted and the volumes are unpaired.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 88/182
+
+=== PAGE 89 ===
+Code Description Explanation
+4790 PSUE The pair is suspended.
+47D0 COPY ABNORMAL END Copy processing has ended abnormally for reasons other than
+the ones stated previously in this table.
+47E9 INITIALIZE START The initialization processing has started.
+47EA INITIALIZE END The initialization processing completed.
+47EB INITIALIZE ENDED ABNORMAL The initialization processing has ended abnormally.
+Related reference
+History window
+Expanding the DP-VOL capacity while keeping the pair status
+You can expand the capacity of a DP-VOL used in a GAD, TrueCopy, Universal Replicator, ShadowImage, or Thin Image
+pair created between or on the following storage systems while keeping the pair status in each software product.
+Note: The expansion of DP-VOL capacity on the storage systems in the following table cannot be used with the expansion
+of DP-VOL capacity that was supported for VSP G1x00 and VSP F1500 (80-06-74 or later) while keeping the GAD pair
+status.
+Storage system Microcode version
+VSP 5000 series 90-04-04-00/00 or later
+VSP E series 93-02-03-x0/00 or later
+Expanding the DP-VOL capacity used in a ShadowImage pair
+You can expand the capacity of a DP-VOL used as a ShadowImage pair volume.
+You can expand the DP-VOL capacity used in an SI pair alone. To expand the DP-VOL capacity in a configuration where
+an SI pair shares the same volumes with other software, see the User Guide for the remote replication that shares the
+same volume with the SI pair.
+Note: If a DP-VOL capacity is expanded from 4 TB or less to more than 4 TB, all of the allocated area before the expansion
+is copied when the first pair resync operation (Normal Copy or Reverse Copy) is performed after the expansion, or the first
+pair split operation is performed after a pair quick resync operation (Quick Resync or Quick Restore).
+Therefore, the first pair resync operation (Normal Copy or Reverse Copy) after the expansion, or the first pair split
+operation after the pair quick resync operation (Quick Resync or Quick Restore) will take a while to complete. The copy
+progress percentage might be displayed as 100% even before the copy operation is complete.
+A V-Vol to be expanded is not an external volume.
+The LDEV format is being performed on a V-Vol to be expanded.
+A pool containing a V-Vol to be expanded meets any of the following conditions:
+Normal condition
+The used capacity of the pool does not exceed the threshold.
+The pool is not being shrunk.
+A V-Vol to be expanded is a volume created on the storage systems described in Expanding the DP-VOL capacity
+while keeping the pair status.
+A V-Vol to be expanded is not used in a pair with the clone attribute.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 89/182
+
+=== PAGE 90 ===
+The following numbers of tables required after the expansion do not exceed the maximum number allowed on the
+storage system:
+The number of differential tables
+The number of pair tables
+Calculating the numbers of differential and pair tables for each pair
+Note: If a DP-VOL exceeds 4 TB, the differential tables are placed in the hierarchy memory instead of the shared memory,
+and the differential tables in the shared memory are not used. Therefore, it is not necessary to calculate the number of
+differential tables for DP-VOLs over 4 TB.
+1. The number of differential tables required for each pair.
+Calculate how many differential tables are required for each pair using the following formulas:
+number-of-differential-tables-for-expansion = number-of-differential-tables-after-expansion 
+- number-of-differential-tables-before-expansion
+number-of-differential-tables-per-pair = ceiling ((volume-capacity [KB] / 256) / 20,448)
+In the example, 'ceiling' refers to rounding up the value enclosed in parenthesis ( ) to the next integer.
+2. The number of pair tables required for each pair.
+Calculate how many pair tables are required for each pair using the following formulas:
+number-of-pair-tables-for-expansion = number-of-pair-tables-after-expansion - number-of-pair
+-tables-before-expansion
+number-of-pair-tables-per-pair = ceiling ((number-of-pair-tables-per-pair / 36)
+In the example, 'ceiling' refers to rounding up the value enclosed in parenthesis ( ) to the next integer.
+3. Verify that the following numbers do not exceed the maximum number allowed on the storage system:
+The total numbers of current pair tables and pair tables required for expanding the capacity.
+The total numbers of current differential tables and differential tables required for expanding the capacity.
+You can check the numbers of differential and pair tables in the Local Replication window.
+1. Verify that all of the volumes used in SI meet the prerequisites.
+Note: If only one volume capacity used in an SI pair can be expanded, while the other cannot be expanded, the
+resync operation of the SI pair cannot be performed after the expansion because the capacity of both the volumes
+is not the same. If the resync operation of the SI pair cannot be performed, perform the procedure in
+Troubleshooting the expansion of DP-VOL capacity.
+2. Verify the pair statuses of the SI pairs.
+The SI pair volume capacity can be expanded when the SI pairs are in the PSUS or PSUE status. Verify the current
+pair statuses of the SI pairs. If the pair statuses are not PSUS or PSUE, perform the pair operations, and then
+make sure that the pair statuses are migrated to PSUS or PSUE.
+3. Expand the P-VOL capacity in the SI pair.
+When using CCI, add the -request_id auto option to the raidcom extend ldev command to specify the
+asynchronous command processing.
+Example:
+raidcom extend ldev -ldev_id 0x4444 -capacity 10G –request_id auto -IH1
+When using HDvM - SN, expand the capacity in the Expand V-VOLs window.
+4. Verify that expanding the P-VOL capacity in the SI pair is complete.
+When using CCI, use the raidcom get command_status command to verify that the raidcom extend ld
+ev command processing is complete, and then verify that the LDEV capacity is correct using the raidcom 
+get ldev command.
+Example:
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 90/182
+
+=== PAGE 91 ===
+raidcom get command_status -IH1
+raidcom get ldev -ldev_id 0x4444 -fx -IH1
+When using HDvM - SN, select Logical devices from the Storage Systems tree, and then display the LDEV
+tab. Verify that the capacity with the target LDEV number is correct.
+5. Expand the S-VOL capacity in the SI pair in the same way as the P-VOL capacity.
+Note: If the S-VOL capacity in the SI pair cannot be expanded, perform the procedure in Troubleshooting the
+expansion of DP-VOL capacity.
+6. Verify that expanding the S-VOL capacity in the SI pair is complete in the same way as the P-VOL capacity.
+7. Verify that the volume capacity is not being expanded.
+When using CCI, check if the P column in the pairdisplay command displays N.
+Example:
+# pairdisplay -g si -fxce -IM7
+Group PairVol(L/R) (Port#,TID, LU-M) ,Seq#,LDEV#.P/S,Status, % ,P-LDEV# M CTG CM EM E-
+Seq# E-LDEV# DM P
+si si00(L) (CL1-C-0,28, 0-0 )500000 30.P-VOL PSUS, 100 31 W - N - - - - N
+si si00(R) (CL1-C-0,28, 1-0 )500000 31.S-VOL SSUS, 100 30 - - N - - - - N
+The P column displays the status that the volume capacity is being expanded:
+N: The volume capacity is not being expanded.
+E: The volume capacity is being expanded. This status displays for approximately 30 seconds after
+the expansion of the P-VOL or the S-VOL capacity is complete, and then this status is migrated to N.
+When using HDvM - SN in the Local Replication window, select the SI Pairs tab, then check if the
+Processing Status field is blank. (Expanding displays when the volume capacity is being expanded.) If the
+volume capacity is being expanded, wait for a while until the expansion is complete, and then verify the
+status.
+Expanding DP-VOL capacity when a ShadowImage pair shares the same
+volume with other software
+When the SI pair shares the same volumes with other software, there is an order in which you must expand the DP-VOL
+capacity. For more information about the specific expansion order, see the User Guide for the remote replication that is
+used with the SI pair.
+You can expand the capacity of DP-VOLs used in an SI pair and each software pair when an SI pair shares the same
+volumes with the following software:
+TrueCopy (TC)
+global-active device (GAD)
+Universal Replicator (UR)
+Thin Image (HTI)
+When an SI pair shares the same volumes with other software, the order in which you expand the DP-VOL capacity
+consists of the following two expansion orders:
+Expansion order in a point to point configuration of the SI pair
+Expansion order in a point to point configuration with each software product
+The following describes the guidelines for the order in which you expand the DP-VOL capacity when an SI pair shares the
+same volumes with other software.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 91/182
+
+=== PAGE 92 ===
+Figure. Expansion order when TC/UR/GAD pair shares the same volumes with local replication
+1. When a remote replication (TC/UR/GAD) is included, expand first the S-VOL capacity on the end of the remote
+replication, and finally expand the P-VOL capacity.
+2. When a remote replication (TC/UR/GAD) shares the same volumes with a local replication (SI/HTI), expand the
+capacity in each following group. Expand first the capacity of the S-VOL group in the remote replication, and then
+expand the capacity of the P-VOL group in the remote replication:
+a. S-VOL group that consists of the S-VOL of the remote replication and all volumes of the local replication
+with which the S-VOL shares the same volume.
+b. P-VOL group that consists of the P-VOL of the remote replication and all volumes of the local replication
+with which the P-VOL shares the same volume.
+The expansion order in each group follows the expansion order in the local replication.
+3. In the local replication (SI/HTI), expand the capacity in the order from the highest layer to the lowest. The
+expansion order is not specified for the volumes in the same layer.
+Troubleshooting the expansion of the DP-VOL capacity
+Refer to the following troubleshooting information if an issue occurs during the expansion of the DP-VOL capacity.
+Recovery procedure from failure if one volume capacity used in the SI pair cannot be
+expanded
+If only one volume capacity used in an SI pair can be expanded, while the other cannot be expanded, the resync operation
+of the SI pair cannot be performed after the expansion because the capacity of both the volumes is not the same.
+When an SI pair is used with TC, GAD, UR, or HTI, if the capacity of the P-VOL and the S-VOL used in one of the software
+products cannot be expanded, which causes the invalid state that the expansion of the entire volume capacity is not
+complete.
+The following describes the procedure for recovering from the invalid state.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 92/182
+
+=== PAGE 93 ===
+1. Verify that both the P-VOL and the S-VOL used in an SI pair meet the prerequisites for expanding the DP-VOL
+capacity described in Expanding DP-VOL capacity used in a Hitachi ShadowImage® pair.
+When an SI pair is used with TC, GAD, UR, or HTI, the capacity of the P-VOLs and the S-VOLs in all of the used
+software products must be expanded.
+Verify that all of the volumes meet the prerequisites for expanding the capacity described in the User Guide for
+each software product. If the prerequisites are not met, proceed to step 4.
+2. When the prerequisites for expanding the DP-VOL capacity are met, retry the expansion, and make sure that the
+capacity of the P-VOL and the S-VOL used in the SI pair is the same. If there is not enough free space, increase
+the free space, and then expand the DP-VOL capacity.
+When the SI pair is used with TC, GAD, UR, or HTI, retry the expansion of the volume capacity in all of the used
+software products, and make sure that the capacity of the P-VOL and the S-VOL used in each software product is
+the same.
+As a result of the above operations, do one of the following:
+If the expansion can be performed, proceed to step 3.
+If the expansion cannot be performed, proceed to step 4.
+3. Verify that the SI pair is not being expanded.
+As a result, the recovery procedure from the failure is complete.
+4. Delete the SI pair, expand the volume capacity in the SMPL status, and then recreate the SI pair.
+If you want to restore it to the conditions before the expansion due to a capacity input error and others, delete the
+SI pair, and then recreate the LDEV with the correct capacity. After that, recreate the SI pair.
+If the capacity of the P-VOL and the S-VOL used in the SI pair or the HTI pair is not the same, you can only delete
+the SI pair or the HTI pair. You can read the S-VOL data used in the SI pair or the HTI pair before the expansion. If
+you want to use the data before the expansion, delete all pairs after the data reading is complete.
+Recovery procedure from failure if one volume capacity used in the SI pair has been
+expanded
+Use the procedure to recover from a failure if only one volume capacity used in an SI pair can be expanded, while a failure
+occurs on the other volume before the expansion.
+Make sure to recover from the failure first by following the recovery procedure in Troubleshooting ShadowImage.
+However, depending on the operations during the recovery procedure, the following actions are required as shown in the
+table below.
+Operation during
+recovery procedure
+Action
+Resynchronizing an SI
+pair
+The resync operation cannot be performed because the capacity of the P-VOL and the S-VOL
+used in the SI pair is not the same. Perform the "Additional Steps" described below
+immediately before the SI pair resync operation.
+Deleting an SI pair
+Recovering from a
+volume failure
+Recreating an SI pair
+The SI pair cannot be created because the capacity of the target P-VOL and the S-VOL is not
+the same when recreating the SI pair. Perform the "Additional Steps" described below
+immediately before the SI pair resync operation.
+Deleting an SI pair
+Deleting a volume
+Creating a volume
+The SI pair cannot be created because the capacity of the target P-VOL and S-VOL is not the
+same when recreating the SI pair. Make sure that the capacity of the P-VOL and the S-VOL is
+the same when creating the volumes.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 93/182
+
+=== PAGE 94 ===
+Operation during
+recovery procedure
+Action
+Recreating an SI pair
+Additional Steps
+Expand the capacity of volumes whose capacity has not been expanded, and then make sure that the capacity of the P-
+VOL and the S-VOL used in the SI pair is the same.
+When an SI pair is used with other software, make sure to expand the capacity of the P-VOLs and the S-VOLs in all of the
+used software products. For more information about the expansion procedure, see the User Guide for the remote
+replication used with the SI pair.
+Troubleshooting ShadowImage
+There are different aspects of SI that you can troubleshoot; for example, SIMs that are reported by storage systems
+requiring maintenance and issues with volume pairs that are not displaying correctly.
+Overview
+Types of general troubleshooting are categorized as follows:
+Troubleshooting SIMs when using ShadowImage
+Troubleshooting when using and displaying ShadowImage pairs in HDvM - SN
+Troubleshooting when a ShadowImage volume contains pinned tracks
+Troubleshooting when copy operations take time
+Troubleshooting SIMs for ShadowImage operations
+Storage systems report SIMs when they require maintenance. SVP reports all SIMS regarding ShadowImage operations.
+All SIMS are recorded in the SVP of a storage system, and are reported to the management client. For details, see the
+System Administrator Guide.
+If SNMP is installed for a storage system, each SIM triggers an SNMP trap, and it is sent to the applicable host. For details
+about SNMP information, see the System Administrator Guide or Hitachi Alert Notification Guide.
+For details about SIM reference codes, see the System Administrator Guide or SIM Reference Guide.
+ShadowImage pair issues and corrective actions
+The following table lists issues and suggested corrective actions for troubleshooting SI pairs in HDvM - SN.
+Issue Corrective action
+HDvM - SN hangs, or SI pair tasks are not
+properly performed.
+Make sure all SI requirements and restrictions are met.
+Make sure the storage system is powered on and fully functional.
+Make sure the input values and parameters on the SI windows are
+correct (such as P-VOL and S-VOL IDs).
+If resynchronization (Normal Resync or Quick Resync) is performed
+for a pair immediately after a Quick Split is performed for the pair,
+resynchronization might end abnormally. After performing a Quick
+Split, wait approximately 20 seconds before the resynchronization
+operation.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 94/182
+
+=== PAGE 95 ===
+Issue Corrective action
+The volume pairs are not displaying
+correctly.
+Select the correct volumes.
+An SI error message is displayed in HDvM
+- SN during a task.
+In HDvM - SN, check if there is an error message for the failed task.
+Note: You can use HDvM - SN to set up email notifications of errors that
+occur during pair tasks.
+For more information about managing your tasks and setting up email
+notifications, see the System Administrator Guide.
+For a list of error codes and corrective actions, see Hitachi Device Manager -
+Storage Navigator Messages.
+Pair status is incorrect (or unexpected). The pair might have been suspended or deleted from the UNIX/PC server
+host using a CCI command. If this did not happen, then the storage system
+detected an error condition during SI tasks. Check the HDvM - SN error log.
+If necessary, contact customer support.
+Consistency group pair-split failures
+If a consistency group (CTG) pair-split fails, note the following:
+The pairs in the CTG are suspended (PSUE status).
+If the host server is down or has failed, you can assign a pair to a CTG that is not associated with another SI pair. If
+you are using CCI to run commands under these conditions, do not run the paircreate command with CTG pair-
+split.
+In this case, perform the following steps:
+1. In the Local Replication window, select the Consistency Groups tab.
+2. In the Status column, locate a CTG ID that is not being used by any pairs.
+3. Use CCI to specify the CTG ID you found.
+4. Create a pair for CTG pair-split by running the paircreate command on the host server.
+If the host server is down or has failed, many CTGs that contain no SI pair might be created and there might not be
+enough available CTGs. Under such conditions, if you are using CCI to run the paircreate command with CTG pair-
+split, the command might be rejected.
+In this case, perform the following steps to delete the CTG that contains no SI pair and rerun the paircreate
+command:
+1. In the Local Replication window, select the Consistency Groups tab.
+2. In the Status column, locate a CTG ID that is not being used by any pairs.
+3. Use CCI to explicitly specify the CTG ID you found.
+4. You can now create the SI pair or HTI pair for CTG pair-split by running the paircreate command on the host
+server.
+If the CTG ID is 128 or more, create an HTI pair. For more information about how to create an HTI pair, see
+the Hitachi Thin Image User Guide. If the pair is a Thin Image Advanced pair, see the Thin Image Advanced
+User Guide.
+5. Delete the SI pair or HTI pair created in step 2.
+If you are using a UR S-VOL as an SI P-VOL and you are using CCI to run commands and the status for some
+pairs that are assigned to a CTG are not changed, some pairs remain unsplit in the CTG and pair consistency is
+not guaranteed after you run the pairsplit command.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 95/182
+
+=== PAGE 96 ===
+The following are possible reasons why the status for some pairs that are assigned to a CTG are not changed:
+The UR pair is assigned to a CTG and the P-VOL and S-VOL have the same content. The journal volumes
+for this pair are full.
+The SI license is invalid.
+The SI pair volumes are blocked.
+The SI pair is in a status that does not allow you to run the pairsplit CCI command.
+For more information about pair status, see Monitoring ShadowImage pair activity and status.
+The SI pair is a part of cascaded pairs, and the other pairs in the cascaded pairs are in a status that does
+not allow you to split the pairs.
+For more information about L1 and L2 pair status and the pair tasks that you can perform on cascaded
+pairs, see L1, L2 pair status and supported pair tasks.
+You are using an SI pair volume in a TC or UR pair, and the TC or UR pair is in a status that does not allow
+you to run the pairsplit CCI command.
+If you cannot change the status, the pairsplit CCI command can end abnormally with the error code EX_EWSTOT,
+which indicates timeout occurrence. You cannot change the pair status during a timeout.
+Remove these factors, and then complete the following steps:
+1. Resynchronize the pairs.
+2. Split the pairs.
+Pinned track recovery
+If a pinned track occurs on an SI P-VOL or S-VOL, the storage system suspends the pair. Contact customer support for
+assistance in recovering pinned tracks.
+Extended copy time causes and corrective actions
+The following table describes some causes and possible responses in the case of extended copy times.
+Cause Corrective action
+The average MP usage rate of an MP unit to which the P-
+VOL and S-VOL are allocated exceeds 80%.
+Examine the configuration.
+For information about checking the MP usage rate, see the
+Performance Guide of your storage system.
+The HOST I/O Performance option is enabled. Disable the option (see Local replica options).
+The S-VOL's drive or external storage performance is lower
+than the P-VOL's.
+Make the configuration of the S-VOL's drive or external
+storage the same as the P-VOL's.
+The P-VOL's drive or external storage has an error. Review the error and make the necessary correction.
+The S-VOL's drive or external storage has an error. Review the error and make the necessary correction.
+The write pending ratio of the MP unit to which the P-VOL
+and S-VOL belong exceeds 60%.
+Review the configuration.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 96/182
+
+=== PAGE 97 ===
+Cause Corrective action
+The available capacity of the pool to which the capacity
+saving-enabled P-VOL and S-VOL belong is 120 GB or
+less.
+Review the configuration. Check if SIMs related to Dynamic
+Provisioning pool failures, including SIM code 622xxx (The
+HDP POOL FULL) or 62axx (Actual HDP pool use rate
+reaches upper limit), is reported. If reported, take corrective
+actions for each SIM.
+The copy multiplexing option for ShadowImage or
+ShadowImage for Mainframe is disabled. Enable the local replica options.
+For details about enabling local replica options, see
+Changing local replica options.
+Interpreting error codes using Command Control Interface
+You can use the CCI operation logs to troubleshoot tasks that you have performed. The following procedure describes CCI
+error codes and how to locate and interpret them.
+1. Open one of the following:
+The CCI window.
+The CCI operation log file.
+2. In the log that is displayed, locate the log entry or error code you are investigating. You can use the SSB1/SSB2
+error code combination to determine the cause of the error. The error codes are shown to the right of the equal
+symbol (=) in the log. The SSB1 code is the last four alphanumeric characters to the left of the comma (,). The
+SSB2 code is the last four alphanumeric characters to the right of the comma (,).
+CCI window sample log entry:
+It was rejected due to SKEY=0x05, ASC=0x20,SSB=0xB9E1,0xB901 on Serial#(64015)
+SSB1 code: B9E1
+SSB2 code: B901
+CCI operation log file sample error code:
+11:06:03-37897-10413- SSB = 0xb9a0,2089
+SSB1 code: b9a0
+SSB2 code: 2089
+3. Locate the description of the SSB2 error code in the following table. Unless otherwise indicated, these codes apply
+to SSB1 codes 2e31, b9a0, b9a1, b9a2, b9a5, b9a6, b9ae, and b9af.
+For more information about the errors that are not described in the table, contact customer support.
+SSB2 code Description
+- An error occurred during an SI pair task.
+0C94 The SI pair operation cannot be performed because the data reduction shared volume specified as the
+P-VOL is currently unavailable.
+0C95 The SI pair operation cannot be performed because the data reduction shared volume specified as the
+S-VOL is currently unavailable.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 97/182
+
+=== PAGE 98 ===
+SSB2 code Description
+200D The pair task was rejected because the specified DP-VOL is not associated with a pool.
+201B The CTG pair-split was rejected because the UR pair is other than PAIR/PSUS/PSUE. The UR S-VOL
+was the SI P-VOL included in the CTG on which the pair-split is being performed.
+2026 The Quick Restore operation was rejected because the cache mode of the specified P-VOL is different
+from the cache mode of the external S-VOL.
+202D The pair task was rejected because one of the following conditions applies to the P-VOL:
+It is used as a global-active device pair volume, and the volume status does not allow the pair
+task.
+It is a volume for which the global-active device reserve attribute is set.
+202E The pair task was rejected because one of the following conditions applies to the S-VOL:
+It is used as a global-active device pair volume, and the volume status does not allow the pair
+task.
+It is a volume for which the global-active device reserve attribute is set.
+2036 The pair task was rejected because the global-active device quorum disk was specified as the SI P-
+VOL.
+2037 The pair task was rejected because the global-active device quorum disk was specified as the SI S-
+VOL.
+2038 The operation failed because multiple GAD pairs had been created by using the SI P-VOL.
+2043 The volume you specified as a P-VOL was a volume using two mirrors included in a 3-UR DC multi-
+target or cascade configuration. The operation was rejected because the volume was used as a UR
+delta resync or data volume.
+2044 The volume you specified as an S-VOL was a volume using two mirrors included in a 3-UR DC multi-
+target or cascade configuration. The operation was rejected because the volume was used as a UR
+delta resync or data volume.
+2047 The pair task was rejected because the current firmware version does not support the specified P-VOL
+capacity.
+2048 The pair task was rejected because the current firmware version does not support the specified S-VOL
+capacity.
+204F The pair task was rejected because the volume you specified as the S-VOL is the volume for Volume
+Migration, and the transfer process could not be interrupted.
+Retry the operation after the Volume Migration transfer process has completed.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 98/182
+
+=== PAGE 99 ===
+SSB2 code Description
+205B The pair was not created because the specified MU number is in use.
+2060 The volume you specified as an SI P-VOL was a volume of a UR pair. The pair task was rejected
+because the status of the UR pair is not in the required status.
+For more information about the required status for each pair task, see Pair status and available pair
+tasks.
+2061 The volume you specified as an SI S-VOL was a volume of a UR pair. The pair task was rejected
+because the status of the UR pair is not in the required status.
+For more information about the required status for each pair task, see Pair status and available pair
+tasks.
+2067 Volumes of the specified pair are shared by TC and UR. The reverse resynchronization was rejected
+because the TC or UR pair is not split (PSUS status).
+206d The Quick Restore operation was rejected because the volume you specified as the P-VOL is used as a
+volume for a GAD pair, and it is the migration source volume of Volume Migration.
+206f The Quick Restore operation was rejected because the volume you specified as the P-VOL is used as a
+volume for a GAD pair, and a new GAD pair is being created or resynchronized.
+2071 The pair task was rejected because the volume you specified as the P-VOL is the volume for Volume
+Migration, and the transfer process could not be interrupted.
+Retry the operation after the Volume Migration transfer process has completed.
+2072 The pair task was rejected because of one of the following reasons:
+The P-VOL is also an HTI pool volume.
+The P-VOL is also an HTI S-VOL or an HTI V-VOL.
+The P-VOL is also an HTI P-VOL, and one of the following conditions is also true:
+- While restoring the HTI pair, you attempted to create, split, or resynchronize the SI pair.
+- You attempted the SI Quick Restore.
+- You attempted to define a CTG for SI.
+- After you specified the MU number an HTI pair was using, you attempted to create, split, or
+resynchronize the SI pair.
+When the P-VOL is used as a P-VOL of a Thin Image Advanced pair that is in the PSUP status,
+the Reverse Copy operation in SI is attempted.
+2073 The pair task was rejected because of one of the following reasons:
+The S-VOL is also an HTI pool volume.
+The S-VOL is also an HTI S-VOL or an HTI V-VOL.
+The S-VOL is also an HTI P-VOL, and you attempted to create an SI pair or attempted to
+perform an SI Quick Restore operation.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 99/182
+
+=== PAGE 100 ===
+SSB2 code Description
+The S-VOL is also an HTI P-VOL, and you attempted to split, resynchronize, or suspend an SI
+pair while restoring the HTI pair.
+When the S-VOL is used as a P-VOL of a Thin Image Advanced pair that is in the PSUP status,
+the pair split, pair synchronization, or Reverse Copy operation in SI is attempted.
+2077 The Quick Restore operation was rejected because the volume you specified as the P-VOL is used as a
+volume for a GAD pair, and the provisioning type of the S-VOL of the GAD pair is different from that of
+the S-VOL of a ShadowImage pair.
+2078 Because the specified P-VOL was also a UR P-VOL for delta resync, one of the following errors
+occurred:
+The Reverse Copy operation was rejected because the UR pair status is not PSUS.
+The Quick Restore operation was rejected.
+2079 The pair task was rejected because the specified S-VOL was also a UR P-VOL for delta resync.
+2086 The pair task was rejected because the initialization process is being performed.
+2089 The Quick Restore operation was rejected because you are formatting the volume you specified as a P-
+VOL using Quick Format.
+For more information about formatting volumes using Quick Format, see the Provisioning Guide of your
+storage system.
+208A The Quick Restore operation was rejected because you are formatting the volume you specified as an
+S-VOL using Quick Format.
+For more information about formatting volumes using Quick Format, see the Provisioning Guide of your
+storage system.
+2093 The pair task was rejected because the T10 PI attributes for the P-VOL and S-VOL do not match.
+2097 The Quick Restore operation was rejected for one of the following reasons:
+The P-VOL is also an HDP V-VOL, but the S-VOL is a normal volume.
+The P-VOL is a normal volume, but the S-VOL also an HDP V-VOL.
+2098 The Quick Restore operation was rejected because both of the following conditions were met:
+Either the SI P-VOL is an HDP V-VOL, but the S-VOL is a normal volume, or the SI P-VOL is a
+normal volume, but the S-VOL is an HDP V-VOL.
+Differential data for a TC or UR pair is maintained in the pool with which the P-VOL is
+associated, and the P-VOL is linked with the TC or UR pair.
+209A The Quick Restore operation was rejected because both of the following conditions were met:
+Either the SI P-VOL is an HDP V-VOL, but the S-VOL is a normal volume, or the SI P-VOL is a
+normal volume, but the S-VOL is an HDP V-VOL.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 100/182
+
+=== PAGE 101 ===
+SSB2 code Description
+Differential data for a TC or UR pair is maintained in the pool with which the S-VOL is
+associated, and the S-VOL is linked with the TC or UR pair.
+20A2 The create pair task was rejected because the P-VOL is a DP-VOL for which the capacity is increasing.
+20A3 The pair was not created because the S-VOL is a DP-VOL for which capacity is increasing.
+20A4 The pair operation was rejected because you specified either of the following volumes for the P-VOL:
+External volume enabled with the Data Direct Mapping attribute
+A volume belonging to a parity group with accelerated compression enabled
+These volumes can only be used as the pool volume.
+20A7 The pair operation was rejected because you specified either of the following volumes for the S-VOL:
+External volume enabled with the Data Direct Mapping attribute
+A volume belonging to a parity group with accelerated compression enabled
+These volumes can only be used as the pool volume.
+20A9 The pair task was rejected because HTI is using the specified CTG ID.
+20AA The pair operation was rejected because the volume you specified as the P-VOL was a DP-VOL and
+the Unmap command operation was in progress with system option mode 905 ON.
+20AB The pair operation was rejected because the volume you specified as the S-VOL was a DP-VOL and
+the Unmap command operation was in progress with system option mode 905 ON.
+20B0 The pair task was rejected because the volume you specified as the P-VOL is a DP-VOL and its
+capacity is increasing.
+20B1 The pair task was rejected because the volume you specified as the S-VOL is a DP-VOL and its
+capacity is increasing.
+20B4 The pair task was rejected because the volume you specified as the P-VOL is a DP-VOL that is not
+associated with a pool.
+20B5 The pair task was rejected because the volume you specified as the S-VOL is a DP-VOL that is not
+associated with a pool.
+20B7 The pair task was rejected because an LU path or a namespace on the NVM subsystem with an NVM
+subsystem port added is not defined to the volume you specified as the P-VOL.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 101/182
+
+=== PAGE 102 ===
+SSB2 code Description
+20B8 The pair task was rejected because an LU path or a namespace on the NVM subsystem with an NVM
+subsystem port added is not defined to the volume you specified as S-VOL.
+20C3
+The pair task was rejected because the volume you specified as the P-VOL is a deduplication system
+data volume.
+20C4
+The pair task was rejected because the volume you specified as the S-VOL is a deduplication system
+data volume.
+20C5 The command was rejected because you were in the process of turning off the storage system's power.
+20D0 The P-VOL rejected the paircreate CCI command because the DP pool is initializing in the DP-VOL.
+20D1 The S-VOL rejected the paircreate CCI command because the DP pool is initializing in the DP-VOL.
+20DF The volume which was specified as the S-VOL cannot be used, because the volume is undergoing
+online data migration.
+20E4 The command was rejected because if sharing volume between UR S-VOL and SI P-VOL,
+ShadowImage CTG pair created by BCM or IBM PPRC and ShadowImage CTG pair created by CCI
+cannot coexist.
+20E6 The CTG pair split function cannot be used from CCI for CTG reserved on Device Manager - Storage
+Navigator.
+20E9 The pair task was rejected because the volume you specified as the P-VOL is a S-VOL for an existing
+pair, and the volume you specified as the S-VOL is the P-VOL for another existing pair.
+20EC The volume which was specified as the P-VOL cannot be used, because the volume is undergoing
+online data migration and Cache Through is specified as the cache mode.
+20F2 The pair task was rejected because the physical serial numbers of the corresponding storage systems
+do not match, even if the virtual serial numbers match, when the serial numbers of the virtual storage
+machines are specified for the P-VOL and S-VOL.
+20F4 The pair task was rejected for the volume specified as the P-VOL because either the device model and
+serial number or the virtual LDEV ID for the virtual storage machine is being changed.
+20F5 The pair task was rejected for the volume specified as the S-VOL because either the device model and
+serial number or the virtual LDEV ID for the virtual storage machine is being changed.
+20F6 The pair creation was rejected because one of the following applied to the volume specified as the P-
+VOL.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 102/182
+
+=== PAGE 103 ===
+SSB2 code Description
+The volume was undergoing online data migration.
+The volume was already used as the S-VOL of an SI pair whose P-VOL was undergoing online
+data migration.
+20F7 The pair operation was rejected because one of the following applied to the volume specified as the P-
+VOL.
+The volume was undergoing online data migration.
+The volume was already used as the S-VOL of an SI pair whose P-VOL was undergoing online
+data migration.
+20F8 The pair task was rejected for the volume specified as the S-VOL because the volume is undergoing
+online data migration.
+20FC The command was rejected because the volume specified as the P-VOL is undergoing online data
+migration and the command is for creating a third pair.
+22F6 The pair task was rejected because the volume you specified as the P-VOL is a Compatible
+FlashCopy® T-VOL.
+22F7 The pair task was rejected because the volume you specified as the S-VOL is a Compatible
+FlashCopy® S-VOL or T-VOL.
+22F9 The pair was not restored because the volume you specified as the S-VOL is a Compatible FlashCopy®
+S-VOL or T-VOL.
+2301 The pair task was rejected because there is not a sufficient amount of installed shared memory or SI is
+not installed.
+2306 The pair task was rejected because the LBA size of the specified P-VOL is not the same as the size of
+the specified S-VOL.
+2309 The pair was not created because the number of pairs exceeded the maximum number of pairs.
+230A The pair was not created because the volume you specified as the S-VOL is the P-VOL of the SI pair
+that has an MU number of 0.
+230B The pair task was rejected because the pair is being suspended or deleted.
+2310 One of the following occurred:
+Pair creation was rejected because the specified CTG ID had already been used for an L1 pair.
+Pair creation was rejected because the specified CTG ID had already been used for an L2 pair.
+Pair creation was rejected because the volume you specified as the P-VOL is the S-VOL of the
+pair which is in the process of being Quick Split.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 103/182
+
+=== PAGE 104 ===
+SSB2 code Description
+The Quick Restore operation was rejected because the VLL setting of the P-VOL is different
+from that of the S-VOL.
+The pair task was rejected because the specified P-VOL and S-VOLs were a Compatible
+FlashCopy® pair.
+The reverse resynchronization was rejected because the pair of the specified P-VOL and S-
+VOLs is suspended (PSUE status).
+The reverse resynchronization was rejected because the specified P-VOL and the S-VOL is the
+L2 pair.
+The CTG pair-split was rejected because some of the pairs in the CTG were being
+resynchronized, split, or were already suspended.
+The pair task was rejected because the pair status of the P-VOL, the S-VOL, or both showed
+that the pair could not receive the issued command.
+The Quick Restore or Reverse Copy operation was rejected because the specified pair is an L2
+pair.
+2312 The pair task was rejected because the volume you specified as the S-VOL is online to the host.
+2314 The pair was not created because the volume you specified as the S-VOL is the S-VOL of another pair
+that has been split (PSUS status).
+231F The pair was not restored because the P-VOL of the specified pair is online to the host.
+2322 The pair task was rejected because there is not a sufficient amount of installed shared memory or
+initialization is not completed.
+2324 The pair task was rejected because the number of slots of the volume you specified as the P-VOL
+exceeded the upper limit.
+2325 The pair task was rejected because the number of slots of the volume you specified as the S-VOL
+exceeded the upper limit.
+2326 The pair was not created because the volume you specified as the P-VOL had already had three S-
+VOLs.
+2327 The pair was not created because the node volume specified as the P-VOL had already had two S-
+VOLs.
+2328 The pair task was rejected because the pair configuration exceeded the number of the layers of the
+cascade configuration.
+2329 The pair task was rejected because the volume you specified as the S-VOL is the S-VOL of an existing
+pair.
+232A The pair was not created because pairs that would exceed the license capacity were going to be
+created.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 104/182
+
+=== PAGE 105 ===
+SSB2 code Description
+232F The pair task was rejected because the volume you specified as the P-VOL is allocated as the
+destination of the Volume Migration.
+2331 The pair task was rejected because the capacity of the specified P-VOL is not the same as the capacity
+of the S-VOL.
+2332 The pair was not created because the volume you specified as the P-VOL had already had three S-
+VOLs.
+2333 The pair task was rejected because the volume you specified as the P-VOL is not the P-VOL of the
+existing pair.
+2334 One of the following occurred:
+The pair task was rejected because the volume you specified as the P-VOL had an emulation
+type that CCI could not handle.
+The CTG pair-split was rejected because the volume you specified as the P-VOL is an
+intermediate volume.
+2335 The pair task was rejected because the volume you specified as the S-VOL had an emulation type that
+could not be handled by CCI.
+2336 The pair task was rejected because the emulation type of the specified P-VOL is different from the
+emulation type of the S-VOL.
+2337 The pair operation was rejected because the volume you specified as the P-VOL is an intermediate
+volume.
+233A The pairresync CCI command was rejected because the volume you specified as the P-VOL is not an
+SI P-VOL.
+233B The pair task was rejected because the volume you specified as the S-VOL is a root volume.
+233C The pair task was rejected because the volume you specified as the S-VOL is a node volume, and the
+volume you specified as the P-VOL is not the P-VOL for the specified S-VOL.
+233D The pairsplit CCI command was rejected because the specified P-VOL and S-VOLs were a L2 pair, and
+the L1 pair is not split (PSUS status).
+233E The pair task was rejected because the volume you specified as the P-VOL is being used as a TC P-
+VOL.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 105/182
+
+=== PAGE 106 ===
+SSB2 code Description
+233F The pair task was rejected because the volume you specified as the S-VOL is the TC P-VOL, and the
+pair is not split (PSUSstatus) or suspended (PSUE status).
+2342 The pair task was rejected because the volume you specified as the S-VOL is the destination of the
+Volume Migration.
+2343 The pair was not created because the volume you specified as the S-VOL had already been an S-VOL.
+2344 The pair task was rejected because the volume you specified as the S-VOL for SI pair tasks is not an S-
+VOL.
+2346 The volume you specified as an SI S-VOL is a TC P-VOL. The pair task was rejected because the TC
+pair is not in the required status.
+For more information about the required status for each pair task, see Pair status and available pair
+tasks.
+2347 The volume you specified as an SI S-VOL was a TC S-VOL. The pair task was rejected because the TC
+pair is not in the required status.
+For more information about the required status for each pair task, see Pair status and available pair
+tasks.
+234A The pair creation for the cascade configuration was rejected because the volume you specified as the
+S-VOL is an intermediate volume.
+234B The pair task was rejected because the volume you specified as the S-VOL is the volume of the Volume
+Migration.
+234C The pair task was rejected because the volume you specified as the P-VOL is a deduplication system
+data volume (Data Store).
+234D The pair task was rejected because the volume you specified as the S-VOL is a deduplication system
+data volume (Data Store).
+2350 The pair task was rejected because the specified P-VOL and the S-VOL for SI pair tasks is not a pair.
+2351 The pair task was rejected because the volume you specified as the P-VOL and the volume you
+specified as the S-VOL are the same.
+2352 The pair was not restored because the specified P-VOL and S-VOLs is online to the host.
+2353 The pair was not deleted because the specified P-VOL and S-VOLs are in the process of being Quick
+Split.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 106/182
+
+=== PAGE 107 ===
+SSB2 code Description
+2354 The pairresync CCI command was rejected because the P-VOL and S-VOLs is in the process of being
+Steady Split.
+2357 The pair creation was rejected because the volume you specified as the S-VOL is the P-VOL of the pair
+you are splitting or the P-VOL of the pair you are reverse resynchronizing.
+2358 The pairresync CCI command was rejected because the volume you specified as the S-VOL is the P-
+VOL of the splitting pair.
+235B The volume you specified as a P-VOL is a TC P-VOL. The reverse resynchronization was rejected
+because the TC pair is not suspended (PSUE status) or split (PSUS status).
+235C The volume you specified as the P-VOL is a TC S-VOL. The reverse resynchronization was rejected
+because the TC pair is not suspended (PSUE status) or split (PSUS status).
+235D The volume you specified as an S-VOL was a TC P-VOL. The reverse resynchronization was rejected
+because the TC pair is not suspended (PSUE status) or split (PSUS status).
+236C The reverse resynchronization was rejected because the volume you specified as the P-VOL has the S-
+VOL Disable attribute assigned by the Data Retention Utility.
+236D The pair task was rejected because the volume you specified as the S-VOL has the S-VOL Disable
+attribute assigned by the Data Retention Utility.
+2370 The pair task was rejected because the volume you specified as the P-VOL is not mounted.
+2371 The pair task was rejected due to one of the following reasons:
+The volume specified as the P-VOL is blocked.
+A pool to which the volume specified as the P-VOL belongs contains a pool volume that is not in
+the normal status.
+2372 The pair task was rejected because the volume you specified as the P-VOL is being formatted or
+shredded.
+2373 The pair task was rejected because the volume you specified as the P-VOL is a command device.
+2380 The pair task was rejected because of one of the following reasons:
+The volume you specified as the S-VOL is not mounted.
+The MU number is 3 or greater.
+2381 The pair task was rejected due to one of the following reasons:
+The volume specified as the S-VOL is blocked.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 107/182
+
+=== PAGE 108 ===
+SSB2 code Description
+A pool to which the volume specified as the S-VOL belongs contains a pool volume that is not in
+the normal status.
+2382 The pair task was rejected because the volume you specified as the S-VOL is being formatted or
+shredded.
+2383 The pair task was rejected because the volume you specified as the S-VOL is a command device.
+2387 The pair was not created because the volume you specified as the P-VOL is the volume for Volume
+Migration.
+2390 The Quick Restore operation was rejected because the volume specified as the P-VOL is a volume for
+which capacity saving function is enabled.
+2391 The Quick Restore operation was rejected because the volume specified as the S-VOL is a volume for
+which capacity saving function is enabled.
+2394 The pair was not registered in the CTG because the number of the pairs assigned to the CTG has
+exceeded the defined maximum number of pairs.
+2395 The pair task was rejected because you are reverse resynchronizing the pair sharing the specified
+volume as the P-VOL.
+2396 The pair task was rejected because you are reverse resynchronizing the L1 pair sharing the specified P-
+VOL as the root volume.
+2397 The pair task was rejected because you are reverse resynchronizing the L2 pair sharing the specified P-
+VOL or S-VOL as the node volume.
+2398 The reverse resynchronization was rejected because the pair is not split (PSUS status) or suspended
+(PSUE status).
+2399 The reverse resynchronization was rejected because some of the pairs sharing the specified volume as
+the P-VOL are not in split (PSUS status) or suspended (PSUE status).
+23A8 The reverse resynchronization was rejected because the volume you specified as the P-VOL is a P-VOL
+for XRC.
+23A9 The pair was not restored because the volume you specified is the P-VOL for CC.
+23AA The pair task was rejected because the volume you specified as the S-VOL is a P-VOL for XRC.
+23AB The pair task was rejected because the volume you specified as the S-VOL is the P-VOL for CC.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 108/182
+
+=== PAGE 109 ===
+SSB2 code Description
+23AF The pair was not registered in the CTG because IBM PPRC has reserved the specified CTG ID.
+23BB The pair was not created because the volume you specified as the S-VOL could not be used as the S-
+VOL because of Volume Security settings.
+23EF The pair was not deleted because the P-VOL and S-VOL are in the process of being Quick Split.
+23F1 The pair was not created because the CTG identifier you specified is not supported.
+9100 You cannot run the command because the system did not authenticate your user information.
+B911 The pair task was rejected because the specified volume did not exist.
+B912 The pair was not created because the specified S-VOL does not exist.
+B913 The pair task was rejected because the mirror ID is invalid.
+Related reference
+Consistency group pair-split failures
+Interface support for ShadowImage pair tasks
+and options
+You can review SI pair tasks and options, and the interfaces that support them.
+Supported Device Manager - Storage Navigator and CCI actions and options
+The following table lists the SI pair tasks and options that HDvM - SN and CCI support.
+Pair task/Action System option HDvM - SN CCI
+Command Option
+Change local replica
+options
+No options YES raidcom modify
+local_replica_opt
+-opt_type
+-set_system_opt
+-reset_system_opt
+Create SI pairs No options YES paircreate Not applicable
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 109/182
+
+=== PAGE 110 ===
+Pair task/Action System option HDvM - SN CCI
+Command Option
+MU number YES paircreate Uses MU# in HORCM.conf
+file
+Copy pace YES paircreate -c <size>
+Steady Split YES paircreate -split -fq normal
+Quick Split YES paircreate -split -fq quick
+Split pairs No options YES pairsplit Not applicable
+Copy pace YES pairsplit -C <size>
+Steady Split YES pairsplit -fq normal
+Quick Split YES pairsplit -fq quick
+Prevent S-VOL read NO paircreate -m noread
+Resynchronize pairs No options YES pairresync Not applicable
+Copy pace YES pairresync -c <size>
+Normal Copy YES pairresync -fq normal
+Quick Resync YES pairresync -fq quick
+Reverse Copy YES pairresync -fq normal -restore
+Quick Restore YES pairresync -fq quick -restore
+Suspend pairs No options YES pairsplit -E
+Delete pairs No options YES pairsplit -S
+Supported ShadowImage consistency group actions and options
+The following table lists the SI consistency group (CTG) actions and options supported by HDvM - SN and CCI.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 110/182
+
+=== PAGE 111 ===
+CTG action System option HDvM -
+SN
+CCI
+Command Option
+Reserve CTG No options YES Not necessary Not
+necessary
+Cancel the CTG reservation No options YES Not necessary Not
+necessary
+Assign pairs to a CTG No options NO paircreate -m grp
+[CTGID]
+MU number NO paircreate Uses MU# in
+HORCM.conf
+file
+Copy pace NO paircreate -m grp
+[CTGID] -c
+<size>
+User specifies the CTG ID NO paircreate -m grp xx (xx
+= CTGID)
+System allocates the CTG ID NO paircreate -m grp
+(CTGID is
+omitted)
+CTG pair-split (undefined
+split time)
+No options NO pairsplit Not
+applicable
+Copy pace NO pairsplit -C <size>
+Steady Split NO pairsplit -fq normal
+Quick Split NO pairsplit -fq quick
+UR-SI combination (Steady Split) NO pairsplit -fq normal
+UR-SI combination (Quick Split) NO pairsplit -fq quick
+Resynchronize pairs No options NO pairresync* Not
+applicable
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 111/182
+
+=== PAGE 112 ===
+CTG action System option HDvM -
+SN
+CCI
+Command Option
+Copy pace NO pairresync* -c <size>
+Normal Copy NO pairresync* -fq normal
+Quick Resync NO pairresync* -fq quick
+Reverse Copy NO pairresync* -fq normal -
+restore
+Quick Restore NO pairresync* -fq quick -
+restore
+ONLINSEC NO NO NO
+Delete pairs No options NO pairsplit* -S
+* You must use a CCI pair group to run the command on pairs in a CTG.
+Parameter ranges for CCI options
+The following table lists the valid ranges of parameters for CCI options.
+For details, see the Command Control Interface Command Reference.
+Parameter Range
+Mirror ID (MU#) L1 pair: 0, 1, or 2, L2 pair: 1 or 2
+CTG ID 0 to 127
+ShadowImage windows and wizards
+To supplement tasks and for general reference, you can review information about the SI windows and dialog boxes that are
+available in HDvM - SN.
+Replication window
+Use this window to view pair information for local replication.
+This window contains the following information:
+Summary section
+Replica LDEVs tab
+The following image shows this window, with the summary section and Replica LDEVs tab in view.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 112/182
+
+=== PAGE 113 ===
+Summary section
+The following table describes the items in this section of the Replication window.
+Item Description
+Licensed Capacity The amount of used and licensed capacity of each software application.
+Number of Replica LDEVs The number of LDEVs used for all local replication pairs.
+Number of FCv2/FCSE Relationships
+(VSP 5000 series)
+The number of Compatible FlashCopy® V2 and Compatible FlashCopy® SE
+relationships in use.
+Number of Differential Tables The number of differential tables in use and the differential table limit, for local
+replication. Differential tables in use for remote replication are not included.
+Because differential tables are not used for all operations, the number of
+differential tables does not change when you execute the following operations:
+Thin Image pair operations.
+SI pair operations for a DP-VOL that exceeds 4 TB.
+(VSP 5000 series) SIz pair operations for a DP-VOL that exceeds 262,668
+cylinders.
+(VSP 5000 series) Compatible FlashCopy® V2 or Compatible FlashCopy®
+SE relationship operations.
+View History button Click to show options.
+Options:
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 113/182
+
+=== PAGE 114 ===
+Item Description
+Local Replication: Click to open the History window for local replication.
+Remote Replication: Click to open the History window for remote
+replication.
+Edit Options button Click to show options.
+Options:
+Local Replication: Click to open the Edit Local Replica Options wizard.
+Remote Replication: Click to open the Edit Remote Replica Options
+window.
+(VSP 5000 series) SCP Time: Click to open the Edit SCP Time window.
+Replica LDEVs tab
+The following table describes the items on this tab of the Replication window.
+Item Description
+LDEV ID Selected LDEV's identifier. Click to open the LDEV Properties window, which
+contains additional information for the selected replica LDEV.
+LDEV Name The selected LDEV's name.
+Emulation Type (VSP 5000 series) The selected LDEV's emulation type.
+Capacity The selected LDEV's capacity.
+Copy Type The copy type.
+Values:
+SI-L1: ShadowImage L1 P-VOL or S-VOL
+SI-L2: ShadowImage L2 P-VOL or S-VOL
+TI: Thin Image P-VOL or S-VOL
+(VSP 5000 series) SIMF: ShadowImage for Mainframe P-VOL or S-VOL
+(VSP 5000 series) FCv2: Compatible FlashCopy® V2 relationship
+(VSP 5000 series) FCSE: Compatible FlashCopy® SE relationship
+TC: TrueCopy P-VOL or S-VOL
+UR: Universal Replicator P-VOL or S-VOL
+(VSP 5000 series) TCMF: TrueCopy for Mainframe P-VOL or S-VOL
+(VSP 5000 series) URMF: Universal Replicator for Mainframe P-VOL or
+S-VOL
+GAD: Global-active device P-VOL or S-VOL
+Volume types for SI, SIz, TI, TC, TCz, UR, URz, and GAD are:
+Primary: P-VOL
+Secondary: S-VOL
+(VSP 5000 series) Volume types for FCv2 and FCSE are:
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 114/182
+
+=== PAGE 115 ===
+Item Description
+S-Normal: Normal source volume
+T-Normal: Normal target volume
+ST-Normal: Normal volume set for both source and target volumes
+S-Failed, S-Full, S-Full & Failed: Abnormal source volumes
+T-Failed, T-Full, T-Full & Failed: Abnormal target volumes
+ST-Failed, ST-Full, ST-Full & Failed: Abnormal volumes set for both
+source and target volumes
+A hyphen (-) is displayed if the pair is not configured.
+Virtual Storage Machine* Information about the virtual storage machine to which the LDEV belongs.
+Values:
+Model/Serial Number: The model type and serial number of the virtual
+storage machine.
+LDEV ID: The identification number of the volume's virtual LDEV. If no
+virtual LDEV ID is assigned, a blank is displayed.
+Device Name: The name of the volume's virtual device, in a combined
+format of virtual emulation type, number of virtual LUSE volumes, and
+virtual CVS attribute. Each of these three items is displayed only if it is
+specified. If none of them are specified, a blank is displayed. "CVS" is
+displayed at the end of the device name, if the virtual CVS attribute is
+specified.
+SSID: The virtual SSID of the volume. If no virtual SSID is specified, a
+blank is displayed.
+Export button Click to open a dialog for downloading table information to a tab-separated values
+(TSV) file.
+* These items are not shown in the table by default. You must add them using the Column Settings window.
+For more information about how to add items to a table using this window, see the System Administrator Guide.
+Local Replication window
+Use this window to perform the following tasks:
+Viewing SI pairs, HTI pairs, and CTG information for local replication.
+Creating ShadowImage pairs in HDvM - SN
+Splitting ShadowImage pairs
+Resynchronizing or restoring ShadowImage pairs
+Deleting ShadowImage pairs
+This window contains the following section and tabs:
+Summary section
+SI Pairs tab
+TI Root Volumes tab
+Consistency Groups tab
+Snapshot Groups tab
+The following image shows the summary section of this window.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 115/182
+
+=== PAGE 116 ===
+Summary section
+Item Description
+Number of Pairs The number of pairs for each local replication software type.
+Snapshot Estimated Manageable
+Capacity*
+The estimated HTI pair capacity. The 
+  icon appears when the estimated
+capacity is less than 5% of the capacity supported by the installed shared
+memory.
+For more information about snapshot estimated manageable capacity, see the
+Hitachi Thin Image User Guide.
+Note: This item is not available for Thin Image Advanced.
+Number of Consistency Groups The number of consistency groups (CTGs) that have a status other than Free,
+and the maximum number of CTGs allowed.
+Number of Snapshot Groups The number of snapshot groups that are in use, and the maximum number of
+snapshot groups allowed.
+Number of Pair Tables The number of pair tables in use, and the maximum number of pair tables
+allowed.
+Values:
+(VSP 5000 series) SI/SIMF/Volume Migration: SI/SIMF, Volume Migration
+(VSP E series) SI/Volume Migration: SI, Volume Migration
+TI: HTI
+Number of Differential Tables The number of differential tables in use, and the maximum number of differential
+tables allowed.
+Because differential tables are not used for all operations, the number of
+differential tables does not change when you execute the following operations:
+Thin Image pair operations.
+SI pair operations for a DP-VOL that exceeds 4 TB.
+(VSP 5000 series) SIz pair operations for a DP-VOL that exceeds 262,668
+cylinders.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 116/182
+
+=== PAGE 117 ===
+Item Description
+*Snapshot Estimated Manageable Capacity is an estimation of Thin Image pair capacity that is calculated by subtracting
+shared memory used by Thin Image pools and Thin Image pairs from the shared memory capacity. Snapshot Estimated
+Manageable Capacity is only a reference estimation and does not guarantee that the space is available. The Snapshot
+Estimated Manageable Capacity value changes when Thin Image pool volumes or Thin Image pairs are added or
+deleted.
+SI Pairs tab
+This tab of the Local Replication window shows the SI pairs for which the P-VOLs or S-VOLs are allocated to you.
+The following image shows this tab.
+The following table describes the items on this tab.
+Item Description
+Primary Volume The P-VOL information.
+Values:
+LDEV ID: The P-VOL's LDEV identifier.
+Click to open the LDEV Properties window, which contains additional
+information for the selected replica LDEV.
+LDEV Name: The P-VOL's LDEV name.
+Port ID: The P-VOL's port identifier.
+For SIz pairs, a hyphen (-) is displayed. For SI pairs with an undefined
+path, a blank is displayed.
+Host Group Name / iSCSI Target Alias: The P-VOL's host group name and
+ID or iSCSI target alias and ID.
+For SIz pairs, a hyphen (-) is displayed. For SI pairs with an undefined
+path, a blank is displayed.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 117/182
+
+=== PAGE 118 ===
+Item Description
+iSCSI Target Name: The P-VOL's iSCSI target name.
+For SIz pairs, a hyphen (-) is displayed. For SI pairs with an undefined
+path, a blank is displayed.
+LUN ID: The P-VOL's LUN identifier.
+For SIz pairs, a hyphen (-) is displayed. For SI pairs with an undefined
+path, a blank is displayed.
+Namespace ID: The namespace ID of the P-VOL.
+If the LDEV of the P-VOL is not registered as a namespace, a hyphen (-)
+is displayed. This item is not displayed for VSP E series other than VSP
+E1090.
+Provisioning Type*: The P-VOL's provisioning type, which can be one of
+the following:
+Basic: Internal volume
+DP: DP-VOL
+External: External volume
+(VSP 5000 series) External MF: Migration volume
+(VSP 5000 series) Emulation Type*: The P-VOL's emulation type.
+(VSP E series) Attribute*: The P-VOL's attribute.
+Capacity*: The P-VOL's volume capacity.
+CLPR*: The P-VOL's CLPR ID.
+Encryption*: The P-VOL's encryption information.
+Enabled: Encryption is enabled for the parity group to which the P-VOL's
+LDEV belongs, or the P-VOL is a V-VOL associated with a pool in which a
+pool volume has encryption enabled.
+Disabled: Encryption is disabled for the parity group to which the P-VOL's
+LDEV belongs, or the P-VOL is a V-VOL associated with a pool in which a
+pool volume has encryption disabled.
+Mixed: The pool to which the P-VOL's LDEV belongs contains two or
+more of the following:
+Volume for which encryption is enabled
+Volume for which encryption is disabled
+External volume
+Note: Data encryption is not ensured in an LDEV with Mixed encryption
+status.
+A hyphen (-) is displayed if the P-VOL is an external volume or migration
+volume. When the P-VOL is a DP-VOL, the pool to which the P-VOL's
+LDEV belongs is an external volume or blocked.
+Capacity Saving*: Information about the P-VOL's capacity saving function.
+Compression: The compression function is used.
+Deduplication and Compression: The deduplication function and
+the compression function are used.
+Disabled: The capacity saving function is not used.
+Compression Acceleration*: Compression accelerator settings.
+Enabled: The compression accelerator setting is enabled.
+Disabled: The compression accelerator setting is disabled.
+- (hyphen): The compression accelerator setting is not available
+for an LDEV. Alternatively, the compression accelerator setting is
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 118/182
+
+=== PAGE 119 ===
+Item Description
+available for an LDEV whose capacity saving setting is Disabled
+and whose capacity saving status is Disabled.
+T10 PI*: The P-VOL's T10 PI attribute information.
+Enabled: The P-VOL's T10 PI attribute is enabled.
+Disabled: The P-VOL's T10 PI attribute is disabled.
+(VSP 5000 series) For SIz pairs, a hyphen (-) is displayed.
+Virtual Storage Machine*: The model type and serial number of the virtual
+storage machine to which the P-VOL belongs.
+Virtual LDEV ID*: The identification number of the P-VOL's virtual LDEV. If
+no virtual LDEV ID is assigned, a blank is displayed.
+Virtual Device Name*: The name of the P-VOL's virtual device, in a
+combined format of virtual emulation type, number of virtual LUSE
+volumes, and virtual CVS attribute. Each of these three items is displayed
+only if it is specified. If none of them are specified, a blank is displayed.
+"CVS" is displayed at the end of the device name, if the virtual CVS
+attribute is specified.
+Virtual SSID*: The virtual SSID of the P-VOL. If no virtual SSID is
+specified, a blank is displayed.
+Copy Type The pair type.
+Values:
+SI-L1: SI L1
+SI-L2: SI L2
+(VSP 5000 series) SIMF: SIz
+Status The status of the pair.
+For SI status descriptions, see Device Manager - Storage Navigator pair status
+names and descriptions.
+Processing Status
+The processing status for a pair volume is displayed.
+Expanding: The capacity of the SI pair volume is being expanded.
+If the volume capacity is not being expanded, or if V-VOLs other than DP-VOLs
+are used as pair volumes, this field remains blank.
+Secondary Volume The S-VOL information.
+Values:
+LDEV ID: The S-VOL's LDEV identifier. Click the LDEV ID to open the
+LDEV Properties window, which contains additional information for the
+selected LDEV.
+LDEV Name: The S-VOL's LDEV name
+Port ID: The name of the S-VOL LUN path.
+For SIz pairs, a hyphen (-) is displayed. For SI pairs with an undefined
+path, a blank is displayed.
+Host Group Name / iSCSI Target Alias: The S-VOL's host group name and
+ID or iSCSI target alias and ID.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 119/182
+
+=== PAGE 120 ===
+Item Description
+For SIz pairs, a hyphen (-) is displayed. For SI pairs with an undefined
+path, a blank is displayed.
+iSCSI Target Name: The S-VOL's iSCSI target name.
+For SIz pairs, a hyphen (-) is displayed. For SI pairs with an undefined
+path, a blank is displayed.
+LUN ID: The S-VOL's LUN identifier.
+For SIz pairs, a hyphen (-) is displayed. For SI pairs with an undefined
+path, a blank is displayed.
+Namespace ID: The namespace ID of the S-VOL.
+If the LDEV of the S-VOL is not registered as a namespace, a hyphen (-)
+is displayed. This item is not displayed for VSP E series other than VSP
+E1090.
+Provisioning Type*: The S-VOL's provisioning type, which can be one of
+the following:
+Basic: Internal volume
+DP: DP-VOL
+External: External volume
+(VSP 5000 series) Emulation Type*: The S-VOL's emulation type.
+(VSP E series) Attribute*: The S-VOL's attribute.
+Capacity*: The S-VOL's capacity
+CLPR*: The S-VOL's CLPR ID
+Encryption*: The S-VOL's encryption information.
+Enabled: Encryption is enabled for the parity group to which the S-VOL's
+LDEV belongs, or the S-VOL is a V-VOL associated with a pool in which a
+pool volume has encryption enabled.
+Disabled: Encryption is disabled for the parity group to which the S-VOL's
+LDEV belongs, or the S-VOL is a V-VOL associated with a pool in which a
+pool volume has encryption disabled.
+Mixed: The pool to which the S-VOL's LDEV belongs contains two or
+more of the following:
+Volume for which encryption is enabled
+Volume for which encryption is disabled
+External volume
+Note: Data encryption is not ensured in an LDEV with Mixed encryption
+status.
+A hyphen (-) is displayed if the S-VOL is an external volume or migration
+volume. When the S-VOL is a DP-VOL, the pool to which S-VOL's LDEV
+belongs is an external volume or blocked.
+Capacity Saving*: Information about the S-VOL's capacity saving function.
+Compression: The compression function is used.
+Deduplication and Compression: The deduplication function and
+the compression function are used.
+Disabled: The capacity saving function is not used.
+Compression Acceleration*: Compression accelerator settings.
+Enabled: The compression accelerator setting is enabled.
+Disabled: The compression accelerator setting is disabled.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 120/182
+
+=== PAGE 121 ===
+Item Description
+- (hyphen): The compression accelerator setting is not available
+for an LDEV. Alternatively, the compression accelerator setting is
+available for an LDEV whose capacity saving setting is Disabled
+and whose capacity saving status is Disabled.
+T10 PI*: The S-VOL's T10 PI attribute information.
+Enabled: The S-VOL's T10 PI attribute is enabled.
+Disabled: The S-VOL's T10 PI attribute is disabled.
+For SIz pairs, a hyphen (-) is displayed.
+Virtual Storage Machine*: The model type and serial number of the virtual
+storage machine to which the S-VOL belongs.
+Virtual LDEV ID*: The identification number of the S-VOL's virtual LDEV. If
+no virtual LDEV ID is assigned, a blank is displayed.
+Virtual Device Name*: The name of the S-VOL's virtual device, in a
+combined format of virtual emulation type, number of virtual LUSE
+volumes, and virtual CVS attribute. Each of these three items is displayed
+only if it is specified. If none of them are specified, a blank is displayed.
+"CVS" is displayed at the end of the device name, if the virtual CVS
+attribute is specified.
+Virtual SSID*: The virtual SSID of the S-VOL. If no virtual SSID is
+specified, a blank is displayed.
+Copy Pace* The system option that determines the rate at which you want the storage system
+to copy data.
+Values:
+Slower: Improved host I/O performance but slower processing speed.
+Medium: Average processing speed and host I/O performance.
+Faster: Faster processing speed but slower host server I/O performance.
+For HTI pairs, a hyphen is displayed.
+CTG ID* The identifier of the consistency group to which the SI pair is assigned.
+Mirror Unit* The mirror unit number.
+Topology ID The LDEV's topology identifier. This item shows the tier of a pair with the mirror
+unit, which is expressed in the following format:
+LDEV ID of the volume (mirror units)
+Example: 00.00.00 (MU0-MU1)
+Create SI Pairs button Click to open the Create SI Pairs wizard.
+Create TI Pairs button (VSP E series) Click to open the Create TI Pairs wizard.
+Split Pairs button Click to open the Split Pairs wizard.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 121/182
+
+=== PAGE 122 ===
+Item Description
+Resync Pairs button Click to open the Resync Pairs wizard.
+More Actions Click to show options.
+Options:
+View Pair Synchronization Rate: Click to open the View Pair
+Synchronization Rate window.
+View Pair Properties: Click to open the View Pair Properties window.
+Suspend Pairs: Click to open the Suspend Pairs window.
+Delete Pairs: Click to open the Delete Pairs window.
+Export: Click to open a dialog for downloading table information to a tab-
+separated values (TSV) file.
+* These items are not shown in the table by default. You must add them using the Column Settings window.
+For more information about how to add items to a table using this window, see the System Administrator Guide.
+TI Root Volumes tab
+Use this tab of the Local Replication window to view HTI pair information for local replication. Only HTI pairs for which a P-
+VOL is assigned to each user are displayed.
+The following table describes the items on this tab.
+Item Description
+LDEV ID The P-VOL's LDEV identifier.
+Click to open the TI Pairs window.
+Use this window to search for P-VOL information.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 122/182
+
+=== PAGE 123 ===
+Item Description
+LDEV Name The P-VOL's LDEV name.
+Port ID The port name of the P-VOL. If the path is not defined, a blank is displayed.
+Host Group Name / iSCSI Target
+Alias
+The P-VOL's host group name and ID or iSCSI target alias and ID. If the path is
+not defined, a blank is displayed.
+iSCSI Target Name The P-VOL's iSCSI target name. If the path is not defined, a blank is displayed.
+LUN ID The LUN ID of the P-VOL LDEV's LUN path. If the path is not defined, a blank is
+displayed.
+Namespace ID Displays a namespace ID of the LDEV. If the LDEV is not registered as a
+namespace, a hyphen (-) is displayed. This item is not displayed for VSP E series
+other than VSP E1090.
+Attribute*
+(VSP E series)
+The P-VOL's attribute.
+Capacity* The P-VOL's capacity.
+CLPR* The P-VOL's CLPR ID.
+Encryption* The P-VOL's encryption information.
+Enabled: Encryption is enabled for the parity group to which the P-VOL's
+LDEV belongs, or the P-VOL is a V-VOL associated with a pool in which a
+pool volume has encryption enabled.
+Disabled: Encryption is disabled for the parity group to which the P-VOL's
+LDEV belongs, or the P-VOL is a V-VOL associated with a pool in which a
+pool volume has encryption disabled.
+Mixed: The pool to which the P-VOL's LDEV belongs contains two or
+more of the following:
+Volume for which encryption is enabled
+Volume for which encryption is disabled
+External volume
+Note: Data encryption is not ensured in an LDEV with Mixed encryption
+status.
+A hyphen (-) is displayed if the P-VOL is an external volume or migration volume.
+When the P-VOL is a DP-VOL, the pool to which a P-VOL's LDEV belongs is an
+external volume or blocked.
+Capacity Saving*
+Information about the P-VOL's capacity saving function.
+Compression: The compression function is used.
+Deduplication and Compression: The deduplication function and the
+compression function are used.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 123/182
+
+=== PAGE 124 ===
+Item Description
+Disabled: The capacity saving function is not used.
+Compression Acceleration* Compression accelerator settings.
+Enabled: The compression accelerator setting is enabled.
+Disabled: The compression accelerator setting is disabled.
+- (hyphen): The compression accelerator setting is not available for an
+LDEV. Alternatively, the compression accelerator setting is available for an
+LDEV whose capacity saving setting is Disabled and whose capacity
+saving status is Disabled.
+Pool Name (ID)* The P-VOL's pool name and identifier.
+Number of Snapshot Data The number of P-VOL snapshot data.
+Number of Pairs in PSUE status The number of pairs in PSUE status.
+Number of Pairs in Expanding status* The number of pairs in Expanding status.
+Cascade Indicates whether cascade pairs can be created.
+Enabled: Cascade pairs can be created.
+Disabled: Cascade pairs cannot be created.
+T10 PI* The P-VOL's T10 PI attribute information.
+Enabled: The P-VOL's T10 PI attribute is enabled.
+Disabled: The P-VOL's T10 PI attribute is disabled.
+Virtual Storage Machine* The Virtual Storage Machine information.
+Values:
+Model/Serial Number: The model type and serial number of the virtual
+storage machine to which the P-VOL belongs.
+LDEV ID: The identification number of the P-VOL's virtual LDEV. If no
+virtual LDEV ID is assigned, a blank is displayed.
+Device Name: The name of the P-VOL's virtual device, in a combined
+format of virtual emulation type, number of virtual LUSE volumes, and
+virtual CVS attribute. Each of these three items is displayed only if it is
+specified. If none of them are specified, a blank is displayed. "CVS" is
+displayed at the end of the device name, if the virtual CVS attribute is
+specified.
+SSID: The virtual SSID of the P-VOL. If no virtual SSID is specified, a
+blank is displayed.
+Create TI Pairs button Click to open the Create TI Pairs wizard.
+Operate TI Pairs button Click to open the TI Pairs wizard.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 124/182
+
+=== PAGE 125 ===
+Item Description
+View Pair Synchronization Rate
+button
+Click to open the View Pair Synchronization Rate window.
+More Actions Click to show options.
+Options:
+View Pair Properties: Click to open the View Pair Properties window.
+View LDEV Properties: Click to open the View LDEV Properties window.
+Split Pairs: Click to open the Split Pairs window.
+Assign Secondary Volumes: Click to open the Assign Secondary Volumes
+window.
+Resync Pairs: Click to open the Resync Pairs window.
+Remove Secondary Volumes: Click to open the Remove Secondary
+Volumes window.
+Delete Pairs: Click to open the Delete Pairs window.
+Export: Click to open a dialog for downloading table information to a tab-
+separated values (TSV) file.
+* These items are not shown in the table by default. You must add them using the Column Settings window.
+For more information about how to add items to a table using this window, see the System Administrator Guide.
+Consistency Groups tab
+Use this tab of the Local Replication window to view CTG information for local replication.
+The following image shows this tab.
+The following table describes the items on this tab of the Local Replication window.
+Item Description
+CTG ID The SI pair's CTG identification number.
+Click to open the Consistency Group Properties window.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 125/182
+
+=== PAGE 126 ===
+Item Description
+Status The consistency group's status.
+Values:
+SI Used: The CTG is being used by SI.
+(VSP 5000 series) SIMF Used (CCI): SIz is using the CTG, and you are
+using CCI to manage the CTG.
+(VSP 5000 series) SIMF Used (PPRC/BCM): SIz is using the CTG, and
+you are using Business Continuity Manager (BCM) or IBM PPRC to
+manage the CTG.
+TI Used: HTI is using the CTG.
+(VSP 5000 series)Mainframe Reserved: The CTG is reserved for use with
+BCM or IBM PPRC.
+Free: The CTG is not being used and is not reserved.
+(Changing...): The status is in the process of changing.
+Number of Pairs The number of pairs assigned to the CTG.
+Reserve Mainframe CTGs button
+(VSP 5000 series)
+Click to open the Reserve Mainframe CTGs window.
+Release Reserved Mainframe CTGs
+button (VSP 5000 series)
+Click to open the Release Reserved Mainframe CTGs window.
+Export button Click to open a dialog for downloading table information to a tab-separated values
+(TSV) file.
+Snapshot Groups tab
+This tab of the Local Replication window shows your snapshot groups.
+The following image shows this tab.
+The following table describes the items on this tab of the Local Replication window.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 126/182
+
+=== PAGE 127 ===
+Item Description
+Snapshot Group The snapshot group name.
+Click to open the HTI pairs window.
+Number of Pairs The number of pairs currently used by the snapshot group.
+Create TI Pairs button Click to open the Create TI Pairs window.
+Operate TI Pairs button Click to open the TI Pairs window.
+View Pair Synchronization Rate
+button
+Click to open the View Pair Synchronization Rate window.
+More Actions Click to show options.
+Options:
+Split Pairs: Click to open the Split Pairs window.
+Resync Pairs: Click to open the Resync Pairs window.
+Assign Secondary Volumes: Click to open the Assign Secondary Volumes
+window.
+Remove Secondary Volumes: Click to open the Remove Secondary
+Volumes window.
+Delete Pairs: Click to open the Delete Pairs window.
+Export: Click to open a dialog for downloading table information to a tab-
+separated values (TSV) file.
+View Pair Properties window
+Use this window to review pair and volume details for local replication.
+This window contains the following section and table:
+Pair Properties section
+Pairs table
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 127/182
+
+=== PAGE 128 ===
+Pair Properties section
+The following table describes the items in this section of the View Pair Properties window.
+Item Description
+Copy Type The type of pair.
+Values:
+ShadowImage (default): SI pair
+(VSP 5000 series) ShadowImage for Mainframe: SIz pair
+Thin Image: HTI pair
+Pool Name (ID) HTI pairs only.
+The pool name and identification number.
+For non-HTI pairs, a hyphen is displayed.
+Pool Encryption HTI pairs only.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 128/182
+
+=== PAGE 129 ===
+Item Description
+The pool's encryption information.
+Enabled: Encryption is enabled for the pool volume that created the pool.
+Disabled: Encryption is disabled for the pool volume that created the pool.
+Mixed: A pool contains two or more of the following:
+Volume for which encryption is enabled
+Volume for which encryption is disabled
+External volume
+Displayed when at least two of the following are specified for the pool
+volume:
+Volume of which encryption is enabled
+Volume of which encryption is disabled
+External volume
+Note: Data encryption is not ensured in an LDEV with Mixed encryption
+status.
+For pools created in external volumes, blocked pools, and non-HTI pairs, a
+hyphen is displayed.
+Most Recent Snapshot Date HTI pairs only.
+The date and time the snapshot was acquired.
+For non-HTI pairs, a hyphen is displayed.
+LDEV ID The identification number of the LDEVs for the P-VOL and S-VOLs.
+LDEV Name The name of the LDEVs for the P-VOL and S-VOLs.
+Mirror Unit The mirror unit number.
+Virtual Storage Machine The model type and serial number of the virtual storage machine to which the P-
+VOL and S-VOL belong.
+Virtual LDEV ID The identification number of the virtual LDEV for the P-VOL and S-VOLs.
+If no virtual LDEV ID is assigned, a blank is displayed.
+Pairs table
+The following table describes the items in this table on the View Pair Properties window.
+Item Description
+Primary Volume The P-VOL information.
+Values:
+LDEV ID: The P-VOL's LDEV identifier.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 129/182
+
+=== PAGE 130 ===
+Item Description
+LDEV Name: The P-VOL's LDEV name.
+Provisioning Type: The P-VOL's provisioning type, which can be one of the
+following:
+Basic: Internal volume
+DP: DP-VOL
+External: External volume
+(VSP 5000 series) Emulation Type: The P-VOL's emulation type.
+(VSP E series) Attribute: The P-VOL's attribute.
+Capacity: The P-VOL's volume capacity.
+CLPR: The P-VOL's CLPR ID.
+Encryption: The P-VOL's encryption information.
+Enabled: Encryption is enabled for the parity group to which the P-VOL's
+LDEV belongs, or the P-VOL is a V-VOL associated with a pool in which
+a pool volume has encryption enabled.
+Disabled: Encryption is disabled for the parity group to which the P-
+VOL's LDEV belongs, or the P-VOL is a V-VOL associated with a pool in
+which a pool volume has encryption disabled.
+Mixed: The pool to which the P-VOL's LDEV belongs contains two or
+more of the following:
+Volume for which encryption is enabled
+Volume for which encryption is disabled
+External volume
+Note: Data encryption is not ensured in an LDEV with Mixed encryption
+status.
+A hyphen (-) is displayed if the P-VOL is an external volume or migration
+volume. When the P-VOL is a DP-VOL, the pool to which a P-VOL's LDEV
+belongs is an external volume or blocked.
+T10 PI: The P-VOL's T10 PI attribute information.
+Enabled: The P-VOL's T10 PI attribute is enabled.
+Disabled: The P-VOL's T10 PI attribute is disabled.
+For SIz pairs, a hyphen is displayed.
+Virtual Storage Machine: The model type and serial number of the virtual
+storage machine to which the P-VOL belongs.
+Virtual LDEV ID: The identification number of the P-VOL's virtual LDEV. If no
+virtual LDEV ID is assigned, a blank is displayed.
+Virtual Device Name: The name of the P-VOL's virtual device, in a combined
+format of virtual emulation type, number of virtual LUSE volumes, and virtual
+CVS attribute. Each of these three items is displayed only if it is specified. If
+none of them are specified, a blank is displayed. "CVS" is displayed at the end
+of the device name, if the virtual CVS attribute is specified.
+Virtual SSID: The virtual SSID of the P-VOL. If no virtual SSID is specified, a
+blank is displayed.
+Snapshot Group HTI pairs only.
+The snapshot group name.
+If you have not assigned the pair to a snapshot group, a blank is displayed. For non-HTI
+pairs, a hyphen is displayed.
+Status The status of the pair.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 130/182
+

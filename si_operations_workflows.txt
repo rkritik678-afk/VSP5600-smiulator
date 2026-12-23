@@ -1,0 +1,1356 @@
+=== PAGE 46 ===
+No.
+Default
+Option Description
+might last longer. If this is a problem, perform
+either of or both the following actions:
+Minimize the time that the pair status is
+PAIR to avoid lowering the sychronization
+ratio in the PAIR status.
+Use this option to change the status to
+Copy Pace Ext. Slower1 or Copy Pace
+Ext. Slower2. If you select either of them,
+the write response might be larger than
+the one for Copy Pace Ext. None.
+24
+ON
+Quick/Steady Split Multiplexing
+(ShadowImage/ShadowImage for
+Mainframe)
+Accelerates SI pair split. The number of jobs
+used for concurrent copy processing for each
+pair is changed from 1 to 24.
+25
+ON
+Reverse Copy Multiplexing
+(ShadowImage/ShadowImage for
+Mainframe)
+Accelerates resynchronization (secondary to
+primary) of SI pairs.
+The number of jobs used for concurrent copy
+processing for each pair is changed from 1 to 24.
+26
+ON
+Normal Resync Multiplexing
+(ShadowImage/ShadowImage for
+Mainframe)
+Accelerates resynchronization (primary to
+secondary) of SI pairs.
+The number of jobs used for concurrent copy
+processing for each pair is changed from 1 to 24.
+31 OFF Increase Background Copy
+Performance
+(ShadowImage/ShadowImage for
+Mainframe)
+This option applies to the VSP E series as
+follows. Increases the maximum multiplicity of
+asynchronous copy processing run in the
+background when a ShadowImage pair is in the
+PAIR status as follows:
+VSP E790, VSP E990, VSP E1090, VSP
+5000 series: From 64 to 126
+VSP E590: From 64 to 96
+Time until the copy processing fails
+The time until the copy processing fails differs depending on the configuration.
+When ShadowImage works alone, the available setting rage of the time is 1 to 31 seconds.
+When the P-VOL of ShadowImage works with other software:
+Configuration Available setting range of the time
+until copy processing fails
+(seconds)
+Working with the P-VOL of other software1 1 to 31
+Working with the S-VOL of other
+software1, or working with both the
+Performing host I/O on the P-VOL of
+ShadowImage
+1 to 31
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 46/182
+
+=== PAGE 47 ===
+Configuration Available setting range of the time
+until copy processing fails
+(seconds)
+P-VOL and S-VOL of other
+software1
+Performing host I/O on the P-VOL of
+other software1, 2
+1 to 14
+Note:
+1. Only TrueCopy, Universal Replicator, and global-active device apply. For other software, the configuration
+is regarded as the same as when ShadowImage works alone.
+2. The function of these options is disabled when host I/O is performed on the P-VOL of Universal
+Replicator.
+Setting the local replica options
+You can enable and disable the local replica options as needed to optimize the performance of your storage system.
+You must have the Storage Administrator (Local Copy) role.
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, and then click Replication.
+2. In the Replication window, click Edit Options > Local Replication.
+3. In the Edit Local Replica Options window, complete the following steps:
+a. For System Type, verify that Open is selected.
+The default setting is Open.
+b. In the SI/TI System Options table, select the local replica options that you want to enable, and then click
+Enable.
+4. Click Finish, and then confirm the settings.
+5. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except the following:
+\ / : , ; * ? " < > |
+6. If you want to monitor the task after submitting it, select Go to tasks window for status.
+7. Click Apply to submit the task.
+Managing ShadowImage pairs
+You can review information related to using HDvM - SN to complete SI pair tasks, and for using CCI to split pairs by
+consistency group.
+Workflow for managing ShadowImage pairs
+During most pair tasks, the P-VOL remains available to the host for I/O operations. You must have the Storage
+Administrator (Local Copy) role to perform SI pair tasks.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 47/182
+
+=== PAGE 48 ===
+Complete the following steps to complete pair tasks:
+1. Check the SI pair status and the status of related L1 and L2 pairs to determine if you can perform a task.
+2. Create the SI pairs.
+3. (Optional) Suspend SI pair creation.
+4. (Optional) Suppress update copy operations during pair restoration.
+5. Split the pairs. You can do the following:
+Split SI pairs.
+Split SI pairs in a CTG.
+6. Resynchronize or restore the SI pairs.
+7. (Optional) If you have performed a Quick Resync on the pair (PAIR status), suppress copy processing.
+8. Delete the unnecessary SI pairs, which ends the pair relationship between the pair volumes.
+It may be a long time before a ShadowImage copy operation starts, because differential tables are initialized for the
+relevant pairs, one pair at a time, before the copy operation starts. Especially when the pairs use a large volume of data,
+initialization can be a very long process.
+Related concepts
+Creating ShadowImage pairs
+Related tasks
+Suspending ShadowImage pairs
+Suppressing update copy operations during pair restoration
+Splitting ShadowImage pairs
+Workflow for splitting pairs in a consistency group
+Resynchronizing or restoring ShadowImage pairs
+Deleting ShadowImage pairs
+Creating ShadowImage pairs
+When you create a pair, the storage system performs an initial copy to copy data in the P-VOL to the S-VOL. You can
+create the SI pair and immediately split the pair so that you can access the S-VOL. You can also create a cascaded pairs.
+Creating an SI pair causes the MP unit that is responsible for processing the P-VOL LDEV's I/O to assume processing
+responsibility for the S-VOL LDEV's I/O operations.
+Related concepts
+Considerations for creating ShadowImage pairs
+MP unit and pair deletion
+Related tasks
+Creating ShadowImage pairs in HDvM - SN
+Related information
+Select Pair Configuration window
+Workflow for creating ShadowImage pairs
+Complete the following steps to create an SI pair:
+1. If you are creating L1 and L2 pairs, check the status (see L1, L2 pair status and supported pair tasks).
+2. Select the volume that you want to duplicate. This becomes the primary volume (P-VOL).
+Note: In Device Manager - Storage Navigator (HDvM - SN), the source volume is called "P-VOL" and the
+destination volume is called "S-VOL."
+You cannot use volumes in use by SI as destination volumes.
+3. Identify the volume that will contain the copy. This becomes the secondary volume (S-VOL).
+If you are creating L1 and L2 pairs with different topologies, specify the pair configuration settings (see Creating L1
+and L2 pairs with different topologies in HDvM - SN).
+4. Create the pair by associating the P-VOL and the S-VOLs (see Creating ShadowImage pairs in HDvM - SN).
+The storage system starts the initial copy (see Initial copy workflow).
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 48/182
+
+=== PAGE 49 ===
+5. (Optional) Suppress copy processing (see Suppressing update copy operations).
+Considerations for creating ShadowImage pairs
+Keep the following considerations in mind when creating SI pairs:
+The P-VOL and S-VOL must be the same size in blocks. If the capacity is displayed in GB or TB, a small difference
+between P-VOL and S-VOL capacity might not be displayed. To view the capacity in blocks, click Options >
+Capacity Unit > block in the Logical Devices window.
+If your storage system has encryption BEDs, you can copy an encrypted volume to an unencrypted volume. There
+is no guard logic to enforce copying encrypted P-VOLs to only encrypted S-VOLs. Unless there is a specific reason
+for the data to become unencrypted, make sure you maintain the encryption by using only encrypted S-VOLs.
+The larger the volume capacity, the longer the time from creation of a pair until it transitions to PAIR status. For
+virtual volumes, the more pages allocated to a virtual volume, the longer the time from pair creation to PAIR status.
+Even when no pages are allocated to a virtual volume, if the volume capacity is 60 TB, it takes at least 30 minutes
+until the status changes to PAIR after pair creation. If the volume capacity is 256 TB, it takes at least an hour.
+The value of the T10 PI attribute must be the same for the P-VOL and S-VOL.
+When you simultaneously create an L1 pair and an L2 pair, if you select Quick Split or Steady Split for Split Type in
+HDvM - SN or specify the -split command in CCI, the L2 pair split begins before the L1 pair status changes to
+PSUS. Because of this, the operation might fail.
+After creating an SI pair, if the number of pairs displayed in the summary section and the number of listed pairs in
+the HDvM - SN window are different, the configuration might be changed. Wait a while, and then select File >
+Refresh All to update the configuration information.
+Initial copy is performed with a maximum of 24 multiplicities (number of jobs for which concurrent copy can be
+performed) for each pair. However, if Steady Split or Quick Split is set as the split type, the multiplicity is set to 1.
+Because of this, the processing time becomes longer than when Non Split is set as the split type. In the Edit Local
+Replica Options window, if Quick/Steady Split Multiplexing (ShadowImage/ShadowImage for Mainframe) option is
+enabled, the maximum number of multiplexing becomes 24 even when Steady Split or Quick Split is set as the split
+type.
+If only the P-VOL capacity of an L1 pair has been expanded, an L2 pair cannot be created. Make sure to create the
+L2 pair after expanding all of the volume capacity used in the pairs.
+Creating ShadowImage pairs in HDvM - SN
+Creating an SI pair copies the P-VOL to the S-VOL.
+Note: If you create an SI pair during WriteSame or Unmap command processing, the pair creation might fail. In this case,
+create the pair again after the WriteSame or Unmap command processing finishes.
+You must have Storage Administrator (Local Copy) role.
+In CCI, use the paircreate command.
+The P-VOL and S-VOL must be unpaired.
+If the P-VOL is already paired with other S-VOLs (PAIR status), you have determined that the status of existing S-
+VOLs is the status that is required to create the new pair.
+For more information about S-VOL status, see Unaffected S-VOL status and pair tasks.
+If you are concerned with host server I/O performance, make sure that the I/O load is light.
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, and then click Replication > Local
+Replication.
+2. In the Local Replication window, select the SI Pairs tab.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 49/182
+
+=== PAGE 50 ===
+3. On the SI Pairs tab, click Create SI Pairs.
+4. In the Select Pair Configuration window, complete the following steps, and then click Next:
+For Copy Type, select ShadowImage.
+For Emulation Type, select the emulation type.
+For Pair Topology Type, select the pair topologies that match your configuration.
+For more information about creating L1 and L2 pairs with different topologies, see Creating L1 and L2 pairs
+with different topologies in HDvM - SN.
+For Split Type, select how you want to split the pair.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 50/182
+
+=== PAGE 51 ===
+Values:
+- Non Split: The pair is not split.
+Note: If you are simultaneously creating an L1 pair and an L2 pair, to prevent a failure and splitting the L2
+pair before the pair is split (PSUS status), select Non Split.
+- Quick Split (default): Splits the new pair, and then copies the data so that the S-VOL is immediately
+available for read and write I/O. The storage system copies the remaining differential data to the S-VOL in
+the background.
+- Steady Split: Copies the differential data to the S-VOL, and then splits the new pair.
+For Copy Pace, select the rate at which you want the storage system to copy data.
+Values:
+- Slower: Improved host server I/O performance but slower processing speed.
+- Medium (default): Average processing speed and host server I/O performance.
+- Faster: Faster processing speed but slower host server I/O performance.
+Note: The pace you select affects processing speed and host server I/O performance.
+For more information about performance, see Performance planning for ShadowImage.
+5. In the Select Primary Volumes window of the Create SI Pairs wizard, complete the following steps:
+a. Optional: Filter LDEVs by port ID, host group name, or iSCSI target alias.
+b. In the Available LDEVs table, select one or more LDEVs you want to be P-VOLs, and then click Add.
+Note: nondisruptive migration volumes do not appear in the Available LDEVs table.
+Selected LDEVs are moved to the Selected LDEVs table.
+c. Click Next.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 51/182
+
+=== PAGE 52 ===
+6. In the Select Secondary Volumes window of the Create SI Pairs wizard, assign LDEVs as S-VOLs to the specified
+P-VOL LDEVs.
+If you specified one P-VOL, select a secondary LDEV from the Available LDEVs table, and click Set. Repeat
+this step to assign additional S-VOLs.
+If you specified multiple P-VOLs, select an LDEV from the Available LDEVs table, select a P-VOL LDEV
+from the Selected Pairs table, and then click Set. Repeat this step as many times as needed to make all
+your pairings.
+If you do not select a P-VOL from the Selected Pairs table, the S-VOL you select and set is assigned to P-
+VOLs in the order they are listed in the table.
+Note: nondisruptive migration volumes do not appear in the Available LDEVs table.
+After an S-VOL is selected, you can also perform the following optional steps:
+To sort the Available LDEVs and Selected Pairs tables according to the capacity, choose a capacity item for
+Capacity.
+The remaining number you have to select refers to the P-VOLs that do not have an assigned S-VOL, as
+seen in the Selected Pairs table.
+To filter the Available LDEVs by a specific port ID, host group name, or iSCSI target alias, select Port ID,
+Host Group Name, or iSCSI Target Alias.
+Select the Exclude Paired Volumes check box to exclude paired LDEVs from display.
+To sort the Selected Pairs table, click Sort Pairs above the table.
+To change the split type and the rate at which data is copied, which applies to all new pairs, change the pair
+options (see Changing ShadowImage pair options).
+To change MU numbers, complete the following steps:
+a. Select the line for the LDEV in the Selected Pairs table.
+b. Click Edit Mirror Units.
+c. In the Edit Mirror Units dialog box, specify the S-VOL's L1 and L2 mirror unit numbers, and click OK.
+The pair topology is modified.
+For more information about changing a pair's topology, see Creating L1 and L2 pairs with different
+topologies in HDvM - SN.
+Change the pair options (see Changing ShadowImage pair options).
+To remove an unwanted LDEV or pair from the Selected Pairs table, select the line for the LDEV or pair you
+want to remove and click Remove.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 52/182
+
+=== PAGE 53 ===
+The pair's topology is refined.
+7. Click Finish, and then confirm the settings.
+8. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except the following:
+\ / : , ; * ? " < > |
+9. If you want to monitor the task after submitting it, select Go to tasks window for status.
+10. Click Apply to submit the task.
+The SI pair is created and the status is PAIR.
+Related concepts
+Pair splitting methods
+Related tasks
+Changing ShadowImage pair options
+Creating L1 and L2 pairs with different topologies in HDvM - SN
+Begin creating a pair by specifying the L1 and L2 pair topology in the Select Pair Configuration window of the Create Pairs
+wizard.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 53/182
+
+=== PAGE 54 ===
+Specify the pair topology one time. This topology applies to all P-VOLs in the task.
+To change L1 and L2 pair configuration, set the topology for the pair with the largest topology.
+The following image shows an example of the P-VOL with the largest topology of all the pairs you create in a single task.
+Example: Changing a pair L1 and L2 combination
+You can change L1 and L2 pair configurations that do not match the specified configuration in the Create SI Pairs wizard.
+You can also change L1 and L2 pair configurations when you create a new pair using an existing P-VOL with an existing
+configuration.
+For example, use the following steps to pair the L2 S-VOL labeled 4 (MU1) in the preceding topology with the L1 volume
+labeled 1 (MU0).
+1. Open the Select Secondary Volumes window of the Create SI Pairs wizard.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 54/182
+
+=== PAGE 55 ===
+2. From the Selected Pairs table, select the line for the S-VOL that has the pair topology you want to configure, and
+then click Edit Mirror Units.
+3. In the Edit Mirror Units dialog box, for Mirror Unit, select 0 for L1, and select 2 for L2.
+Refining pair topology
+You can refine a pair topology by removing unwanted volumes.
+1. Open the Select Secondary Volumes window of the Create SI Pairs wizard.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 55/182
+
+=== PAGE 56 ===
+2. In the Selected Pairs table, select the line for the pair you want to remove and click Remove.
+The volume is removed from the table.
+Suppressing update copy operations
+You can suppress update copy operations after you create pairs. Suppressing update copy operations keeps the P-VOL
+and S-VOL unsynchronized and reduces the effect on host server I/O performance.
+The pair status is PAIR.
+Enable the Swap & Freeze system option.
+Releasing differential data for ShadowImage pairs
+When an SI pair contains a DP-VOL that is larger than 4,194,304 MB (8,589,934,592 blocks), the differential data is
+managed by the pool to which the pair is related. If differential data management fails due to insufficient pool capacity, you
+need to release the differential data (pages) managed in the pool. You also need to release pages when you downgrade to
+a microcode version that does not support SI pairs with volumes larger than 4,194,304 MB.
+1. Delete all pairs using the V-VOL that contains the differential data (pages) that needs to be released.
+2. Set system option mode 755 to OFF, so that you can reclaim zero pages.
+3. Restore the blocked pool.
+4. Release pages in the V-VOL.
+To release pages in Device Manager - Storage Navigator, use the Reclaim Zero Pages window. In CCI, use the rai
+dcom modify ldev command. Releasing pages might take some time.
+Changing ShadowImage pair options
+You can change the default setting for the Split Type and Copy Pace system options for all new pairs that you create.
+1. Open the Select Secondary Volumes window of the Create SI Pairs wizard.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 56/182
+
+=== PAGE 57 ===
+2. In the Select Secondary Volumes window of the Create SI Pairs wizard, click Change Options.
+3. In the Change Options dialog box, complete the following steps, and then click OK:
+For Split Type, select a split type.
+Values:
+Non Split (default): The pair is not split.
+Quick Split: The pair is split, and then the differential data is copied so that the S-VOL is immediately
+available for read and write I/O. Any remaining differential data is copied to the S-VOL in the
+background.
+Steady Split: Differential data is copied, and then the pair is split.
+For Copy Pace, select the rate at which you want the storage system to copy data.
+Values:
+Slower: Improved host server I/O performance but slower processing speed.
+Medium (default): Average processing speed and host server I/O performance.
+Faster: Faster processing speed but slower host server I/O performance.
+Related concepts
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 57/182
+
+=== PAGE 58 ===
+Pair splitting methods
+Initial copy workflow
+Splitting ShadowImage pairs
+Splitting an SI pair suspends the pairing of the P-VOL and S-VOLs until a resync or delete operation is performed. Host
+updates to the P-VOL continue and are tracked as delta tracks in the bitmap. The S-VOL data is available and can be
+accessed.
+Splitting an SI pair ensures data consistency and that the data in the S-VOL at the time of the split is usable. The S-VOL
+contains a mirror image of the original volume at that point in time, and it is available for read/write access by secondary
+host applications.
+The P-VOL for a split pair continues to be updated, but the S-VOL remains unchanged. The differential data that accrues
+while the pair is split is stored in the differential bitmaps. Changes to the P-VOL and S-VOLs are managed in these
+differential bitmaps. The differential data accrues until you resynchronize the pair, which copies the differential data to the
+S-VOL.
+If you have assigned an SI P-VOL or S-VOL to a volume reserved for Volume Migration, splitting the volume cancels
+migration.
+If you are splitting SI pairs with shared TC or UR volumes, see the restrictions (see Requirements_ restrictions_ and
+guidelines for using consistency group pair-split with shared volumes).
+If you are sharing SI S-VOLs with UR P-VOLs and the R-JNL has a timeout period that ends after the split time, the
+storage system might not detect the journal data. In this case, the SI split operation runs after the timeout period.
+You set the timeout value according to your requirements.
+Default: 6 hours
+Related concepts
+Pair splitting methods
+Resynchronizing ShadowImage pairs
+Related tasks
+Splitting ShadowImage pairs
+Workflow for splitting pairs in a consistency group
+Related information
+Split Pairs window
+Pair splitting methods
+By default, for pair split (Non Split, Steady Split, or Quick Split), the maximum multiple copy processing for each pair is set
+to 24. However, if you set the Quick/Steady Split Multiplexing option of the local replica option to OFF, the multiplicity can
+be changed to 1. Make sure to set the Quick/Steady Split Multiplexing option to OFF if the host I/O performance is
+prioritized. The local replica options can be set using HDvM - SN or CCI.
+You can use one of the following methods to split pairs:
+HDvM - SN CCI Description
+Non Split paircreate Pairs are not split after they are
+created.
+Steady Split paircreate –split -fq normal When copy of all differential data
+completes, the pairs are split.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 58/182
+
+=== PAGE 59 ===
+HDvM - SN CCI Description
+Quick Split paircreate –split -fq quick Pairs are split immediately after pair
+split is specified. Use this method if
+you want to read or write data of the S-
+VOL immediately after pair split is
+specified. Remaining differential data
+is copied to the S-VOL in background
+after the split.
+- paircreate –g <group> -m grp [CTG ID] Split all pairs in a consistency group at
+one time. CCI is required for this
+operation. For details, see the
+Command Control Interface User and
+Reference Guide.
+Related tasks
+Workflow for splitting pairs in a consistency group
+Splitting ShadowImage pairs
+You must have Storage Administrator (Local Copy) role.
+In CCI, use the pairsplit command.
+If you split a pair when there are write I/Os to the P-VOL, only some of the write I/Os may be written to the S-VOL.
+To ensure that all write I/Os are written to the S-VOL, stop I/Os to the P-VOL before splitting the pair. You can
+maintain data consistency of the S-VOL (maintain the order in which data is written to the S-VOL) by using a
+consistency group pair-split to split a pair, or by stopping all I/Os to the P-VOL before splitting the pair.
+P-VOL data and S-VOL data are synchronized when the pair status changes from COPY(SP)/COPY or
+PSUS(SP)/PSUS to PSUS. Because SI update copy is performed asynchronously, it takes some time before the
+pair status changes.
+To ensure data consistency in the P-VOL and the S-VOL after a split, stop write I/Os from the host to the P-VOL in
+advance. By this method, you can keep the P-VOL from being updated during a split, and ensure data consistency
+between the P-VOL and the S-VOL.
+The pair status must be one of the following:
+If you are splitting an existing pair, the pair status must be PAIR.
+If you are creating and then immediately splitting an L1 pair, the volumes are unpaired (SMPL).
+If you are splitting an L1 pair that has L2 pairs, see L1, L2 pair status and supported pair tasks.
+If you are splitting, or creating and immediately splitting, an L2 pair, the status of the L1 pair must be PSUS.
+To split pairs quickly, stop host access to the P-VOL before splitting the pairs.
+Check the I/O load to verify that it will not affect host server performance.
+For more information about checking I/O performance, see the System Administrator Guide.
+If you split a pair during initial copy, the initial copy operation is canceled, and it is performed again after the split.
+For initial copy, the maximum copying multiplicity (the number of jobs used for concurrent copy processing) for each
+pair is 24, but the number might change to 1 after the split. As a result, if you split a pair during initial copy, copy
+processing might take longer than splitting a pair after initial copy completes.
+The copy processing to split a pair requires some time to check if the differential data exists even if there is no
+differential data. The amount of time to check the differential data takes longer as the volume capacity increases,
+and it might take 10 minutes or more for 256 TB.
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, and then click Replication > Local
+Replication.
+2. In the Local Replication window, select the SI Pairs tab.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 59/182
+
+=== PAGE 60 ===
+3. On the SI Pairs tab, select the pair you want to split, and then click Split Pairs.
+4. In the Split Pairs window of the Split Pairs wizard, complete the following steps:
+For Split Type, select the split type.
+Values:
+- Quick Split (default): Splits the new pair, and then copies the data so that the S-VOL is immediately
+available for read and write I/O. The storage system copies the remaining differential data to the S-VOL in
+the background.
+- Steady Split: Copies the differential data to the S-VOL, and then splits the new pair.
+For more information about the methods you can use to split pairs, see Pair splitting methods.
+For Copy Pace, select the rate at which you want the storage system to copy data.
+Values:
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 60/182
+
+=== PAGE 61 ===
+- Slower: Improved host server I/O performance but slower processing speed.
+- Medium (default): Average processing speed and host server I/O performance.
+- Faster: Faster processing speed but slower host server I/O performance.
+Note: The pace you select affects processing speed and host server I/O performance.
+For more information about performance, see Performance planning for ShadowImage.
+5. Click Finish, and then confirm the settings.
+6. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except the following:
+\ / : , ; * ? " < > |
+7. If you want to monitor the task after submitting it, select Go to tasks window for status.
+8. Click Apply to submit the task.
+The SI pair is split and the pair status changes from PSUS(SP)/PSUS or COPY(SP)/COPY to PSUS. The snapshot
+data is consistent with the P-VOL data and is ready to use in SI pair tasks.
+Related concepts
+Pair splitting methods
+Related tasks
+Workflow for splitting pairs in a consistency group
+Related reference
+Device Manager - Storage Navigator pair status names and descriptions
+Using consistency groups to split pairs
+A consistency group (CTG) lets you perform tasks and change pair status on a group of SI pairs. With CTG pair-split, you
+can simultaneously split all of the pairs in a CTG.
+Using consistency group pair-split with shared volumes
+If you share SI P-VOLs in a storage system with TC or UR S-VOLs, you can use consistency group (CTG) pair-split to
+keep SI S-VOLs consistent.
+When an SI P-VOL shares a UR or TC S-VOL to create pairs, you can assign the same CTG ID to the SI pairs in order to
+use the CTG pair-split function to maintain consistency among the SI S-VOLs.
+The following image illustrates CTG pair-split with TC.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 61/182
+
+=== PAGE 62 ===
+The following image illustrates CTG pair-split with UR.
+When you perform a CTG pair-split on shared UR P-VOLs, the following operations occur:
+1. UR restores the journal data that was created before you restored the split time to UR S-VOLs (SI P-VOLs).
+Note: If an SI pair is suspended due to a failure, the split time and the actual task start time must be the same in
+order to restore UR journal data that you created before the split time to the UR/SI volume after the split. The task
+start time is determined by the amount of journal data in the journal volume at the time of the split.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 62/182
+
+=== PAGE 63 ===
+For example, if the journal volume contains data that needs one hour to be restored, the starting time of the split
+operation delays for an hour.
+2. The SI pair is split.
+3. UR resumes the suspended R-JNL operations.
+Workflow for splitting pairs in a consistency group
+1. Define a CTG to which you want to assign the SI pairs using IBM PPRC or CCI.
+2. Verify that all the SI pairs you want to be consistent are assigned to the same SI CTG.
+3. If the pair-split operation fails, troubleshoot CTG pair-split failures (see Consistency group pair-split failures).
+4. Create the pairs.
+Related concepts
+Pair splitting methods
+Related reference
+Restrictions for consistency group pair-split
+Requirements, restrictions, and guidelines for using consistency group pair-split with shared volumes
+Requirements, restrictions, and guidelines for using consistency group pair-split with shared volumes
+You can share SI P-VOLs with TC or UR S-VOLs but there are requirements, restrictions, and guidelines for using
+consistency group (CTG) pair-split in these cases.
+Requirements
+If you are sharing SI P-VOLs with TC or UR S-VOLs, CTG pair-split has the following requirements:
+All pair operations must be performed using CCI.
+You must share SI P-VOLs with the TC or UR S-VOLs.
+The TC or UR S-VOLs that you are sharing with the SI CTG pairs must have the same status.
+If you are sharing SI volumes with UR volumes, the pair status must be the following:
+(For UR) PAIR or PSUS.
+(For SI) PAIR or COPY(PD)/COPY.
+If you are sharing SI volumes with TC volumes, the pair status must be the following:
+(For TC) PAIR or PSUS.
+(For SI) PAIR or COPY(PD)/COPY.
+Restrictions
+If you are sharing SI P-VOLs with TC or UR S-VOLs, CTG pair-split has the following restrictions:
+You can perform one split operation for each SI CTG.
+You can:
+Split each UR journal up to three times (equivalent to three SI CTGs).
+Quick Split or Steady Split the pairs.
+For more information about the methods you can use to split pairs, see Pair splitting methods.
+Guidelines
+If you are sharing SI P-VOLs with TC or UR S-VOLs, use the following guidelines when performing a CTG pair-split:
+Make sure that the SI S-VOLs are in a consistent state.
+For more information about maintaining consistent backups of volumes, see Maintaining consistent ShadowImage
+secondary volume backups.
+Ensure that all SI pairs in the CTG are in PAIR or COPY(PD)/COPY status.
+Note: If you share SI pair P-VOLs with UR S-VOLs and you include SI pairs in a status other than PAIR or
+COPY(PD)/COPY in the CTG, you cannot maintain SI S-VOL consistency.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 63/182
+
+=== PAGE 64 ===
+Restrictions for consistency group pair-split
+Consistency group (CTG) pair-split has the following restrictions:
+To perform a CTG pair-split on SI pairs, the pairs must have been created using IBM PPRC or CCI. You cannot use
+CTG pair-split if the pairs were created using the HDvM - SN.
+Related reference
+Requirements, restrictions, and guidelines for using consistency group pair-split with shared volumes
+Supported pair statuses for consistency group pair-split
+The pair status for all of the SI pairs in the CTG determines if you can perform a consistency group (CTG) pair-split. If all of
+the SI pairs in the CTG are paired (PAIR status), you can perform a CTG pair-split.
+The following table describes when you can perform a CTG pair-split, based on the SI pairs in the CTG that are not paired
+(a status other than PAIR), and the resulting pair status after you perform the pair-split.
+The status of the pairs in the
+CTG that have a status other
+than PAIR
+Can you perform
+a CTG pair-split?
+Status after you perform a CTG
+pair-split
+COPY(PD)/COPY YES PSUS
+COPY(SP)/COPY YES2 PSUS
+PSUS(SP)/PSUS YES2 PSUS
+PSUS YES2 PSUS
+COPY(RS)/COPY NO
+The command ends abnormally and shows the
+following information:
+[EX_CMDRJE] An order to the control/com
+mand device was rejected1
+The pair statuses remain the same.
+COPY(RS-R)/RCPY NO
+The command ends abnormally and shows the
+following information:
+[EX_CMDRJE] An order to the control/com
+mand device was rejected1
+The pair statuses remain the same.
+PSUE NO
+The command ends abnormally and shows the
+following information:
+[EX_CMDRJE] An order to the control/com
+mand device was rejected
+The pair statuses remain the same.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 64/182
+
+=== PAGE 65 ===
+The status of the pairs in the
+CTG that have a status other
+than PAIR
+Can you perform
+a CTG pair-split?
+Status after you perform a CTG
+pair-split
+Notes:
+1. If you share a UR S-VOL and an SI P-VOL, the command might end normally after you perform a CTG pair-split.
+Ensure the status of the pairs within the CTG have changed to PSUS (use the pairdisplay command).
+2. Consistency is guaranteed only for SI pairs in PAIR or COPY(PD)/COPY status.
+The following are examples of when you can perform a CTG pair-split based on status of the SI pairs in the CTG:
+Example 1
+The are six SI pairs in a CTG. Two of the pairs are paired (PAIR status), two are in COPY(PD)/COPY status, and
+two are in PSUS status. In this case, you can perform a CTG pair-split, and doing so changes the status of all of
+the pairs in the CTG to PSUS. However, the S-VOLs that were in PSUS might not be consistent with the other
+volumes in the CTG.
+Example 2
+There are two SI pairs in a CTG and one is paired (PAIR status) and the other is in the process of being
+resynchronized (COPY(RS)/COPY status). In this case, you cannot perform a CTG pair-split.
+Example 3
+The are six SI pairs in a CTG. Two of the pairs are paired (PAIR status), two are in the process of Quick Split
+(PSUS(SP)/PSUS status), and two are in PSUE status. In this case, the CTG pair-split ends abnormally and the
+status of all of the pairs in the CTG remains the same.
+Maintaining consistent ShadowImage secondary volume backups
+If you are sharing SI P-VOLs with TC or UR S-VOLs, assign UR pairs to the same journal group to maintain a consistent
+backup of SI S-VOLs.
+For more information about assigning SI pairs to journals, see the Hitachi Universal Replicator User Guide.
+1. Assign UR pairs to the same journal group.
+For more information about assigning SI pairs to journals, see the Hitachi Universal Replicator User Guide.
+2. Register the journal group data volumes in an SI CTG that is not already being used.
+Ensuring snapshot data is consistent with P-VOL data
+Split the pair to ensure the snapshot data is consistent with the P-VOL data and is ready to use in an SI pair task.
+Complete one of the following actions to split the pair.
+If you are using HDvM - SN, split the SI pairs in the CTG.
+The volume is split (PSUS status).
+For more information about how to perform a CTG pair-split, see Workflow for splitting pairs in a consistency group.
+If you are using CCI to run commands, run the following command on the SI pair:
+pairsplit
+Resynchronizing ShadowImage pairs
+You can resynchronize split (PSUS status) or suspend (PSUE status) pairs. Resynchronization changes the status of the
+split volume pairs to PAIR. Resynchronizing a split pair copies the P-VOL's differential data to the S-VOL and again pairs
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 65/182
+
+=== PAGE 66 ===
+the S-VOL with the P-VOL. Resynchronizing a suspended pair copies the entire P-VOL to the S-VOL and takes the same
+amount of time as the initial copy operation.
+Note: Resynchronizing a pair does not ensure data consistency. Data in the two volumes is consistent only if the following
+conditions exist:
+The P-VOL is offline.
+The pair is split (the S-VOL status is PSUS).
+For more information about pair status, see Device Manager - Storage Navigator pair status names and
+descriptions.
+Note: If you perform a Quick Restore for a pair consisting of an encrypted volume and an unencrypted volume, the
+encryption statuses of the volumes are reversed.
+Related concepts
+Workflow for resynchronizing ShadowImage pairs
+Volume pairs
+Initial and update copy operations
+Related tasks
+Resynchronizing or restoring ShadowImage pairs
+Related information
+Types of pair resynchronization
+Types of pair resynchronization
+You can forward or reverse resynchronize pairs. A forward resynchronization resynchronizes from the P-VOL to the S-VOL.
+A reverse resynchronization restores pairs by resynchronizing from the S-VOL to the P-VOL.
+Related reference
+Forward resynchronization
+Reverse resynchronization
+Forward resynchronization
+You can use one of the following methods to forward resynchronize pairs:
+Normal Copy (Primary > Secondary): A full forward resynchronization from the P-VOL to the S-VOL. During a
+Normal Copy, only the P-VOL is accessible to hosts for read/write operations.
+Quick Resync (Primary > Secondary): A forward resynchronization from the P-VOL to the S-VOL where data is not
+copied or resynchronized. The volumes are paired (PAIR status). The update copy operation copies the differential
+data to the S-VOL.
+During a Quick Resync, the P-VOL is accessible to hosts for read/write operations. Quick Resync does not ensure
+data consistency, even if there is no host I/O during the resynchronization.
+Related concepts
+Splitting ShadowImage pairs
+Reverse resynchronization
+You can use one of the following methods to restore pairs:
+Reverse Copy (Secondary > Primary): A full restoration from the S-VOL to the P-VOL. The differential data is
+updated to the P-VOL.
+During a Reverse Copy you can delete or suspend the pairs, but you cannot create, split, or resynchronize pairs
+that share the same P-VOL. The P-VOL is inaccessible to hosts.
+If you are sharing a TC or UR volume with an SI volume, you cannot create a TC or UR pair with the shared
+volume.
+You cannot use Reverse Copy with an SI L2 pair.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 66/182
+
+=== PAGE 67 ===
+Quick Restore (Secondary > Primary): A partial restoration that does not copy the data but does the following:
+Swaps the P-VOL and S-VOLs including their RAID levels and drive types.
+Pairs the volumes (PAIR status*).
+*The pair status changes to COPY(RS-R)/RCPY first, and then it changes to PAIR.
+Exchanges the P-VOL and S-VOL encryption statuses if an SI pair consists of encrypted volumes and a
+nonencrypted volume.
+CAUTION:
+To prevent the two volumes from being swapped, the P-VOL and S-VOLs must be assigned to the same cache
+logical partition (CLPR).
+During a Quick Restore, the P-VOL and S-VOL are inaccessible. After a Quick Restore, the P-VOL is accessible.
+Best Practice: If you have a small amount of differential data, use Reverse Copy instead of Quick Restore, since
+Reverse Copy completes faster.
+If you use volumes for which you set Data Retention Utility access attributes, Quick Restore does not exchange the
+P-VOL and S-VOL access attributes.
+For more information about using volumes for which you set Data Retention Utility access attributes, see Sharing
+volumes and Data Retention Utility access attributes.
+Note: HDvM - SN can show outdated information after a Quick Restore. To show the latest information, click
+Refresh View.
+Note: To minimize the time it takes to Quick Restore an SI pair, do not perform LDEV maintenance while the Quick
+Restore is processing.
+You can delete or suspend the pair while you are restoring the pair using Quick Restore but you cannot do the
+following:
+Create, split, or resynchronize pairs that share the same P-VOL.
+Create a TC or UR pair with a volume shared by SI.
+You cannot Quick Restore the following pairs:
+An SI L2 pair
+A pair volume for which you are formatting either internal volume using Quick Format.
+For more information about formatting volumes using Quick Format, see the Provisioning Guide for your
+storage system.
+A pair in which one volume is a DP-VOL, though not both.
+The capacity saving of either P-VOL or S-VOL is enabled.
+An SI S-VOL you are sharing with an HTI volume.
+By default, for pair resynchronization (Normal Resync or Reverse Copy), the maximum multiplicity of copy
+processing for each pair is set to 24. However, if you set the Normal Resync Multiplexing option or Reverse Copy
+Multiplexing option of local replica options to OFF, the multiplicity can be changed to 1. Make sure to set the Normal
+Resync Multiplexing option or Reverse Copy Multiplexing option to OFF if the host I/O performance is prioritized.
+These local replica options can be set by using HDvM - SN or CCI.
+Workflow for resynchronizing ShadowImage pairs
+Complete the following steps to resynchronize SI pairs:
+1. Place the S-VOL offline.
+2. Split or suspend the pair.
+Note: The pair can also be in the process of being Quick Split (PSUS(SP)/PSUS status).
+3. (Optional) If you are concerned about host server I/O performance, check to make sure the I/O load is light.
+For more information about checking I/O performance, see the System Administrator Guide.
+4. Resynchronize the pair (see Resynchronizing or restoring ShadowImage pairs).
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 67/182
+
+=== PAGE 68 ===
+Related concepts
+Pair splitting methods
+Related reference
+Forward resynchronization
+Workflow for restoring ShadowImage pairs
+Complete the following steps to restore SI pairs:
+1. Place the P-VOL offline.
+2. Split or suspend the pair.
+If you plan to restore pairs using Reverse Copy, split or suspend the pairs sharing the same P-VOL.
+If the SI pair you plan to restore shares a volume with TC or UR, suspend the TC or UR pair.
+For more information about splitting or suspending pairs, see Splitting ShadowImage pairs or Suspending
+ShadowImage pairs, respectively.
+3. Restore the pair (see Resynchronizing or restoring ShadowImage pairs).
+Related concepts
+Pair splitting methods
+Related reference
+Reverse resynchronization
+Sharing volumes with Universal Replicator
+Resynchronizing or restoring ShadowImage pairs
+Use this task to resynchronize or restore split or suspended pairs.
+Resynchronizing split pairs typically takes less time than resynchronizing suspended pairs (PSUE status). Split pairs
+typically contain much less accumulated differential data than the total amount of data in the P-VOL.
+You can only resynchronize L2 pairs.
+After performing a Quick Split, wait 20 seconds before a Normal Copy or Quick Resync resynchronization,
+otherwise the operation might end abnormally.
+The pair resynchronization (Normal Resync or Reverse Copy) requires some time to check if the differential data
+exists even if there is no differential data. The amount of time to check the differential data takes longer as the
+volume capacity increases, and it might take 10 minutes or more for 256 TB.
+If you are using CCI to run commands, run the following command to resynchronize split pairs (PSUS status): pairresync
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, and then click Replication > Local
+Replication.
+2. In the Local Replication window, select the SI Pairs tab.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 68/182
+
+=== PAGE 69 ===
+3. On the SI Pairs tab, select the pair you want to resynchronize, and then click Resync Pairs.
+4. In the Resync Pairs window of the Resync Pairs wizard, complete the following steps:
+For Resync Type, select the type of resynchronization you want to perform.
+Values:
+- Normal Copy (Primary > Secondary) (default): A full forward resynchronization.
+- Quick Resync (Primary > Secondary): A partial forward resynchronization.
+- Reverse Copy (Secondary > Primary): A full restoration of the P-VOL from the S-VOL.
+- Quick Restore (Secondary > Primary): A partial restoration of the P-VOL from the S-VOL.
+For more information about the types of SI pair resynchronization you can use, including complete
+descriptions of the types, see Types of pair resynchronization.
+For Copy Pace, select the rate at which you want the storage system to copy data.
+Values:
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 69/182
+
+=== PAGE 70 ===
+- Slower: Improved host server I/O performance but slower processing speed.
+- Medium (default): Average processing speed and host server I/O performance.
+- Faster: Faster processing speed but slower host server I/O performance.
+Note: The pace you select affects processing speed and host server I/O performance
+For more information about performance, see Performance planning for ShadowImage.
+5. Click Finish, and then confirm the settings.
+6. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except the following:
+\ / : , ; * ? " < > |
+7. If you want to monitor the task after submitting it, select Go to tasks window for status.
+8. Click Apply to submit the task.
+The pairs are resynchronized and the volumes are paired (PAIR status).
+Note: If you are reverse resynchronizing and the task ends abnormally, the pair is suspended (PSUE status).
+For more information about the PSUE status, see Device Manager - Storage Navigator pair status names and
+descriptions.
+Related information
+Types of pair resynchronization
+Resync Pairs wizard
+Suppressing update copy operations during pair restoration
+You can suppress update copy operations when you restore pairs using Quick Restore. Suppressing update copy
+operations keeps the P-VOL and S-VOL unsynchronized and reduces the effect on host server I/O performance.
+The pair status is PAIR.
+Enable the Swap & Freeze system option.
+Setting the RAID level
+Complete the following steps to return to the original RAID level for the S-VOL and P-VOL after a Quick Restore when the
+RAID levels of the volumes are different.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 70/182
+
+=== PAGE 71 ===
+1. Split the pair.
+2. Restore the pair using Quick Restore.
+Related tasks
+Splitting ShadowImage pairs
+Resynchronizing or restoring ShadowImage pairs
+Suspending ShadowImage pairs
+When the following conditions apply, a ShadowImage pair is suspended, and the status of the pair is changed to PSUE:
+the storage system detects an error condition related to an update copy operation
+the storage system cannot keep the pair mirrored
+At this time, write I/Os to the P-VOL continue and all tracks of the P-VOL are saved as differential data. When the pair is
+resynchronized, the pair status changes to Resync/PENDING, and the entire P-VOL is copied to the S-VOL. For a split
+pair, resynchronization is completed in a short time. But it takes the same period of time for a suspended pair to be
+resynchronized as the initial copy operation.
+You can use CCI to change the status of the pair to PSUE by using the pairsplit -S command.
+You can change the status of the pair to PSUE by using the following procedure.
+You must have Storage Administrator (Local Copy) role.
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, and then click Replication > Local
+Replication.
+2. In the Local Replication window, select the SI Pairs tab.
+3. On the SI Pairs tab, select the pair that you do not want to create, click More Actions > Suspend Pairs, and confirm
+the settings.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 71/182
+
+=== PAGE 72 ===
+4. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except the following:
+\ / : , ; * ? " < > |
+5. If you want to monitor the task after submitting it, select Go to tasks window for status.
+6. Click Apply to submit the task.
+The pair is suspended (PSUE status).
+Related concepts
+Creating ShadowImage pairs
+Initial copy workflow
+Update copy workflow
+Deleting ShadowImage pairs
+Delete the SI pairs that you no longer need. Deleting a pair unpairs the P-VOL and S-VOL but does not delete their data.
+You can use the volumes of deleted pairs in another pair.
+Related concepts
+MP unit and pair deletion
+Related tasks
+Deleting ShadowImage pairs
+Monitoring ShadowImage pair activity and status
+Related reference
+Prerequisites for deleting ShadowImage pairs
+Prerequisites for deleting ShadowImage pairs
+The pair must be unpaired and not in the process of being deleted and the volumes are not in the process of being
+unpaired (SMPL(PD) status).
+Items to consider before deleting ShadowImage pairs
+Review the following list to understand what happens after an SI pair is deleted.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 72/182
+
+=== PAGE 73 ===
+If an SI pair is deleted, the volume status changes from SMPL(PD) to SMPL. When the status changes to SMPL,
+the pair is no longer displayed in the window. You can use the pairdisplay command of CCI to check the volume
+status, but this command cannot differentiate SMPL from SMPL(PD). To differentiate them in CCI, use the inqraid
+command to check if the volume is used by SI. If it is used by SI, the status is SMPL(PD). If it is not used by SI, the
+status is SMPL.
+After deleting an SI pair, if the number of pairs displayed in the summary section and the number of listed pairs in
+the HDvM - SN window are different, configuration might being changed. Wait a while, and then select File >
+Refresh All to update the configuration information.
+Workflow for deleting ShadowImage pairs
+Complete the following steps to delete an SI pair:
+1. Ensure that all of the write I/O operations to the P-VOL have completed and that all secondary host applications
+that access the P-VOL have stopped.
+2. Set the P-VOL offline.
+3. Verify that the SI pair is unpaired and not in the process of being unpaired.
+4. Split the SI pair.
+5. Delete the SI pair.
+Related tasks
+Splitting ShadowImage pairs
+Deleting ShadowImage pairs
+Deleting ShadowImage pairs
+You must have Storage Administrator (Local Copy) role.
+The P-VOL and the S-VOL must be synchronized.
+In CCI, use the pairsplit -S command.
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, and then click Replication > Local
+Replication.
+2. In the Local Replication window, select the SI Pairs tab.
+3. On the SI Pairs tab, select the pair you want to delete, click More Actions > Delete Pairs, and then confirm the
+settings.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 73/182
+
+=== PAGE 74 ===
+4. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except the following:
+\ / : , ; * ? " < > |
+5. If you want to monitor the task after submitting it, select Go to tasks window for status.
+6. Click Apply to submit the task.
+Note: To prevent the task from ending abnormally, wait until the P-VOL and S-VOL are unpaired (about 10 seconds)
+before completing another pair task, such as creating pairs, or event waiting.
+The pair is deleted and the P-VOL and S-VOL are unpaired.
+Related reference
+Prerequisites for deleting ShadowImage pairs
+Delete Pairs window
+MP unit and pair deletion
+The MP unit assigned to an S-VOL cannot be used if a pair is created because the MP unit assigned to the P-VOL is also
+assigned to the S-VOL. Deleting the pairs returns the allocation of processor responsibility to the state it was before the
+pairs were created. However, the allocation cannot be returned in either of the following cases:
+A user changed the allocation of the MP unit assigned to an S-VOL cannot be used if a pair is created because the
+MP unit for the P-VOL or S-VOL of the SI pair.
+When the pair is deleted, the write pending rate of the MP unit assigned to an S-VOL cannot be used if a pair is
+created because the MP unit to which the S-VOL belongs is 50% or more, or the write pending rate of the original
+MP unit assigned to an S-VOL cannot be used if a pair is created because the MP unit is 50% or more.
+If the original MP unit assigned to an S-VOL cannot be used if a pair is created because the MP unit is already removed,
+assign another MP unit assigned to an S-VOL.
+Monitoring and maintaining ShadowImage
+Monitor your SI system on an ongoing basis to keep track of pairs and volumes and their current and past conditions. You
+can monitor pair status as well as pair synchronization rates, and you can check the pair task history to review and confirm
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 74/182
+
+=== PAGE 75 ===
+replication operations.
+Note: The following maintenance activities do not affect your SI replication pairs:
+Cache maintenance can reduce overall performance and should be scheduled during times of low system activity.
+Maintenance of physical disk drives that provision LDEVs used by SI can be performed without impacting SI.
+If a physical device failure occurs, the pair status is not affected because of the RAID architecture.
+If a physical device failure requires the storage system to use dynamic sparing or automatic correction copy, the
+pair status is not be affected.
+If an LDEV failure occurs, the storage system suspends the pair.
+If an SI pair is using an LDEV, certain activities are not allowed. You can only block (for maintenance), format, or
+restore an LDEV that is in use by only a pair in PSUE status.
+Viewing pair information for local replication
+You can view pair information for local replication in the Replication window and in the summary section of the Local
+Replication window in HDvM - SN. These windows show information such as the number of pairs in the storage system.
+Note: If the information in the summary section is not up to date, the system has not completed processing the information.
+Click the refresh icon to refresh the information in the window.
+In CCI, use the pairdisplay command.
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, and then click Replication.
+2. The Replica LDEVs tab in the Replication window shows a list of LDEVs. From this window, you can perform the
+following tasks:
+Click the LDEV ID for a specific replica LDEV and open the LDEV Properties window.
+View information for a list of replica LDEVs for the selected LDEV.
+Monitoring ShadowImage pair activity and status
+You can monitor the status of SI pairs using HDvM - SN.
+The status of pairs displayed by HDvM - SN changes as the pair status changes in the storage system. The displayed state
+is refreshed by HDvM - SN automatically. To manually refresh the HDvM - SN information, click the refresh icon.
+Note: Unpaired P-VOLs and S-VOLs are not shown in HDvM - SN.
+You must have Storage Administrator (Local Copy) role.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 75/182
+
+=== PAGE 76 ===
+In CCI, use the pairdisplay command.
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, and then click Replication > Local
+Replication.
+2. In the Local Replication window, select the SI Pairs tab.
+3. In the summary section of the Local Replication page, view license information.
+If the information in the window is not up to date, click the refresh icon to refresh the information in the window.
+4. On the SI Pairs tab, locate the pair whose status you want to review, and then check the Status column.
+HDvM - SN and the CCI pair status names are shown in the Status column in the format of HDvM - SN status/CCI
+status, unless the names are the same. If they are the same, only the HDvM - SN status is displayed. For more
+information about the items on this tab, see Monitoring ShadowImage pair and volume details.
+5. (Optional) Click More Actions > View Pair Properties to view more details for a selected pair.
+Related tasks
+Monitoring ShadowImage pair and volume details
+Related reference
+Device Manager - Storage Navigator pair status names and descriptions
+Pair status and available pair tasks
+Command Control Interface pair status names
+Unaffected S-VOL status and pair tasks
+Local Replication window
+Device Manager - Storage Navigator pair status names and descriptions
+The following table lists HDvM - SN pair status names and descriptions, including the level of S-VOL access.
+HDvM - SN
+status
+CCI status Description P-VOL
+access
+S-VOL
+access
+ SMPL - The volume is not part of a pair. Read/write
+enabled
+Read/write
+enabled
+ SMPL(PD) - The pair is in the process of being deleted. Read/write
+disabled4
+Read/write
+disabled
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 76/182
+
+=== PAGE 77 ===
+HDvM - SN
+status
+CCI status Description P-VOL
+access
+S-VOL
+access
+ COPY(PD)2 COPY2 The paircreate initial copy is in progress.1 The
+storage system accepts read/write to the P-VOL
+but does not accept write operations to the S-
+VOL.
+Read/write
+enabled
+Read only
+ PAIR - The initial copy operation has completed and the
+volumes are paired. The storage system performs
+update copy operations.
+Data consistency is not ensured for SI pairs in this
+status.
+For more information about the initial and update
+copy operations, see Initial and update copy
+operations.
+Read/write
+enabled
+Read only
+ COPY(SP)2 COPY2
+The pair is in the process of being Steady Split.
+The storage system:
+1. Copies the differential data to the S-VOL.1
+The data in the S-VOL is identical to the
+data in the P-VOL.
+2. Splits the pair.
+For more information about the Steady Split
+method of splitting pairs, see Pair splitting
+methods.
+Read/write
+enabled
+Read only
+ PSUS(SP)2 PSUS2
+The pair is in the process of being Quick Split. The
+differential data is copied to the S-VOL in the
+background.1 You cannot delete pairs in this
+status.
+For more information about the Quick Split
+method of splitting pairs, see Pair splitting
+methods.
+Read/write
+enabled
+Read/write
+enabled
+ PSUS
+PSUS3
+The pair has been split. The storage system stops
+performing update copy operations but accepts
+write I/Os for the S-VOL. The storage system
+keeps track of updates to split P-VOLs and S-VOL
+so that you can Quick Resync.
+Read/write
+enabled
+Read/write
+enabled
+ COPY(RS)2 COPY2
+The pairresync CCI command is in progress.1 The
+storage system does not accept write I/Os for S-
+VOL. Resynchronizing split pairs copies only the
+differential data to the S-VOL.
+Read/write
+enabled
+Read only
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 77/182
+
+=== PAGE 78 ===
+HDvM - SN
+status
+CCI status Description P-VOL
+access
+S-VOL
+access
+ COPY(RS-
+R)2
+RCPY2
+The reverse pairresync CCI command is in
+progress.1 The storage system copies only the S-
+VOL differential data to the P-VOL. The storage
+system does not perform update copy operations
+during a Reverse Copy or a Quick Restore. The
+storage system does not accept write I/O
+operations to S-VOL.
+Read only Read only
+ PSUE
+-
+The storage system does the following:
+Suspends the pair.
+Continues accepting read and write I/Os to
+the P-VOL.
+Stops update copy operations to the S-
+VOL.
+Marks the P-VOL as differential data.
+Resynchronizing a pair copies the P-VOL
+to the S-VOL.
+Read/write
+enabled
+Read only
+Notes:
+1. The starting time of the copy depends on the numbers of pairs and the storage system environment.
+2. The pair status is displayed in the format of screen pair status/CCI pair status.
+3. CCI display is as follows:
+P-VOL: PSUS
+S-VOL: SSUS
+4. If the status was Read/write enabled before the transition to SMPL(PD), it is Read/write enabled.
+Related reference
+Command Control Interface pair status names
+Command Control Interface pair status names
+The following table lists the HDvM - SN pair status names and the corresponding CCI pair status names. The SMPL status
+is not displayed on the Local Replication window SI Pairs tab (volumes in SMPL state are not listed).
+HDvM - SN pair status name CCI pair status name
+SMPL SMPL
+COPY(PD)/COPY COPY
+PAIR PAIR
+COPY(SP)/COPY COPY
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 78/182
+
+=== PAGE 79 ===
+HDvM - SN pair status name CCI pair status name
+PSUS(SP)/PSUS PSUS
+PSUS (P-VOL) PSUS
+(S-VOL) SSUS
+COPY(RS)/COPY COPY
+COPY(RS-R)/RCPY RCPY
+PSUE PSUE
+Related reference
+Device Manager - Storage Navigator pair status names and descriptions
+Pair status and available pair tasks
+The status of a pair determines the actions you can perform.
+The following table lists the pair tasks that you can perform for each status.
+Pair status Pair task
+Create pairs Split pairs Resync pairs
+(Normal Copy)
+Resync pairs
+(Reverse Copy)
+Suspend
+pairs
+Delete
+pairs
+SMPL(PD) NO NO NO NO NO NO
+COPY(PD)/COPY YES YES NO NO YES YES
+PAIR YES YES NO NO YES YES
+COPY(SP)/COPY YES NO NO NO YES YES
+PSUS(SP)/PSUS YES NO YES NO YES NO
+PSUS YES NO YES YES YES YES
+COPY(RS)/COPY YES NO NO NO YES YES
+COPY(RS-R)/RCPY NO NO NO NO YES YES
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 79/182
+
+=== PAGE 80 ===
+Pair status Pair task
+Create pairs Split pairs Resync pairs
+(Normal Copy)
+Resync pairs
+(Reverse Copy)
+Suspend
+pairs
+Delete
+pairs
+PSUE YES NO YES NO NO YES
+Related reference
+Unaffected S-VOL status and pair tasks
+L1, L2 pair status and supported pair tasks
+The pair tasks you can complete on cascaded pairs depend on the L1 and L2 pair status. The tasks are dependent on the
+following:
+To perform an L1 pair task, the status of the L2 pair.
+To perform an L2 pair task, the status of the L1 pair.
+Supported read/write on L1 and L2 S-VOLs.
+The following table lists the L1 pair tasks that you can complete based on the related L2 status.
+L2 pair status L1 pair task
+Create pairs Split pairs Resync pairs
+(Normal copy)
+Resync pairs
+(Reverse
+copy)
+Suspend
+pairs
+Delete pairs
+COPY(PD)/COPY Yes Yes Yes Yes Yes Yes
+PAIR Yes Yes Yes Yes Yes Yes
+COPY(SP)/COPY No No No No Yes Yes
+PSUS(SP)/PSUS No No No No Yes Yes
+PSUS Yes Yes Yes Yes Yes Yes
+COPY(RS)/COPY Yes Yes Yes Yes Yes Yes
+PSUE Yes Yes Yes Yes Yes Yes
+The following table lists the L2 pair tasks that you can perform based on the related L1 status.
+L1 pair status L2 pair task
+Create pairs Split pairs Resync pairs
+(Normal
+Copy)1
+Resync pairs
+(Reverse
+Copy)1
+Suspend
+pairs
+Delete
+pairs
+COPY(PD)/COPY YES NO YES NO YES YES
+PAIR YES NO YES NO YES YES
+COPY(SP)/COPY YES NO YES NO YES YES
+PSUS(SP)/PSUS NO NO YES NO YES YES
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 80/182
+
+=== PAGE 81 ===
+L1 pair status L2 pair task
+Create pairs Split pairs Resync pairs
+(Normal
+Copy)1
+Resync pairs
+(Reverse
+Copy)1
+Suspend
+pairs
+Delete
+pairs
+PSUS YES
+YES2
+YES NO YES YES
+COPY(RS)/COPY YES NO YES NO YES YES
+COPY(RS-
+R)/RCPY
+YES NO YES NO YES YES
+PSUE YES NO YES NO YES YES
+1. For L2 pairs, only Normal Copy or Quick Resync can be performed. You cannot perform a reverse
+resynchronization (Reverse Copy or Quick Restore). For more information about resynchronizing L2 pairs, see
+Resynchronizing or restoring ShadowImage pairs.
+2. To split L2 pairs, the L1 pair status must be PSUS. For more information about the prerequisites for splitting L2
+pairs, see Splitting ShadowImage pairs.
+The following table lists the node volume read/write L1 and L2 pair status.
+L1 Pair Status L2 pair status
+COPY(PD)/COPY PAIR COPY(SP)/COPY PSUS(SP)/PSUS PSUS COPY(RS)/COPY PSUE
+COPY(PD)/COPY Read only Read only Read only Read only Read only Read only Read only
+PAIR
+COPY(SP)/COPY
+PSUS(SP)/PSUS Read/Write Read/Write Read/Write Read/Write Read/Write Read/Write Read/Write
+PSUS
+COPY(RS)/COPY Read only Read only Read only Read only Read only Read only Read only
+COPY(RS-
+R)/RCPY
+PSUE
+The following table lists the leaf vol read/write per L2 pair status.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 81/182
+
+=== PAGE 82 ===
+L2 pair status
+COPY(PD)/COPY PAIR COPY(SP)/COPY PSUS(SP)/PSUS PSUS COPY(RS)/COPY PSUE
+Read only Read only Read only Read/Write Read/Write Read only Read only
+Unaffected S-VOL status and pair tasks
+The SI pair tasks you can perform depend on the pair's status and the status of unaffected S-VOLs.
+The following table lists the pair tasks you can perform based on the status of S-VOLs related to the P-VOL in other pairs.
+Status of unaffected
+S-VOLs
+Pair task
+Create pairs Split pairs Resync pairs
+(Normal
+Copy)
+Resync pairs
+(Reverse
+Copy)
+Suspend
+pairs
+Delete
+pairs
+SMPL(PD) NO NO NO NO NO NO
+COPY(PD)/COPY YES YES YES NO YES YES
+PAIR YES YES YES NO YES YES
+COPY(SP)/COPY YES YES YES NO YES YES
+PSUS(SP)/PSUS YES YES YES NO YES YES
+PSUS YES YES YES YES YES YES
+COPY(RS)/COPY YES YES YES NO YES YES
+COPY(RS-R)/RCPY NO NO NO NO YES YES
+PSUE YES YES YES YES YES YES
+Monitoring ShadowImage pair and volume details
+You can review the data related to L1 and L2 pairs and their volumes, including volume capacity, pair status, P-VOL and S-
+VOL, and identifiers.
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, and then click Replication > Local
+Replication.
+2. In the Local Replication window, select the SI Pairs tab.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 82/182
+
+=== PAGE 83 ===
+3. In the SI Pairs tab, select the pair, and then click More Actions > View Pair Properties.
+4. In the View Pair Properties window, view the pair properties.
+Related tasks
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 83/182
+
+=== PAGE 84 ===
+Monitoring ShadowImage pair activity and status
+Related reference
+View Pair Properties window
+Local Replication window
+Monitoring ShadowImage pair synchronization rates
+You can view the percentage of synchronized data between the P-VOL and S-VOL from the View Pair Synchronization
+Rate window.
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, and then click Replication > Local
+Replication.
+2. In the Local Replication window, select the SI Pairs tab.
+3. On the SI Pairs tab, select the pair, and then click More Actions > View Pair Synchronization Rate.
+4. On the View Pair Synchronization Rate window, click Refresh to show the latest synchronization rate.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 84/182
+
+=== PAGE 85 ===
+Note: If you close the window, information in the Local Replication window might not be up to date. Click the refresh
+icon to refresh the information in the window.
+Related reference
+View Pair Synchronization Rate window
+Monitoring consistency groups
+You can view the number of consistency groups (CTGs) and the details and individual properties for CTGs from the
+following section and tabs in the Local Replication window in HDvM - SN:
+Note: CCI does not have a command to view the number of consistency groups.
+The summary section. Use this section to view the number of CTGs and the number of pairs.
+The SI Pairs tab. Use this tab to:
+View a list of SI pairs.
+Monitor pair activity and status (see Monitoring ShadowImage pair activity and status).
+Monitor pair synchronization rates (see Monitoring ShadowImage pair synchronization rates).
+The TI Root Volumes tab. Use this tab to view a list of HTI pairs (see Viewing a list of Thin Image pairs).
+The Consistency Groups tab. Use this tab to:
+View a list of CTGs.
+View CTG properties (see Viewing consistency group properties).
+The following figure shows the Local Replication window displaying the summary section and the SI Pairs tab.
+Viewing consistency group properties
+Note: CCI does not have a command to view consistency group properties.
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, and then click Replication > Local
+Replication.
+2. In the Local Replication window, select the Consistency Groups tab.
+10/7/26, 7:41 AM ShadowImage User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/7be63f13-ad6a-48f6-ad59-73f4fc05ac26 85/182
+

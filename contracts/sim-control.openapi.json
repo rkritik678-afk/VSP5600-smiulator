@@ -1,0 +1,1717 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Hitachi VSP 5600 Simulation Control API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/sim/v1/clock/advance": {
+      "post": {
+        "summary": "Advance Simulation Clock",
+        "operationId": "advance_clock_sim_v1_clock_advance_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdvanceClockRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdvanceClockResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sim/v1/clock": {
+      "get": {
+        "summary": "Get Simulation Clock State",
+        "operationId": "get_clock_sim_v1_clock_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sim/v1/faults": {
+      "get": {
+        "summary": "List Injected Faults",
+        "operationId": "list_faults_sim_v1_faults_get",
+        "parameters": [
+          {
+            "name": "active_only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": true,
+              "title": "Active Only"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Inject Fault Immediately",
+        "operationId": "inject_fault_sim_v1_faults_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InjectFaultRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sim/v1/faults/schedule": {
+      "post": {
+        "summary": "Schedule Fault",
+        "operationId": "schedule_fault_sim_v1_faults_schedule_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleFaultRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sim/v1/faults/{faultId}/recover": {
+      "post": {
+        "summary": "Recover Injected Fault",
+        "operationId": "recover_fault_sim_v1_faults__faultId__recover_post",
+        "parameters": [
+          {
+            "name": "faultId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Faultid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/RecoverFaultRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Req"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sim/v1/monitoring/health": {
+      "get": {
+        "summary": "Get Operational Health Report",
+        "operationId": "get_monitoring_health_sim_v1_monitoring_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sim/v1/monitoring/alerts": {
+      "get": {
+        "summary": "Get Active Monitoring Alerts",
+        "operationId": "get_monitoring_alerts_sim_v1_monitoring_alerts_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sim/v1/snapshots": {
+      "post": {
+        "summary": "Create Array State Snapshot",
+        "operationId": "create_sim_snapshot_sim_v1_snapshots_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/CreateSnapshotSimRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Req"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sim/v1/snapshots/restore": {
+      "post": {
+        "summary": "Atomically Restore Array State Snapshot",
+        "operationId": "restore_sim_snapshot_sim_v1_snapshots_restore_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RestoreSnapshotSimRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sim/v1/replay": {
+      "post": {
+        "summary": "Execute Deterministic Replay Sequence",
+        "operationId": "execute_replay_sim_v1_replay_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplayRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sim/v1/scenarios": {
+      "get": {
+        "summary": "List Scenario Catalog",
+        "operationId": "list_scenarios_sim_v1_scenarios_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sim/v1/scenarios/{scenarioId}": {
+      "get": {
+        "summary": "Get Scenario Details",
+        "operationId": "get_scenario_sim_v1_scenarios__scenarioId__get",
+        "parameters": [
+          {
+            "name": "scenarioId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Scenarioid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sim/v1/scenarios/{scenarioId}/start": {
+      "post": {
+        "summary": "Start Scenario Execution",
+        "operationId": "start_scenario_sim_v1_scenarios__scenarioId__start_post",
+        "parameters": [
+          {
+            "name": "scenarioId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Scenarioid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sim/v1/training/sessions": {
+      "get": {
+        "summary": "List Training Sessions",
+        "operationId": "list_training_sessions_sim_v1_training_sessions_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create Training Session",
+        "operationId": "create_training_session_sim_v1_training_sessions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTrainingSessionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sim/v1/training/sessions/{sessionId}/action": {
+      "post": {
+        "summary": "Record Training Action",
+        "operationId": "record_training_action_sim_v1_training_sessions__sessionId__action_post",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sessionid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordSessionActionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sim/v1/training/sessions/{sessionId}/evaluate": {
+      "post": {
+        "summary": "Evaluate Training Session Score",
+        "operationId": "evaluate_training_session_sim_v1_training_sessions__sessionId__evaluate_post",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sessionid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AdvanceClockRequest": {
+        "properties": {
+          "seconds": {
+            "type": "number",
+            "title": "Seconds",
+            "description": "Seconds to advance deterministic simulation clock"
+          }
+        },
+        "type": "object",
+        "required": [
+          "seconds"
+        ],
+        "title": "AdvanceClockRequest"
+      },
+      "AdvanceClockResponse": {
+        "properties": {
+          "current_time": {
+            "type": "number",
+            "title": "Current Time"
+          },
+          "step_count": {
+            "type": "integer",
+            "title": "Step Count"
+          },
+          "executed_tasks_count": {
+            "type": "integer",
+            "title": "Executed Tasks Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "current_time",
+          "step_count",
+          "executed_tasks_count"
+        ],
+        "title": "AdvanceClockResponse"
+      },
+      "AssignSvolRequest": {
+        "properties": {
+          "svolLdevId": {
+            "type": "integer",
+            "title": "Svolldevid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "svolLdevId"
+        ],
+        "title": "AssignSvolRequest"
+      },
+      "CreateJournalRequest": {
+        "properties": {
+          "journalId": {
+            "type": "integer",
+            "title": "Journalid",
+            "description": "Journal ID (0..255)"
+          },
+          "inflowControl": {
+            "type": "boolean",
+            "title": "Inflowcontrol",
+            "description": "Inflow control enable",
+            "default": false
+          },
+          "dataOverflowWatch": {
+            "type": "integer",
+            "title": "Dataoverflowwatch",
+            "description": "Data overflow watch timer (0..600s)",
+            "default": 60
+          },
+          "journalVolumeLdevIds": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Journalvolumeldevids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "journalId"
+        ],
+        "title": "CreateJournalRequest"
+      },
+      "CreateLocalCopyGroupRequest": {
+        "properties": {
+          "copyGroupName": {
+            "type": "string",
+            "title": "Copygroupname"
+          },
+          "consistencyGroupId": {
+            "type": "integer",
+            "title": "Consistencygroupid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "copyGroupName",
+          "consistencyGroupId"
+        ],
+        "title": "CreateLocalCopyGroupRequest"
+      },
+      "CreateLocalCopyPairRequest": {
+        "properties": {
+          "pvolLdevId": {
+            "type": "integer",
+            "title": "Pvolldevid",
+            "description": "Primary volume LDEV ID"
+          },
+          "svolLdevId": {
+            "type": "integer",
+            "title": "Svolldevid",
+            "description": "Secondary volume LDEV ID"
+          },
+          "muNumber": {
+            "type": "integer",
+            "title": "Munumber",
+            "description": "Mirror Unit number (0..2 for L1)",
+            "default": 0
+          },
+          "copyPace": {
+            "type": "integer",
+            "title": "Copypace",
+            "description": "Copy pace (1..15)",
+            "default": 3
+          },
+          "splitImmediately": {
+            "type": "boolean",
+            "title": "Splitimmediately",
+            "description": "Split immediately on creation",
+            "default": false
+          },
+          "splitType": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Splittype",
+            "description": "Split type: steady or quick",
+            "default": "steady"
+          },
+          "consistencyGroupId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consistencygroupid",
+            "description": "Consistency group ID (0..127)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pvolLdevId",
+          "svolLdevId"
+        ],
+        "title": "CreateLocalCopyPairRequest"
+      },
+      "CreateQuorumRequest": {
+        "properties": {
+          "quorumId": {
+            "type": "integer",
+            "title": "Quorumid",
+            "description": "Quorum Disk ID (0..31)"
+          },
+          "externalLdevId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Externalldevid",
+            "description": "External storage LDEV ID"
+          },
+          "timeoutSeconds": {
+            "type": "integer",
+            "title": "Timeoutseconds",
+            "description": "Response guaranteed timeout (2..45s)",
+            "default": 10
+          }
+        },
+        "type": "object",
+        "required": [
+          "quorumId"
+        ],
+        "title": "CreateQuorumRequest"
+      },
+      "CreateRemoteMirrorCopyPairRequest": {
+        "properties": {
+          "copyType": {
+            "type": "string",
+            "title": "Copytype",
+            "description": "TC, UR, or GAD"
+          },
+          "pvolLdevId": {
+            "type": "integer",
+            "title": "Pvolldevid",
+            "description": "Primary volume local LDEV ID"
+          },
+          "remoteStorageDeviceId": {
+            "type": "string",
+            "title": "Remotestoragedeviceid",
+            "description": "Remote array storage device ID (serial)"
+          },
+          "svolLdevId": {
+            "type": "integer",
+            "title": "Svolldevid",
+            "description": "Secondary volume remote LDEV ID"
+          },
+          "fenceLevel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fencelevel",
+            "description": "Fence level: never, status, data",
+            "default": "data"
+          },
+          "copyPace": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Copypace",
+            "description": "Copy pace",
+            "default": 3
+          },
+          "journalId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Journalid",
+            "description": "Journal ID for UR"
+          },
+          "mirrorId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mirrorid",
+            "description": "Mirror ID for UR",
+            "default": 0
+          },
+          "quorumId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quorumid",
+            "description": "Quorum Disk ID for GAD"
+          },
+          "consistencyGroupId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consistencygroupid",
+            "description": "Consistency group ID"
+          }
+        },
+        "type": "object",
+        "required": [
+          "copyType",
+          "pvolLdevId",
+          "remoteStorageDeviceId",
+          "svolLdevId"
+        ],
+        "title": "CreateRemoteMirrorCopyPairRequest"
+      },
+      "CreateRemoteStorageRequest": {
+        "properties": {
+          "remoteStorageDeviceId": {
+            "type": "string",
+            "title": "Remotestoragedeviceid"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model",
+            "default": "VSP 5600"
+          },
+          "pathGroupId": {
+            "type": "integer",
+            "title": "Pathgroupid",
+            "default": 1
+          }
+        },
+        "type": "object",
+        "required": [
+          "remoteStorageDeviceId"
+        ],
+        "title": "CreateRemoteStorageRequest"
+      },
+      "CreateSnapshotRequest": {
+        "properties": {
+          "pvolLdevId": {
+            "type": "integer",
+            "title": "Pvolldevid",
+            "description": "Primary volume LDEV ID"
+          },
+          "svolLdevId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Svolldevid",
+            "description": "Secondary volume V-VOL LDEV ID"
+          },
+          "poolId": {
+            "type": "integer",
+            "title": "Poolid",
+            "description": "Snapshot/DP Pool ID"
+          },
+          "snapshotId": {
+            "type": "integer",
+            "title": "Snapshotid",
+            "description": "Snapshot ID (0..1023)",
+            "default": 0
+          },
+          "snapshotGroupName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshotgroupname",
+            "description": "Snapshot group name"
+          },
+          "autoSplit": {
+            "type": "boolean",
+            "title": "Autosplit",
+            "description": "Auto split snapshot",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "pvolLdevId",
+          "poolId"
+        ],
+        "title": "CreateSnapshotRequest"
+      },
+      "CreateSnapshotSimRequest": {
+        "properties": {
+          "snapshotId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshotid",
+            "description": "Deterministic snapshot ID"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description",
+            "description": "Snapshot description",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "title": "CreateSnapshotSimRequest"
+      },
+      "CreateTrainingSessionRequest": {
+        "properties": {
+          "scenarioId": {
+            "type": "string",
+            "title": "Scenarioid",
+            "description": "Scenario ID (e.g. SCN-HW-001)"
+          },
+          "traineeId": {
+            "type": "string",
+            "title": "Traineeid",
+            "description": "Trainee identifier"
+          }
+        },
+        "type": "object",
+        "required": [
+          "scenarioId",
+          "traineeId"
+        ],
+        "title": "CreateTrainingSessionRequest"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "InjectFaultRequest": {
+        "properties": {
+          "faultType": {
+            "type": "string",
+            "title": "Faulttype",
+            "description": "Fault type name (e.g. DRIVE_FAILURE, PORT_FAILURE)"
+          },
+          "targetType": {
+            "type": "string",
+            "title": "Targettype",
+            "description": "Target component type (DRIVE, PORT, POOL, etc.)"
+          },
+          "targetId": {
+            "type": "string",
+            "title": "Targetid",
+            "description": "Target component identifier"
+          },
+          "severity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Severity",
+            "description": "Fault severity (INFO, WARNING, CRITICAL)",
+            "default": "CRITICAL"
+          },
+          "expectedObservableEffects": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expectedobservableeffects"
+          }
+        },
+        "type": "object",
+        "required": [
+          "faultType",
+          "targetType",
+          "targetId"
+        ],
+        "title": "InjectFaultRequest"
+      },
+      "JobResponse": {
+        "properties": {
+          "jobId": {
+            "type": "integer",
+            "title": "Jobid"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "affectedResources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Affectedresources"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "jobId",
+          "status"
+        ],
+        "title": "JobResponse"
+      },
+      "JournalResponse": {
+        "properties": {
+          "journalId": {
+            "type": "integer",
+            "title": "Journalid"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "inflowControl": {
+            "type": "boolean",
+            "title": "Inflowcontrol"
+          },
+          "dataOverflowWatch": {
+            "type": "integer",
+            "title": "Dataoverflowwatch"
+          },
+          "journalVolumeCount": {
+            "type": "integer",
+            "title": "Journalvolumecount",
+            "default": 0
+          },
+          "utilizationRate": {
+            "type": "integer",
+            "title": "Utilizationrate",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "journalId",
+          "status",
+          "inflowControl",
+          "dataOverflowWatch"
+        ],
+        "title": "JournalResponse"
+      },
+      "LocalCopyGroupResponse": {
+        "properties": {
+          "copyGroupId": {
+            "type": "string",
+            "title": "Copygroupid"
+          },
+          "copyGroupName": {
+            "type": "string",
+            "title": "Copygroupname"
+          },
+          "consistencyGroupId": {
+            "type": "integer",
+            "title": "Consistencygroupid"
+          },
+          "pairCount": {
+            "type": "integer",
+            "title": "Paircount",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "copyGroupId",
+          "copyGroupName",
+          "consistencyGroupId"
+        ],
+        "title": "LocalCopyGroupResponse"
+      },
+      "LocalCopyPairResponse": {
+        "properties": {
+          "localCopyPairId": {
+            "type": "string",
+            "title": "Localcopypairid"
+          },
+          "pvolLdevId": {
+            "type": "integer",
+            "title": "Pvolldevid"
+          },
+          "svolLdevId": {
+            "type": "integer",
+            "title": "Svolldevid"
+          },
+          "muNumber": {
+            "type": "integer",
+            "title": "Munumber"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "copyOperation": {
+            "type": "string",
+            "title": "Copyoperation"
+          },
+          "syncRate": {
+            "type": "integer",
+            "title": "Syncrate"
+          },
+          "consistencyGroupId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consistencygroupid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "localCopyPairId",
+          "pvolLdevId",
+          "svolLdevId",
+          "muNumber",
+          "status",
+          "copyOperation",
+          "syncRate"
+        ],
+        "title": "LocalCopyPairResponse"
+      },
+      "ModifyJournalRequest": {
+        "properties": {
+          "inflowControl": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inflowcontrol"
+          },
+          "dataOverflowWatch": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dataoverflowwatch"
+          }
+        },
+        "type": "object",
+        "title": "ModifyJournalRequest"
+      },
+      "QuorumResponse": {
+        "properties": {
+          "quorumId": {
+            "type": "integer",
+            "title": "Quorumid"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "timeoutSeconds": {
+            "type": "integer",
+            "title": "Timeoutseconds"
+          },
+          "externalLdevId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Externalldevid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "quorumId",
+          "status",
+          "timeoutSeconds"
+        ],
+        "title": "QuorumResponse"
+      },
+      "RecordSessionActionRequest": {
+        "properties": {
+          "interface": {
+            "type": "string",
+            "title": "Interface",
+            "description": "CCI, REST, etc."
+          },
+          "operation": {
+            "type": "string",
+            "title": "Operation",
+            "description": "Executed operation name"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details"
+          }
+        },
+        "type": "object",
+        "required": [
+          "interface",
+          "operation"
+        ],
+        "title": "RecordSessionActionRequest"
+      },
+      "RecoverFaultRequest": {
+        "properties": {
+          "recoveryType": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recoverytype",
+            "description": "OPERATOR, COMMAND, AUTOMATIC, SIMULATOR_ONLY",
+            "default": "OPERATOR"
+          }
+        },
+        "type": "object",
+        "title": "RecoverFaultRequest"
+      },
+      "RemoteMirrorCopyPairResponse": {
+        "properties": {
+          "remoteMirrorCopyPairId": {
+            "type": "string",
+            "title": "Remotemirrorcopypairid"
+          },
+          "copyType": {
+            "type": "string",
+            "title": "Copytype"
+          },
+          "pvolLdevId": {
+            "type": "integer",
+            "title": "Pvolldevid"
+          },
+          "remoteStorageDeviceId": {
+            "type": "string",
+            "title": "Remotestoragedeviceid"
+          },
+          "svolLdevId": {
+            "type": "integer",
+            "title": "Svolldevid"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "syncRate": {
+            "type": "integer",
+            "title": "Syncrate"
+          },
+          "fenceLevel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fencelevel"
+          },
+          "journalId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Journalid"
+          },
+          "quorumId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quorumid"
+          },
+          "ioMode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Iomode"
+          }
+        },
+        "type": "object",
+        "required": [
+          "remoteMirrorCopyPairId",
+          "copyType",
+          "pvolLdevId",
+          "remoteStorageDeviceId",
+          "svolLdevId",
+          "status",
+          "syncRate"
+        ],
+        "title": "RemoteMirrorCopyPairResponse"
+      },
+      "ReplayRequest": {
+        "properties": {
+          "records": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Records",
+            "description": "List of recorded operations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "records"
+        ],
+        "title": "ReplayRequest"
+      },
+      "RestoreSnapshotSimRequest": {
+        "properties": {
+          "snapshotData": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Snapshotdata",
+            "description": "Full serialized snapshot structure"
+          }
+        },
+        "type": "object",
+        "required": [
+          "snapshotData"
+        ],
+        "title": "RestoreSnapshotSimRequest"
+      },
+      "ScheduleFaultRequest": {
+        "properties": {
+          "faultType": {
+            "type": "string",
+            "title": "Faulttype"
+          },
+          "targetType": {
+            "type": "string",
+            "title": "Targettype"
+          },
+          "targetId": {
+            "type": "string",
+            "title": "Targetid"
+          },
+          "triggerTime": {
+            "type": "integer",
+            "title": "Triggertime",
+            "description": "Simulation time in seconds when fault triggers"
+          },
+          "severity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Severity",
+            "default": "CRITICAL"
+          },
+          "expectedObservableEffects": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expectedobservableeffects"
+          }
+        },
+        "type": "object",
+        "required": [
+          "faultType",
+          "targetType",
+          "targetId",
+          "triggerTime"
+        ],
+        "title": "ScheduleFaultRequest"
+      },
+      "SessionAuthRequest": {
+        "properties": {
+          "userId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Userid"
+          },
+          "password": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "title": "SessionAuthRequest"
+      },
+      "SessionAuthResponse": {
+        "properties": {
+          "sessionId": {
+            "type": "integer",
+            "title": "Sessionid"
+          },
+          "token": {
+            "type": "string",
+            "title": "Token"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sessionId",
+          "token"
+        ],
+        "title": "SessionAuthResponse"
+      },
+      "SnapshotResponse": {
+        "properties": {
+          "snapshotId": {
+            "type": "integer",
+            "title": "Snapshotid"
+          },
+          "pvolLdevId": {
+            "type": "integer",
+            "title": "Pvolldevid"
+          },
+          "svolLdevId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Svolldevid"
+          },
+          "poolId": {
+            "type": "integer",
+            "title": "Poolid"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "snapshotGroupName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshotgroupname"
+          }
+        },
+        "type": "object",
+        "required": [
+          "snapshotId",
+          "pvolLdevId",
+          "poolId",
+          "status"
+        ],
+        "title": "SnapshotResponse"
+      },
+      "SplitRemoteCopyPairRequest": {
+        "properties": {
+          "secondaryVolumeWrite": {
+            "type": "boolean",
+            "title": "Secondaryvolumewrite",
+            "description": "Enable secondary volume write access",
+            "default": false
+          },
+          "splitMode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Splitmode",
+            "description": "Flush or purge for UR",
+            "default": "flush"
+          }
+        },
+        "type": "object",
+        "title": "SplitRemoteCopyPairRequest"
+      },
+      "TakeoverRemoteCopyPairRequest": {
+        "properties": {
+          "swap": {
+            "type": "boolean",
+            "title": "Swap",
+            "description": "Swap replication direction",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "TakeoverRemoteCopyPairRequest"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

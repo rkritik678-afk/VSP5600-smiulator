@@ -1,0 +1,398 @@
+=== PAGE 167 ===
+Related reference
+Add to Host Groups window
+Confirming communication status
+The Storage Administrator (Provisioning) role is required to perform this task.
+1. From the Device Manager - Storage Navigator, click Actions > Ports/Host Groups/iSCSI >
+Authentication.
+2. In the Test Communication Statuses window, select the port ID from Local Port ID (From).
+3. In IP Address (To), select IPv4 or IPv6, and then specify the IP address.
+4. Click Test.
+5. In the Communication Statuses table, confirm the result.
+6. Click Close.
+Related reference
+Test Communication Statuses window
+Setting the T10 PI mode on a port
+The Storage Administrator (Provisioning) role is required to perform this task.
+Access to the SCSI port on the CHB (FC) (Fibre Channel board) is required. The T10 PI mode cannot
+be set for the CHB (FC) port on which an NVM subsystem port is set.
+The port speed must be 16 Gbps or 32 Gbps.
+CAUTION:
+If you change the T10 PI mode of one port, the T10 PI mode of the other port paired with the changed port also
+needs to be changed. You must verify the mode of each port in the pair before changing the T10 PI mode.
+Make sure the ports in each pair are the same in the resource group. The following shows pairs of port IDs.
+If you change the setting on one of the ports in the pair, the setting on the other port in the pair will also be
+changed:
+Port IDs 1x, 3x, 5x, and 7x (where x is a letter from A to M) are collectively changed. For example, if 1A
+of the port ID is changed, 3A, 5A, 7A of port IDs are also changed.
+Port IDs 2x, 4x, 6x, and 8x (where x is a letter from A to M) are collectively changed. For example, if 2B
+of the port ID is changed, 4B, 6B, 8B of port IDs are also changed.
+Note: If the T10 PI mode is enabled between the path of the target port and LDEV, you cannot disable the T10
+PI mode of the port.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. Click Ports/Host Groups/iSCSI Targets.
+3. Select the Ports tab.
+4. Select the desired port name.
+To collectively change the T10 PI mode of ports, do not intermix ports with enabled or disabled T10 PI
+modes.
+5. Click Edit Ports.
+6. In the message window, click OK.
+7. In the Edit T10 PI Mode window, select Enable or Disable.
+8. Click Finish.
+9. In the confirmation window:
+a. Confirm the settings.
+b. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except these:
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 167/779
+
+=== PAGE 168 ===
+\ / : , ; * ? " < > |
+c. If you want to view the list of tasks for the storage system after clicking Apply, select Go to tasks
+window for status.
+10. Click Apply to submit the task.
+Related tasks
+Defining LU paths
+Related reference
+Port locations
+Edit T10 PI Mode window
+Creating iSCSI targets and registering hosts in an iSCSI target
+To perform this task, these roles are required:
+Storage Administrator (Provisioning) role
+Security Administrator (View and Modify) role
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. Click Ports/Host Groups/iSCSI Targets.
+3. Click Create iSCSI Targets.
+4. Enter the iSCSI alias in iSCSI Target Alias. If Use Default Name is selected, the iSCSI target alias is
+input by default.
+5. Enter the iSCSI target name in iSCSI Target Name. Select the format from iqn or eui. If Use Default
+Name is selected, the iSCSI target name is input by default.
+6. Select the resource group in which an iSCSI target is created.
+If you select Any, ports to which you can add iSCSI targets within all ports assigned to a user are
+displayed in the Available Ports list.
+If you select other than Any, ports to which you can add iSCSI targets within the ports assigned to the
+selected resource group are displayed in the Available Ports list.
+7. Select a host mode from the Host Mode list. When selecting a host mode, you must consider the
+platform and some other factors.
+8. If necessary, click Host Mode Options and select host mode options.
+When you click Host Mode Options, the list of host mode options is displayed. The Mode No. column
+indicates option numbers. Select an option you want to specify and click Enable.
+9. Select hosts to be registered in an iSCSI target.
+If the desired host has never been connected with a cable to another port in the storage system, select
+the desired host bus adapter from the Available Hosts list.
+If there is no host to be registered, skip this step and go to the next step. Otherwise, an iSCSI target
+with no host would be created.
+If the desired host has never been connected through a cable to any port in the storage system,
+perform these steps:
+a. Click Add New Host under the Available Hosts list.
+b. In Add New Host, select the format from iqn or eui.
+c. In HBA iSCSI Name, enter the desired HBA iSCSI name.
+d. If necessary, in Host Name, enter a nickname for the host bus adapter.
+e. Click OK.
+f. Select the desired host bus adapter from the Available Hosts list.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 168/779
+
+=== PAGE 169 ===
+10. Select the port to which you want to add the iSCSI target. If you select multiple ports, you can add the
+same iSCSI target to multiple ports by one operation.
+11. In the Authentication Method list, select CHAP, None, or Comply with Host Setting. If CHAP is selected,
+specify the following:
+Mutual CHAP: Select Enable or Disable. If Enable is selected, the mutual authentication mode
+is performed. If Disable is selected, the unidirectional authentication mode is performed.
+User Name: If Disable is selected in Mutual CHAP, this item is optionally specified. If Enable is
+selected in Mutual CHAP, this item must be specified.
+Secret and Re-enter Secret: If Disable is selected in Mutual CHAP, this item is optionally
+specified. If Enable is selected in Mutual CHAP, this item must be specified.
+12. Select CHAP users to be registered in an iSCSI target. Otherwise, an iSCSI target with no CHAP user
+would be created.
+If the CHAP user has ever been connected with a cable to another port in the storage system, select
+the desired host bus adapter from the Available CHAP Users list.
+If there is no host to be registered, skip this step, and go to the next step.
+If the desired CHAP user has never been connected through a cable to any port in the storage system,
+perform these steps:
+a. Click Add New CHAP User under the Available CHAP Users list.
+b. In Add New CHAP User, specify a user name and secret.
+c. Click OK.
+d. Select the desired CHAP user from the Available CHAP Users list.
+13. Click Add to add the iSCSI target.
+By repeating steps from 2 to 10, you can create multiple iSCSI targets. If you select a row and click
+Detail, the iSCSI Target Properties window is displayed. If you select a row and click Remove, a
+message is displayed asking whether you want to remove the selected row or rows. To remove the row,
+click OK.
+14. Click Finish and proceed to the next step. To continue to add LUN paths, click Next.
+15. In the confirmation window:
+a. Confirm the settings.
+b. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except these:
+\ / : , ; * ? " < > |
+c. If you want to view the list of tasks for the storage system after clicking Apply, select Go to tasks
+window for status.
+If you select a row and click Detail, the iSCSI Target Properties window is displayed.
+16. Click Apply to submit the task.
+Related tasks
+Removing hosts from iSCSI targets
+Related reference
+iSCSI Target Properties window
+Create iSCSI Targets window
+Editing iSCSI port settings
+When the iSCSI virtual port mode is enabled for a port, these items cannot be set using Device Manager -
+Storage Navigator:
+IPv4 Settings
+IPv6 Mode
+IPv6 Settings
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 169/779
+
+=== PAGE 170 ===
+TCP Port Number
+Selective ACK
+Delayed ACK
+Maximum Window Size
+Ethernet MTU Size
+Keep Alive Timer
+VLAN Tagging Mode
+iSNS Server
+To edit iSCSI ports for which the virtual port mode is enabled, use Command Control Interface.
+CAUTION:
+It is best to enable LUN security on each port when configuring your storage system. Although you can enable
+LUN security on a port when host I/O is in progress, I/O is rejected with a security guard after enabling.
+The Storage Administrator (System Resource Management and Provisioning) role is required to
+perform this task.
+The Security Administrator (View and Modify) role is required to perform this task.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. Click Ports/Host Groups/iSCSI Targets, and select the Ports tab.
+3. Select the desired port name, and click Edit Ports.
+4. In the Edit Ports window, select to change the option and specify values.
+5. Click Finish.
+A message is displayed, confirming whether to switch the LUN security.
+6. In the confirmation window:
+a. Confirm the settings.
+b. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except these:
+\ / : , ; * ? " < > |
+c. If you want to view the list of tasks for the storage system after clicking Apply, select Go to tasks
+window for status.
+7. Click Apply to submit the task.
+Related concepts
+Network configuration for iSCSI
+Related reference
+Port locations
+Edit Ports window
+Configuring CHAP users
+You can configure users for CHAP (Challenge Handshake Authentication Protocol), a security protocol that
+requires users to enter a secret for access.
+Adding CHAP users
+The Storage Administrator (Provisioning) role is required to perform this task.
+The Security Administrator (View and Modify) role is required to perform this task.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. Click Ports/Host Groups/iSCSI Targets.
+3. Select the iSCSI target to register CHAP users.
+4. Click More Actions > Add CHAP Users.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 170/779
+
+=== PAGE 171 ===
+5. In the Add CHAP Users window, in the Available CHAP Users table, select the CHAP user row. Click
+Add. The selected CHAP user is registered in the Selected CHAP Users table. If the CHAP user does
+not exist, perform the following steps to register a new CHAP user:
+a. Click Add New CHAP User under the Available CHAP Users table.
+b. In Add New CHAP User, specify User Name and Secret.
+c. Click OK.
+6. Click Finish.
+7. In the confirmation window:
+a. Confirm the settings.
+b. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except these:
+\ / : , ; * ? " < > |
+c. If you want to view the list of tasks for the storage system after clicking Apply, select Go to tasks
+window for status.
+8. Click Apply to submit the task.
+Related tasks
+Removing CHAP users
+Removing target CHAP users
+Removing port CHAP users
+Related reference
+Add New CHAP User window
+Add CHAP Users window
+Editing CHAP users
+The Storage Administrator (Provisioning) role is required to perform this task.
+The Security Administrator (View and Modify) role is required to perform this task.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. Click Ports/Host Groups/iSCSI Targets.
+3. Select CHAP users.
+4. Click Edit CHAP Users.
+5. In the Edit CHAP User window, specify User Name and Secret.
+6. Click Finish.
+7. In the confirmation window:
+a. Confirm the settings.
+b. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except these:
+\ / : , ; * ? " < > |
+c. If you want to view the list of tasks for the storage system after clicking Apply, select Go to tasks
+window for status.
+8. Click Apply to submit the task.
+Related tasks
+Adding CHAP users
+Related reference
+Edit CHAP User window
+Removing CHAP users
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 171/779
+
+=== PAGE 172 ===
+The Storage Administrator (Provisioning) role is required to perform this task.
+The Security Administrator (View and Modify) role is required to perform this task.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. Click Ports/Host Groups/iSCSI Targets.
+3. Select CHAP users.
+4. Click Remove CHAP Users.
+5. In the Remove CHAP Users window:
+a. Confirm the settings.
+b. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except these:
+\ / : , ; * ? " < > |
+c. If you want to view the list of tasks for the storage system after clicking Apply, select Go to tasks
+window for status.
+6. Click Apply to submit the task.
+Related tasks
+Adding CHAP users
+Related reference
+Remove CHAP Users window
+Removing target CHAP users
+The Storage Administrator (Provisioning) role is required to perform this task.
+The Security Administrator (View and Modify) role is required to perform this task.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. Click Ports/Host Groups/iSCSI Targets.
+3. Select the iSCSI target name.
+4. Click More Actions > Remove Target CHAP Users.
+5. In the Remove Target CHAP Users window:
+a. Confirm the settings.
+b. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except these:
+\ / : , ; * ? " < > |
+c. If you want to view the list of tasks for the storage system after clicking Apply, select Go to tasks
+window for status.
+6. Click Apply to submit the task.
+Related tasks
+Adding CHAP users
+Related reference
+Remove Target CHAP Users window
+Removing port CHAP users
+The Storage Administrator (Provisioning) role is required to perform this task.
+The Security Administrator (View and Modify) role is required to perform this task.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. Click Ports/Host Groups/iSCSI Targets, and then select the Ports tab.
+3. Select the port CHAP user port name to be removed.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 172/779
+
+=== PAGE 173 ===
+4. Click Remove Port CHAP Users.
+5. In the Remove Port CHAP Users window:
+a. Confirm the settings.
+b. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except these:
+\ / : , ; * ? " < > |
+c. If you want to view the list of tasks for the storage system after clicking Apply, select Go to tasks
+window for status.
+6. Click Apply to submit the task.
+Related tasks
+Adding CHAP users
+Related reference
+Remove Port CHAP Users window
+Configuring NVMe-oF
+NVMe over Fabrics (NVMe-oF) is an extended protocol that enables communication over a Fibre Channel
+fabric or an Ethernet fabric with NVMe.
+Configuration of NVMe over Fabrics in a Fibre Channel environment
+In a Fibre Channel environment, NVMe-oF technology supports the NVMe-oF communication protocol on FC-
+SAN (Fibre Channel storage area network) using the existing Fibre Channel network devices.
+To configure a system consisting of an open host and a storage system using the NVMe-oF communication
+protocol, register a logical volume of the storage system as a namespace on the NVM subsystem, and then
+configure a data I/O route from the host to the logical volume.
+The following configuration shows a connection between the host and the storage system using NVMe-oF.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 173/779
+
+=== PAGE 174 ===
+Conventional Fibre Channel and iSCSI require an LU mapping for a port to manage an access route between
+the host and the logical volume. NVMe-oF, on the other hand, requires the following system components to be
+configured on the storage system between the host and the logical volume.
+NVM subsystem: A flash memory storage control system that supports the NVMe-oF communication
+protocol with one or more namespaces, and one or more communication ports (NVM subsystem ports).
+Namespace: A flash memory space formatted into a logical block.
+NVM subsystem port: An FC port set to NVMe mode.
+Host identification (host NQN): Host name qualifier.
+Host-namespace path: Access permission to the namespace for each host NQN registered on the NVM
+subsystem.
+Namespace security overview
+NVMe-oF enables the use of namespace security functions instead of LUN security, which uses the
+conventional Fibre Channel (FC-SCSI) connection.
+The following table lists the differences between LUN security and namespace security in user operations and
+access from the host.
+Item LUN security (FC-SCSI) Namespace security (NVMe-oF)
+What is the
+security set
+for?
+Each port Each NVM subsystem
+Default
+setting
+Disabled Enabled*
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 174/779
+
+=== PAGE 175 ===
+Item LUN security (FC-SCSI) Namespace security (NVMe-oF)
+Host access
+control for
+logical
+volumes
+Set a host bus adapter (HBA) WWN for a host
+group.
+Set a host NQN defined by the host system
+for the NVM subsystem. In addition, set an
+access path (host-namespace path) between
+the namespace and the host NQN.
+Security
+operations When the LUN security is disabled,
+any host can connect (log in) to the
+Fibre Channel port. The host can only
+recognize and access a logical volume
+of the LU for which the path is defined
+in the default host group (host group 0)
+belonging to the port.
+When the LUN security is enabled, the
+host can only recognize and access a
+logical volume for which the host-
+namespace path is set between the
+namespace and the host NQN.
+When the namespace security is
+disabled, any host can establish the
+NVMe connection (connect) to the
+NVMe subsystem. The host can
+recognize and access the logical
+volumes of all namespaces defined
+on the NVM subsystem.
+When the namespace security is
+enabled, the host can only recognize
+and access a logical volume of the
+LU defined in a host group with a
+WWN set.
+* Namespace security is enabled by default if the namespace security setting is not specified when the NVM
+subsystem is created.
+To use namespace security functions, you must enable the namespace security setting on the NVM
+subsystem. You do not need to configure the LUN security setting for a Fibre Channel port.
+When namespace security is enabled, a logical volume that the host can access is determined by the host
+NQN settings for the NVM subsystem and the namespace. The host can only access a logical volume
+assigned to the NVM subsystem and the namespace for which the host NQN is set.
+Namespace security example
+The following figure shows logical volumes that the host can access when namespace security is set. The
+security is enabled on NVM subsystems 101 and ID 102. Host server 1 can access NVM subsystem 101, but
+not NVM subsystem 102. In addition, namespace ID (NSID) 1 and NSID 2 in NVM subsystem 101 can be
+recognized, and therefore the logical volumes assigned to those namespaces can be accessed. The logical
+volume assigned to NSID 3 in NVM subsystem 101 cannot be recognized. The namespace in NVM subsystem
+102 cannot be recognized, because the NVMe connection (connect) cannot be established to NVM subsystem
+ID 102.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 175/779
+

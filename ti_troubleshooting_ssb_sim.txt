@@ -1,0 +1,1793 @@
+=== Page 151 ===
+5. In the Edit LDEVs window of the Edit LDEVs wizard, for LDEV Name, enter the prefix and the initial
+number.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 151/285
+
+=== Page 152 ===
+6. Click Finish, and then confirm the settings.
+7. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except the following:
+\ / : , ; * ? " < > |
+8. If you want to monitor the task after submitting it, select Go to tasks window for status.
+9. Click Apply to submit the task.
+Workflow for deleting V-VOLs specified for Thin Image S-VOLs
+Typically, you cannot delete V-VOLs and V-VOL groups that are specified for Thin Image S-VOLs. If the groups
+are specified for S-VOLs, complete this workflow.
+1. Delete the Thin Image pairs.
+2. Delete the V-VOL.
+Related tasks
+Deleting Thin Image pairs
+Deleting virtual volumes
+You can use the Delete LDEVs window to remove virtual volumes.
+For more information about the Delete LDEVs window, see the Provisioning Guide for your storage system.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 152/285
+
+=== Page 153 ===
+You must have the Storage Administrator (Provisioning) role.
+In CCI, use the raidcom delete ldev command.
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, and then click Logical
+Devices.
+2. In the Logical Devices window, from the list of volumes, select the check boxes for the V-VOLs that you
+want to delete, click More Actions > Delete LDEVs, and then confirm the settings.
+3. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except the following:
+\ / : , ; * ? " < > |
+4. If you want to monitor the task after submitting it, select Go to tasks window for status.
+5. Click Apply to submit the task.
+Related tasks
+Deleting Thin Image pairs
+Expanding the DP-VOL capacity while keeping the pair status
+You can expand the capacity of a DP-VOL used in the GAD, TrueCopy, Universal Replicator, ShadowImage, or
+Thin Image pair created between or on the following storage systems while keeping the pair status in each
+software product.
+Storage system Microcode version
+VSP 5000 series 90-04-04-00/00 or later
+VSP E series 93-02-03-x0/00 or later
+Expanding DP-VOL capacity used in a Thin Image pair
+You can expand the capacity of a DP-VOL used only as a Thin Image pair volume. If you want to expand the DP-
+VOL capacity when the HTI pair shares volumes with other replication software, see the User Guide for that
+replication software.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 153/285
+
+=== Page 154 ===
+A V-Vol to be expanded is not an external volume.
+The LDEV format is being performed on a V-Vol to be expanded.
+A pool containing a V-Vol to be expanded meets any of the following conditions:
+Normal condition
+The used capacity of the pool does not exceed the threshold.
+The pool is not being shrunk.
+A V-Vol to be expanded is a volume created on the storage systems described in Expanding DP-VOL
+capacity while keeping the pair status.
+A V-Vol to be expanded is not used in a pair with the clone attribute.
+The following numbers required after the expansion do not exceed the maximum number allowed on the
+storage system:
+The snapshot estimated manageable capacity
+The number of cache management devices
+The subscription limit of the V-VOL capacity
+Calculating the snapshot estimated manageable capacity, the number of cache
+management devices, and the subscription limit of the V-VOL capacity
+1. Snapshot estimated manageable capacity required for expanding the Thin Image volume capacity
+To expand the capacity of a Thin Image root volume, verify that the snapshot estimated manageable
+capacity is available. Calculate the snapshot estimated manageable capacity required for expanding the
+capacity of a Thin Image root volume using the following formulas:
+Snapshot-estimated-manageable-capacity-for-root-volume-expansion = Snapshot-estimated
+-manageable-capacity-after-root-volume-expansion - Snapshot-estimated-manageable-capa
+city-before-root-volume-expansion
+Snapshot-estimated-manageable-capacity = (Root-volume-capacity [TB] / 2.6 [TB]) x 3,0
+24 [GB] + (168 [GB] x 2(consumed-shared-memory [GB]))
+Expanding the volumes other than a root volume does not consume the snapshot estimated manageable
+capacity. You can check the snapshot estimated manageable capacity in the Local Replication window.
+2. The number of cache management devices required for expanding the Thin Image volume capacity.
+To expand the capacity of a Thin Image root volume, verify that the cache management devices are
+available. Calculate the maximum number of cache management devices required for expanding the
+capacity of a Thin Image root volume using the following formula:
+number-of-cache-management-devices-for-root-volume-expansion = ceiling ((Root-volume-
+capacity-after-expansion [TB] / 2.6 [TB])) - ceiling ((Root-volume-capacity-before-ex
+pansion [TB] / 2.6 [TB]))
+In the example, 'ceiling' refers to rounding up the value enclosed in parenthesis ( ) to the next integer.
+Expanding the volumes other than a root volume does not consume the cache management devices.
+3. The subscription limit of the V-VOL capacity in a DP pool required for expanding the Thin Image volume
+capacity.
+To expand the capacity of a Thin Image root volume, verify that the capacity after the expansion does not
+exceed the subscription limit of the V-VOL capacity contained in a DP pool.
+Calculate the V-VOL capacity to be added by expanding the capacity of a Thin Image root volume using
+the following formulas:
+V-VOL-capacity-added-by-root-volume-expansion = Thin-Image-pair-capacity-calculated-b
+ased-on- root-volume-capacity-after-expansion - Thin-Image-pair-capacity-calculated-b
+ased-on-root-volume-capacity-before-expansion
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 154/285
+
+=== Page 155 ===
+Thin-Image-pair-capacity = Σ ceiling ((Root-volume-capacity [MB] × number-of-pairs* × 
+2/ 42 [MB])) × 42 [MB] + Σ ceiling ((Root-volume-capacity [MB] × number-of-pairs* × 
+2/ 2,921,688 [MB])) × 175,434 [MB]
+* number-of-pairs: The allocated pages are not released if you delete some pairs. Therefore, use the
+maximum number of HTI pairs to be created in the applicable snapshot tree as number-of-pairs instead of
+the number of pairs currently created in the applicable snapshot tree.
+Round up the value enclosed in ceiling ( ) to the next integer.
+Expanding the volumes other than a root volume does not add the V-VOL capacity contained in a DP pool
+in Thin Image.
+1. Verify that all of the volumes used in HTI meet the prerequisites.
+If only one volume capacity used in an HTI pair can be expanded, while the other cannot be expanded,
+the resync operation of the HTI pair cannot be performed after the expansion because the capacity of
+both the volumes is not the same.
+If the resync operation of the HTI pair cannot be performed, complete the procedure in (1) Recovery
+procedure from failure if one volume capacity used in Thin Image pair cannot be expanded.
+2. Verify the pair statuses of the HTI pairs.
+The HTI pair volume capacity can be expanded when the HTI pairs are in the PAIR or PSUS status.
+Verify the current pair statuses of the HTI pairs. If the pair statuses are not PAIR or PSUS, perform the
+pair operations, and then make sure that the pair statuses change to PAIR or PSUS.
+Note: If the statuses remain PSUE or change to PSUE, this indicates an error condition.
+3. If the cascade attribute of the volume to be expanded is enabled, proceed to the next step. If the cascade
+attribute of the volume to be expanded is disabled, release the assignment of the S-VOL to snapshot data
+of the HTI pair.
+If the multiple S-VOLs are included, release the assignment of the S-VOL to snapshot data for each
+volume. Skip this operation if the assignment of the S-VOL to snapshot data has already been released.
+4. Expand the P-VOL capacity used in the HTI pair.
+When using CCI, add the -request_id auto option to the raidcom extend ldev command to
+specify the asynchronous command processing. For example, to expand the capacity of
+LDEV#44:44 by 10GB:
+raidcom extend ldev -ldev_id 0x4444 -capacity 10G –request_id auto -IH1
+When using HDvM - SN, expand the capacity in the Expand V-VOLs window.
+5. Verify that expanding the P-VOL capacity used in the HTI pair is complete.
+When using CCI, use the raidcom get command_status command to verify that the raidcom e
+xtend ldev command processing is complete, and then verify that the LDEV capacity is correct
+using the raidcom get ldev command. For example:
+raidcom get command_status -IH1
+raidcom get ldev -ldev_id 0x4444 -fx -IH1
+When using HDvM - SN, select Logical devices from the Storage Systems tree, and then display
+the LDEV tab. Verify that the capacity with the target LDEV number is correct.
+6. If the cascade attribute of the volume to be expanded is disabled, proceed to step 8. If the cascade
+attribute of the volume to be expanded is enabled, expand the S-VOL capacity of the HTI pair in the same
+way as the P-VOL capacity.
+If the S-VOL capacity used in the HTI pair cannot be expanded, perform the procedure in (1) Recovery
+procedure from failure if one volume capacity used in Thin Image pair cannot be expanded.
+7. Verify that expanding the S-VOL capacity used in the HTI pair is complete in the same way as the P-VOL
+capacity
+8. If the cascade attribute of the volume to be expanded is enabled, proceed to step 9.
+If the cascade attribute of the volume to be expanded is disabled, prepare the LDEV with the same
+capacity as that after the expansion, and then assign the LDEV as the S-VOL to snapshot data of the HTI
+pair.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 155/285
+
+=== Page 156 ===
+If the multiple HTI pairs are included, assign the S-VOL to snapshot data of each HTI pair. Skip this
+operation if the assignment of the S-VOL to snapshot data is not required.
+9. Verify that the volume capacity used in the HTI pair is not being expanded.
+When using CCI, check if the P column in the pairdisplay command or raidcom get snapsho
+t command displays N. Following are examples of each command:
+# pairdisplay -g ti -fxce -IM3
+Group   PairVol(L/R) (Port#,TID, LU-M) ,Seq#,LDEV#.P/S,Status,   % ,P-LDEV# M 
+CTG CM EM       E-Seq# E-LDEV# DM P
+ti      ti00(L)     (CL1-C-0,28,   0-0 )500003  2000.P-VOL PAIR,  100    3000 
+-   -  S  -            -       - -  N
+ti      ti00(R)     (CL1-C-0,28,   1-0 )500003  3000.S-VOL PAIR,  100    2000 
+-   -  S  -            -       - -  N
+# raidcom get snapshot -ldev_id 0x1000 -key opt -fx SnapShot_name P/S STAT Ser
+ial# LDEV# MU# PLDEV#
+PID % MODE SPLT-TIME SLU C_LDEV# P
+ti P-VOL PAIR 500001 1000 3 1100 5 100 ---- - - - N
+The P column displays the status of the volume capacity that is being expanded:
+N: The volume capacity is not being expanded.
+E: The volume capacity is being expanded.
+This status has been displayed for a while (30 seconds or so) after the expansion of the P-VOL or
+the S-VOL capacity is complete, and then this status is changed to N.
+When using HDvM - SN, in the Local Replication window, select a P-VOL containing a volume to
+be expanded in the TI Root Volumes tab, and then click Operate TI Pairs. Check if the Processing
+Status field in the TI Pairs window is blank. (Expanding displays when the volume capacity is
+being expanded.) If the volume capacity is being expanded, wait until the expansion is complete,
+and then verify the status.
+Expanding DP-VOL capacity when a Thin Image pair shares the same
+volume with other software
+When the HTI pair shares the same volumes with other software, there is an order in which you must expand the
+DP-VOL capacity. For more information about the specific expansion order, see the User Guide for the remote
+replication that is used with the HTI pair.
+You can expand the capacity of DP-VOLs used in an HTI pair and each software pair when an HTI pair shares
+the same volumes with the following software:
+TrueCopy (TC)
+global-active device (GAD)
+Universal Replicator (UR)
+ShadowImage (SI)
+When an HTI pair shares the same volumes with other software, the order in which you expand the DP-VOL
+capacity consists of the following two expansion orders:
+Expansion order in a point to point configuration of the HTI pair
+Expansion order in a point to point configuration with each software product
+The following describes the guidelines for the order in which you expand the DP-VOL capacity when an HTI pair
+shares the same volumes with other software.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 156/285
+
+=== Page 157 ===
+Figure. Expansion order when TC/UR/GAD pair shares the same volumes with local replication
+1. When a remote replication (TC/UR/GAD) is included, expand first the S-VOL capacity on the end of the
+remote replication, and finally expand the P-VOL capacity.
+2. When a remote replication (TC/UR/GAD) shares the same volumes with a local replication (SI/HTI),
+expand the capacity in each following group. Expand first the capacity of the S-VOL group in the remote
+replication, and then expand the capacity of the P-VOL group in the remote replication:
+a. S-VOL group that consists of the S-VOL of the remote replication and all volumes of the local
+replication with which the S-VOL shares the same volume.
+b. P-VOL group that consists of the P-VOL of the remote replication and all volumes of the local
+replication with which the P-VOL shares the same volume.
+The expansion order in each group follows the expansion order in the local replication.
+3. In the local replication (SI/HTI), expand the capacity in the order from the highest layer to the lowest. The
+expansion order is not specified for the volumes in the same layer.
+Troubleshooting the expansion of DP-VOL capacity
+Refer to the following troubleshooting information if an issue occurs during the expansion of the DP-VOL
+capacity.
+Recovery procedure from failure if one volume capacity used in the Thin Image pair
+cannot be expanded
+If only one volume capacity used in an HTI pair can be expanded, while the other cannot be expanded, the
+resync operation of the HTI pair cannot be performed after the expansion because the capacity of both the
+volumes is not the same.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 157/285
+
+=== Page 158 ===
+When an HTI pair is used with TC, GAD, UR, or SI, if the capacity of the P-VOL and the S-VOL used in one of
+the software products cannot be expanded, which causes the invalid state that the expansion of the entire
+volume capacity is not complete.
+The following describes the procedure for recovering from the invalid state.
+1. Verify that both the P-VOL and the S-VOL used in an HTI pair meet the prerequisites for expanding the
+DP-VOL capacity described in Expanding DP-VOL capacity used in a Thin Image pair.
+When an HTI pair is used with TC, GAD, UR, or SI, the capacity of the P-VOLs and the S-VOLs in all of
+the used software products must be expanded.
+Verify that all of the volumes meet the prerequisites for expanding the capacity described in the User
+Guide for each software product. If the prerequisites are not met, proceed to step 4.
+2. When the prerequisites for expanding the DP-VOL capacity are met, retry the expansion, and make sure
+that the capacity of the P-VOL and the S-VOL used in the HTI pair is the same. If there is not enough free
+space, increase the free space, and then expand the DP-VOL capacity.
+When the HTI pair is used with TC, GAD, UR, or SI, retry the expansion of the volume capacity in all of
+the used software products, and make sure that the capacity of the P-VOL and the S-VOL used in each
+software product is the same.
+As a result of the above operations, do one of the following:
+If the expansion can be performed, proceed to step 3.
+If the expansion cannot be performed, proceed to step 4.
+3. Verify that the HTI pair is not being expanded.
+As a result, the recovery procedure from the failure is complete.
+4. Delete the HTI pair, expand the volume capacity in the SMPL status, and then recreate the HTI pair.
+If you want to restore it to the conditions before the expansion due to a capacity input error and others,
+delete the HTI pair, and then recreate the LDEV with the correct capacity. After that, recreate the HTI pair.
+If the capacity of the P-VOL and the S-VOL used in the HTI pair or the SI pair is not the same, you can
+only delete the HTI pair or the SI pair. You can read the S-VOL data used in the HTI pair or the SI pair
+before the expansion. If you want to use the data before the expansion, delete all pairs after the data
+reading is complete.
+Recovery procedure from failure if one volume capacity used in the Thin Image pair
+has been expanded
+Use the procedure to recover from a failure if only one volume capacity used in an HTI pair can be expanded,
+while a failure occurs on the other volume before the expansion.
+Make sure to recover from the failure first by following the recovery procedure in Troubleshooting Thin Image.
+However, depending on the operations during the recovery procedure, the following actions are required as
+shown in the table below.
+Operation during
+recovery procedure
+Action
+Resynchronizing an HTI
+pair
+The resync operation cannot be performed because the capacity of the P-VOL and
+the S-VOL used in the HTI pair is not the same. Perform the "Additional Steps"
+described below immediately before the HTI pair resync operation.
+Deleting an HTI pair
+The HTI pair cannot be created because the capacity of the target P-VOL and the S-
+VOL is not the same when recreating the HTI pair. Perform the "Additional Steps"
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 158/285
+
+=== Page 159 ===
+Operation during
+recovery procedure
+Action
+Recovering from a
+volume failure
+Recreating an HTI pair
+described below immediately before the HTI pair resync operation.
+Deleting an HTI pair
+Deleting a volume
+Creating a volume
+Recreating an HTI pair
+The HTI pair cannot be created because the capacity of the target P-VOL and S-VOL
+is not the same when recreating the HTI pair. Make sure that the capacity of the P-
+VOL and the S-VOL is the same when creating the volumes.
+Additional Steps
+Expand the capacity of volumes whose capacity has not been expanded, and then make sure that the capacity of
+the P-VOL and the S-VOL used in the HTI pair is the same.
+When an HTI pair is used with other software, make sure to expand the capacity of the P-VOLs and the S-VOLs
+in all of the used software products. For more information about the expansion procedure, see the User Guide for
+the remote replication used with the HTI pair.
+Viewing snapshot data capacity
+(VSP 5000 series) You can use the raidcom command to view the snapshot data capacity for each P-VOL.
+This capacity indicates the pool capacity which is used as snapshot data stored from the P-VOL, but it does not
+include all of the information required to manage snapshot data. Although snapshot data is assigned from the
+pool in 42 MB blocks, Thin Image stores snapshot data from a P-VOL in 256 KB blocks. Therefore, the snapshot
+data capacity is not always consistent with each pool’s used capacity.
+The following example shows how to use the raidcom command to view snapshot data capacity.
+#raidcom get ldev -ldev_id 640
+Serial# : 63502
+LDEV : 640
+SL : 0
+CL : 0
+VOL_TYPE : OPEN-V-CVS
+VOL_Capacity(BLK) : 2181120
+VOL_Capacity(cyl) : 22720
+NUM_LDEV : 1
+LDEVs : 640
+NUM_PORT : 1
+PORTs : CL2-E-0 14 Linux_X86
+F_POOLID : NONE
+VOL_ATTR : CVS : VVOL : QS
+:
+TIER_Alloc_level : H
+TIER#1_Alloc_rate : MAX : 50 : MIN : 30
+TIER#3_Alloc_rate : MAX : 50 : MIN : 30
+Snap_Used_Pool(MB) : 2181
+For more information about the raidcom command, see the Command Control Interface Command Reference.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 159/285
+
+=== Page 160 ===
+Maintaining pairs during storage system maintenance
+You can maintain pairs when you switch off the storage system power and when you replace the microcode.
+Switching off the power supply
+Use this workflow to switch off the power supply.
+1. Stop the host I/O.
+2. Switch off the power supply.
+When power is restored, the behavior of Thin Image depends on the following:
+The power supply and having data in shared memory.
+The power supply and losing data in shared memory.
+Related tasks
+Creating Thin Image data pools
+Creating Thin Image pairs using Device Manager - Storage Navigator
+Power supply and existing shared memory
+After you switch off the power supply, you can use the pools and pairs if data in the shared memory exists and
+the data is not blocked.
+The storage system checks the status of the pool and pool-VOLs. If the pool-VOLs are blocked at the time you
+switch off the power supply, the pool is blocked and the pairs are suspended ("PSUE" status).
+If you interrupt the workflow of storing snapshot data or cloning pairs by consistency groups by switching off the
+power supply and the status of all the pairs in a consistency group has not completely changed, the workflow
+does not resume when you switch the power supply on again. The status of some pairs may remain unchanged.
+If the pool is blocked and the pairs are suspended, complete the following:
+1. Restore the power.
+2. Recover the pools.
+Related tasks
+Recovering blocked pools
+Power supply and losing data in shared memory
+If you lose power and the data in shared memory is lost, the VSP 5000 series storage system saves the data to
+SSD at the time the power supply is switched off, but for VSP E series, you must recreate the pools and pairs.
+You can still use the pool and Thin Image pairs with VSP 5000 series storage, because the data is restored to
+shared memory from SSD after switching the power supply back on.
+For VSP E series, first restore the power, then recreate the pools and pairs.
+Using storage system functionality with a VASA provider
+A volume with the SLU attribute is created by Hitachi Storage Provider for VMware vCenter (hereinafter referred
+to as "VASA provider").
+If you are not using a VASA provider, do not operate on an HTI pair that is composed of volumes with the SLU
+attribute from Storage Navigator.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 160/285
+
+=== Page 161 ===
+If you need to change the configuration of an HTI pair that is composed of volumes with the SLU attribute,
+contact customer support.
+To check whether an HTI pair is composed of volumes with the SLU attribute, check SLU ID in the TI Pairs
+window. If the SLU attribute is set for a volume, the SLU ID of the volume is displayed. If the SLU attribute is not
+set for a volume, a hyphen (-) is displayed.
+Definition of failure
+When a failure occurs in a cascade configuration, in addition to the volume in which the failure occurs, the
+following volumes are also suspended:
+Cascaded volumes under the volume in which the failure occurred.
+Volumes (including their cascade volumes) older generationally than the volume in which the failure
+occurred.
+The following figure illustrates the volumes to be suspended when a failure occurs.
+Troubleshooting Thin Image
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 161/285
+
+=== Page 162 ===
+If your site experiences workflow, configuration, or management issues while working with Thin Image, such as a
+volume that is blocked, then you can troubleshoot them by referring to the possible problem causes and solution
+procedures.
+Overview
+Types of troubleshooting tasks are categorized as follows:
+General troubleshooting
+Procedures for recovering from pool failures (SIM = 602xxx, 604xxx, 605xxx, 606xxx)
+Troubleshooting the source of SIM codes
+Failures in a cascaded configuration
+If a failure occurs in a cascaded configuration, the following volumes are suspended in addition to the volume
+where the failure occurred:
+Cascaded volumes under the failed volume.
+Volumes of which generation are older than the failed volume and cascaded volumes under the older
+generation volumes.
+The following figure illustrates the volumes to be suspended when a failure occurs.
+Troubleshooting the source of SIM codes
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 162/285
+
+=== Page 163 ===
+The SVP reports all SIMs related to Thin Image operations. All SIMs are recorded in the SVP, and are reported to
+the management client. For details, see the System Administrator Guide.
+When SNMP is installed for a storage system, an SNMP trap is triggered by each SIM, and is sent to the
+applicable hosts. For details about SNMP information, see the Hitachi Alert Notification Guide. For details about
+SIM reference codes, see the Hitachi Alert Notification Guide, the SIM Reference Guide, or the System
+Administrator Guide.
+Troubleshooting pools, pairs, and volumes related to Thin Image
+This table lists problems related to Thin Image that can occur, along with their causes and solutions.
+Problem Causes and solutions
+Pool information is not
+displayed.
+Cause: The pool is blocked.
+Solution: Recover the blocked pool (see Workflow for recovering blocked pools).
+An HTI pool is blocked. Solution: Perform Workflow for fixing errors when SIMs are reported.
+For information about troubleshooting DP pools, see the Provisioning Guide for
+your storage system.
+The HTI pool usage rate
+of the pool capacity or the
+capacity ensured for
+writing exceeds the
+threshold.
+Solution: Perform Workflow for fixing errors when SIMs are reported.
+For more information about the pool capacity and the capacity ensured for writing,
+and for information about troubleshooting DP pools, see the Provisioning Guide for
+your storage system.
+You cannot add pool-
+VOLs to HTI pools.
+Causes:
+You have reached the maximum amount of pool-VOLs that can be added
+to a pool (see Increasing pool capacity).
+Available pool management block in the V-VOL management area in the
+SM is insufficient.
+Pool-VOL requirements were not followed.
+Solutions:
+Add pool-VOLs to another pool.
+Initialize the V-VOL management area.
+Check pool-VOL requirements.
+For information about troubleshooting DP pools, see the Provisioning Guide for
+your storage system.
+You cannot create HTI
+pairs.
+Causes:
+You have reached the maximum amount of cache management devices.
+You have not met the prerequisites to create the pair.
+The status of the specified volume is not displayed because you are
+deleting the HTI pair.
+The HTI pool usage rate exceeded the threshold.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 163/285
+
+=== Page 164 ===
+Problem Causes and solutions
+The DP pool warning threshold is exceeded.
+Solutions:
+Make sure that you have enough cache management devices to create the
+pairs (see Thin Image cache management device requirements).
+If cache management devices are running out, complete one of the
+following:
+Delete unnecessary external volumes.
+Delete unnecessary V-VOLs.
+Delete the HTI pairs related to the P-VOL.
+Complete the following:
+1. Fulfill the conditions to create the pair.
+2. Create the pair.
+Execute the inqraid CCI command and verify that the volume is not used
+by HTI, and then try the pair creation again.
+If the HTI pool usage rate exceeded the threshold, perform the procedure
+in Workflow to perform when SIMs related to the pool usage rate were
+reported.
+If SIM code 62B000 is reported, the DP pool warning threshold might be
+exceeded. See the list of SIM codes in the Provisioning Guide for your
+storage system. From the listed solutions for SIM code 62B000, perform
+the applicable one.
+You cannot split HTI pairs. Cause: The pool might be full.
+Solution: If SIM code 62Axxx is reported, the pool might be full. See the list of SIM
+codes in the Provisioning Guide for your storage system. From the listed solutions
+for SIM code 62Axxx, perform the applicable one.
+A timeout occurs and the
+CCI command ends
+abnormally (error code
+EX_EWSTOT).
+Cause: The consistency group contains an HTI pair whose status cannot be
+changed.
+Solution: Resolve the error condition and perform pair tasks (see Notes on using
+Thin Image primary volumes as TrueCopy, ShadowImage, or Universal Replicator
+pair volumes and Notes on storing snapshot data).
+HTI pairs are not
+displayed in the volume
+list.
+Causes:
+You have not created the HTI pairs.
+The filtering function is prohibiting the displaying of the pairs.
+Solutions:
+Create the HTI pairs.
+Change the settings in the Display Filter dialog box.
+An error occurred while
+restoring the pair.
+Cause: A volume is blocked because a failure occurred in the data drive.
+Solution:
+1. Delete the blocked HTI pair (see Deleting Thin Image pairs).
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 164/285
+
+=== Page 165 ===
+Problem Causes and solutions
+2. Contact customer support.
+A volume is blocked. Causes:
+A failure occurred in at least two data drives.
+The breaker was turned off once and then the power supply switched on.
+Solution: Contact customer support.
+A problem occurred in the
+host application for
+monitoring the volumes.
+Cause: Access to the volume is rejected.
+Solution:
+1. Stop the host application monitoring the volumes.
+2. Split all of the pairs ("PSUS" status or an unpaired volume) (see Splitting
+Thin Image pairs to store snapshot data).
+3. Start the monitoring application on the host and check whether the host
+has access to pair volumes (see How Thin Image pair status changes).
+A virtual volume cannot be
+recognized correctly after
+the host server is
+booted/rebooted or the
+command for recognizing
+a device is performed.
+Cause: Access to the volume is rejected.
+Solution:
+1. Stop the host application monitoring the volumes.
+2. Split all of the pairs ("PSUS" status or an unpaired volume) (see Splitting
+Thin Image pairs to store snapshot data).
+3. Reboot the host server or run a command that causes the system to
+recognize the device.
+4. Start the monitoring application on the host and check whether the host
+has access to pair volumes (see How Thin Image pair status changes).
+The host computer
+attempts to access the
+port and an error occurs.
+Cause: A port may go offline because access to a volume on another port has
+been rejected.
+Solutions:
+Wait until the process has completed, and then retry the task.
+If a host application is installed to monitor the volume, stop the application.
+HDvM - SN times out
+frequently.
+Causes:
+HDvM - SN cannot respond to the SVP because the load is too heavy.
+Solutions:
+Wait until the process has completed and then retry the task.
+The pair information in the
+Local Replication window
+is not updated. The date
+Cause: HTI processing may be in progress.
+Solution: The update will complete sometime after the HTI processing finishes.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 165/285
+
+=== Page 166 ===
+Problem Causes and solutions
+and time in Last Updated
+is not updated.
+After a host completes a
+write operation, the used
+pool capacity shown in the
+Summary section of the
+Pools window and in the
+list in the Primary
+Volumes tab of the
+selected pool do not
+match.
+Cause: The copy processing is running.
+Solution: Wait until the copy processing is completed. The used pool capacity
+shown in the Summary section of the Pools window and in the list in the Primary
+Volumes tab of the selected pool match.
+For more information about viewing the used pool capacity in this section and on
+this tab, see Monitoring pool information.
+You cannot resynchronize
+a suspended HTI pair
+("PSUE" status).
+Causes:
+The HTI pair cannot be defined because the pair entered the PSUE status
+while being created.
+All the HTI pairs under the P-VOL are in the PSUE status.
+Solution:
+1. Delete the HTI pairs related to the P-VOL (see Deleting Thin Image pairs).
+2. Create the HTI pair (see Creating Thin Image pairs using Device Manager -
+Storage Navigator).
+The automatically adding
+pool volumes function in
+an accelerated
+compression-enabled
+parity group does not
+work.
+Causes:
+The automatically adding pool volumes function for the pool is disabled.
+The automatically adding pool volumes function for the parity group is
+disabled.
+Available LDEV IDs are insufficient.
+Available cache management devices are insufficient.
+Maintenance work is still under way.
+Shared memory is insufficient.
+Solution:
+Enable the automatically adding pool volumes function for the pool.
+After the pool failed to shrink, if the automatically adding pool volumes
+function in a parity group is disabled, disable accelerated compression of
+the pool to be shrunk first, and then enable accelerated compression of the
+pool again.
+Delete LDEVs that are not used.
+Stop the maintenance work.
+Delete pools that are not used.
+Delete V-VOLs that are not used.
+Delete all HTI pairs that contain P-VOLs of unnecessary HTI pairs.
+If the solutions in this table do not work, or if your problem is not included in this table, contact customer support.
+Workflow for correcting pool-related failures (SIM = 602xxx, 604xxx, 605xxx, and
+606xxx)
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 166/285
+
+=== Page 167 ===
+For VSP 5000 series, if 602xxx, 604xxx, or 605xxx occurs, perform the procedure in Workflow to perform when
+SIMs related to the pool usage rate were reported.
+The following figure explains how to correct Thin Image pool failures for VSP E series.
+Workflow to perform when SIMs related to the pool usage rate were
+reported
+The following figures explain how to take action when 602xxx, 604xxx, or 605xxx has occurred (for VSP 5000
+series), or when 602xxx has occurred (for VSP E series).
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 167/285
+
+=== Page 168 ===
+(VSP 5000 series)
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 168/285
+
+=== Page 169 ===
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 169/285
+
+=== Page 170 ===
+(VSP E series)
+(VSP 5000 series) The pool capacity required for resolving SIMs is calculated as follows:
+required-capacity = (capacity-used-by-pool / pool-threshold) - pool-capacity-before-expansi
+on
+When you expand a pool using LDEVs created from parity groups of which accelerated compression is enabled,
+the total amount of the LDEVs should meet the following conditions:
+total-capacity-of-LDEVs-to-be-created ≤ (physical-amount-of-parity-group / (1 –deletion-rat
+e)) –
+- capacity-of-pool-volumes-belonging-to-applicable-parity-group-of-pool-before-expansion
+Determine whether to expand a pool by comparing the results calculated by using the above formulas.
+When
+required-capacity ≤ total-capacity-of-LDEVs-to-be-created
+The insufficient capacity can be reserved by using the available capacity in a parity group of which accelerated
+compression is enabled.
+When
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 170/285
+
+=== Page 171 ===
+required-capacity > total-capacity-of-LDEVs-to-be-created
+To reserve the insufficient capacity, add a parity group to create an LDEV, and then expand the pool.
+Note that the threshold and the deletion rate used for the calculation are expressed as a fraction converted from
+a percent. For example, if the threshold is 80%, enter 80/100 as the pool threshold for the calculation.
+Workflow to perform when SIMs related to the pool capacity or the
+capacity ensured for writing were reported
+(VSP E series) The following figures explain how to take action when 604xxx, 605xxx, or 606xxx has occurred.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 171/285
+
+=== Page 172 ===
+*To resolve SIMs, add parity groups to create LDEVs, and then expand the pool. The required physical capacity
+can be calculated by using the following formula:
+required-physical-capacity = (physical-capacity-of-pool / 
+pool-threshold) – physical-capacity-of-pool-before-expansion
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 172/285
+
+=== Page 173 ===
+Note the threshold and the deletion rate used for the calculation are expressed as a fraction converted from a
+percent. For example, if the threshold is 80%, enter 80/100 as the pool threshold for the calculation.
+Workflow for fixing errors when SIMs related to cache management devices are
+reported
+The Reference code 670000 SIM (service information message) is issued if the number of the remaining cache
+management devices falls below 4,096.
+For more information about SIM reference codes, contact customer support.
+You can view SIMs that occur in the storage system in an HDvM - SN window.
+For more information about checking alerts and the details of a SIM, see the System Administrator Guide for your
+storage system.
+You must reserve enough cache management devices. If a warning SIM is issued before you deplete cache
+management devices, a problem has not necessarily occurred. Using the storage system and depleting the
+cache management devices blocks the Thin Image pair and suspends the pair ("PSUE" status) and snapshot
+data cannot be stored or pairs cannot be cloned. In addition, you cannot create a new Thin Image pair using
+another P-VOL.
+Note: You cannot store snapshot data or create additional Thin Image pairs using other P-VOLs while the pair is
+suspended.
+Use the following workflow to fix errors when the warning SIMs related to cache management devices are
+reported:
+1. Confirm that the number of remaining cache management devices is at least 4,096. If the number is less
+than 4,096, perform the following:
+Remove unneeded V-VOLs.
+Remove all of the snapshots in the unneeded P-VOLs by resynchronizing the pairs.
+2. (VSP 5000 series) Manually complete the SIMs related to cache management devices.
+Related concepts
+Workflow for fixing errors when SIMs are reported
+Related tasks
+Resynchronizing Thin Image pairs
+Manually completing SIMs
+Calculating the number of remaining cache management devices
+Use this formula to calculate the number of remaining cache management devices.
+remaining-cache-management-devices = available-cache-management-devices - cache-management-devices-
+being-used
+The number of available cache management devices depends on the storage system:
+VSP 5000 series: 65,280
+VSP E series: 65,536
+Related tasks
+Viewing the number of cache management devices
+Workflow for fixing errors when SIMs are reported
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 173/285
+
+=== Page 174 ===
+If the pool capacity (or the capacity ensured for writing) exceeded the threshold, a pool was blocked, or there is
+no free space in shared memory, Service Information Messages (SIMs) below are issued. This topic provides
+information about SIMs related to Thin Image pools. For SIMs related to DP pools, and for details about the pool
+usage capacity and the capacity ensured for writing, see the Provisioning Guide for your storage system.
+Fix pool-related errors by referencing the following Service Information Messages (SIMs):
+Reference code 604xxx or 606xxx: The pool usage rate of capacity (or the capacity ensured for writing)
+exceeds the threshold.
+Reference code 602xxx or 605xxx: The pool is blocked.
+Reference code 602ffe: Multiple pools are blocked.
+Reference code 603000: The Snapshot Estimated Manageable Capacity for HTI pairs or the estimated
+configurable capacity (which indicates the size of V-VOLs you can create) for HTI Advanced pairs meets
+either of the following conditions:
+Reached less than 5% of the capacity supported by the installed shared memory.
+Remains less than 5% of the capacity supported by the installed shared memory even after 8
+hours since the output of reference code 603000.
+Reference code 624000: You have reached capacity in the shared memory.
+xxx indicates the pool ID. For details about reference codes of SIMs, contact customer support.
+For VSP 5000 series, you can check the SIMs occurring in storage systems from a Device Manager - Storage
+Navigator window. For information about the Device Manager - Storage Navigator windows you can use for
+checking SIMs, see the Provisioning Guide for your storage system.
+Use the following workflow to implement fixes:
+1. Complete one of the following:
+For reference code 602xxx, 604xxx, 605xxx, 606xxx, or 602ffe
+Recover the pool ("Normal" status).
+For more information about the countermeasures to take when the pool capacity (or the capacity
+ensured for writing) exceeds the threshold and when a pool was blocked, see Workflow for
+correcting pool-related failures (SIM = 602xxx, 604xxx, 605xxx, and 606xxx).
+For reference code 624000
+Complete one of the following:
+Delete unused pools
+Delete unused Thin Image pairs
+Delete unused DP-VOLs, V-VOLs with capacity saving enabled, or DRS-VOLs
+Shrink the capacity of the HDP pool, HDT pool, active flash pool, or HTI pool.
+For reference code 603000
+Perform one of the tasks listed for reference code 624000 above. Although task completion is not
+a requirement, if it is not completed some time after reference code 603000 was issued, then
+reference code 624000 might be reported. In Device Manager - Storage Navigator, enabling the
+Disable the alert notification of shared memory space warning option in the Edit Local Replica
+Options window or using the raidcom modify local_replica_opt -set_system_opt command in CCI
+to set ID# 30, inhibits the alarm notification of reference code 603000.
+2. (VSP 5000 series) Clear the SIM from the storage system. Depending on the SIM's reference code, one
+of the following occurs:
+The SIM is automatically completed.
+You manually complete the SIM.
+3. (Optional) Use HDvM - SN to confirm that the SIM completed normally.
+For more information about the Pools window and the Complete SIMs window, see the Provisioning Guide for
+your storage system.
+For more information about completing SIMs automatically and manually, see the System Administrator Guide for
+your storage system.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 174/285
+
+=== Page 175 ===
+Related tasks
+Manually completing SIMs
+Completing SIMs
+(VSP 5000 series) Completing SIMs means changing the SIM status to "Completed". When the cause of a SIM
+occurrence is solved, change the SIM status to Completed. If you complete a SIM without solving the cause, the
+SIM might occur again when another operation is performed.
+Manually completing SIMs
+You can manually complete the SIMs related to cache management devices to clear them from the storage
+system and process pool-related SIMs.
+Use the procedure described below to manually complete the following SIMs. If any problems occur with the SIM
+that are not resolved, then the SIM cannot be complete.
+A SIM associated with a pool in the normal status
+A SIM associated with a removed pool
+1. In the Explorer pane, click Storage Systems, expand the storage system tree, and then click Pools.
+2. In the Pools window, click More Actions > Complete SIMs.
+3. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except the following:
+\ / : , ; * ? " < > |
+4. If you want to monitor the task after submitting it, select Go to tasks window for status.
+5. Click Apply to submit the task.
+The SIMs are completed ("Completed" status).
+You can confirm whether a SIM has been completed normally by checking the system information and status in
+HDvM - SN.
+For more information about checking alerts for SIMs, see the System Administrator Guide.
+CCI command reference for Thin Image
+This appendix describes CCI commands corresponding to actions in the HDvM - SN GUI. Use CCI to perform
+Thin Image tasks by entering commands from a host.
+Pair tasks using CCI or Device Manager - Storage Navigator
+You can use CCI as well as Device Manager - Storage Navigator (HDvM - SN) to perform pair tasks. When you
+use CCI, perform tasks by running pairxx commands for pair tasks or CCI commands.
+Use CCI commands to store a minimum of 65 snapshots, clone a minimum of 65 pairs, or use a minimum of 64
+MU numbers. Use the pairxx commands only for TI pairs with an MU number (0 through 63).
+Note: If you use pairxx commands,
+Do not use both pairxx commands and CCI commands for a pair. For example, if you create a pair using
+the paircreate command, do not store snapshot data using the raidcom modify snapshot -snapshot_data
+create command.
+In the future, pairxx commands and raidcom commands will be merged. Use raidcom commands
+especially when you create a batch job.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 175/285
+
+=== Page 176 ===
+The following table shows the pair tasks you can perform, the CCI commands you can use to perform the task,
+and the HDvM - SN wizard and windows from which to start the task.
+Pair task CCI command HDvM - SN
+Create pair paircreate Create TI Pairs wizard
+raidcom add snapshot
+Create and split pair paircreate –split Split Pairs wizard
+Split pair, store snapshot data,
+clone pairs
+pairsplit Split Pairs wizard
+raidcom modify snapshot -
+snapshot_data create
+raidcom modify snapshot -
+snapshot_data clone
+raidcom modify snapshot -
+snapshot_data split
+Normal Copy pairresync Resync Pairs wizard
+raidcom modify snapshot -
+snapshot_data resync
+Reverse Copy pairresync -restore Resync Pairs wizard
+raidcom modify snapshot -
+snapshot_data restore
+Delete pair pairsplit -S Delete Pairs window
+raidcom delete snapshot
+Assign an S-VOL to snapshot
+data
+raidcom map snapshot Create TI Pairs wizard
+Assign Secondary Volumes wizard
+Release the assignment of an
+S-VOL to snapshot data
+raidcom unmap snapshot Remove Secondary Volumes
+window
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 176/285
+
+=== Page 177 ===
+Pair task CCI command HDvM - SN
+Change the assignment of an
+S-VOL to snapshot data
+raidcom replace snapshot Assign Secondary Volumes wizard
+For more information about using the CCI, see the Command Control Interface Command Reference.
+CCI pair command results
+To avoid getting mixed results, run CCI commands on pairs that are in the required status.
+The following table shows the results of running commands on pairs depending on their status.
+Status CCI command
+paircreate paircreate -
+split
+pairsplit pairresync pairresync
+-restore
+pairsplit -
+S*
+pairsplit -E
+SMPL Ok Ab Ab Ab Ab Np Ab
+COPY Np Ab Ab Np Np Ab Ab
+PAIR/PFUL Np Ok Ok Np Np Ok Ab
+PSUS/PFUS Ab Np Np Ok Ok Ok Ab
+RCPY Np Ab Ab Np Np Ab Ab
+PSUE Ab Ab Ab Ok Ab Ok Ab
+*Terminates normally, regardless of the pair status, when the snapshot tree is specified as the range to be
+deleted.
+Legend:
+Ok: The command ends normally and the task is performed.
+Np: The command is not rejected and ends normally but the task is not performed.
+Ab: The command is rejected and ends abnormally.
+Do not specify noread mode (-m noread) for S-VOLs using CCI. If you do, the command ends normally but the
+noread mode does not take effect.
+If a CCI command is rejected and ends abnormally and the host is running the HP-UX operating system, sense
+bytes (SSB) are output to the CCI error log file. Sense bytes indicate the cause of the error.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 177/285
+
+=== Page 178 ===
+For more information about SSB and error causes, see Troubleshooting with Command Control Interface.
+Parameter ranges for CCI options
+The following table lists the valid ranges of parameters for CCI options. For details, see the Command Control
+Interface Command Reference.
+Parameter Range
+Mirror ID (MU#) 0 to 1,023
+CTG ID 0 to 2,047
+Troubleshooting with Command Control Interface
+To identify the cause of errors that occur when you run CCI commands, refer to the log displayed in the CCI
+window or the CCI operation log file.
+1. Find the error code in the log displayed in the CCI window or the CCI operation log file. The CCI log file’s
+default location is /HORCM/log*/curlog/horcmlog_HOST/horcm.log, where the asterisk (*) is the instance
+number and HOST is the host name.
+The following figure shows an example of a log displayed in the CCI window.
+An error code string in the CCI operation log file looks like the following example:
+11:06:03-37897-10413- SSB = 0xB901,4A96
+2. Locate the SSB1 and SSB2 codes. In the examples above, the error codes appear to the right of "SSB
+=".
+The last four digits to the left of the comma (,) are the SSB1 code (B9E1).
+The last four digits to the right of the comma (,) are the SSB2 code (B901).
+3. Locate the description of the SSB1/SSB2 error code combination in the table in Command Control
+Interface SSB2 codes. For error codes not described in this table, call customer support.
+Command Control Interface SSB2 codes
+This table lists the SSB2 codes when SSB1 is 2E11, 2E30, 2E31, 2EBE, B901, B9A8, B9A9, B9AD, or B9AE, the
+related CCI command, and the cause of the error.
+SSB2 CCI command Cause of error
+020C raidcom add snapshot You cannot create a pair with the SLU attribute because a volume with the
+SLU attribute has been specified as a secondary volume.
+020D raidcom add snapshot You cannot create a pair because a volume with the ALU attribute has
+been specified as a primary volume or a secondary volume.
+0210 raidcom modify
+snapshot
+You cannot operate on the specified volume because it is not the root
+volume of the Thin Image pair.
+0C00 paircreate The snapshot tree cannot contain a Thin Image pair and a Thin Image
+Advanced pair. Delete all Thin Image pairs (HTI only) in the snapshot tree.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 178/285
+
+=== Page 179 ===
+SSB2 CCI command Cause of error
+0C03 pairsplit A Thin Image pair (HTI only) created by using data reduction shared
+volumes cannot be split. Delete the Thin Image pair (HTI only).
+800F raidcom modify
+snapshot
+You cannot perform the operation because there is an unsupported
+microcode version of the MP (processor) in the storage system.
+801D raidcom modify
+snapshot
+You cannot perform the operation because the storage system is in internal
+process, or the configuration changing processes are conflicting. Wait a
+while, and then retry the operation.
+801E raidcom modify
+snapshot
+You cannot perform the operation because the local replication pair is
+being initialized.
+9100 All commands You cannot run the command because the user authentication is not
+performed.
+9685 paircreate You cannot create the HTI pair because of a shortage of pair tables.
+9700 paircreate You cannot create the HTI pair because the pool is not available or the
+pool threshold (threshold of the pool usage rate) is exceeded.
+9702 paircreate You cannot create the HTI pair because you specified a pool ID different
+from the pool ID used by existing pairs with the specified P-VOL.
+9703 paircreate You cannot create the HTI pair because the volume you specified as the P-
+VOL is already used by another HTI S-VOL.
+9704 paircreate You cannot create the HTI pair because the volume you specified as the S-
+VOL is already used by another HTI P-VOL.
+9705 paircreate You cannot create the HTI pair because the volume you specified as the S-
+VOL is already used by another HTI S-VOL.
+9706 paircreate/add
+snapshot
+You cannot create the HTI pair because another HTI pair is using the MU
+number you specified. If you create a new HTI pair with an S-VOL for an
+existing HTI pair, you cannot create the HTI pair because the S-VOL for
+the existing HTI pair is using the MU number zero (0) you specified.
+9707 paircreate You cannot create the HTI pair because the capacity of the pair that you
+are trying to create exceeds the amount of licensed capacity you have
+reserved.
+9708 raidcom modify
+snapshot
+The execution status of the snapshot garbage data deletion processing
+(defragmentation processing) of the specified root volume is not in an
+operable status.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 179/285
+
+=== Page 180 ===
+SSB2 CCI command Cause of error
+9718 All commands The command ended abnormally. You tried to use a command other than
+paircreate for the volume in the pair other than the HTI pair.
+This error can also occur if you run the command with an unsupported
+parameter specified.
+9719 All commands The command ended abnormally because the pair is in a status that the
+command does not accept.
+This error can also be reported if you run the command with an
+unsupported parameter specified.
+971A paircreate You cannot create the HTI pair because you do not have sufficient SM
+capacity.
+971F pairresync -restore You cannot restore the HTI pair because the volume you specified as the
+P-VOL has an S-VOL Disable attribute.
+9722 paircreate, pairsplit,
+pairresync, pairresync
+-restore
+The command ended abnormally because you specified either of the
+following for the HTI P-VOL.
+External volume for which the Data Direct Mapping attribute is
+enabled.
+Normal volume for which accelerated compression is enabled.
+These volumes can only be used as pool volumes.
+9723 All commands The command ended abnormally because shared memory (Base) is not
+added
+9724 All commands The command ended abnormally because shared memory (Base or
+greater) is not added.
+9725 All commands The command ended abnormally because the LDEV number of the volume
+you specified as the HTI P-VOL is beyond the specified range.
+9726 All commands The command ended abnormally because you specified an unmounted
+volume as the HTI P-VOL.
+9727 All commands The command ended abnormally because either of the following volumes
+is specified as the P-VOL of the HTI pair:
+A blocked volume
+A volume in the same pool that contains a blocked pool volume
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 180/285
+
+=== Page 181 ===
+SSB2 CCI command Cause of error
+9728 paircreate, pairsplit,
+pairresync, pairresync
+-restore
+The command ended abnormally because you specified a volume that is in
+the process of being shredded or formatted as the HTI P-VOL.
+9729 paircreate, pairsplit,
+pairresync, pairresync
+-restore
+The command ended abnormally because you specified a volume as the
+HTI P-VOL, and that volume has an emulation type other than OPEN-V.
+972A paircreate You cannot create the HTI pair because the volume you specified as the
+HTI P-VOL has the command device setting.
+972C paircreate You cannot create the HTI pair because the capacity of the volume you
+specified as the HTI P-VOL exceeds the supported size.
+972E paircreate You cannot create the HTI pair because the capacity of the volume you
+specified as the HTI S-VOL exceeds the supported size.
+972F paircreate You cannot create the HTI pair because you specified a V-VOL as the HTI
+P-VOL.
+9730 paircreate You cannot create the HTI pair because you specified a pool-VOL as the
+HTI P-VOL.
+9731 pairresync -restore You cannot restore the HTI pair because the HTI P-VOL and TC P-VOL
+share a volume, and the TC pair is not split ("PSUS" status) or is
+suspended and blocked (“PSUE” status).
+9732 pairresync -restore You cannot restore the HTI pair because the HTI P-VOL and UR P-VOL
+share a volume, and the UR pair is not split ("PSUS" status) or is
+suspended and blocked (“PSUE” status).
+9733 pairresync -restore You cannot restore the HTI pair because the HTI P-VOL and TC S-VOL
+share a volume.
+9734 pairresync -restore You cannot restore the HTI pair because the HTI P-VOL and UR S-VOL
+share a volume.
+9735 paircreate You cannot create the HTI pair because you specified a UR journal volume
+as the HTI P-VOL.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 181/285
+
+=== Page 182 ===
+SSB2 CCI command Cause of error
+973B All commands The command ended abnormally because the LDEV number of the volume
+you specified as the HTI S-VOL is beyond the specified range.
+973C All commands The command ended abnormally because you specified an unmounted
+volume as the HTI S-VOL.
+973D All commands The command ended abnormally because either of the following volumes
+is specified as the S-VOL of the HTI pair:
+A blocked volume
+A volume in the same pool that contains a blocked pool volume
+973E paircreate, pairsplit,
+pairresync, pairresync
+-restore
+The command ended abnormally because you specified a volume that is in
+process of being shredded or formatted as the HTI S-VOL.
+973F paircreate, pairsplit,
+pairresync, pairresync
+-restore
+The command ended abnormally because you specified a volume whose
+emulation type is other than OPEN-V as the HTI S-VOL.
+9740 paircreate You cannot create the HTI pair because the volume you specified as the
+HTI S-VOL has the command device setting.
+9742 paircreate You cannot create the HTI pair because you specified an external volume
+as the HTI S-VOL.
+9744 pairsplit -S, unmap
+snapshot, replace
+snapshot
+The command ended abnormally because the volume you specified as the
+S-VOL was grouped with a datastore of Hitachi Storage Provider for
+VMware vCenter.
+9745 paircreate You cannot create the HTI pair because you specified a volume other than
+a V-VOL as the HTI S-VOL.
+9746 paircreate You cannot create the HTI pair because you specified a pool-VOL as the
+HTI S-VOL.
+9747 paircreate You cannot create the HTI pair because you specified a TC P-VOL as the
+HTI S-VOL.
+9748 paircreate You cannot create the HTI pair because you specified a TC S-VOL as the
+HTI S-VOL.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 182/285
+
+=== Page 183 ===
+SSB2 CCI command Cause of error
+9749 paircreate You cannot create the HTI pair because you specified a UR data volume or
+journal volume in the intermediate site of 3DC cascading configuration as
+the HTI S-VOL.
+974A paircreate You cannot create the HTI pair because you specified a UR P-VOL as the
+HTI S-VOL.
+974B paircreate You cannot create the HTI pair because you specified a UR S-VOL as the
+HTI S-VOL.
+974C paircreate You cannot create the HTI pair because you specified a UR journal volume
+as the HTI S-VOL.
+974F All commands The command ended abnormally because the volume you specified as the
+HTI S-VOL has an S-VOL Disable attribute.
+9752 paircreate, pairsplit,
+pairresync, pairresync
+-restore
+The command ended abnormally because the Max LBA size of the
+volumes you specified as the HTI P-VOL and S-VOL is different.
+9753 paircreate, pairsplit,
+pairresync, pairresync
+-restore
+The command ended abnormally because the number of slots of the
+volumes you specified as the HTI P-VOL and S-VOL is different.
+9754 paircreate You cannot create the HTI pair because you specified a DP-VOL as the
+HTI S-VOL.
+9756 paircreate, pairsplit,
+pairresync, pairresync
+-restore
+The command ended abnormally because you specified either of the
+following for the HTI S-VOL.
+External volume for which the Data Direct Mapping attribute is
+enabled.
+Normal volume for which accelerated compression is enabled.
+These volumes can only be used as pool volumes.
+9757 All commands The command ended abnormally because you specified a Volume
+Migration V2 source volume as the HTI P-VOL.
+For more information about using Volume Migration V2, contact customer
+support.
+9758 All commands The command ended abnormally because you specified a Volume
+Migration V2 target volume as the HTI P-VOL.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 183/285
+
+=== Page 184 ===
+SSB2 CCI command Cause of error
+For more information about using Volume Migration V2, contact customer
+support.
+975A All commands The command ended abnormally because you specified an SI P-VOL as
+the HTI S-VOL.
+975B All commands The command ended abnormally because you specified an SI S-VOL as
+the HTI S-VOL.
+975C paircreate, pairsplit,
+pairresync, pairresync
+-restore
+The command ended abnormally because you specified a DP-VOL for
+which the Data Direct Mapping attribute is enabled as the HTI S-VOL.
+975D All commands The command ended abnormally because you specified a Volume
+Migration V2 source volume as the HTI S-VOL.
+For more information about using Volume Migration V2, contact customer
+support.
+975E All commands The command ended abnormally because you specified a Volume
+Migration V2 target volume as the HTI S-VOL.
+For more information about using Volume Migration V2, contact customer
+support.
+976A paircreate An unavailable parameter (unsupported parameter) is specified in the
+command.
+976C pairsplit You cannot store the snapshot data because you have run the command
+when the pair is suspended and blocked ("PSUE" status).
+976E pairsplit The snapshot data cannot be stored because the HTI P-VOL and a TC S-
+VOL share the volume, and the status of the TC pair is "COPY".
+976F pairsplit Snapshot data cannot be stored because the HTI P-VOL and a UR S-VOL
+share the volume, and the status of the UR pair is "COPY".
+9772 paircreate The HTI pair cannot be created because you specified a UR delta resync
+pair volume as the HTI S-VOL.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 184/285
+
+=== Page 185 ===
+SSB2 CCI command Cause of error
+9774 paircreate The HTI pair cannot be created because the HTI P-VOL and an SI P-VOL
+share the volume, and the MU number you specified for the HTI pair is
+already used by the SI pair.
+9777 paircreate The HTI pair cannot be created because the HTI P-VOL and an SI S-VOL
+share the volume, and you specified MU number zero (0) for the HTI P-
+VOL.
+977A paircreate, pairsplit The command ended abnormally because the HTI P-VOL and an SI P-
+VOL share the volume, and the SI pair was in the process of
+resynchronization.
+977B paircreate, pairsplit The command ended abnormally because the HTI P-VOL and an SI S-
+VOL share the volume, and the SI pair status is not "PSUS".
+977C pairresync -restore You cannot restore the HTI pair because the HTI P-VOL and an SI P-VOL
+share the volume, and the SI pair is not split ("PSUS" status) or is
+suspended and blocked ("PSUE" status).
+977D pairresync -restore The HTI pair cannot be restored because the HTI P-VOL and an SI S-VOL
+share the volume, and the SI pair is not split ("PSUS" status).
+977E pairsplit Snapshot data cannot be stored because the pool or the pool-VOL is
+blocked or the pool is full.
+9783 pairresync -restore You cannot restore the HTI pair because of one of the following reasons:
+You are storing snapshot data for the HTI pair that you want to
+restore using the consistency group to which the pair is assigned.
+You are using the P-VOL of the HTI pair you want to restore as the
+P-VOL for another HTI pair, and you are storing the snapshot data
+of the latter pair using the consistency group in which the pair is
+defined.
+9786 All commands The command ended abnormally because you specified a global-active
+device volume for quorum disk as the HTI P-VOL.
+9787 All commands The command ended abnormally because you specified a global-active
+device volume for quorum disk as the HTI S-VOL.
+978A paircreate You cannot create the HTI pair using the consistency group ID because of
+one of the following reasons:
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 185/285
+
+=== Page 186 ===
+SSB2 CCI command Cause of error
+SI is using the specified consistency group ID.
+You have reached the maximum number of pairs that can be
+created for a consistency group.
+A pair that uses the same P-VOL is assigned to the specified
+consistency group.
+978B paircreate You cannot create the HTI pair because the consistency group ID you
+specified is not within range.
+9790 All commands The command ended abnormally because a DP-VOL whose capacity is
+being expanded was specified as the P-VOL in an HTI pair.
+9793 paircreate You cannot create the HTI pair because a DP-VOL that is processing the
+Unmap command issued with system option mode 905 ON has been
+specified as the HTI P-VOL
+9796 paircreate, pairsplit,
+pairresync, pairresync
+-restore
+The command ended abnormally because you specified a volume that
+does not have an LU path definition or a volume that is not assigned to a
+namespace for NVMe as the HTI P-VOL.
+9797 paircreate, pairsplit,
+pairresync, pairresync
+-restore
+The command ended abnormally because you specified a volume that
+does not have an LU path definition or a volume that is not assigned to a
+namespace for NVMe as the HTI S-VOL.
+97A1 paircreate If you have reached the maximum number of HTI pairs, you cannot create
+new pairs.
+97A2 paircreate, pairsplit,
+pairresync, pairresync-
+restore
+The command ended abnormally because you specified a volume that
+uses two mirrors in a three UR data center configuration as the P-VOL.
+97A3 paircreate, pairsplit,
+pairresync, pairresync-
+restore
+The command ended abnormally because the volume specified as the S-
+VOL uses two mirrors in a three UR data center configuration.
+97A4 paircreate You cannot create the HTI pair because you have specified a DP-VOL in
+the initialization process as the HTI P-VOL.
+97A5 All commands The command ended abnormally because you specified a volume that was
+undergoing online data migration as the HTI P-VOL.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 186/285
+
+=== Page 187 ===
+SSB2 CCI command Cause of error
+97A6 All commands The command ended abnormally because you specified a volume that was
+undergoing online data migration as the HTI S-VOL.
+97B4 paircreate You cannot create the pair and use the specified consistency group
+because you have you have reached the maximum number of consistency
+groups that can be created.
+97B5 paircreate You cannot create the HTI pair for the specified P-VOL because the
+maximum number of snapshot ID (MU number) was used.
+97B6 paircreate You cannot create the HTI pair because of one of the following reasons:
+You were in the process of creating a new snapshot group but you
+reached the maximum number of snapshot groups that can be
+created.
+You have specified a snapshot group which has reached the
+maximum number of pairs allowed in a group.
+97B7 paircreate You cannot create the HTI pair because the HDP pool is being initialized.
+97B9 paircreate, pairsplit,
+pairresync, pairresync
+-restore
+The command ended abnormally because the status of the pairs using the
+P-VOL you specified is suspended ("PSUE" status).
+97BD map snapshot/unmap
+snapshot
+The command ended abnormally because you specified a P-VOL that is
+not an HTI P-VOL.
+97BE map snapshot/unmap
+snapshot/replace
+snapshot
+replace snapshot is for
+VSP 5000 series
+The command ended abnormally because you specified a volume that
+does not exist.
+97BF paircreate You cannot create the HTI pair from the consistency group to which the
+specified snapshot group belongs because of one of the following reasons:
+SI is using the specified consistency group.
+You have reached the maximum number of pairs that can be
+created for a consistency group.
+A pair that uses the same P-VOL exists already in the specified
+snapshot group.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 187/285
+
+=== Page 188 ===
+SSB2 CCI command Cause of error
+97C2 All commands The command ended abnormally because you specified an MU number
+outside the allowable range.
+97C4 All commands The command ended abnormally because of one of the following reasons:
+You have specified a pool that is neither an HTI pool nor a DP pool.
+You have specified a pool that does not exist.
+97C6 paircreate, pairsplit,
+pairresync, or
+pairresync -restore
+The command ended abnormally because HTI is not installed.
+97C7 paircreate You cannot create the HTI pair because the capacity of cache
+management devices is insufficient.
+97C8 paircreate You cannot create the HTI pair because the capacity of the volume you
+specified as the P-VOL or the S-VOL of the HTI pair is more than the
+supported size.
+97CB All commands The command ended abnormally because you specified a pool that is
+neither an HTI pool nor a DP pool.
+97CD paircreate/map
+snapshot
+The command ended abnormally because you specified a deduplication
+system data volume (fingerprint) as the P-VOL of a Thin Image pair.
+97CE paircreate/map
+snapshot
+The command ended abnormally because you specified a deduplication
+system data volume (fingerprint) as the S-VOL of a Thin Image pair.
+97CF paircreate You cannot create the HTI pair because an HTI group is already using the
+CG number you specified.
+97D4 All commands The command ended abnormally because you are in the process of turning
+off the power.
+97D5 All commands You cannot run the command because even though the specified serial
+number matches the virtual storage machine, the physical storage
+system's serial number that corresponds with the virtual storage machine's
+serial number does not match when the virtual storage machine's serial
+number is specified for P-VOL and S-VOL.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 188/285
+
+=== Page 189 ===
+SSB2 CCI command Cause of error
+97D6 All commands You cannot run the command because the model, serial number, or virtual
+LDEV ID of the volume specified as P-VOL is being changed.
+97D7 All commands You cannot run the command because the model, serial number, or virtual
+LDEV ID of the volume specified as S-VOL is being changed.
+97D8 All commands The pair operation was rejected because one of the following conditions
+holds for the volume that is specified as the HTI P-VOL:
+The volume is used as a global-active device pair volume and does
+not accept pair operations.
+The volume is specified reservation attribute of a global-active
+device.
+97D9 All commands The pair operation was rejected because one of the following conditions
+holds for the volume that is specified as the HTI S-VOL:
+The volume is used as a global-active device pair volume.
+The volume is specified reservation attribute of a global-active
+device.
+97DA paircreate, map
+snapshot
+The command ended abnormally because the T10 PI settings for the P-
+VOL and S-VOL did not match.
+97DD unmap
+snapshot/replace
+snapshot
+The command ended abnormally because you specified a pair to which an
+S-VOL is not assigned.
+97DE map snapshot/unmap
+snapshot/replace
+snapshot
+The operation failed because different DKCMAIN microcode versions are
+mixed. Confirm DKCMAIN microcode version.
+97DF map snapshot The command ended abnormally because you specified an S-VOL that is
+assigned to a pair.
+97F1 replace snapshot The command ended abnormally because the pair cannot be identified
+from snapshot data and the P-VOL that you specified.
+97F1 map snapshot/replace
+snapshot
+The command ended abnormally because you specified a pair to which an
+S-VOL is assigned.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 189/285
+
+=== Page 190 ===
+SSB2 CCI command Cause of error
+97FA unmap
+snapshot/replace
+snapshot
+The command ended abnormally because you specified an S-VOL that is
+not assigned to a pair.
+9E03 raidcom add snapshot You cannot create a pair because both of a Clone option and an SLU
+option have been specified.
+B912 paircreate, pairsplit,
+pairresync
+The HTI pair task failed because you specified the incorrect S-VOL.
+B9A7 All commands You cannot retrieve the consistency group information because HTI is not
+installed.
+FF58 pairsplit, pairresync,
+pairresync -restore
+The command ended abnormally because the specified pair is a cascaded
+pair.
+FF59 paircreate The command ended abnormally because the specified P-VOL is used by
+a cascaded pair.
+FF68 All commands The command ended abnormally because a DP-VOL whose capacity is
+being expanded was specified as the S-VOL in an HTI pair
+FF6D paircreate The command ended abnormally because the specified P-VOL is used by
+a cascaded pair.
+FF72
+paircreate, pairsplit,
+pairresync,
+pairresync -restore
+The Thin Image pair task failed because a snapshot tree is being deleted.
+FF7A paircreate The Thin Image pair could not be created because the V-VOL capacity
+exceeded the subscription limit for the pool.
+FF7C paircreate The Thin Image pair whose snapshot data is stored in the DP pool could
+not be created because system option mode 1120 is set to ON.
+FF82 paircreate ／ map
+snapshot
+The command ended abnormally because the deduplication system data
+volume (data store) is specified as the Thin Image P-VOL.
+FF83 paircreate ／ map
+snapshot
+The command ended abnormally because the deduplication system data
+volume (data store) is specified as the Thin Image S-VOL.
+Notes on using Thin Image primary volumes as TrueCopy,
+ShadowImage, or Universal Replicator pair volumes
+The pairsplit CCI command might return the error code EX_EWSTOT (timeout) and terminate abnormally when the
+status of a pair in a Thin Image consistency group cannot be changed.
+Following are possible reasons why the pair status cannot be changed:
+The Thin Image primary volume is used as a Universal Replicator S-VOL, and you are reaching the UR
+journal volume capacity limit.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 190/285
+
+=== Page 191 ===
+The Thin Image license is invalid.
+The Thin Image pair volumes are blocked.
+The current status of the Thin Image pair does not allow the pairsplit command to run on the pair.
+The current status of the ShadowImage, TrueCopy, or Universal Replicator pair that uses the Thin Image
+P-VOL does not allow the pairsplit command issued for the Thin Image pair to run.
+After resolving these error conditions, make sure that all pairs in the consistency group are in "PAIR" status
+before running the pairsplit command again. For details about Thin Image pairs, see How Thin Image works.
+Notes on storing snapshot data
+There are some situations in which storing snapshot data might end abnormally.
+The pairsplit CCI command might terminate abnormally, as shown below, if the consistency group includes a pair
+in a status other than "PAIR."
+The command is rejected.
+Timeout occurs with the error code EX_EWSTOT.
+The pair is suspended with the error code EX_EWSUSE.
+If you perform an operation other than pairsplit (for example, deletion of snapshot data or a Thin Image pair) on a
+pair in the consistency group while the pairsplit command is running, consistency of snapshot data to be stored
+cannot be maintained. Therefore, the pairsplit command might end abnormally as shown below.
+Timeout might occur with the error code EX_EWSTOT.
+The pair might be suspended with the error code EX_EWSUSE.
+Restoring a Thin Image pair might end abnormally in either of the following conditions.
+Snapshot data for a consistency group including the pair is being acquired.
+The primary volume of the pair is also used as the primary volume of another Thin Image pair. In addition,
+snapshot data for a consistency group including the latter pair is being acquired.
+Thin Image GUI windows and wizards
+This section describes Thin Image (HTI) windows and dialog boxes.
+Replication window
+Use this window to perform the following tasks:
+Viewing replication summary information (see Viewing summary replication information).
+Opening the window from which you can view local replication summary information (see Viewing local
+replication summary information).
+Opening the window from which you can set the system options that affect performance in Thin Image
+(see Changing local replica options that affect Thin Image performance).
+Opening the window from which you can review the tasks that have been performed on a pair (see
+Viewing Thin Image pair task history).
+The following image shows the Replication window with the summary section at the top of the window and the
+Replica LDEVs tab at the bottom.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 191/285
+
+=== Page 192 ===
+Summary
+This section is the table at the top of the Replication window that shows summary information about replication.
+The following table lists the items in this section of the Replication window.
+Item Description
+Licensed Capacity The used and licensed capacity of each software
+application.
+Number of Replica LDEVs The number of LDEVs used for replication.
+Number of FCv2/FCSE Relationships
+(VSP 5000 series)
+The number of FCv2 and FCSE relationships that are in
+use.
+Number of Differential Tables The number of differential tables in use and the differential
+table limit, for local replication. Differential tables in use for
+remote replication are not included.
+Because differential tables are not used for all operations,
+the number of differential tables does not change when you
+execute the following operations:
+Thin Image pair operations.
+SIz pair operations for a DP-VOL that exceeds
+262,668 cylinders.
+SI pair operations for a DP-VOL that exceeds 4 TB.
+Compatible FlashCopy® V2 or Hitachi Compatible
+FlashCopy® relationship operations.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 192/285
+
+=== Page 193 ===
+Item Description
+View History > Local Replication Click to open the View History window for local replication.
+View History > Remote Replication Click to open the View History window for remote
+replication.
+Edit Options > Local Replication Click to open the Edit Local Replica Options wizard.
+Edit Options > Remote Replication Click to open the Edit Remote Replica Options wizard.
+For more information about using this wizard to set the
+number of volumes, path blockade, and other options, see
+the Hitachi TrueCopy® User Guide.
+Edit Options > SCP Time
+(VSP 5000 series)
+Click to open the Edit SCP Time wizard.
+For more information about the tasks you can perform
+using this wizard, see the Hitachi TrueCopy® User Guide.
+Replica LDEVs tab
+This tab shows only pairs that consist of the P-VOL and S-VOLs (the source and target volumes for FCv2 or
+FCSE) allocated to each user.
+The following table lists the items on the Replica LDEVs tab.
+Item Description
+LDEV ID The selected LDEV's identification number, which is a combination of the
+LDKC, CU and LDEV. Click the ID to open the LDEV Properties window,
+from which you can view the properties assigned to the selected LDEV.
+For more information about this window, see the Provisioning Guide for
+your storage system.
+LDEV Name The selected LDEV's name.
+Emulation Type
+(VSP 5000 series)
+The selected LDEV's emulation type.
+Capacity The selected LDEV's capacity.
+Copy Type The volume’s copy type.
+Values:
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 193/285
+
+=== Page 194 ===
+Item Description
+TIHTI pair
+HTI volume status:
+PrimaryP-VOL
+SecondaryS-VOL
+If you have not configured a pair, a hyphen (-) is displayed.
+Virtual Storage Machine* Information about the virtual storage machine to which the LDEV belongs.
+Values:
+Model/Serial NumberThe model type and serial number of the
+volume’s virtual storage machine.
+LDEV IDThe identification number of the volume’s virtual LDEV. If
+no virtual LDEV ID is assigned, a blank is displayed.
+Device NameThe name of the volume’s virtual device, in a
+combined format of "virtual emulation type", "number of virtual
+LUSE volumes", and "virtual CVS attribute". Each of these three
+items is displayed only if it is specified. If none of them are
+specified, a blank is displayed.
+SSIDThe virtual SSID of the volume. If no virtual SSID is specified,
+a blank is displayed.
+Export button Click to open a dialog from which you can download table information to a
+file.
+* These items are not shown in the table by default. You must add them using the Column Settings window.
+For more information about how to add items to a table using this window, see the System Administrator Guide.
+Local Replication window
+Summary information about local replication.
+This window includes the following section and tabs:
+Summary
+This section is the table at the top of the Local Replication window that shows summary information about local
+replication.
+The following image shows the summary section of the Local Replication window.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 194/285
+
+=== Page 195 ===
+The following table lists the items in this section of the Local Replication window.
+Item Description
+Number of Pairs The number of pairs for each local replication
+software application type. The total number of pairs is
+shown on the Total line.
+Number of Consistency Groups The number of consistency groups that have a status
+other than "Free", and the consistency group limit in
+your storage system.
+Number of Snapshot Groups The number of snapshot groups that are in use and
+the snapshot group limit in your storage system.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 195/285
+
+=== Page 196 ===
+Item Description
+Number of Pair Tables The number of pair tables. This number varies
+depending on the combinations of software
+applications you are using.
+Values:
+SI/Volume Migration The number of SI and
+Volume Migration pair tables in use, and the
+SI and Volume Migration pair table limit in
+your storage system model.
+SI/SI MF/Volume Migration V2 The number of
+SI, SIz, and Volume Migration V2 pair tables
+in use and the SI, SIz, and Volume Migration
+V2 pair table limit in your storage system.
+TI The number of HTI pair tables in use and
+the HTI pair table limit in your storage system.
+Number of Differential Tables The number of differential tables that are in use and
+the differential table limit in your storage system.
+Because differential tables are not used for all
+operations, the number of differential tables does not
+change when you execute the following operations:
+Thin Image pair operations.
+SIz pair operations for a DP-VOL that
+exceeds 262,668 cylinders.
+SI pair operations for a DP-VOL that exceeds
+4 TB.
+Snapshot Estimated Manageable Capacity The HTI pair’s estimated manageable capacity, which
+is the estimated HTI pair capacity that you can create
+using the remaining shared memory capacity. This
+value varies depending on the amount of HTI P-VOLs
+you add or delete and the number of HTI pairs you
+create.
+The 
+  icon is displayed if this item is less than 5%
+of the capacity supported by the installed shared
+memory.
+Note: This value does not guarantee that the HTI
+pairs of the indicated capacity have been
+successfully created.
+SI Pairs tab
+This tab only shows SI pairs to which you are allocated the P-VOL or the S-VOLs.
+The following image shows this tab on the Local Replication window.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 196/285
+
+=== Page 197 ===
+The following table lists the items on this tab.
+Item Description
+Primary
+Volume
+The SI P-VOL information.
+Values:
+LDEV ID The P-VOL's LDEV identification number. Click to open the LDEV Properties
+window. Use this window to search for P-VOL information.
+LDEV Name The P-VOL's LDEV name.
+Port ID The port name of the P-VOL LDEV's LUN path. If the path is not defined, a blank
+is displayed.
+(VSP 5000 series) SI only. For SIz, a hyphen (-) is displayed.
+Host Group Name / iSCSI Target Alias The host group name and ID or iSCSI target alias
+and ID of the P-VOL LDEV's LUN path. If the path is not defined, a blank is displayed.
+(VSP 5000 series) SI only. For SIz, a hyphen (-) is displayed.
+iSCSI Target Name The P-VOL's iSCSI target name. If the LUN path is not defined, a
+blank is displayed.
+(VSP 5000 series)SI only. For SIz, a hyphen (-) is displayed.
+LUN ID The LUN identification number of the P-VOL LDEV's LUN path. If the path is not
+defined, a blank is displayed.
+(VSP 5000 series) SI only. For SIz, a hyphen (-) is displayed.
+Namespace ID The namespace ID of the P-VOL. If the LDEV of the P-VOL is not
+registered as a namespace, a hyphen (-) is displayed. Namespace ID is not displayed
+for VSP E series other than VSP E1090.
+Provisioning Type* The P-VOL’s provisioning type.
+BasicInternal volume
+DPDP-VOL
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 197/285
+
+=== Page 198 ===
+Item Description
+ExternalExternal volume
+External MF(VSP 5000 series) Migration volume
+Emulation Type*(VSP 5000 series) The P-VOL’s emulation type.
+Attribute*The P-VOL's attribute.
+Capacity* The P-VOL's capacity.
+CLPR* The P-VOL's CLPR ID.
+Encryption* The P-VOL's encryption information.
+EnabledEncryption is enabled for the parity group to which the P-VOL's LDEV
+belongs, or a V-VOL is associated with a pool in which a pool volume has
+encryption enabled.
+DisabledEncryption is disabled for the parity group to which the P-VOL's LDEV
+belongs, or a V-VOL is associated with a pool in which a pool volume has
+encryption disabled.
+MixedThe pool to which the P-VOL's LDEV belongs contains two or more of the
+following:
+Volume for which encryption is enabled
+Volume for which encryption is disabled
+External volume
+Note: Data encryption is not ensured in an LDEV with Mixed encryption status.
+(VSP 5000 series) If the LDEV is an external volume or migration volume, a hyphen (-)
+is displayed.
+For DP-VOLs, the pool to which an LDEV belongs is an external volume or blocked.
+Capacity Saving* Information about the P-VOL's capacity saving function.
+Compression The compression function is used.
+Deduplication and Compression The deduplication function and the compression
+function are used.
+Disabled The capacity saving function is not used.
+Compression Acceleration*Information on the compression accelerator.
+Enabled: Compression accelerator is enabled.
+Disabled: Compression accelerator is disabled.
+- (hyphen): Compression accelerator is not available for an LDEV. Alternatively,
+compression accelerator is available for an LDEV whose capacity saving setting
+is Disabled and whose capacity saving status is Disabled.
+T10 PI*The P-VOL's T10 PI attribute information.
+EnabledThe P-VOL's T10 PI attribute is enabled.
+DisabledThe P-VOL's T10 PI attribute is disabled.
+Virtual Storage Machine*The model type and serial number of the virtual storage
+machine to which the P-VOL belongs.
+Virtual LDEV ID* The identification number of the P-VOL’s virtual LDEV. If no virtual
+LDEV ID is assigned, a blank is displayed.
+Virtual Device Name* The name of the P-VOL’s virtual device, in a combined format of
+"virtual emulation type", "number of virtual LUSE volumes", and "virtual CVS attribute".
+Each of these three items is displayed only if it is specified. If none of them are
+specified, a blank is displayed.
+Virtual SSID* The virtual SSID of the P-VOL. If no virtual SSID is specified, a blank is
+displayed.
+Copy Type The SI volume’s copy type.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 198/285
+
+=== Page 199 ===
+Item Description
+Values:
+SI-L1SI L1 pair
+SI-L2SI L2 pair
+SIMFSIz pair
+Status The SI pair status.
+The following icons and pair statuses are shown:
+ The SI pair is in the process of being deleted.
+Status:
+SISMPL(PD)
+SIzDeleting/TRANS
+ This icon is used for the following:
+You are copying the pair.
+Status:
+SICOPY(PD)/COPY
+SIzPENDING
+You are resynchronizing the pair.
+Status:
+SICOPY(RS)/COPY
+SIzResync/PENDING
+You are restoring the pair.
+Status:
+SICOPY(RS-R)/RCPY
+SIzResync-R/REVRSY
+You are in the process of Steady Split.
+Status:
+SICOPY(SP)/COPY
+SIzSP-Pend/TRANS
+ The volumes are paired.
+Status:
+SIPAIR
+SIzDUPLEX
+ This icon is used for the following:
+The pair is split.
+Status:
+SIPSUS
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 199/285
+
+=== Page 200 ===
+Item Description
+SIzSplit/SUSPOP
+You are splitting the pair in Quick Split mode.
+Status:
+SIPSUS(SP)/PSUS
+SIzV-Split/SUSPVS
+ The pair is suspended.
+Status:
+SIPSUE
+SIzSuspend/SUSPER
+For more information about SI or SIz pair status, see the System Administrator Guide.
+Processing
+Status The processing status for a pair volume is displayed.
+Expanding: The capacity of an SI pair volume is being expanded.
+If the volume capacity is not being expanded, or if V-VOLs other than DP-VOLs are used as pair
+volumes, this field remains blank.
+Secondary
+Volume SI S-VOL information.
+Values:
+LDEV ID
+The S-VOL's LDEV identification number. Click to open the LDEV Properties window.
+LDEV Name
+The S-VOL's LDEV name.
+Port ID
+The port name of the S-VOL LDEV's LUN path. If the path is not defined, a blank is
+displayed.
+(VSP 5000 series) SI only. For SIz, a hyphen (-) is displayed.
+Host Group Name / iSCSI Target Alias
+The host group name and ID or iSCSI target alias and ID of the S-VOL LDEV's LUN
+path. If the path is not defined, a blank is displayed.
+(VSP 5000 series) SI only. For SIz, a hyphen (-) is displayed.
+iSCSI Target Name
+The S-VOL's iSCSI target name. If the LUN path is not defined, a blank is displayed.
+(VSP 5000 series) SI only. For SIz, a hyphen (-) is displayed.
+LUN ID
+The LUN identification number of the S-VOL LDEV's LUN path. If the path is not defined,
+a blank is displayed.
+(VSP 5000 series) SI only. For SIz, a hyphen (-) is displayed.
+Namespace ID
+The namespace ID of the S-VOL. If the LDEV of the S-VOL is not registered as a
+namespace, a hyphen (-) is displayed.
+Namespace ID is not displayed for VSP E series other than VSP E1090.
+Provisioning Type*
+The S-VOL’s provisioning type.
+10/7/26, 7:35 AM Thin Image User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/3df9762a-06f0-4d9a-8421-ffc97092d62c 200/285
+

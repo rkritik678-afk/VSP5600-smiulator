@@ -1,0 +1,303 @@
+Page 2: Overview of Thin Image
+Page 3: You can use snapshot data in open-system volumes.
+Page 3: Splitting Thin Image pairs to store snapshot data
+Page 4: Note: Because Snapshot data A and Snapshot data B are handled as a Thin Image S-VOL of a snapshot pair,
+Page 4: the host can reference the P-VOL, Snapshot data A, and Snapshot data B.
+Page 5: Cascade capability Description
+Page 6: Use this volume to create cascaded
+Page 8: Snapshot trees
+Page 8: Snapshot trees are Thin Image pair configurations where snapshot data is stored.
+Page 8: The volume in the top layer of the snapshot tree is the root volume. Volumes in the bottom layer are leaf
+Page 8: Creating cascaded pairs
+Page 9: The volume in the top layer of the snapshot tree (P-VOL of the L1 pair) is the root volume.
+Page 9: Volumes in the bottom layer of the snapshot tree are leaf volumes.
+Page 9: To create a Thin Image pair that can be used in a cascaded snapshot tree, open the Create TI Pairs window and
+Page 9: select Enable for Cascade in HDvM - SN or use the raidcom add snapshot -snap_mode cascade command in
+Page 10: applications is not referred to as a cascade configuration.
+Page 10: You can use the S-VOL of a cascaded and cloned pair as a new L1 pair of the P-VOL. In this case, the volume is
+Page 10: A Thin Image S-VOL (snapshot) contains data stored in the P-VOL and the pool. A ShadowImage S-VOL is
+Page 12: The following figure explains the relation of data when a failure occurs in a pool.
+Page 12: Thin Image S-VOLs reference data in the pool. If the pool cannot be used because a failure occurs in the pool or
+Page 12: the pool becomes full, data in all S-VOLs that use the pool is lost. In addition, if a pool failure occurs or the pool
+Page 14: Splitting Thin Image pairs to store snapshot data using CCI
+Page 14: This topic explains how the Thin Image snapshot product works.
+Page 14: How Thin Image uses pools and pool volumes
+Page 14: Thin Image stores snapshot data in DP pools (Pool Type: Dynamic Provisioning in HDvM - SN, or pools created
+Page 15: If multiple parity groups that contain LDEVs used as pool-VOLs exist, rebalancing can improve biased usage
+Page 15: Rebalancing is performed as if each parity group were a single pool-VOL. After rebalancing, the usage rates of
+Page 15: LDEVs in a parity group may not be balanced, but the usage rate in the entire pool is balanced.
+Page 15: The usage level among parity groups is automatically rebalanced when expanding or shrinking pool capacity
+Page 18: 1. Create cascaded pairs, and distribute data in the P-VOL. Assign users to whom you want to distribute the
+Page 19: The following figure illustrates how snapshot data is stored for a consistency or snapshot group using CCI
+Page 19: Use the following workflow to create a snapshot group and store volume snapshot data in the group:
+Page 20: Consistency and snapshot groups
+Page 20: Removing Thin Image snapshot groups
+Page 21: You can use Thin Image to overwrite snapshot data in pools to P-VOLs so that the P-VOL content is returned to
+Page 21: the condition it was when you stored snapshot data.
+Page 21: Overwriting snapshot data to P-VOLs is also referred to as restoring Thin Image pairs.
+Page 22: The following figure illustrates status changes to Thin Image and snapshot pairs.
+Page 22: The following workflow describes the Thin Image pair status changes:
+Page 22: If the primary volume has not previously been paired with any secondary volume, the pair status changes
+Page 23: 6. The pool can only contain data of predetermined capacity.
+Page 23: If the total capacity of snapshot data in the pool exceeds the pool capacity, the status of the Thin Image
+Page 23: pair becomes "PSUE." In addition, the pair status changes to "PSUE" if a failure occurs during the restore
+Page 23: process or if the pool usage rate reaches 100 percent. Even if the restore process is not in progress, the
+Page 23: pair status may change to "PSUE" when a failure occurs. When snapshot data is stored in the DP pool,
+Page 25: status. The following table describes whether the host can access volumes, and their cloned pair status.
+Page 25: Pair status Primary volume Secondary volume
+Page 30: and Thin Image pool tasks when using CCI or HDvM - SN to assign Data Retention Utility access attributes.
+Page 30: Pool-VOL setting
+Page 31: Pair status Volume Read/Write Read Only
+Page 32: Pair status Volume Read/Write
+Page 33: HTI task SI pair status
+Page 34: HTI task SI pair status
+Page 35: SI task HTI pair status
+Page 36: SI task HTI pair status
+Page 37: Delete snapshot data Yes Yes Yes Yes Yes Yes
+Page 41: snapshot
+Page 47: Snapshot group configuration with Thin Image and GAD
+Page 47: Not all snapshot group configurations are supported when sharing a Thin Image volume with a GAD volume.
+Page 47: Pairs in a Thin Image snapshot group must be in the same storage system. Therefore, if a GAD P-VOL and S-
+Page 47: VOL are each used in Thin Image pairs, the Thin Image pairs cannot be registered to the same snapshot group.
+Page 48: The following figure shows an unsupported snapshot group configuration.
+Page 50: The capacity saving function can be set on the P-VOL or S-VOL of a cascaded or clone pair, but only
+Page 51: Thin Image uses a portion of the Dynamic Provisioning licensed capacity for its pool capacity. Make sure you
+Page 51: There are some licensing differences when using separate HDP and Thin Image pools compared to using a
+Page 51: single, mixed pool. In the following examples, the total capacity is 20 TB and an estimated 3 TB is needed for
+Page 52: Thin Image shared memory requirements
+Page 52: Additional shared memory is required when the total capacity of all pools exceeds 4.4 PB.
+Page 53: S-VOLs: Contain the snapshot of the original data in the associated P-VOL
+Page 53: Pool-VOLs: Pool volumes that make up Thin Image pools.
+Page 53: Note: The term "Pool VOLs" refers to Thin Image pool volumes. For information about DP pool volumes,
+Page 54: Volume type Thin Image V-VOL (V-VOLs of provisioning type Snapshot in HDvM
+Page 54: - SN or V-VOL for the raidcom add ldev -pool snap command in
+Page 55: External pool-VOLs must have the same cache mode, either enabled or
+Page 56: The pool for which Hitachi Dynamic Tiering or
+Page 56: The pool used for Dynamic Provisioning for
+Page 57: Decreasing pool capacity Use the following workflow to decrease pool capacity:
+Page 57: 1. Delete the pool-VOLs (see Decreasing pool capacity).
+Page 57: 2. Reconfigure the pool (see Creating Thin Image data pools).
+Page 57: Deleting pools The pool is not used by an HTI pair.
+Page 58: Using the raidcom add snapshot command, if a number is not
+Page 59: You can change snapshot group names using CCI commands. For details
+Page 60: raidcom get snapshot command. For details, see Viewing local replication summary information.
+Page 60: Calculating Thin Image pairs based on the snapshot estimated
+Page 61: If the amount of pool usage for the P-VOL exceeds 70 percent of the total capacity of the cache management
+Page 62: Afterward, if you delete two pairs, the maximum number of TI pairs you can create in the applicable snapshot
+Page 64: Capacity of the snapshot data that you can store in the pool =
+Page 64: Total capacity of pool-VOLs in the pool - (Capacity of pool VOLs used by DP-VOLs +
+Page 64: Use the following formula to calculate the pool capacity:
+Page 65: snapshot data, the target for the backup is only the areas where the snapshot data is stored. Therefore, you can
+Page 65: create a backup copy even if the pool capacity is small.
+Page 67: Pair with snapshot attribute Pair with clone
+Page 68: Pair with snapshot attribute Pair with clone
+Page 69: Pair with snapshot attribute Pair with clone
+Page 70: Pair with snapshot attribute Pair with clone
+Page 71: Pair with snapshot attribute Pair with clone
+Page 72: Pair with snapshot attribute Pair with clone
+Page 75: Pair with snapshot attribute Pair with clone
+Page 76: The following table explains pair operations according to the pair status.
+Page 77: The following table lists pair operations according to the pair status.
+Page 80: 1. Create the Thin Image data pools (see Creating Thin Image data pools).
+Page 81: For more information about data pool requirements, including the maximum number of pool-VOLs, see Thin
+Page 81: Image data pool requirements.
+Page 81: You can add external and internal volumes to data pools.
+Page 81: Note: There are limitations to adding external and internal volumes to data pools. For more information about
+Page 81: these limitations, see the requirements for Thin Image pool-VOLs listed in Thin Image volume requirements.
+Page 82: Pool Name
+Page 82: Enter a name for the pool, using 32 alphanumeric characters or fewer. This field is case sensitive.
+Page 82: Initial Pool ID
+Page 83: Select the pool volumes.
+Page 83: Selecting pool volumes
+Page 83: Increasing pool capacity
+Page 83: Selecting pool volumes
+Page 84: 4. In the Select Pool VOLs window, from the Available Pool Volumes table, select the pool-VOL you want to
+Page 84: add to the pool, and then click Add.
+Page 84: The pool-VOL is added to the Selected Pool Volumes table. You can add a maximum of 1,024 volumes in
+Page 84: a pool.
+Page 88: Monitoring pool information
+Page 90: Image S-VOL. For pairs with the snapshot attribute (snapshot pairs) for which the cascade attribute is enabled
+Page 90: (cascaded pairs) or for clone pairs, create a DP-VOL. You can use a non-cascaded snapshot tree (using only
+Page 90: root volumes and leaf volumes) even when you create snapshot pairs that are cascaded. For information about
+Page 96: Using this mode, the S-VOL requires the pool capacity to be as large as the P-VOL because
+Page 96: Set the inline mode if the user requirement is to suppress the required pool capacity.
+Page 99: For pairs with the snapshot attribute, create a Thin Image pair to store snapshot data. Note, however, that you
+Page 99: can create up to 1,024 pairs for a P-VOL. Therefore, you must delete snapshot data or Thin Image pairs that are
+Page 99: no longer necessary. When you delete a Thin Image pair, snapshot data stored by the pair is also deleted from
+Page 99: the pool.
+Page 99: When a failure occurs, if you perform restoration, snapshot data can be overwritten in the P-VOL. If a Thin Image
+Page 100: View Thin Image pair status.
+Page 100: Split Thin Image pairs to store snapshot data.
+Page 101: 2. Assign the S-VOL to snapshot data.
+Page 102: specify the same pool for both pairs. For example, if you specify three S-VOLs for one P-VOL, specify the
+Page 102: same pool for the three Thin Image pairs.
+Page 104: an example of how to create Thin Image pairs of different configurations simultaneously in HDvM - SN.
+Page 104: In this example, one pair of two S-VOLs and another pair of one S-VOL are created simultaneously. Each pair’s
+Page 105: raidcom add snapshot -ldev_id 0x1010 0x2020 -pool SnapPool00 -snapshotgroup db1 -snap_mode
+Page 105: Workflow for defining Thin Image pairs and defining them in snapshot or
+Page 106: The Thin Image pair status must be "PAIR".
+Page 107: 2. Create the pair to store snapshot data for a group. To do this, using CCI, specify the same consistency
+Page 107: raidcom modify snapshot -snapshot_data create
+Page 107: raidcom modify snapshot -snapshot_data clone
+Page 109: HTI P-VOL used as Pair status Can you use consistency group
+Page 110: Notes on storing snapshot data
+Page 113: Storing snapshot data or cloning pairs
+Page 113: Deleting snapshot data
+Page 114: group are unpaired, the snapshot group is automatically removed. Make sure that the snapshot group is removed
+Page 114: All snapshot data in a P-VOL must be deleted for there to be a decrease in the pool usage rate and an increase
+Page 115: Recovering blocked pools
+Page 116: deleting snapshot data.
+Page 117: the snapshot garbage
+Page 119: 2. In the Local Replication window, select a P-VOL in the TI Root Volumes tab or a snapshot group in the
+Page 119: Snapshot Groups tab.
+Page 119: You can specify P-VOLs in Device Manager - Storage Navigator until the total number of snapshots or
+Page 120: Assigning secondary volumes to snapshot data of existing Thin Image
+Page 120: You can assign an S-VOL to snapshot data of an existing Thin Image pair. You cannot simultaneously specify
+Page 120: Note: If the amount of snapshot data in selected P-VOLs or the total number of pairs in selected snapshot groups
+Page 122: licenced capacity, and you can manage pools, virtual volumes, and other information for your environment.
+Page 126: The following table describes the Thin Image pair status definitions, the S-VOL access for the status, and the
+Page 126: Pair status Description S-VOL access Status shown
+Page 127: Pair status Description S-VOL access Status shown
+Page 128: For the Thin Image pair where the cascade attribute is enabled, the information displayed in Synchronization
+Page 128: Rate (%) of the View Pair Synchronization Rate window varies depending on the pair status.
+Page 134: pair status changed to "PSUE".
+Page 134: 2080 ASSIGN SECONDARY VOLUMES An S-VOL is assigned to snapshot data.
+Page 136: 3. In the selected pool window, in the Primary Volumes tab, view the following information about the
+Page 136: selected pool:
+Page 137: 1. In the Explorer pane, click Storage Systems, expand the storage system tree, and then click Pools.
+Page 137: 2. View the used capacity of the pool in the Used column of the Pools tab.
+Page 137: Viewing the used capacity of the physical capacity by pool
+Page 137: You can view the used capacity of the physical capacity by the pool.
+Page 137: For more information, see the Pools window in the Provisioning Guide for your storage system.
+Page 138: Adding pool-VOLs to a pool increases, or expands, the pool’s capacity. Check the pool’s available capacity and
+Page 138: expand the pool as needed.
+Page 138: Use the following formula to calculate the pool capacity:
+Page 138: Pool capacity = Total capacity of pool-VOLs in the pool - Management area size of the
+Page 138: pool-VOL with the system area
+Page 139: 4. In the Select Pool VOLs window, complete the following, and then click OK:
+Page 139: a. (Optional) To filter rows, in the Available Pool Volumes table, select ON in the Filter component.
+Page 139: b. (Optional) To select all of the pool-VOLs in the list, in the Available Pool Volumes table, click
+Page 139: c. (Optional) To specify the capacity unit and the number of rows to display, in the Available Pool
+Page 141: You can decrease the pool capacity for up to eight tasks at the same time.
+Page 141: For more information about decreasing pool capacity, formatting LDEVs, and the Shrink Pool window, see the
+Page 141: The used capacity of the pool-VOL must be below the pool threshold.
+Page 142: 4. In the Prediction Result of Shrinking table, confirm the pool capacity, the used pool capacity, and the free
+Page 142: pool capacity, before and after shrinking.
+Page 143: 3. In the Pool Name window, in the Pool Volumes tab, from the list of volumes, select the check box for the
+Page 143: pool that contains the pool-VOLs for which you want to stop decreasing pool capacity, and then click Stop
+Page 143: Shrinking Pool.
+Page 143: Note: You can select one or more pool volumes.
+Page 143: 4. In the Stop Shrinking Pools window, confirm the settings.
+Page 144: Editing the data pool warning threshold
+Page 144: You can prevent the pool from reaching full capacity by monitoring the pool usage rate.
+Page 145: 3. In the Edit Pools window of the Edit Pools wizard, complete the following:
+Page 145: Enter the data pool warning threshold.
+Page 146: 3. In the Edit Pools window of the Edit Pools wizard, complete the following items for Pool Name:
+Page 146: Enter the new alphanumeric characters that precede the pool number. This field is case sensitive.
+Page 146: Enter the pool’s new initial number, using 9 digits or fewer.
+Page 148: The pool recovery time depends on pool or V-VOL usage and system workload. Calculate roughly 20 minutes of
+Page 148: recovery time for every 100 TB of pool or V-VOL usage.
+Page 148: Recover blocked pools for disaster recovery purposes only.
+Page 149: Deleting a pool blocks its pool-VOLs (LDEVs). To use blocked pool-VOLs, format the volumes.
+Page 149: Note: If the blocked pool-VOL is an external volume, select Normal Format when formatting the volume.
+Page 149: or CCI to shrink a pool that contains the LDEV, for VSP E series, the pool auto-expansion function of the parity
+Page 149: group to which the LDEV specified for shrinking the pool belongs is disabled. After the pool is shrunk, if you
+Page 150: You can edit a virtual volume’s name and you can view information about LDEVs from the Pools window.
+Page 150: 1. In the Explorer pane, click Storage Systems, expand the storage system tree, and then click Pools.
+Page 150: 2. In the Pools tab, click the name of the pool for which you want to edit virtual volumes.
+Page 154: A pool containing a V-Vol to be expanded meets any of the following conditions:
+Page 154: The used capacity of the pool does not exceed the threshold.
+Page 155: maximum number of HTI pairs to be created in the applicable snapshot tree as number-of-pairs instead of
+Page 156: If the multiple HTI pairs are included, assign the S-VOL to snapshot data of each HTI pair. Skip this
+Page 156: operation if the assignment of the S-VOL to snapshot data is not required.
+Page 162: Overview
+Page 162: Types of troubleshooting tasks are categorized as follows:
+Page 163: The SVP reports all SIMs related to Thin Image operations. All SIMs are recorded in the SVP, and are reported to
+Page 163: When SNMP is installed for a storage system, an SNMP trap is triggered by each SIM, and is sent to the
+Page 163: SIM reference codes, see the Hitachi Alert Notification Guide, the SIM Reference Guide, or the System
+Page 164: The DP pool warning threshold is exceeded.
+Page 164: pairs (see Thin Image cache management device requirements).
+Page 167: SIMs related to the pool usage rate were reported.
+Page 167: The following figure explains how to correct Thin Image pool failures for VSP E series.
+Page 167: Workflow to perform when SIMs related to the pool usage rate were
+Page 170: (VSP 5000 series) The pool capacity required for resolving SIMs is calculated as follows:
+Page 170: required-capacity = (capacity-used-by-pool / pool-threshold) - pool-capacity-before-expansi
+Page 170: When you expand a pool using LDEVs created from parity groups of which accelerated compression is enabled,
+Page 171: To reserve the insufficient capacity, add a parity group to create an LDEV, and then expand the pool.
+Page 171: a percent. For example, if the threshold is 80%, enter 80/100 as the pool threshold for the calculation.
+Page 171: Workflow to perform when SIMs related to the pool capacity or the
+Page 172: *To resolve SIMs, add parity groups to create LDEVs, and then expand the pool. The required physical capacity
+Page 172: required-physical-capacity = (physical-capacity-of-pool /
+Page 172: pool-threshold) – physical-capacity-of-pool-before-expansion
+Page 173: percent. For example, if the threshold is 80%, enter 80/100 as the pool threshold for the calculation.
+Page 173: Workflow for fixing errors when SIMs related to cache management devices are
+Page 173: The Reference code 670000 SIM (service information message) is issued if the number of the remaining cache
+Page 174: If the pool capacity (or the capacity ensured for writing) exceeded the threshold, a pool was blocked, or there is
+Page 174: no free space in shared memory, Service Information Messages (SIMs) below are issued. This topic provides
+Page 174: information about SIMs related to Thin Image pools. For SIMs related to DP pools, and for details about the pool
+Page 174: Fix pool-related errors by referencing the following Service Information Messages (SIMs):
+Page 175: Manually completing SIMs
+Page 175: Completing SIMs
+Page 175: (VSP 5000 series) Completing SIMs means changing the SIM status to "Completed". When the cause of a SIM
+Page 175: occurrence is solved, change the SIM status to Completed. If you complete a SIM without solving the cause, the
+Page 176: raidcom add snapshot
+Page 177: S-VOL to snapshot data
+Page 177: raidcom replace snapshot Assign Secondary Volumes wizard
+Page 178: For more information about SSB and error causes, see Troubleshooting with Command Control Interface.
+Page 179: SSB2 CCI command Cause of error
+Page 179: snapshot
+Page 180: SSB2 CCI command Cause of error
+Page 181: SSB2 CCI command Cause of error
+Page 182: SSB2 CCI command Cause of error
+Page 183: SSB2 CCI command Cause of error
+Page 184: SSB2 CCI command Cause of error
+Page 185: SSB2 CCI command Cause of error
+Page 186: SSB2 CCI command Cause of error
+Page 187: SSB2 CCI command Cause of error
+Page 188: SSB2 CCI command Cause of error
+Page 188: You have specified a pool that is neither an HTI pool nor a DP pool.
+Page 189: SSB2 CCI command Cause of error
+Page 190: SSB2 CCI command Cause of error
+Page 190: snapshot/replace
+Page 190: snapshot
+Page 199: SIMFSIz pair
+Page 211: If the pair status is PENDING, SP-Pend/TRANS, or V-
+Page 211: If the pair status is DUPLEX, Split/SUSPOP, Resync-R/REVRSY, or
+Page 214: EnabledA pool was created by the pool volume for which
+Page 214: DisabledA pool was created by the pool volume for which
+Page 216: Status The pair status.
+Page 216: For more information about HTI pair status, see Thin Image pair status
+Page 217: it cannot be read when its pair status is PSUS(SP)/PSUS or
+Page 218: Snapshot A pair with the snapshot attribute.
+Page 222: Snapshot Group The snapshot group name.
+Page 223: Enabled Cascaded pairs can be created.
+Page 223: Disabled Cascaded pairs cannot be created.
+Page 226: Snapshot Group Specifies whether to create a new snapshot group or
+Page 226: Create New Enter the values of the snapshot
+Page 227: snapshot groups in ascending order.
+Page 239: For DP-VOLs, the pool to which an LDEV belongs is an
+Page 242: pool in which a pool volume has encryption disabled.
+Page 242: MixedThe pool to which S-VOL's LDEV belongs contains two or
+Page 243: Cascade Indicates whether a cascaded pair can be created.
+Page 243: Enabled Cascaded pairs can be created.
+Page 243: Disabled Cascaded pairs cannot be created.
+Page 245: The following table lists the items in this table on the Select Pool window.
+Page 245: Pool Name (ID) The pool name and identification number.
+Page 245: Pool Type Indicates the pool type.
+Page 248: Status The pair status.
+Page 248: For more information, see Thin Image pair status definitions.
+Page 250: Snapshot Group The snapshot group name.
+Page 251: Disabled Cascaded pairs cannot be created.
+Page 251: Snapshot A snapshot pair.
+Page 253: Cascade Indicates whether a cascaded pair can be created
+Page 253: Enabled Cascaded pairs can be created.
+Page 253: Disabled Cascaded pairs cannot be created.
+Page 265: SI/TI or SIMF/FCv2/FCSE System Options table
+Page 269: Snapshot SLU ID The snapshot data SLU ID. If the SLU attribute is not specified for the
+Page 269: snapshot data, a hyphen (-) is displayed.
+Page 270: The pool to which S-VOL's LDEV belongs contains two or
+Page 271: Pool Name (ID) The pool name and identification number.
+Page 271: Pool Encryption The pool's encryption information.
+Page 272: A pair with the snapshot attribute.
+Page 285: Enabled Cascaded pairs can be created.
+Page 285: Disabled Cascaded pairs cannot be created.

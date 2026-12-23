@@ -1,0 +1,1014 @@
+=== PAGE 1 ===
+TrueCopy® User Guide
+9.6.0
+SVOS
+MK-98RD9022-08
+Last updated: 2023-10-30
+Generated from docs.hitachivantara.com
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 1/255
+
+=== PAGE 2 ===
+Overview of Hitachi TrueCopy®
+An overview of the different components that are a part of Hitachi TrueCopy® helps you to understand its
+function and capabilities.
+Hitachi TrueCopy®
+Hitachi TrueCopy® (TC) provides a continuous, nondisruptive, host-independent remote data-replication
+solution for disaster recovery or data migration purposes. Using the TrueCopy Remote Replication software,
+you can create and maintain mirror images of production volumes at a remote location. TrueCopy Remote
+Replication software can be deployed with Hitachi Universal Replicator software's asynchronous replication
+capabilities to provide advanced data replication among multiple data centers. In addition, TrueCopy Remote
+Replication software can be integrated with Hitachi ShadowImage® Replication software to enable robust
+business-continuity solutions. This lets you create a remote copy of primary site or production data that is
+automatically updated for executing test and development tasks, or for operations against production data.
+The TrueCopy primary storage system contains the primary volume (P-VOL) of a copy pair, and the secondary
+storage system contains the secondary volume (S-VOL). When the primary storage system accepts a write
+operation for a P-VOL, the data is written on the primary volume and then sent by the primary storage system
+to the secondary storage system through the dedicated data paths connecting the storage systems.
+Subsequent write operations are not accepted by the primary volume until acknowledgement is received from
+the secondary storage system for the previous write operation, ensuring that the data in the secondary volume
+stays synchronized with the primary volume.
+To reduce the overhead associated with these remote copy activities and maximize data transfer, the primary
+storage system uses a special write command for TrueCopy remote copy operations. This command transfers
+the control parameters and the FBA-format data for consecutive updated records in a track using a single write
+operation. The special write command eliminates the overhead required for performing FBA-to-CKD and CKD-
+to-FBA conversions.
+TrueCopy operations can be performed using the TrueCopy Remote Replication software on Hitachi Device
+Manager - Storage Navigator and the Command Control Interface (CCI) command-line interface software. This
+document describes and provides instructions for performing TrueCopy operations using the TrueCopy
+software on Device Manager - Storage Navigator. For details about using CCI to perform TrueCopy operations,
+see the user documentation for CCI.
+VSP G130 is available only in select markets. Contact your local sales representative for availability.
+System components
+TrueCopy operations involve the storage systems and volumes at the primary site and secondary (remote) site,
+the physical communications paths between these storage systems, and the TrueCopy software. A TrueCopy
+system configuration consists of the following components:
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 2/255
+
+=== PAGE 3 ===
+Primary and secondary storage systems The primary storage system contains the primary volumes and
+is connected to the hosts that access the primary volumes. The secondary storage system is connected
+to the primary storage system using the data paths. TrueCopy supports remote copy operations
+between various storage system models. This document provides instructions for performing TrueCopy
+operations.
+Main control units (MCUs) and remote control units (RCUs) The MCU is the control unit in the primary
+storage system that controls the P-VOLs of the TrueCopy pairs. The MCU communicates with the RCU
+through the dedicated remote copy connections. The MCU controls the host I/O operations to the P-
+VOLs as well as the TrueCopy remote copy operations between the P-VOLs and S-VOLs. The MCU
+also manages the TrueCopy pair status and configuration information.
+The RCU is the control unit in the secondary storage system that controls the S-VOLs of the TrueCopy
+pairs. The RCU assists in managing the TrueCopy pair status and configuration (for example, rejects
+write I/Os to S-VOLs). The RCU executes the remote copy operations issued by the MCU. The RCUs
+should be attached to a host system to allow sense information to be reported in case of a problem with
+a secondary volume or remote storage system and to provide disaster recovery capabilities.
+Hosts The hosts at the primary site are connected to the primary storage system. Hosts at the
+secondary site are connected to the secondary storage system for use in disaster recovery operations.
+If it is not possible to have hosts at the secondary site, the host at the primary site must be in
+communication with the secondary system for disaster recovery operations.
+Volumes The primary volumes (P-VOLs) on the primary storage system are copied to the secondary
+volumes (S-VOLs) on the secondary system. The P ‑ VOLs contain the original data, and the S ‑ VOLs
+are the mirrored volumes that contain the backup or duplicate data. During normal TrueCopy
+operations, the P ‑ VOL remains available to all hosts at all times for read and write I/O operations and
+the secondary storage system rejects all host-requested write I/Os for the S ‑ VOLs. The S ‑ VOL write
+enable option allows write access to an S ‑ VOL while the pair is split, and the S ‑ VOL and P ‑ VOL
+differential data is used to resynchronize the pair.
+Data paths Dedicated data paths, also called remote copy connections, are used for data transfer
+between the primary and secondary storage systems. You should establish at least two independent
+remote copy connections (one per cluster) between each MCU and RCU to provide hardware
+redundancy for this critical communications path.
+Hitachi TrueCopy® software The TrueCopy software must be installed on both the primary and
+secondary storage systems and is used to perform TrueCopy configuration and pair operations.
+CCI The Command Control Interface (CCI) command-line interface software can also be used for
+TrueCopy configuration and pair operations as well as disaster recovery operations.
+The following figure shows a typical TrueCopy environment.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 3/255
+
+=== PAGE 4 ===
+Storage systems
+TrueCopy operations take place between a primary storage system and a secondary storage system. The
+primary storage system communicates with the secondary storage system over dedicated Fibre Channel or
+iSCSI data paths called remote copy connections.
+The primary storage system is responsible for the following:
+Managing host I/O operations to the P-VOL.
+Managing initial copy and update copy operations between the P-VOL and the S-VOL.
+Managing pair status and configuration information.
+The secondary storage system is responsible for the following:
+Managing copy operations issued by the primary storage system to the S-VOL.
+Assisting in the management of pair status and configuration (for example, rejecting write I/Os to the S-
+VOL).
+If the primary storage system is VSP 5000 series, the secondary system can be VSP 5000 series, VSP G1x00,
+VSP F1500, VSP, VSP E series, VSP G130, or VSP G/F350, G/F370, G/F700, G/F900.
+For VSP 5000 series,the CU can function simultaneously as a primary storage system for one or more P-VOLs
+and as a secondary storage system for one or more S-VOLs. This configuration requires that data paths and
+ports are configured for both copy directions.
+If the primary storage system is VSP G/F350, G/F370, G/F700, G/F900, the secondary system can be VSP
+5000 series, VSP G1x00, VSP F1500, VSP E series, VSP G/F350, G/F370, G/F700, G/F900, VSP G200,
+G400, G600, G800, VSP F400, F600, F800, or HUS VM.
+If the primary storage system is VSP E990, the secondary system can be VSP E series, VSP G/F350, G/F370,
+G/F700, G/F900, VSP G200, G400, G600, G800, VSP F400, F600, F800, VSP 5000 series.
+Volume pairs
+Each TrueCopy volume pair consists of the P-VOL, which contains the original data, and the S-VOL, which
+contains the synchronous copy of the data on the P-VOL. After creating a copy pair, you can use the TrueCopy
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 4/255
+
+=== PAGE 5 ===
+software to split, resynchronize, and reverse resynchronize pairs, and you can delete pairs as needed to return
+the volumes to an unpaired status.
+When paired, the volumes are synchronized.
+When split, new data is sent to the P-VOL but not the S-VOL.
+Note:
+It will continue writing to P-VOL but copying to S-VOL stops so that pair will not be
+synchronized.
+If setting S-VOL's write option as enable, Write access from host application of secondary site to
+S-VOL become possible. If not, it will hold the status at the time of pair split.
+When P-VOL and S-VOL is not synchronized, differential data will be saved as bitmap until P-
+VOL and S-VOL resynchronizes.
+If you resync pairs, only the data which is not synchronized will be transferred so it will save
+time for copying.
+When resynchronized, data that changed while the pair was split is copied to the S-VOL.
+When necessary, data in the S-VOL can be copied to the P-VOL.
+During normal operations, the P-VOL remains available to the host for read and write I/O operations. The
+secondary system rejects write I/Os for the S-VOL. The S-VOL can only be written to when the pair is split and
+when the write-enable option is specified for the S-VOL. In this instance, S-VOL and P-VOL track maps keep
+track of differential data and are used to resynchronize the pair.
+Data path
+TrueCopy operations are carried out between primary and secondary storage systems connected by a Fibre
+Channel or iSCSI interface. The data path, also referred to as the remote copy connection, connects ports on
+the primary storage system to the ports on the secondary storage system. Ports are assigned attributes that
+allow them to send and receive data.
+One data path connection is required, but two or more independent connections are recommended for
+hardware redundancy.
+Consistency groups
+A consistency group is a group of pairs on which copy operations are performed simultaneously and in which
+the status of the pairs remains consistent. A consistency group can include pairs that reside in up to four
+primary and secondary systems.
+You can issue a TrueCopy command to a consistency group to perform the operation on all pairs in the group
+at the same time. The status of the pairs changes at the same time, though this depends on the group options
+you have set. Some pair operations take priority under certain circumstances. For details, see Consistency
+group planning.
+User interfaces
+You can perform TrueCopy operations using one of the following user interfaces:
+Hitachi Device Manager - Storage Navigator (HDvM - SN) is a browser-based graphical user interface
+(GUI) that allows you to perform TrueCopy operations from any LAN-attached computer.
+The primary storage system must be LAN-attached to a Device Manager - Storage Navigator
+computer.
+For disaster recovery purposes, the secondary storage system must be LAN-attached to a
+separate Device Manager - Storage Navigator computer at the secondary site so that you can
+perform operations on the secondary storage system in the event that the primary site is not
+available.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 5/255
+
+=== PAGE 6 ===
+When you use virtual storage machine volumes, the physical LDEV ID, serial number, and the
+virtual information for the storage system are displayed on Device Manager - Storage Navigator.
+However, you cannot add remote connections by specifying the serial number of the virtual
+storage machine or create pairs by specifying the virtual LDEV ID. When you perform TrueCopy
+operations using Device Manager - Storage Navigator, specify the physical LDEV ID and serial
+number of the storage system.
+Command Control Interface (CCI) is a command-line interface that allows you to perform TrueCopy
+operations by issuing commands to the storage system either from a client or server through the host
+Fibre Channel interface (in-band method) or from a LAN-attached computer (out-of-band method). CCI
+provides a scripting capability that enables you to automate replication operations. CCI is required for
+performing failover operations.
+Failover software
+Host failover software is used to transfer information between host servers at the primary and secondary sites
+and is a critical component of a disaster recovery solution.
+When TrueCopy is used as a disaster recovery tool, host failover is required to ensure effective
+recovery operations.
+When TrueCopy is used as a data migration tool, host failover is recommended.
+TrueCopy does not provide host failover functions. Use the failover software most suitable for your platform
+and requirements (for example, Microsoft Cluster Server).
+Initial copy and update copy operations
+When you create a copy pair, the initial copy operation is performed to copy all of the data in the P-VOL to the
+S-VOL. Once the pair is synchronized, the primary storage system performs update copy operations when it
+receives write I/Os for the P-VOL. The update copy operation ensures that host updates are performed on the
+P-VOL and the S-VOL at the same time.
+The following figure illustrates the initial copy and update copy operations.
+Initial copy operations
+When you create a copy pair, the contents of the P-VOL are copied to the S-VOL track by track (not including
+diagnostic and unassigned alternate tracks). The initial copy operation synchronizes the P-VOL and S-VOL
+independently of host I/O processes.
+If you know that the data in the P-VOL and S-VOL are already identical, or if the P-VOL does not yet contain
+any data, you can select the None initial copy option. When you select this option, the pair becomes
+synchronized (PAIR status) immediately. You can also specify the following options to control the impact of the
+initial copy operations on the storage system performance:
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 6/255
+
+=== PAGE 7 ===
+Copy Pace. Specifies the number of tracks that are copied simultaneously before the P-VOL accepts
+another host I/O request. If more tracks are copied, the initial copy operation is completed more quickly.
+If fewer tracks are copied, storage system performance (for example, host I/O response time) is
+maintained at a higher level. You can set this option when you create pairs using Device Manager -
+Storage Navigator or CCI. The following table lists the values for the copy pace and the transfer size
+per remote I/O (RIO).
+Copy pace Transfer size
+OPEN-V
+1 256 KB (256 KB x 1)
+2 512 KB (256 KB x 2)
+3 768 KB (256 KB x 3)
+4 1024 KB (256 KB x 4)
+Other than OPEN-V (VSP 5000 series)
+1 58 KB (58 KB x 1)
+2 116 KB (58 KB x 2)
+3 174 KB (58 KB x 3)
+4 232 KB (58 KB x 4)
+5 290 KB (58 KB x 5)
+6 348 KB (58 KB x 6)
+7 406 KB (58 KB x 7)
+8 464 KB (58 KB x 8)
+9 522 KB (58 KB x 9)
+10 580 KB (58 KB x 10)
+11 638 KB (58 KB x 11)
+12 696 KB (58 KB x 12)
+13 754 KB (58 KB x 13)
+14 812 KB (58 KB x 14)
+15 870 KB (58 KB x 15)
+Maximum Initial Copy Activities. Specifies the maximum number of concurrent initial copy operations.
+When using CCI, you can specify the maximum number of initial copies by using the raidcom modify
+remote_replica_opt -copy_activity command.
+Initial Copy Priority. Specifies the order in which the initial copy operations are performed. This option
+applies when you create more pairs at the same time than the maximum initial copy activity setting.
+When using CCI, you can specify the order of initial copy operations for LUs and LDEVs by changing
+the order they are specified in the configuration definition file.
+Round Trip Time. You can specify the time limit for data to travel from the P-VOL to the S-VOL. This
+value is used by the storage system to control initial copy pace when update copying is in progress.
+When you use CCI, you can specify the value using the raidcom modify rcu command.
+Update copy operations
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 7/255
+
+=== PAGE 8 ===
+When the primary storage system accepts a host write operation for a P-VOL, the primary storage system
+performs an update copy operation to write the data on both the P-VOL and the S-VOL. The primary storage
+system does not accept another write operation for the P-VOL until it receives confirmation from the secondary
+storage system that the write operation was completed successfully on the S-VOL. This ensures that the data
+on the P-VOL and S-VOL remains synchronized.
+Update copy operations have a higher priority than initial copy operations. However, if an initial copy operation
+is in progress when the host issues a write operation to a P-VOL, the update copy operation must wait until the
+completion of the number of tracks specified in the copy pace setting. For example, if the copy pace setting is
+15 tracks, the update copy must wait until all 15 tracks (1 cylinder) in the initial copy operation are copied. At
+that time the update copy operation is performed, and then the initial copy operation is resumed.
+Pair status
+The pair status is managed by the primary storage system which manages the P-VOLs.
+The primary storage system is able to change the pair status of the P-VOL and the S-VOL.
+The secondary storage system can change the pair status of the S-VOLs, but cannot change the pair
+status of the P-VOLs. The primary storage system detects the change of the pair status of S-VOL, and
+then change the status of P-VOL.
+The pair status changes as follows:
+If the volume is not assigned to a TrueCopy pair, the volume status is SMPL.
+When the initial copy begins to create a pair, the primary storage system changes the status of
+both volumes to COPY (volumes to be copying).
+When the initial copy completes, the primary storage system changes the status of both
+volumes to PAIR (volumes become a pair).
+When user splits the pair from the primary storage system or the secondary storage system, the
+status of the P-VOL and the S-VOL are changed to PSUS (pair suspended-split: split by a
+command).
+The primary storage system cannot keep the synchronization of the P-VOL and the S-VOL by
+some reasons, for example errors, the primary storage system changes the status of the P-VOL
+and the S-VOL to PSUE (pair suspended-error: split by an error).
+When the user removes the pair from the primary storage system, the primary storage system
+changes the status of the P-VOL and the S-VOL to SMPL.
+When the user removes the pair from the secondary storage system, the secondary storage
+system changes the status of the S-VOL to SMPL, and then the primary storage system detects
+the removal of the pair at the secondary system (if the path is normal), the primary storage
+system changes the status of the P-VOL to PSUS.
+Requirements and specifications
+You need to know the basic system requirements before using TrueCopy.
+In addition to the information here, Planning for TrueCopy provides many specifications, recommendations,
+and restrictions for the elements of a TrueCopy system that require attention before setting up and using
+TrueCopy.
+System requirements and specifications
+You should review and understand the general system requirements before configuring and using TrueCopy.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 8/255
+
+=== PAGE 9 ===
+Item Requirement
+Control unit (CU)
+VSP 5000 series
+Number of CUs: 255
+Range of CUs: 0x00 to 0xfe
+VSP G350, VSP F350
+Number of CUs: 64
+Range of CUs: 0x00 to 0x3F
+VSP G370, VSP F370, VSP E590
+Number of CUs: 128
+Range of CUs: 0x00 to 0x7F
+VSP G700, VSP F700, VSP E790
+Number of CUs: 192
+Range of CUs: 0x00 to 0xBF
+VSP G900, VSP F900, VSP E990
+Number of CUs: 255
+Range of CUs: 0x00 to 0xFE
+Supported emulation
+types
+VSP 5000 series
+OPEN-3, OPEN-8, OPEN-9, OPEN-K, OPEN-E, OPEN-L, and OPEN-V
+VSP G/F350, G/F370, G/F700, G/F900 , VSP E series
+Only OPEN-V
+RAID levels supported RAID 1, RAID 5, and RAID 6 configurations.
+Supported storage
+systems
+VSP 5000 series can be connected to:
+VSP 5000 series: 90-01-5x-xx/xx or later
+VSP E590, VSP E790: 93-03-2x or later
+VSP E990: 93-02-0x or later
+VSP G1x00 and VSP F1500: 80-06-70-00/00 or later
+VSP G350, G370, G700, G900, VSP F350, F370, F700, F900: 88-03-26-
+xx/xx or later
+VSP: 70-06-63-00/00 or later
+If you are using a Dynamic Provisioning virtual volume (DP-VOL) with the data
+direct mapping attribute, you can only connect to VSP G1000 with microcode 80-
+06-66-00/00 or later, or VSP G1500 and VSP F1500 with microcode 80-06-66-
+00/00 or later.
+Use VSP 5000 series with microcode 90-01-01-00/00 or later at both the primary
+site and the secondary site so that you can perform operations at the secondary
+site during a disaster recovery.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 9/255
+
+=== PAGE 10 ===
+Item Requirement
+For details, see Requirements for pairing VSP 5000 series with other storage
+systems.
+VSP G350, G370, G700, G900 and VSP F350, F370, F700, F900 can be
+connected to:
+VSP 5000 series: 90-01-5xx/xx or later
+VSP E series: all versions
+VSP G350, G370, G700, G900 and VSP F350, F370, F700, F900: all
+versions
+VSP G800: 83-01-21-60/00 or later
+VSP G400, G600: 83-01-01-40/00 or later
+VSP G200: 83-01-01-20/00 or later
+VSP F400, F600, F800: 83-02-0x or later
+VSP G1000: 80-04-xx or later
+VSP G1500 and VSP F1500: 80-05-0x-00/00 or later
+HUS VM: 73-03-39-00/00 or later, or 73-03-39-10/00 or later
+For details, see Requirements for pairing VSP 5000 series with other storage
+systems.
+If you are using a Dynamic Provisioning virtual volume (DP-VOL) with the data
+direct mapping attribute, you can only connect to the following storage systems:
+VSP G200, G400, G600, G800, VSP F400, F600, F800: 83-02-0x/xx or
+later.
+VSP G350, G370, G700, G900 and VSP F350, F370, F700, F900: 88-00-
+0x/xx or later
+For disaster recovery, operation is done by the storage system at the secondary
+site, so it is recommended to use the same storage system model for both primary
+and secondary sites (for example, use VSP G900 for both sites).
+VSP E590 and VSP E790 can be connected to:
+VSP E series: 93-03-22-x0/00 or later
+VSP G350, G370, G700, G900 and VSP F350, F370, F700, F900: 88-07-
+01-x0/00 or later
+VSP G200, G400, G600, G800, VSP F400, F600, F800: 83-05-38-x0/00 or
+later
+VSP 5000 series: 90-05-01-00/00 or later.
+VSP E990 can be connected to:
+VSP E series: all versions
+VSP G350, G370, G700, G900 and VSP F350, F370, F700, F900: 88-04-
+03-x0/00 or later
+VSP G200, G400, G600, G800, VSP F400, F600, F800: 83-05-36-x0/00 or
+later
+VSP 5000 series: 90-02-01-00/00 or later.
+For disaster recovery, operation is done by the storage system at the secondary
+site, so it is recommended to use the same storage system model for both primary
+and secondary sites (for example, use VSP G900 for both sites).
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 10/255
+
+=== PAGE 11 ===
+Item Requirement
+TrueCopy Must be installed on the primary and secondary systems.
+Separate license codes are required for each storage system.
+For VSP 5000 series, TrueCopy can co-exist with TrueCopy for Mainframe.
+For information about exceeding licensed capacity and license expiration, see the
+System Administrator Guide for your storage system.
+Other required licenses None.
+However, when combining TrueCopy and Dynamic Provisioning, the following
+licensed capacity limitations apply:
+If using a DP-VOL for the TrueCopy P-VOL or S-VOL, the capacity of the
+allocated pages for the DP-VOL will be counted as the licensed capacity of
+TrueCopy. However, for the volume with capacity saving enabled, the
+TrueCopy licensed capacity is the capacity before saving.
+If the actual licensed capacity exceeds the available licensed capacity,
+TrueCopy can be used as usual for 30 days. After 30 days, only split or
+release operations will be allowed.
+Additional shared
+memory for VSP E
+series, VSP G/F350,
+G/F370, G/F700,
+G/F900
+You can use TrueCopy only with shared memory in the basic part. Adding shared
+memory expands the capacity of the pairs being created.
+Supported host
+platforms
+For the supported version, refer to the Hitachi Vantara interoperability matrix at
+https://support.hitachivantara.com/en_us/interoperability.html.
+AIX
+HP-UX
+OpenVMS
+Red Hat Enterprise Linux
+Solaris
+SuSE Linux
+VMware ESM
+Windows Server
+Data path A maximum of eight data paths are supported from primary system CU to
+secondary system CU.
+The following interfaces with direct, switch, or channel extenders are available:
+iSCSI
+Fibre Channel
+For details, see Data path requirements and configurations.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 11/255
+
+=== PAGE 12 ===
+Item Requirement
+Remote paths Remote paths are established for each path group of primary and secondary
+storage systems. A maximum of 8 remote paths are supported for each path
+group, and a maximum of 64 path groups are supported. Multiple path groups can
+be used in the same combination of primary and secondary storage systems.
+Path groups A path group is a group of remote paths. You can use path groups to configure or
+change the configuration of multiple paths at the same time.
+A maximum of 64 path groups can be set in a storage system.
+The following values can be set as the path group ID:
+0-255 (0 to FF in hexadecimal) when connected to VSP 5000
+series, VSP G/F350, G/F370, G/F700, G/F900, VSP E series, or
+VSP. By default, 0 is set.
+0 when connected to or HUS VM.
+If iSCSI is used in a remote path, the Blocked Path Monitoring remote
+replica option must be set to at least 40 seconds (default). If Blocked Path
+Monitoring is less than 40 seconds, the path might be blocked due to a
+delay in the network such as many switches in a spanning tree protocol
+(STP) network or a long-distance connection.
+The path group is specified during the create pair operation and cannot be
+changed by the resync pair operation.
+Path groups can be created and specified using CCI. For details, see the
+configuration setting commands in the Command Control Interface
+Command Reference and the sample configuration definition files in
+Command Control Interface Installation and Configuration Guide.
+When using CU Free, specify different paths and path groups for UR and
+URz secondary systems.
+Maximum number of
+secondary systems
+A maximum of 64 secondary storage systems can be set for a storage
+system. This number includes the number of secondary storage systems
+specified by Universal Replicator or Universal Replicator for Mainframe.
+To register secondary storage system for each system, specify the path
+group ID (0 to 255). By default, 0 is set.
+If you set the same path group ID as the secondary site storage system
+used by Universal Replicator or Universal Replicator for Mainframe, the
+same path as the secondary site storage system for Universal Replicator
+or Universal Replicator for Mainframe is used. If you assign different data
+paths and specify different path group IDs to register secondary site
+storage systems, you can use separate paths.
+You can use CCI to specify path groups when you create path groups or
+pairs. For details, see description on configuration definition commands in
+the Command Control Interface Command Reference, and the
+configuration definition file in the Command Control Interface User and
+Reference Guide.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 12/255
+
+=== PAGE 13 ===
+Item Requirement
+Pair volumes The P-VOL and S-VOL must be equal in size.
+The maximum size of the P-VOL and S-VOL are:
+If DP-VOL, the same as the maximum size of the DP-VOL. For
+details, see the Provisioning Guide for your storage system.
+If internal VOL, 3,145,663 MB (6,442,317,824 blocks) each.
+If external VOL, 4,194,304 MB (8,589,934,592 blocks) each.
+The minimum size for OPEN-V P-VOLs and S-VOLs is 46.875 MB (96,000
+blocks). For all other emulation types, minimum size is 35.156 MB (72,000
+blocks).
+A P-VOL can be copied to only one S-VOL.
+You need to set the same value for the T10 PI attribute of both P-VOL and
+S-VOL.
+P-VOLs and S-VOLs can be shared with other Hitachi software product
+volumes.
+A volume (LDEV) from a parity group with accelerated compression
+enabled cannot be used directly as a pair volume. Such volumes must be
+used as pool volumes for an HDP or HDT pool.
+For more information, see Pair and pair volumes planning.
+Number of pairs VSP F350, VSP G350: 16,384
+VSP 5000 series , VSP E990, VSP G900, VSP F900: 65,280
+VSP G370, VSP F370: 32,768
+VSP G700, VSP F700: 49,152
+VSP E590: 32,768
+VSP E790: 49,152
+When CCI is used, a command device must be defined. In this case, the
+maximum number of pairs is calculated by subtracting 1 from the above number.
+Number of consistency
+groups
+VSP G350, VSP G370, VSP G700, VSP F350, VSP F370, VSP F700:
+Maximum: 128 (0 to 127)
+VSP E590, VSP E790: Maximum: 128 (0 to 127)
+VSP 5000 series, VSP E990, VSP G900, and VSP F900: Maximum: 256 (0
+to 255)
+Host failover software Required for disaster recovery.
+Recommended for data migration.
+For details, see Host failover software.
+Interfaces Device Manager - Storage Navigator is required.
+The following HDvM - SN roles are required to operate:
+- Storage Administrator (Remote Copy)
+- Storage Administrator (System Resource Management)
+- Storage Administrator (Provisioning)
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 13/255
+
+=== PAGE 14 ===
+Item Requirement
+The primary system must be LAN-attached to a Device Manager -
+Storage Navigator computer.
+The secondary system must be attached using a separate LAN at
+the secondary site.
+CCI is optional.
+When using virtual storage machine volumes, specify the logical
+device (LDEV) ID, serial number, and virtual information in the
+configuration definition file.
+For information about setting up and using CCI, see the Command
+Control Interface User and Reference Guide.
+LU number LU number: 0 to 4095.
+The number of LU paths that can be created can be up to 4096 for VSP
+5000 series whose DKCMAIN program version is 90-02-0x-xx/xx or later.
+The number of LU paths that can be created when connecting a VSP 5000
+series with an earlier DKCMAIN program version is limited to 2048.
+The number of LU paths that can be created when connecting a different
+source storage system is limited to 2048.
+For details, see Restrictions when creating an LU whose LU number is 2048 or
+greater.
+Planning for TrueCopy
+You must plan and prepare primary and secondary systems, pair volumes, data paths, and other elements to
+use TrueCopy.
+Storage system preparation
+The following preparations are required for the storage systems in a TrueCopy pair relationship.
+Device Manager - Storage Navigator must be LAN-attached to the primary system and the secondary
+system. For details, see the System Administrator Guide for your storage system.
+The primary and secondary systems must be set up for TrueCopy operations. For details, see Cache
+and shared memory requirements. Make sure to consider the amount of Cache Residency Manager
+data that will be stored in cache when determining the amount of cache for TrueCopy operations.
+Make sure that the storage system is configured to report sense information by connecting storage
+system and host. It is required to connect the host to both the primary and secondary systems. If
+dedicated host cannot be connected to secondary system, connect secondary system and host at
+primary site.
+Install the data path between the primary and secondary systems. Distribute data paths between
+different storage clusters and extenders or switches to provide maximum flexibility and availability. The
+remote paths between the primary and secondary systems must be different than the remote paths
+between the host and secondary system. For details, see Data path requirements and configurations.
+Cache and shared memory requirements
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 14/255
+
+=== PAGE 15 ===
+Cache must be operable for the primary and secondary systems. If not, pairs cannot be created. The
+secondary system cache must be configured to adequately support TrueCopy remote copy workloads and any
+local workload activity.
+Note the following:
+VSP E series, VSP G/F350, G/F370, G/F700, G/F900:
+Only Basic shared memory can be used with TrueCopy. Adding shared memory expands the capacity
+of the pairs to be created.
+VSP E series, VSP G/F350, G/F370, G/F700, G/F900: Cache and shared memory that is no longer
+necessary can be removed.
+Note:
+Neither cache nor shared memory can be added to or removed from the storage system when pair status is
+COPY. When either of these tasks is to be performed, first split any pairs in COPY status, and then
+resynchronize the pairs when the cache or shared memory operation is completed.
+Adding and removing cache memory
+Use the following workflow to add or remove cache memory in a storage system in which TC pairs already
+exist:
+1. Identify the status of the TC volumes in the storage system.
+2. If a TC volume is in the COPY status, wait until the status changes to PAIR, or split the TC pair.
+Do not add or remove cache memory when any volumes are in the COPY status.
+3. When the status of all volumes has been confirmed, cache memory can be added to or removed from
+the storage system by your service representative. Contact customer support for adding or removing
+cache memory.
+4. After the addition or removal of cache memory is complete, resynchronize the pairs that you split in
+step 2.
+Adding shared memory
+Use the following workflow to add shared memory to a storage system in which TC pairs already exist:
+1. Identify the status of the TC volumes in the storage system.
+2. If a TC volume is in the COPY status, wait until the status changes to PAIR, or split the TC pair.
+Do not add shared memory when any volumes are in the COPY status.
+3. When the status of all volumes has been confirmed, shared memory can be added to the storage
+system by your service representative. Contact customer support for adding shared memory.
+4. After the addition of shared memory is complete, resynchronize the pairs that you split in step 2.
+Removing shared memory
+You can remove shared memory if it is redundant.
+1. Identify the status of all volumes in the storage system.
+2. If a volume is used by a TC pair, delete the TC pair.
+3. Shared memory can be removed from the storage system by your service representative. Contact
+customer support for removing shared memory.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 15/255
+
+=== PAGE 16 ===
+Requirements for pairing VSP 5000 series with other storage systems
+You can pair VSP 5000 series volumes with volumes in the following storage systems:
+VSP G1000
+VSP G1500 and VSP F1500
+VSP
+VSP E series
+VSP G/F350, G/F370, G/F700, G/F900
+Contact customer support for information regarding the supported microcode versions.
+Note: When specifying the VSP 5000 series serial number using CCI, add a "5" at the beginning of the serial
+number. For example, if the serial number is 12345, enter 512345.
+When connecting to VSP E series, VSP G/F350, G/F370, G/F700, G/F900, the CTG ID for the P-VOL and the
+S-VOL must be the same. The range of values for the ID is as follows:
+When connecting to VSP G350, VSP G370, VSP G700, VSP F350, VSP F370, VSP F700: 0 to 127
+When connecting to VSP E990, VSP F900 or VSP F900: 0 to 255
+When connecting to VSP E590 or VSP E790: 0 to 127
+Remote replication options
+Synchronous copy operations affect the I/O performance on the host and on the primary and secondary
+systems. TrueCopy provides options for monitoring and controlling the impact of copy operations and for
+maximizing the efficiency and speed of copy operations to achieve the best level of backup data integrity. You
+can set the following remote replication options:
+Round trip time option
+Minimum number of remote paths option
+Maximum initial copy activities option
+Blocked path monitoring option
+Blocked path SIM monitoring option
+Services SIM of remote copy option
+To optimize performance you also need to determine the proper bandwidth for your workload environment. For
+details, see Analyzing workload and planning data paths.
+Round trip time option
+When you set up the TrueCopy association between the primary and secondary systems, you specify a time
+limit in milliseconds (ms) for data to travel from the P-VOL to the S-VOL, which is called the round trip (RT)
+time. RT time is used to control the initial copy pace while update copy operations are in progress.
+Note:
+If the difference between the RT time you set and the remote I/O response time is significant, the
+storage system slows down or can even interrupt the initial copy operation.
+An example of a significant difference is 1 ms RT time and 500 ms remote I/O response time.
+If the difference between the RT time and the remote I/O response time is insignificant, initial copying is
+allowed to continue at the specified pace.
+An example of an insignificant difference is 1 ms RT time and 5 ms remote I/O response time.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 16/255
+
+=== PAGE 17 ===
+You can adjust the RT time when the distance between the primary and secondary systems is long, or
+when there is a delay caused by the line equipment. There can be a delay in completing the initial copy
+operation if it is performed with the default RT time instead of the appropriate value.
+The default RT time is 1 ms.
+RT time can be set between 1 ms and 500 ms, depending on the following scenarios:
+The following equation lets you set the appropriate RT time, in ms:
+RT-time = RT-time-between-the-primary-and-secondary-storage-systems × number-of-responses + initial-copy-
+response-time (ms)
+If the physical path between the primary and secondary storage systems uses Fibre Channel technology, the
+number of responses depends on the host mode option (HMO) 51 setting.
+Host mode option 51 Number of responses
+OFF 2
+ON 1
+When HMO 51 is OFF (default), you must double the RT time because each data transfer between the primary
+and secondary storage systems involves two response sequences for each command issued.
+When HMO 51 is ON, you do not need to double the value of the RT time, because the sequence is one
+response for each command issued.
+If the physical path between the primary and secondary storage systems is an iSCSI, the number of response
+sequence is determined in proportion to the initial copy speed because the transferred data is divided into 64
+KB.
+Initial copy speed Number of responses
+1 6
+2 10
+3 14
+4 18
+Use the ping command when setting the RT time, or contact customer support. If you do not use
+channel extenders between the primary and secondary systems, specify "1".
+The initial-copy-response-time is the response time required for multiple initial copy operations.
+Use the following equation to determine the initial copy response time of the initial copy pace, the number of
+maximum initial copy, and the bandwidth of the channel extender communication lines between the primary
+and secondary systems.
+Initial copy response time equation
+Notes:
+1. When you connect the primary system and secondary system without channel extenders, set the data
+path speed between the primary and secondary systems to one of the following values according to
+link speed:
+4 Gbps: 0.34 MB/ms
+8 Gbps: 0.68 MB/ms
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 17/255
+
+=== PAGE 18 ===
+Initial copy response time equation
+10 Gbps: 0.85 MB/ms (VSP 5000 series)
+16 Gbps: 1.36 MB/ms
+32 Gbps: 2.72 MB/ms
+2. For details about initial-copy-pace, see the next table.
+3. For maximum-initial-copy-activities, use the value set up per storage system. The default is 64.
+4. Even if the maximum initial copy activities or the number of data-paths-between-primary-and-
+secondary-systems is larger than 16, specify it as 16.
+The following table shows the initial copy pace used in the initial copy response time equation.
+Interface When executing initial copy only When executing initial copy operations
+and update copy at the same time
+When initial copy
+pace specified at
+the time of pair
+creation is 1 to 4
+When initial copy
+pace specified at
+the time of pair
+creation is 5 to 15
+When initial copy
+pace specified at
+the time of pair
+creation is 1 to 2
+When initial copy
+pace specified at
+the time of pair
+creation is 3 to 15
+Device Manager -
+Storage Navigator
+User-specified value 4 User-specified value 2
+CCI User-specified value 4 User-specified value 2
+The following table shows examples for RT time settings for multiple initial copy operations.
+Round trip time
+between primary
+and secondary
+system (ms)
+Data path
+speed
+between
+primary and
+secondary
+systems
+(MB/ms)
+Number of data
+paths between
+primary and
+secondary
+systems
+Initial copy
+pace
+Maximum initial
+copy activities
+Round trip
+time
+specified
+(ms)
+0 0.1 4 4 64 160
+30 0.1 4 4 64 220
+100 0.1 4 4 64 360
+Minimum number of remote paths option
+When you set up the TC association between the primary and secondary systems, you specify the minimum
+number of remote paths to the secondary system using the Minimum Number of Paths option (range = 1-8,
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 18/255
+
+=== PAGE 19 ===
+default = 1). If the number of remote paths in Normal status drops below the specified minimum, the primary
+storage system splits the pairs to prevent remote copy operations from impacting host performance in the
+primary storage system.
+To maintain host performance in the primary storage system, set the minimum number of remote paths
+to at least 2 to ensure that remote copy operations are performed only when multiple paths are
+available.
+To continue remote copy operations even when there is only one remote path in Normal status, set the
+minimum number of remote paths to 1. Use this setting only when keeping pairs synchronized is more
+important than maintaining high performance in the primary storage system.
+Note: You can use the fence level option to keep a P-VOL and S-VOL synchronized even if the pair is split
+because the number of remote paths drops below the minimum setting. The fence level setting, which you
+specify when you create a pair, determines whether the P-VOL continues to accept write I/Os after the pair is
+split due to an error. For details, see Allowing I/O to the P-VOL after a split: Fence Level options.
+Maximum initial copy activities option
+TC initial copy activities can impact the performance of the primary site, depending on the amount of I/O
+activity and the number of pairs being created at the same time. The maximum initial copy activities option
+allows you to specify the maximum number of concurrent initial copy operations that the storage system can
+perform. For example, when the maximum initial copy activities is set to 64 and you add 65 TC pairs at the
+same time, the primary system starts the first 64 pairs and will not start the 65th pair until one of the first 64
+pairs is synchronized.
+You can also enable or disable the CU option for the maximum initial copy activities setting. If the CU option is
+enabled, you can specify the maximum concurrent initial copy operations for each CU (range = 1-16, default =
+4), and if it is disabled, you cannot specify the setting separately for each CU. If the CU option is enabled and
+you set a value larger than the system setting for maximum initial copy activities for a CU, the system setting
+for maximum initial copy activities is observed.
+The default maximum initial copy activities setting is 64 volumes. You can set a number from 1 to 512. If the
+maximum initial copy activities setting is too large, pending processes in the secondary site can increase, and
+this can impact the remote I/O response time to the update I/Os. You can change this setting using the Edit
+Remote Replica Options window. For instructions, see Setting the remote replication options.
+Blocked path monitoring option
+The blocked path monitoring setting allows you to specify the time (in seconds) for the system to monitor
+blocked paths. The range is from 2 to 45 seconds. The default is 40 seconds.
+If all paths become monitored because of a path error, an I/O timeout might occur in the host. Therefore, the
+time you specify must be less than the host's I/O timeout setting.
+If iSCSI is used in a remote path, the blocked path monitoring option must be set to at least 40 seconds
+(default). If blocked path monitoring is less than 40 seconds, the path might be blocked due to a delay in the
+network such as many switches in a spanning tree protocol (STP) network or a long distance connection.
+Blocked path SIM monitoring option
+The blocked path SIM monitoring setting allows you to specify the time (in seconds) for the system to monitor
+SIMs reported for blocked paths. The range is from 2 to 100 seconds. The default is 70 seconds.
+The blocked path SIM monitoring setting must be larger than the blocked path monitoring setting.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 19/255
+
+=== PAGE 20 ===
+Services SIM of remote copy option
+The services SIM of remote copy option allows you to specify whether services SIMs are reported to the host.
+During TC operations, the primary and secondary storage systems generate a service SIM each time the pair
+status of the P ‑ VOL or S ‑ VOL changes for any reason, including normal status transitions (for example, when a
+newly created pair becomes synchronized). SIMs generated by the primary storage system include the P ‑ VOL
+device ID (byte 13), and SIMs generated by the secondary storage system include the S ‑ VOL device ID (byte
+13).
+If you enable the services SIM of remote copy option for the storage system, all CUs will report services SIMs
+to the host. If desired, you can enable this option at the CU level to configure specific CUs to report services
+SIMs to the host.
+Analyzing workload and planning data paths
+You can optimize copy operations and system performance by carefully planning bandwidth, number of data
+paths, number of host interface paths, and number of ports. Check with customer support for more information.
+Analyze write-workload. You need to collect workload data (MB/s and IOPS) and analyze your workload
+to determine the following parameters:
+Amount of bandwidth
+Number of data paths
+Number of host interface paths
+Number of ports used for TrueCopy operations on the primary and secondary systems
+Thorough analysis and careful planning of these key parameters can enable your system to operate
+free of bottlenecks under all workload conditions.
+If you are setting up TrueCopy for disaster recovery, make sure that secondary systems are attached to
+a host server to enable both the reporting of sense information and the transfer of host failover
+information. If the secondary site is unattended by a host, you must attach the secondary storage
+systems to a host server at the primary site so that the system administrator can monitor conditions at
+the secondary site.
+Data path requirements and configurations
+A data path must be designed to adequately manage all possible amounts of data that could be generated by
+the host and sent to the P-VOL and S-VOL. This topic provides requirements and planning considerations for
+the following key elements of the data path:
+Bandwidth requirements
+Fibre Channel requirements
+Supported data path configurations for Fibre Channel
+iSCSI requirements and cautions
+Ports
+Note:
+Create at least two independent data paths (one per cluster) between the primary and secondary
+systems for hardware redundancy for this critical element.
+When creating more than 4,000 pairs, restrict the number of pairs so that a maximum of 4,000 pairs
+use one physical path to distribute the loads on the physical paths.
+In a disaster recovery scenario, the same write-workload will be used in the reverse direction.
+Therefore, when planning TrueCopy for disaster recovery, configure the same number of secondary-to-
+primary data paths as primary-to-secondary copy paths to maintain normal operations during disaster
+recovery. Reverse direction paths must be set up independently of the primary-to-secondary paths.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 20/255
+
+=== PAGE 21 ===
+When you set up secondary-to-primary data paths, specify the same combination of CUs or CU Free
+and the same path group ID as specified for the primary-to-secondary paths.
+Bandwidth requirements
+Sufficient bandwidth must be present to handle data transfer of all workload levels. The amount of bandwidth
+required for your TrueCopy system is based on the amount of I/O sent from the host to the primary system. You
+determine required bandwidth by measuring write-workload. Workload data is collected using performance
+monitoring software. Consult customer support for more information.
+Fibre Channel requirements
+The primary and secondary systems must be connected using multimode or single-mode optical fibre cables.
+As shown in the following table, the cables and data path relay equipment required depend on the distance
+between the P-VOL and S-VOL storage systems.
+Distance Fibre cable type Data path relay equipment
+0 km to 1.5 km (4,920 feet) Multimode shortwave Fibre Channel
+interface cables.
+Switch is required for 0.5 km to 1.5
+km.
+1.5 km to 10 km (4,920 feet
+to 6.2 miles)
+Single-mode longwave2 optical fibre
+cables.
+Not required.
+10 km to 30 km (6.2 miles to
+18.6 miles)
+Single-mode longwave2 Fibre Channel
+interface cables.
+Switch is required.
+Greater than 30 km (18.6
+miles)1
+Communications lines are required. Approved third-party channel
+extender products.3
+Notes:
+1. TrueCopy operations typically do not exceed 30 km.
+2. Longwave cannot be used for FCoE.
+3. For more information about approved channel extenders, contact Hitachi Vantara.
+With Fibre Channel connections using switches, no special settings are required for the physical storage
+system.
+Direct connections up to 10 km with single-mode longwave Fibre Channel interface cables are supported. Link
+speed determines the maximum distance you can transfer data and still achieve good performance. The
+following table shows maximum distances at which performance is maintained per link speed, over single-
+mode longwave Fibre Channel.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 21/255
+
+=== PAGE 22 ===
+Link speed Distance maximum performance maintained
+4 Gbps 3 km
+8 Gbps 2 km
+16 Gbps 1 km
+32 Gbps 0.6 km
+Customer support can provide the latest information about the availability of serial-channel TrueCopy
+connections.
+Supported data path configurations for Fibre Channel
+Three Fibre Channel configurations are supported for TrueCopy:
+Direct connection
+Switch connection
+Extender connection
+Hitachi Device Manager - Storage Navigator or CCI is used to set port topology.
+For direct and switch connections, host I/O response time can be improved on long distance connections
+(longwave, up to 10 km for direct connection and 100 km for switch connection) by improving the I/O response
+time between storage systems and by using host mode option 51, the Round Trip Set Up option. Depending on
+the storage systems you are using, the function must be set either on both primary and secondary systems or
+only on the secondary storage system.
+VSP G1x00, and VSP F1500: Has to be set on both primary and secondary systems.
+VSP 5000 series, VSP E series, VSP G/F350, G/F370, G/F700, G/F900, VSP G200, G400, G600,
+G800, VSP F400, F600, F800: Can be set on the secondary system only, but it is advantagous to set
+HMO51 on both primary and secondary systems in situations in which your systems reverse directions
+(the primary becomes the secondary), for example.
+A Hitachi Vantara-approved channel extender is required.
+Direct connection
+The following figure shows a direct connection, in which two devices are connected directly together.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 22/255
+
+=== PAGE 23 ===
+As shown in the following table, Fab settings, topology settings, and available link speed depend on the
+settings of the packages and protocols used for the storage system connections, as well as whether the host
+mode option 51 is used. Host Mode Option 51 (Round Trip Set Up) improves host I/O response time for long
+distance (10 km) switch connections.
+Note: If you connect storage systems using iSCSI, host mode option settings become invalid.
+Package name Protocol Host mode
+option 51
+Fab Bidirectional port
+topology
+Available link
+speed
+CHB(FC32G) 32GbpsFC OFF OFF FC-AL 4 Gbps
+8 Gbps
+ON OFF FC-AL 4 Gbps
+8 Gbps
+OFF OFF Point-to-Point 16 Gbps
+32 Gbps
+ON OFF Point-to-Point 16 Gbps
+32 Gbps
+Switch connection
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 23/255
+
+=== PAGE 24 ===
+The following figure shows a switch connection.
+Some switch vendors require F port connectivity (for example, McData ED5000).
+As shown in the following table, Fab settings, topology settings, and available link speed depend on the
+settings of the packages and protocols used for the storage system connections, as well as whether the host
+mode option 51 is used.
+For details about HMOs, see the Provisioning Guide for the storage system.
+Package name Protocol HMO 51 setting Fabric setting Topology:
+Initiator and
+RCU Target
+Link speed that
+can be
+specified
+CHB(FC32G) 32GbpsFC OFF ON Point-to-Point 4 Gbps
+8 Gbps
+16 Gbps
+32 Gbps
+CHB(FC32G)
+(VSP G/F350,
+G/F370,
+G/F700,
+G/F900, VSP E
+series)
+32GbpsFC ON ON Point-to-Point 4 Gbps
+8 Gbps
+16 Gbps
+32 Gbps
+CAUTION:
+HMO51 should only be used with configurations more than 1 km in distance. If HMO51 is set with a distance of
+less than 1 km, a data transfer error might occur on the secondary system.
+Extender connection
+The following figure shows an extender connection, in which channel extenders and switches are used to
+connect the devices across large distances. Host Mode Option 51 (Round Trip Set Up) improves host I/O
+response time for long distance (100 km) switch connections. Make sure that the extender supports remote
+I/O. For more information contact customer support.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 24/255
+
+=== PAGE 25 ===
+Set the Fabric to ON for the bidirectional port, and then set the topology to Point-to-Point.
+CAUTION:
+Data traffic might concentrate on one switch when you perform the following actions:
+Use a switch to connect the primary system and the secondary systems with an extender
+Gather several remote copy paths in one location
+If you are using a Hitachi switch to make the connection, contact customer support.
+iSCSI requirements and cautions
+For the iSCSI interface, direct, switch, and channel extender connections are supported. The following table
+lists the requirements and cautions for systems using iSCSI data paths. For details about the iSCSI interface,
+see the Provisioning Guide for your storage system.
+Item Requirement
+iSCSI front-end
+director
+The 8IS10 (10 Gbps) front-end director (FED) is required for remote copy
+connections.
+Remote paths Add only remote paths of the same protocol to a single path group. Make sure that
+Fibre Channel and iSCSI remote paths are not mixed in a path group.
+If iSCSI is used for a remote path, the blocked path monitoring remote replica option
+must be set to at least 40 seconds (default). If blocked path monitoring is less than
+40 seconds, the path might be blocked due to a delay in the network such as many
+switches in a spanning tree protocol (STP) network or a long distance connection.
+For instructions, see Setting the remote replication options.
+Physical paths Before replacing Fibre Channel or iSCSI physical paths, remove the TC pair
+and the remote path that are using the physical path to be replaced.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 25/255
+

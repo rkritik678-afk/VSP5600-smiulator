@@ -1,0 +1,939 @@
+=== PAGE 118 ===
+Edit Ports window
+Edit Ports confirmation window
+Addresses for Fibre Channel ports
+These addresses are available for Fibre Channel ports.
+AL-PA Loop ID
+(0~29)
+AL-PA Loop ID
+(30~59)
+AL-PA Loop ID
+(60~89)
+AL-PA Loop ID
+(90~119)
+AL-PA Loop ID
+(120~125)
+EF 0 B4 30 76 60 49 90 10 120
+E8 1 B3 31 75 61 47 91 0F 121
+E4 2 B2 32 74 62 46 92 08 122
+E2 3 B1 33 73 63 45 93 04 123
+E1 4 AE 34 72 64 43 94 02 124
+E0 5 AD 35 71 65 3C 95 01 125
+DC 6 AC 36 6E 66 3A 96 - -
+DA 7 AB 37 6D 67 39 97 - -
+D9 8 AA 38 6C 68 36 98 - -
+D6 9 A9 39 6B 69 35 99 - -
+D5 10 A7 40 6A 70 34 100 - -
+D4 11 A6 41 69 71 33 101 - -
+D3 12 A5 42 67 72 32 102 - -
+D2 13 A3 43 66 73 31 103 - -
+D1 14 9F 44 65 74 2E 104 - -
+CE 15 9E 45 63 75 2D 105 - -
+CD 16 9D 46 5C 76 2C 106 - -
+CC 17 9B 47 5A 77 2B 107 - -
+CB 18 98 48 59 78 2A 108 - -
+CA 19 97 49 56 79 29 109 - -
+C9 20 90 50 55 80 27 110 - -
+C7 21 8F 51 54 81 26 111 - -
+C6 22 88 52 53 82 25 112 - -
+C5 23 84 53 52 83 23 113 - -
+C3 24 82 54 51 84 1F 114 - -
+BC 25 81 55 4E 85 1E 115 - -
+BA 26 80 56 4D 86 1D 116 - -
+B9 27 7C 57 4C 87 1B 117 - -
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 118/779
+
+=== PAGE 119 ===
+AL-PA Loop ID
+(0~29)
+AL-PA Loop ID
+(30~59)
+AL-PA Loop ID
+(60~89)
+AL-PA Loop ID
+(90~119)
+AL-PA Loop ID
+(120~125)
+B6 28 7A 58 4B 88 18 118 - -
+B5 29 79 59 4A 89 17 119 - -
+Related tasks
+Setting the Fibre Channel port address
+Setting the fabric switch
+When you configure your storage system, specify whether the hosts and the storage system are connected via
+a fabric switch.
+The Storage Administrator (Provisioning) role is required to perform this task.
+CAUTION:
+This task cannot be performed if at least one of these conditions is met:
+Host I/O processing is being performed.
+Hosts are in reserved (mounted) status.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. Click Ports/Host Groups/iSCSI Targets.
+3. In the Ports/Host Groups/ISCSI Targets window, click the Ports tab.
+4. Select the desired port name, and then click Edit Ports.
+5. Select Fabric, and select ON if you set the fabric switch. If you did not set the fabric switch, select OFF.
+6. Click Finish.
+7. In the confirmation window:
+a. Confirm the settings.
+b. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except these:
+\ / : , ; * ? " < > |
+c. If you want to view the list of tasks for the storage system after clicking Apply, select Go to tasks
+window for status.
+8. Click Apply to submit the task.
+Related reference
+Guidelines for managing LUs
+Ports/Host Groups/iSCSI Targets window
+Fibre Channel topology
+Fibre Channel provides the following types of topology:
+Fabric: A network topology that uses a fabric switch to connect many devices (up to 16 million) together.
+FC-AL (Fibre Channel-Arbitrated Loop): A shared interface that can connect up to 126 devices (AL-
+ports) together.
+Point-to-point : The simplest fibre topology connects two devices directly together.
+When configuring your storage system, specify whether the hosts and the storage system are connected using
+a fabric switch. If a fabric switch is used, consult the documentation for the fabric switch to learn whether FC-
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 119/779
+
+=== PAGE 120 ===
+AL or point-to-point should be used. Some fabric switches require you to specify point-to-point to get the
+system running.
+The combination of the topology specified in Connection Type and the port speed specified in Port Speed is
+restricted. For details, see Available data-transfer speeds for FC ports.
+Related tasks
+Setting the Fibre Channel topology
+Related reference
+Example of FC-AL and point-to-point topology
+Example of FC-AL and point-to-point topology
+Related tasks
+Setting the Fibre Channel topology
+Related reference
+Fibre Channel topology
+Setting the Fibre Channel topology
+Use this procedure to set the topology (FC-AL or P-to-P) of a Fibre Channel port. If you do not use a fabric
+switch, specify either FC-AL or P-to-P according to the settings of the server host.
+CAUTION:
+This task cannot be performed if at least one of the following conditions is met:
+Host I/O processing is being performed.
+Hosts are in reserved (mounted) status.
+When a port has a path defined for an LDEV with the GAD reserve attribute and you need to change
+the transfer speed, the operation might fail if you configure more than one port at a time. For ports that
+have a path defined for an LDEV with the GAD reserve attribute, perform this operation on one port at a
+time.
+Note: Some fabric switches require that you specify point-to-point topology. If you enable a fabric switch, check
+the documentation for the fabric switch to determine whether your switch requires point-to-point topology.
+The Storage Administrator (Provisioning) role is required to perform this task.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. Click Ports/Host Groups/iSCSI Targets.
+3. In the Ports/Host Groups/iSCSI Targets window, click the Ports tab.
+4. Select the desired port name, and then click Edit Ports.
+5. In the Edit Ports window, under Connection Type, select FC-AL or P-to-P.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 120/779
+
+=== PAGE 121 ===
+Note: For direct attachment at 16 Gbps or higher, use point-to-point topology, not FC-AL.
+6. Click Finish.
+7. In the confirmation window:
+a. Confirm the settings.
+b. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except these:
+\ / : , ; * ? " < > |
+c. If you want to view the list of tasks for the storage system after clicking Apply, select Go to tasks
+window for status.
+8. Click Apply to submit the task.
+Related reference
+Fibre Channel topology
+Example of FC-AL and point-to-point topology
+Edit Ports window
+Ports/Host Groups/iSCSI Targets window
+Configuring hosts
+When provisioning your system, configure hosts using LUN Manager. You can manage hosts and modify the
+host configuration when the system is in operation.
+To manage hosts and modify the host configuration:
+1. Identify the desired host mode.
+2. Review the applicable host mode options (HMOs).
+3. Determine which HMOs are needed.
+4. Set host modes and HMOs for the storage system.
+Host modes and host mode options for host-facing host ports
+The following table lists the host modes and host mode options (HMOs) you can set on your storage system
+host-facing ports. Carefully review and determine which host modes you will set when configuring your storage
+system, and observe all cautions and restrictions for the host modes. The host mode and host mode options
+must be set on the host-facing port before the host is connected to that port. If you change the host mode or
+HMOs after the host is connected, you must reboot the host (server) for the new settings to be recognized.
+You can use the following host modes and host mode options when the operation mode of the port is SCSI
+mode. For details about the host modes and the host mode options available when the operation mode of the
+port is the NVMe mode, see Host modes and host mode options available for NVMe over FC.
+Host mode When to select this host mode
+00 Standard When registering Red Hat Linux server hosts or IRIX server hosts in the host
+group.*
+HMOs specific to this host mode: 68, 88, 91, 122, 131
+HMOs available to this host mode: 2, 7, 13, 22, 25, 39, 71, 78, 80, 96, 97, 113
+01 (Deprecated)
+VMware
+Do not select this host mode. Select host mode 21 VMware Extension instead.
+HMOs specific to this host mode: 54, 63, 68, 88, 110, 114, 122
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 121/779
+
+=== PAGE 122 ===
+Host mode When to select this host mode
+HMOs available to this host mode: 2, 7, 13, 22, 25, 39, 71, 78, 80, 96, 97, 113
+03 HP When registering HP-UX server hosts in the host group.
+HMOs specific to this host mode: 12, 33, 43, 60, 88
+HMOs available to this host mode: 2, 7, 13, 22, 25, 39, 71, 78, 80, 96, 97, 113
+05 [OpenVMS] When registering OpenVMS server hosts in the host group.
+HMOs specific to this host mode: 33
+HMOs available to this host mode: 2, 7, 13, 22, 25, 39, 71, 78, 80, 96, 97, 113
+07 [Tru64] When registering Tru64 server hosts in the host group.
+HMOs available to this host mode: 2, 7, 13, 22, 25, 39, 71, 78, 80, 96, 97, 113
+09 Solaris When registering Solaris server hosts in the host group.
+HMO specific to this host mode: 88
+HMOs available to this host mode: 2, 7, 13, 22, 25, 39, 71, 78, 80, 96, 97, 113
+0A [NetWare] When registering NetWare server hosts in the host group.
+HMOs available to this host mode: 2, 7, 13, 22, 25, 39, 71, 78, 80, 96, 97, 113
+0C (Deprecated)
+Windows
+Do not select this host mode. Select host mode 2C Windows Extension instead.
+HMOs specific to this host mode: 6, 40, 73, 88, 105, 110, 114, 122
+HMOs available to this host mode: 2, 7, 13, 22, 25, 39, 71, 78, 80, 96, 97, 113
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 122/779
+
+=== PAGE 123 ===
+Host mode When to select this host mode
+0F AIX When registering AIX ® server hosts in the host group.
+HMOs specific to this host mode: 15, 88
+HMOs available to this host mode: 2, 7, 13, 22, 25, 39, 71, 78, 80, 96, 97, 113,
+124
+When host mode 0F AIX ® is set, NACA ( Normal Auto Contingent Allegiance) is
+enabled automatically. To ensure that the host responds correctly to a port with
+host mode 0F AIX enabled:
+1. Shut down the host to be connected to the port.
+2. Set the host mode on the port to 0F AIX, and enable the desired HMOs.
+3. Connect the cables from the host to the port.
+4. Boot the host.
+Caution: If the host mode of a port is changed to 0F AIX and the host had already
+recognized the Inquiry response for an LDEV on the port before host mode 0F AIX
+was set, the host might experience loss of device access (LDEV or LU). The host
+must be rebooted after the host mode is changed to 0F AIX to recognize the
+change in the response to the standard inquiry.
+21 VMware Extension When registering VMware server hosts in the host group.*
+HMOs specific to this host mode: 54, 63, 68, 82, 83, 88, 110, 114, 122
+HMOs available to this host mode: 2, 7, 13, 22, 25, 39, 71, 78, 80, 96, 97, 113
+2C Windows Extension When registering Windows server hosts in the host group.*
+HMOs specific to this host mode: 6, 40, 73, 88, 105, 110, 114, 122
+HMOs available to this host mode: 2, 7, 13, 22, 25, 39, 71, 78, 80, 96, 97, 113
+*Use host mode 21 only for VMware server hosts (Hypervisor host accessing VMFS formatted datastores,
+not Raw Device Mapping (RDM) disks. But when the (Linux-based OS or Windows) Virtual Machine host
+directly recognizes and manages the I/O stack on LUs by RDM (Raw Device Mapping), then the disk should
+only be assigned a host mode that is the same as the operating system of the virtual machine, even when
+running on VMware Hypervisor.
+Unreliable access, errors, and performance problems will result if vCenter maps an RDM disk to a virtual
+machine that is part of a VMware host group with VMware host mode configured. This is because Windows
+and Linux use SCSI-3 version protocol and VMware uses SCSI-4 version protocol.
+Linux-based OS (such as Red Hat Linux) or Windows Virtual Machine (VM) server hosts that use virtual
+disks and not RDM do not need any host group mapping because they are dependent on the VMware
+Hypervisor host for creating a virtual disk (VMDK file) from the VMFS file system residing on a Hypervisor-
+only datastores, because the VM disk files are ultimately VMware VMFS file system files and not actual
+disks.
+To add VMware Hypervisor (not virtual machine) hosts to one host group, you must set this host mode and
+these HMOs for the host group:
+Host mode: 21 VMware Extension
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 123/779
+
+=== PAGE 124 ===
+Host mode When to select this host mode
+Host mode options: 2, 22, 25, 54, 63, 68, and 110 (for details, contact customer support)
+Restrictions for VMware server hosts added to the host group:
+Do not attempt to set Windows or Linux HMO functions on a VMware Hypervisor, they cannot be used by
+VMware:
+Thin Provisioning
+Offloaded Data Transfer (ODX)
+The above functions are handled by the HMO 54 and 63 in the VMware host group instead.
+Related tasks
+Changing the name, host mode, or host mode options of a host group
+Creating a host group and registering hosts in the host group
+Related reference
+Host mode options for host-facing ports
+Host mode options for host-facing ports
+This table lists the host mode options (HMOs) that you can enable for each host group. Enable the appropriate
+HMOs for each host group according to the host mode and your operational environment.
+HMO Function Host mode Description
+2 Test Unit Ready
+(TUR) response
+Any Purpose: By default, Reservation Conflict is returned for
+Test Unit Ready run from host without the PERSISTENT
+GROUP RESERVATION key setting.
+In the following conditions, Good Status is expected.
+When this HMO is enabled, the storage system will switch
+Test Unit Ready response to Good Status from
+Reservation Conflict.
+Use this HMO when any of the following conditions is met:
+Windows Server Failover Clustering (WSFC) is
+used.
+Microsoft Failover Cluster (MSFC) is used.
+Linux with cluster configuration is used.
+Symantec Cluster Server (previously known as
+Veritas Cluster Server (VCS)) is used.
+The response for SPC-3 (Good Status) is required.
+6 TPRLO 0C
+[(Deprecated)
+Windows] or 2C
+[Windows
+Extension]
+Purpose: By default, PRLO is returned for TPRLO,
+however, LOGO might be expected under the following
+conditions.
+When this HMO is enabled, the storage system will switch
+the TPRLO response to LOGO from PRLO.
+Use this HMO when all these conditions are satisfied:
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 124/779
+
+=== PAGE 125 ===
+HMO Function Host mode Description
+An Emulex host bus adapter is used in a Windows
+environment.
+The mini-port driver is used.
+TPRLO=2 is specified for the mini-port driver
+parameter of the host bus adapter.
+7 Automatic
+recognition function
+of LUN
+Any Purpose: By default, Unit Attention response is not
+returned when adding an LUN using a host group.
+However, in some cases, the host may expect Unit
+Attention.
+When this HMO is enabled, the storage system will return
+the Unit Attention response.
+Use this HMO when you want the Unit Attention (UA)
+response to be returned at SCSI path change (sense
+code: REPORTED LUNS DATA HAS CHANGED).
+Note: If the UA response occurs frequently and the load
+on the host becomes high, the data transfer cannot be
+started on the host side and timeout might occur.
+12 No display for ghost
+LUN
+03 [HP] Use this HMO when you want to suppress creation of
+device files for devices to which paths are not defined.
+13 SIM report at link
+failure
+Any Use this HMO when you want SIMs (SIM=2194XX) to be
+issued when the number of link failures detected between
+FC ports (such as SSB=B65C and DDA1) exceeds the
+threshold.
+Notes:
+1. Enable HMO 13 only when requested to do so.
+2. When you use this HMO, set this HMO on the host
+group 0 of the target port.
+15 HACMP/PowerHA® 0F [AIX] Use this HMO when HACMP* or PowerHA® is used.
+* HACMP 4.5 version 4.5.0.13 or later, HACMP 5.1
+version 5.1.0.4 or later, or HACMP 5.2 or later.
+22 Improves Mode
+Sense command
+response for a
+reserved volume
+Any Purpose: By default, Reservation Conflict is returned to
+the Mode Sense command from the host without the
+PERSISTENT GROUP RESERVATION key setting.
+In the following condition, GOOD status is expected when
+a reserved volume receives the Mode Sense command
+from a node that is not reserving this volume.
+When this HMO is enabled, the storage system will switch
+the Mode Sense command response to Good status from
+Reservation Conflict.
+Use this HMO when any of these conditions is satisfied:
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 125/779
+
+=== PAGE 126 ===
+HMO Function Host mode Description
+Veritas Cluster Server is used.
+An OS or middleware that supports SPC-4 is used.
+A single-site or GAD dual-site Clustered VMDK
+configuration is used.
+25 Support SPC-3
+behavior on
+Persistent
+Reservation
+Any Purpose: By default, Reservation Conflict is returned for
+PERSISTENT RESERVE OUT (Service Action =
+REGISTER AND IGNORE EXISTING KEY) command if
+there is no registered key to be deleted.
+In the following conditions, Good Status (SPC-3 response)
+is expected.
+When this HMO is enabled, the storage system will switch
+this command response to Good Status from Reservation
+Conflict.
+Use this HMO when one of these conditions is satisfied:
+Windows Server Failover Clustering (WSFC) is
+used.
+Microsoft Failover Cluster (MSFC) is used.
+Symantec Cluster Server (previously known as
+Veritas Cluster Server (VCS)) is used.
+There is no registered key to be deleted when
+running the PERSISTENT RESERVE OUT
+command.
+Note: Host types other than above listed in Special
+Direction expect the response when the option is set to
+OFF.
+33 Set/Report Device
+Identifier enable
+03 [HP] or 05
+[OpenVMS]
+Use this HMO when all these conditions are satisfied:
+If you assign a nickname to a device, you want to
+enable the required commands.
+You want to set UUIDs to identify logical volumes
+from the host.
+Note: When this HMO is enabled in the host mode 05
+[OpenVMS], make sure to set a UUID.
+39 Change the nexus
+specified in the
+SCSI Target Reset
+Any Use this HMO when you want to enable the host to set
+these ranges on all initiators in the host group, not only
+the initiator that issues the job resetting when receiving
+Target Reset, such as in the IBM SVC connection
+environment:
+Range of job resetting.
+Range of UAs (Unit Attentions) defined.
+40 V-VOL expansion 0C
+[(Deprecated)
+Windows] or 2C
+Purpose: This HMO is used to control whether UA is
+returned to the host when a command from the host is
+received for the LU whose capacity has been expanded.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 126/779
+
+=== PAGE 127 ===
+HMO Function Host mode Description
+[Windows
+Extension]
+Use this HMO when you want to automate recognition of
+the DP-VOL capacity after increasing the DP-VOL
+capacity.
+Note: This option is applied when UA returning to the host
+is required after the DP-VOL capacity is expanded.
+43 Queue Full
+Response
+03 [HP] Use this HMO when the command queue is full in your
+storage system connected to an HP-UX host, and you
+want to respond Queue Full (instead of Busy) from the
+storage system to the host.
+54 (VAAI) Support
+Option for the
+EXTENDED COPY
+command
+01 [(Deprecated)
+VMware] or 21
+[VMware
+Extension]
+Purpose: This HMO enables the XCOPY command to be
+used.
+When this HMO is enabled, the VENDOR SPECIFIC
+EXTENDED COPY command that the VAAI (vStorage
+APIs for Array Integration) function of VMware ESX/ESXi
+4.1 or later issues to the storage system is available.
+Notes:
+1. The HMO is set to ON only when a VMware server
+of ESX/ESXi 4.1 or later using the VAAI (vStorage
+APIs for Array Integration) function is connected.
+2. If the HMO is not applied, the VMware support
+function, Cloning file blocks, cannot be used.
+3. When the VMware ESX/ESXi 4.x server is
+connected, set HMO 54 to ON. HMO 63 is not
+necessary.
+4. When the ESXi 5.x or ESXi 6.x server is
+connected, set both HMO 54 and HMO 63 to ON.
+5. After setting HMO 54 to ON, perform an operation
+(such as a server reboot) leading to reissuing the
+INQUIRY command from the host.
+60 LUN0 Change
+Guard
+03 [HP] Use this HMO when HP-UX 11.31 is used, and you want
+to suppress the addition or deletion of LUN 0.
+63 (VAAI) Support
+Option for vStorage
+APIs based on T10
+standards
+01 [(Deprecated)
+VMware] or 21
+[VMware
+Extension]
+Purpose: This HMO enables the use of VAAI, which
+complies with SCSI T10.
+Use this HMO when you connect the storage system to
+VMware ESXi 5.0 or later and use the VAAI function for
+iSCSI T10.
+Notes:
+1. After setting this HMO, perform the operation,
+such as the server reboot that reissues the
+INQUIRY command on the host side.
+2. When ESXi 5.x or later is connected, set both
+HMO 54 and HMO 63 to ON.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 127/779
+
+=== PAGE 128 ===
+HMO Function Host mode Description
+68 Support Page
+Reclamation for
+Linux
+00 [Standard],
+01 [(Deprecated)
+VMware], or 21
+[VMware
+Extension]
+Purpose: When this HMO is enabled, the storage system
+will change the response that Linux OS can issue the
+WriteSame command to use the Page Reclamation
+function.
+Use this HMO when using the Page Reclamation function
+with a Linux host.
+Notes:
+1. The option is applied when Dynamic Provisioning
+is used by Linux 2.6.33 or higher.
+2. After setting HMO 68 to ON, perform the operation
+(such as a server reboot) that reissues the
+INQUIRY command from the host.
+71 Change the Unit
+Attention for Blocked
+Pool-VOLs
+Any Purpose: There is a possibility to prevent a device file
+from being blocked while a DP pool is blocked.
+Use this HMO when a device file is blocked while a DP
+pool is blocked.
+Note:
+This option is applied if switching sense key/sense code
+returned as a response to Check Condition when a
+read/write I/O is received while a DP pool is blocked can
+prevent a device file from being blocked, and therefore the
+extent of impact can be reduced on host side.
+73 Support Option for
+WS2012
+0C
+[(Deprecated)
+Windows] or 2C
+[Windows
+Extension]
+Purpose: Use this HMO if all the following functions
+provided by Windows Server 2012 (WS2012) or later are
+used with a Windows OS host running WS2012 or later:
+Thin Provisioning function
+OS Offloaded Data Transfer (ODX) function
+Use a combination of this HMO and HMO 114 when a
+VXIO driver with Veritas InfoScale 8.0 or later is used on
+the Windows OS host.
+Notes:
+1. After setting HMO 73 to ON, perform an operation
+(such as a server reboot) that reissues the
+INQUIRY command on the host side.
+2. This HMO is related to HMO 110. For behaviors
+when both of the options are set to ON, contact
+customer support.
+When both options are set to ON, the setting of
+HMO 73 is prioritized over that of HMO 110.
+78 The non-preferred
+path option
+Any Purpose: To prevent the decrease of the response time of
+the host I/O using Hitachi Dynamic Link Manager (HDLM).
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 128/779
+
+=== PAGE 129 ===
+HMO Function Host mode Description
+Use this HMO if the following conditions are met:
+Global-active device is used in the configuration
+with the data centers (Metro configuration).
+HDLM is used as the alternative path software.
+Notes:
+1. The option is applied when GAD is used in HDLM
+environment built between long distance data
+centers. The option is only set to host groups of
+cross paths.
+2. If this HMO is set on the wrong host group, load
+balance of HDLM with the option set cannot be
+performed intended operations, which may cause
+a performance issue.
+80 Multi Text OFF Any By using the iSCSI interface, if the storage system
+connects with the host of which OS is not supported of the
+Multi Text function. For instance, connecting the storage
+system and the host of RHEL5.0 which does not support
+the Multi Text-function.
+82 Discovery CHAP
+Mode
+21 [VMware
+Extension]
+Select this option when the CHAP authentication is
+performed at the time of the discovery login in the iSCSI
+connection environment.
+For instance: When the CHAP authentication is performed
+at the time of the discovery login in the iSCSI environment
+of the VMware host and storage system
+83 Report iSCSI Full
+Portal List Mode
+21 [VMware
+Extension]
+Use this HMO when all these conditions are met:
+Configuring alternate paths between the VMware
+host and storage system.
+Waiting for replying of the target information from
+the ports other than ports of discovery login.
+Notes:
+When this HMO is enabled, the same iSCSI target
+name and the same target number as the iSCSI
+target that receives the Send Target request are
+reported as the targets. For the target information
+that requires a portal list report, make sure that the
+iSCSI target name and the target number match
+with those of the iSCSI target under the port that
+receives the Send Target request.
+Set this HMO on all targets that require reporting.
+88 Nondisruptive
+migration (NDM)
+and global-active
+device (GAD)
+00 [Linux], 01
+[(Deprecated)
+VMware], 03
+[HP], 09
+[Solaris], 0C
+Use this HMO when converging multiple host-target ports
+used in the migration source storage system on one host
+group of the migration target storage system by enabling
+path definition from the host group to LDEVs of multiple
+virtual storage machines.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 129/779
+
+=== PAGE 130 ===
+HMO Function Host mode Description
+[(Deprecated)
+Windows], 0F
+[AIX], 21
+[VMware
+extension], 2C
+[Windows
+extension]
+Enabled: LUN path definition is enabled.
+Disabled: LUN path definition is disabled.
+This HMO setting is not supported when the HDLM or
+VxVM DMP multipath software is used.
+Notes:
+1. Apply this HMO when all the following conditions
+are met:
+- You are using the NDM or GAD function to
+migrate volumes in multiple migration source
+storage systems that use the same server.
+- You need to converge target ports used on the
+migration target storage system.
+- Host mode 00, 01 03, 09, 0C, 0F, 21, or 2C is
+used.
+2. Do not apply this HMO to host groups without the
+specified host modes enabled. Applying this HMO
+to host groups with other host modes can cause
+the following problems:
+- Path addition from the server to the migration
+target storage system might fail.
+- Display of devices that the server recognizes
+might be invalid.
+3. When using VMware NMP, use the same LUN# for
+the migration source and migration target.
+4. If an LUN path is defined from the host group to an
+LDEV defined in a virtual storage machine
+different from the one to which the host group
+belongs, this HMO cannot be set to OFF.
+91 Disable I/O wait for
+OpenStack Option
+00 [Standard] Use this HMO when manually creating host groups or
+iSCSI targets that are used as the I/O data paths for
+OpenStack.
+96 Change the nexus
+specified in the
+SCSI Logical Unit
+Reset
+Any Use this HMO when you want to enable the host to set
+these ranges on all initiators in the host group, not only
+the initiator that issues the job resetting when receiving an
+LU Reset, such as in the IBM SVC connection
+environment:
+Range of job resetting.
+Range of UAs (Unit Attentions) defined.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 130/779
+
+=== PAGE 131 ===
+HMO Function Host mode Description
+97
+Proprietary
+ANCHOR command
+support
+00 [Standard] Do not enable HMO 97 when connecting with Hitachi NAS
+Platform (HNAS). This setting does not enable any HNAS
+functionality at this time.
+Note: This HMO was intended to be used only for NAS but
+was never implemented in NAS software, and therefore it
+is currently not supported by NAS and should not be used.
+105 Task Set Full
+response in the
+event of I/O
+overload
+0C
+[(Deprecated)
+Windows] or 2C
+[Windows
+Extension]
+Use this HMO when you want to return Task Set Full
+response from the storage system to the host when an
+overload of I/Os occurs on the storage system.
+110 ODX support for
+WS2012
+01 [(Deprecated)
+[VMware], 21
+[VMware
+Extension], 0C
+[(Deprecated)
+Windows] or 2C
+[Windows
+Extension]
+Purpose: This HMO is used to enable the Windows Server
+2012 Offloaded Data Transfer (ODX) function to work.
+Use this HMO when ODX provided by Windows Server
+2012 or later is used, in the environment with which the
+WS2012 or later host connects.
+Notes:
+1. After setting HMO 110 to ON, perform an
+operation (such as a server reboot) leading to
+reissuing the INQUIRY command from the host.
+2. When VMware and Linux servers, or VMware and
+Windows servers are added to the same host
+group, select VMware Extension for the host mode
+and then set the option to ON.
+3. This HMO is related to HMO 73. For behaviors
+when both of the options are set to ON, contact
+customer support.
+When both options are set to ON, the setting of
+HMO 73 is prioritized over that of HMO 110.
+113 iSCSI CHAP
+Authentication Log
+Any Use this HMO when the result of the CHAP authentication
+is output to the audit log (DKC).
+Notes:
+1. When you use this HMO, set this HMO on the host
+group 0.
+2. The setting of this HMO applies to all iSCSI targets
+on the port. Therefore, set this HMO only in iSCSI
+target 00 of the port.
+114 Automatic
+asynchronous
+reclamation on ESXi
+6.5 or later
+01 [(Deprecated)
+[VMware], 21
+[VMware
+Extension], 0C
+[(Deprecated)
+Windows], or 2C
+If either of the following conditions is met:
+Use a combination of this HMO and HMO 63 when
+connecting to VMware ESXi 6.5 or later, and when
+using the zero data page reclamation function
+which is performed automatically if files on the
+VMFS (Virtual Machine File System) are deleted.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 131/779
+
+=== PAGE 132 ===
+HMO Function Host mode Description
+[Windows
+Extension]
+Use a combination of this HMO and HMO 73 when
+a VXIO driver with Veritas InfoScale 8.0 or later is
+used on the Windows OS host.
+Notes:
+1. The option is applied to use Auto UNMAP with
+ESXi6.5 or later.
+2. After setting HMO 114 to ON, perform an
+operation (such as a server reboot) leading to
+reissuing the INQUIRY command from the host
+side.
+122 TASK SET FULL
+response after
+reaching QoS upper
+limit
+01 [(Deprecated)
+VMware], 21
+[VMware
+Extension], 0C
+[(Deprecated)
+Windows], 2C
+[Windows
+Extension], or 00
+[Standard]
+Use this HMO when a Windows/Linux/VMware host is
+connected, and when the QoS upper limit is reached, if
+you want to return a TASK SET FULL response to the host
+in order not to retain an I/O inside the storage system.
+Note: If this option is set for a host other than a
+Windows/Linux/VMware host, an I/O might not be issued
+from the host.
+124 Guaranteed
+response during
+controller failure
+0F [AIX] Use this HMO when connecting to an AIX™ host and
+using HDLM-EX as the alternative path software.
+Note: If this option is set for a configuration other than the
+AIX™ host and HDLM-EX, an I/O might not be issued
+from the host.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 132/779
+
+=== PAGE 133 ===
+HMO Function Host mode Description
+131 WCE bit OFF mode 00 [Standard] Purpose: This HMO is used to change the WCE (Write
+Cache Enable) bit in Cache Mode page (08h) of the Mode
+Sense command to OFF "Write Cache Disabled", which is
+returned to the host.
+Use this HMO when an I/O performance problem occurs
+while Oracle ASM is used in Linux environment.
+Notes:
+1. The option is applied when an I/O performance
+issue occurs while Oracle ASM is used in a Linux
+environment. In other environments than Linux,
+the behavior when the option is used is not
+guaranteed.
+2. This option is related to system option mode
+(SOM) 779.
+3. After setting this HMO to ON, perform an operation
+(such as server reboot) by which the INQUIRY
+command is run again on the host side.
+4. With the support for this HMO, only the outside I/F
+is changed, but there is no change in cache used
+internally in the storage system. (because the
+cache in the storage system is equal to non-
+volatile memory by battery).
+Related tasks
+Changing the name, host mode, or host mode options of a host group
+Creating a host group and registering hosts in the host group
+Related reference
+Host modes and host mode options for host-facing host ports
+Replication port host mode options
+The following host mode options should only be set on the host group configured on ports designated for
+replication. When applied to the host group of ports designated for replication, these HMOs will cause a link
+down and up event. Therefore, it is recommended to apply these HMOs prior to putting the link in production.
+Furthermore, all supported VSP 5000 series operating systems can send traffic through the designated
+replication link when these HMOs are enabled on the host group of the designated replication ports. Ensure
+that the desired HMOs are set on the host group of both the source and the destination designated replication
+group.
+To keep the configuration simple, administrators are advised to simply set these HMOs on the default host
+group of the ports designated for replication and to keep LUN security turned off. If you must enable LUN
+security, then you must create an arbitrary host group on the designated replication port, register the WWPN of
+the desired remote array replication port to the host group, apply the desired host mode options to this host
+group, and turn LUN security on. To delete this arbitrary host group, first set the disable the host mode option
+on the host group.
+HMO Function Host mode Description
+49 16GFC CHA Any Set this HMO only on
+your 16GFC CHA ports.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 133/779
+
+=== PAGE 134 ===
+HMO Function Host mode Description
+Do not set this HMO on
+your 32GFC CHA ports.
+50 16GFC CHA Any Set this HMO only on
+your 16GFC CHA ports.
+Do not set this HMO on
+your 32GFC CHA ports.
+51 Round Trip Set Up Option Any Use this HMO if you want
+to adjust the response
+time of the host I/O, for
+example when the
+distance between the
+primary and secondary
+storage systems in the
+TrueCopy or global-active
+device pair is long
+(approximately 100 km)
+and point-to-point
+topology is used.
+Finding the WWN of a host bus adapter
+Before physically attaching the storage system to hosts, some preparation work needs to be performed.
+About finding the WWN of a host bus adapter
+After you verify that the Fibre Channel adapters and device drivers are installed on the open-system hosts, you
+must find the World Wide Name (WWN) of each host bus adapter that will be connected to the storage system.
+The WWN is a unique identifier (16 hexadecimal digits) for a host bus adapter in an open-systems host. The
+method for finding the WWN of a host adapter depends on the operating system of the host. Make sure to
+record the WWNs of the host adapters, because you will need to enter these WWNs in Device Manager -
+Storage Navigator windows when you specify the hosts connected to your storage system.
+Related tasks
+Finding a WWN on a Windows host
+Finding a WWN on a Solaris host
+Finding a WWN on an HP-UX host
+Creating a host group and registering hosts in the host group
+Changing WWN or nickname of a host bus adapter
+Deleting WWNs
+Related reference
+Finding a WWN on an AIX , IRIX, or Sequent host
+Finding a WWN on a Windows host
+Emulex Fibre Channel adapters are supported in a Windows environment. For further information about Fibre
+Channel adapter support, or when using a Fibre Channel adapter other than Emulex, contact customer support
+for instructions on finding the WWN.
+Before attempting to acquire the WWN of an Emulex adapter, confirm whether the driver installed in the
+Windows 2000 or Windows Server 2003 environment is an Emulex port driver or an Emulex mini-port driver,
+and then follow the driver instructions.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 134/779
+
+=== PAGE 135 ===
+1. Verify that the Fibre Channel adapters and device drivers are installed.
+2. Log on to the Windows host with administrator access.
+3. Go to the LightPulse Utility to open the LightPulse Utility window. If you do not have a shortcut to the
+utility:
+a. Go to the Start menu, select Find and choose the Files and Folders option.
+b. On the Find dialog box, in Named type lputilnt.exe, and from the Look in list, select the data
+drive that contains the Emulex mini-port driver.
+c. Select Find Now to search for the LightPulse utility.
+If you still cannot find the LightPulse utility, contact Emulex technical support.
+d. Select lputilnt.exe from the Find: Files named list, and then press Enter.
+4. On the LightPulse Utility window, verify that any installed adapters are displayed in the tree.
+5. In the Category list, select the Configuration Data option.
+6. In the Region list, select the 16 World-Wide Name option. The WWN of the selected adapter is
+displayed in the list on the right of the window.
+Related concepts
+About finding the WWN of a host bus adapter
+Finding a WWN on a Solaris host
+JNI Fibre Channel adapters are supported in a Solaris environment. For further information about Fibre
+Channel adapter support, or if using a Fibre Channel adapter other than JNI, contact customer support for
+instructions for finding the WWN.
+1. Verify that the Fibre Channel adapters and device drivers are installed.
+2. Log on to the Solaris host with root access.
+3. Use the dmesg |grep Fibre command to list the installed Fibre Channel devices and their WWNs.
+4. Verify that the Fibre Channel adapters listed are correct, and record the listed WWNs.
+Example:
+# dmesg |grep Fibre          <- Enter the dmesg command.
+ : 
+fcaw1: JNI Fibre Channel Adapter model FCW 
+fcaw1: Fibre Channel WWN: 200000e0694011a4      <- Record the WWN. 
+fcaw2: JNI Fibre Channel Adapter model FCW 
+fcaw2: Fibre Channel WWN: 200000e06940121e     <- Record the WWN.
+#
+Related concepts
+About finding the WWN of a host bus adapter
+Finding a WWN on an AIX , IRIX, or Sequent host
+To find the WWN in an IBM® AIX ®, SGI Irix, or Sequent environment, use the fabric switch that is connected to
+the host. The method of finding the WWN of the connected server on each port using the fabric switch depends
+on the type of switch. For instructions on finding the WWN, see the manual of the corresponding switch.
+Related concepts
+About finding the WWN of a host bus adapter
+Finding a WWN on an HP-UX host
+1. Verify that the Fibre Channel adapters and the Fibre Channel device drivers are installed.
+2. Log in to the HP-UX host with root access.
+3. At the command line prompt, type:
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 135/779
+

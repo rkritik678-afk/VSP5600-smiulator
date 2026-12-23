@@ -1,0 +1,3458 @@
+--- PAGE 316 ---
+secondary sites
+(horctakeover)
+* If both the copy source and the copy destination of the volumes for a UR pair are DP-VOLs, and the
+copy destination volume is set as the P-VOL of SI and Volume Migration (VM), you cannot create the
+UR pair. Release the SI and VM pairs, and then create a UR pair. After that, re-create the SI and VM
+pairs.
+Configurations with SI secondary volumes
+The following figure shows an SI primary volume used as the production volume. A remote UR backup copy is
+made of the SI secondary volume. The SI pair must be in PSUS status to perform the UR operation.
+In this configuration, before creating a UR pair, you must set the SI pair in the PAIR status, split the SI pair, and
+then set it in the PSUS status. The following table shows possibilities of UR pair operations according to the SI
+S-VOL status.
+UR pair
+operations
+SI S-VOL status
+(VSP 5000
+series)
+COPY(PD)/COPY
+COPY(SP)/COPY
+COPY(RS)/COPY
+(VSP G/F350,
+G/F370, G/F700,
+G/F900, VSP E
+series)
+COPY
+PAIR (VSP 5000
+series)
+PSUS(SP)/PSUS
+(VSP G/F350,
+G/F370,
+G/F700,G/F900,
+VSP E series)
+PSUS(SP)
+PSUS PSUE (VSP 5000
+series)
+COPY(RS-
+R)/RCPY
+(VSP
+G/F350,
+G/F370,
+G/F700,
+G/F900,
+VSP E
+series)
+RCPY
+Create No No No Yes Yes No
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 316/477
+
+
+--- PAGE 317 ---
+Split P-VOL
+specified
+No No No Yes Yes No
+Split S-VOL
+specified
+No No No Yes Yes No
+Resync P-VOL
+specified
+No No No Yes No* No
+Resync S-VOL
+specified
+No No No No No No
+Delete Yes Yes Yes Yes Yes Yes
+Switch
+operations
+between the
+primary and
+secondary sites
+(horctakeover)
+No No No No No No
+* The UR pair cannot be resynchronized because the content of the SI S-VOL is not guaranteed.
+Pair status and data currency
+The following table shows whether the data in a shared volume is current, given the combined status.
+UR pair
+status
+SI pair status
+COPY(PD)/COPY PAIR COPY(SP)/COPY PSUS COPY(RS/COPY,
+COPY(RS-
+R)/COPY
+PSUE
+COPY Not Current Not
+Current
+Not Current Current Not Current Not
+Current
+PAIR Not Current Not
+Current
+Not Current Current Not Current Not
+Current
+PSUS/PSUE Not Current Current Current Current Current Not
+Current
+Check pair status for shared volumes as follows:
+For UR, check status of the primary volume or secondary volume.
+For SI, check status of the primary volume.
+SI supports multiple secondary volumes for each primary volume. When you check pair status, the system
+returns status for only one pair: the pair whose secondary volume has the lowest LDEV ID. To see status for
+the pairs with a different secondary volume, direct a host query to the specific secondary volume using the
+secondary volume’s LDEV ID in the host command.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 317/477
+
+
+--- PAGE 318 ---
+UR CLI reference
+You can use lists of Universal Replicator operations and the corresponding CLI commands (CCI) as a
+reference guide.
+Configuration operations
+The following table lists the UR configuration operations and provides the corresponding CCI commands.
+Operation Options In HDvM -
+SN?
+CCI command and options
+Edit Ports (VSP
+5000 series)
+Port Attribute Yes raidcom modify port
+-port_attribute port attribute
+Add Remote
+Connection
+Connection Type
+(VSP 5000 series)
+Yes None
+Remote Storage
+System
+Yes3 raidcom add rcu
+-rcu serial# mcu# rcu# id
+Remote Paths Yes3 raidcom add rcu
+-cu_free serial# id pid
+RIO MIH Time Yes3 raidcom modify rcu
+-rcu_option mpth rto rtt[fzd|fze]
+Create Journals
+(VSP 5000
+series)
+System Type Yes raidcom add journal
+[-timer_type timer_type]1
+Journal ID Yes raidcom add journal
+-journal_id journal ID#
+Data Overflow
+Watch2, 4
+Cache Mode2
+Timer Type2
+Yes raidcom modify journal
+[-data_overflow_watchtime] [-cache_mode {y | n}][-
+timer_type timer type]
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 318/477
+
+
+--- PAGE 319 ---
+Operation Options In HDvM -
+SN?
+CCI command and options
+MP Unit ID2 Yes raidcom modify journal
+-mp_blade_id mp#
+Create Journal (
+VSP E series)
+Journal ID Yes raidcom add journal
+-journal_id journal ID#
+MP Unit ID2 Yes raidcom modify journal
+-mp_blade_id mp#
+Data Overflow Watch2 Yes raidcom modify journal
+-data_overflow_watch time
+Cache Mode2 Yes raidcom modify journal
+-cache_mode {y|n}
+Edit Mirror
+Options(VSP
+5000 series)
+Path Watch Time Yes raidcom modify journal
+-path_blocked_watch time [-mirror_id mu#]
+Edit Journal
+Options ( VSP E
+series)
+Data Overflow Watch2 Yes raidcom modify journal
+-data_overflow_watch time
+Cache Mode2 Yes raidcom modify journal
+-cache_mode {y|n}
+Assign Journal
+Volume
+None Yes raidcom add journal
+-journal_id journalID#
+Add Reserve
+Journal Volume
+(VSP 5000
+series)
+None Yes raidcom add journal
+-journal_id journalID#
+-ldev_id ldev#
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 319/477
+
+
+--- PAGE 320 ---
+Operation Options In HDvM -
+SN?
+CCI command and options
+Assign MP Unit
+ID
+MP Unit ID Yes raidcom add journal
+[ -mp_blade_id mp# ]
+Edit Remote
+Replica Options
+Copy Type Yes None
+Maximum Initial Copy
+Activities
+Yes None
+Notes:
+1. (VSP 5000 series) The journal will be created as an open system journal if you do not specify the -
+timer_type option. If you specify -timer_type, the journal will be created for mainframe systems.
+2. (VSP 5000 series) Data Overflow Watch, Cache Mode (enable or disable), and Timer Type can be
+specified at the same time as MP Unit ID using Device Manager - Storage Navigator. You can specify
+them one-by-one with CCI.
+(VSP E series) MP Unit ID, Data Overflow Watch, and Cache Mode can be specified all at once using
+Device Manager - Storage Navigator. You can specify them one-by-one with CCI.
+For details, see the Command Control Interface User and Reference Guide.
+3. In a configuration where the following storage systems are connected with each other, you cannot
+perform operations involving remote paths from Device Manager - Storage Navigator on VSP 5000
+series. Perform operations involving remote paths from CCI.
+VSP 5000 series (any microcode version) and VSP E1090
+4. If you set Data Overflow Watch to 1 second or more, Inflow Control is set to enabled. If you set Data
+Overflow Watch to 0 second, Inflow Control is set to disabled.
+Pair operations
+For you to be able to manage UR pairs, you should know commands and options that control those pairs.
+The following table lists the UR pair operations and provides the corresponding CCI commands.
+Operation Options In HDvM - SN? CCI command and options
+Create UR
+Pairs
+Copy Type (VSP 5000
+series)
+Yes4 paircreate
+None
+LU Selection Yes4 paircreate1
+None
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 320/477
+
+
+--- PAGE 321 ---
+Operation Options In HDvM - SN? CCI command and options
+Base Secondary Volume Yes4 paircreate2
+None
+Mirror Selection Yes4 paircreate1
+None
+CTG ID Yes4 paircreate
+-f[g] fence [CTG ID]
+Initial Copy Type Yes4 paircreate
+[-nocopy | -nocsus]
+Initial Copy Priority Yes4 paircreate
+None
+Error Level Yes4 None
+Split Pairs Secondary Volume Write Yes pairsplit
+-rw
+Split Mirrors Secondary Volume Write Yes None
+Split Mode Yes pairsplit
+[-P]
+Resync Pairs Copy Priority Yes pairresync
+None
+Error Level Yes pairresync
+-nomsg
+Resync
+Mirrors
+None Yes None
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 321/477
+
+
+--- PAGE 322 ---
+Operation Options In HDvM - SN? CCI command and options
+Delete Pairs None Yes pairsplit
+-S
+Delete
+Mirrors
+Delete Mode Yes None
+Switch host
+control3
+None No pairsplit
+-R[-S|B]
+Notes:
+1. The LU and Mirror options cannot be specified with the paircreate command. Instead, you must
+specify them in the configuration definition file, in advance, and then run the pair create command.
+2. The Base Secondary volume and the Secondary volumes options cannot be specified with the
+paircreate command. Instead, you must specify them in the configuration definition file, in advance,
+and then run the pair create command.
+3. Switches the control from the primary site host to the secondary site host.
+4. When using a volume connected to a host by using NVMe-oF, the pair creation cannot be performed
+by HDvM - SN. Use CCI for the operation.
+Monitoring operations
+The following table lists the UR monitoring operations and provides the corresponding CCI commands.
+Operation Options In HDvM - SN? CCI command and options
+View Pair Properties None Yes pairdisplay
+-m mode
+View Pair Synchronization Rate None Yes pairdisplay
+-fc
+View Remote Connection Properties None Yes pairdisplay
+-m mode
+Maintenance operations
+The following table lists the UR maintenance operations and provides the corresponding CCI commands.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 322/477
+
+
+--- PAGE 323 ---
+Operation Options In HDvM - SN? CCI command and options
+Edit Pair Options Error Level Yes pairresync
+None
+Force Delete Pairs (UR
+Pairs)
+None Yes None
+Edit Journal Options None Yes raidcom modify journal
+None
+Edit Mirror Options None Yes None
+Assign Journal Volumes None Yes raidcom add journal
+-journal_id journal ID#
+Delete Journals None Yes raidcom delete journal
+-journal_id journal ID#
+Edit Remote Connection
+Options
+RIO MIH Time Yes* raidcom modify rcu
+-rcu_option
+Add Remote Paths None Yes* raidcom add rcu_path
+None
+Remove Remote Paths None Yes* raidcom delete rcu_path
+None
+Remove Remote
+Connections
+None Yes* raidcom delete rcu
+None
+Assign Remote Command
+Devices
+None Yes None
+Release Remote Command
+Devices
+None Yes None
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 323/477
+
+
+--- PAGE 324 ---
+Operation Options In HDvM - SN? CCI command and options
+* In a configuration where the following storage systems are connected with each other, you cannot perform
+operations involving remote paths from Device Manager - Storage Navigator on VSP 5000 series. Perform
+operations involving remote paths from CCI.
+VSP 5000 series (all microcode versions) and VSP E1090
+Parameter range for CCI options
+The following table shows the range of parameters that can be set for CCI options. For details about CCI
+commands, see the Command Control Interface Command Reference.
+Parameter Range
+Mirror ID (MU#)
+0 to 3
+CTG ID VSP E590, VSP E790, VSP F350, VSP F370, VSP F700, VSP
+G350, VSP G370, VSP G700: 0 to 127
+VSP E990, VSP E1090, VSP F900, VSP G900, VSP 5000
+series: 0 to 255
+Journal ID VSP E590, VSP E790, VSP F350, VSP F370, VSP F700, VSP
+G350, VSP G370, VSP G700: 0 to 255
+For VSP E590, VSP E790, VSP G/F370, VSP G/F700,
+256 journal IDs are available, but you can use only 128
+of those IDs.
+For VSP G/F350, 256 journal IDs are available, but you
+can use only 32 of those IDs. If shared memory
+"Extension1" is implemented, you can use up to 128.
+VSP E990, VSP E1090, VSP F900, VSP G900, VSP 5000
+series: 0 to 255
+Path group ID VSP F350, VSP F370, VSP F700, VSP F900, VSP G350, VSP
+G370, VSP G700, VSP G900, VSP E series: 0 to 255
+VSP 5000 series: 0 to 63
+Consistency group operations
+The following table lists the UR consistency group operations and provides the corresponding CCI commands.
+Operation In HDvM - SN CCI command and options
+Create or add pairs to the CTG Yes2 paircreate
+-f[g] fence[CTG ID]
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 324/477
+
+
+--- PAGE 325 ---
+Operation In HDvM - SN CCI command and options
+Split pairs in the CTG (no reservation
+time)
+No pairsplit
+-S1
+Resync pairs in the CTG No pairresync
+-f[g] fence[CTG ID]
+Delete pairs in the CTG No pairsplit
+-S
+Switch the control from the primary
+site host to the secondary site host
+No pairsplit
+-R[S|B]
+1. Volumes that you want to release the pair simultaneously must be in the same consistency group in
+advance.
+2. When using a volume connected to a host by using NVMe-oF, the pair creation cannot be performed
+by HDvM - SN. Use CCI for the operation.
+UR GUI reference
+As a reference, you can view Universal Replicator windows, dialog boxes, fields, and behaviors in the Device
+Manager - Storage Navigator GUI.
+Journals window
+Use this window to view details about journals and their properties.
+Summary
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 325/477
+
+
+--- PAGE 326 ---
+Item Description
+Number of Journals Total number of journals, with the maximum
+number in parentheses.
+Number of EXCTGs (VSP 5000 series) Number of the EXCTGs in use.
+Journals tab
+Item Description
+Journal ID Journal identifier. Clicking the link displays more information about the journal and
+assigned mirrors and journal volumes.
+Journal Type (VSP
+5000 series)
+Journal type (same value as Copy Type).
+Attribute Whether the journal is Master, Restore, Master/Restore, or Initial.
+Number of Journal
+VOLs
+Number of journal volumes registered in the journal.
+Journal Capacity Capacity of the journal volume registered in the journal. If two journal volumes are
+registered, the capacity of the reserve journal volume is subtracted from the total
+capacity.
+Number of Data
+VOLs
+Number of volumes associated with the journal.
+(VSP 5000 series) If the journal uses multiple mirror IDs, volumes in mirrors with Hold,
+Holding, or Hold(Failure) status are not included.
+(VSP Gx00 models, VSP Fx00 models, VSP E series) With the delta resync
+configuration, the number of data volumes registered to the journal of the mirrors not for
+delta resync is displayed. The number of volumes registered to the journal of the delta
+resync mirrors (whose status is Hold, Holding, or Hold(Failure)) is not displayed.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 326/477
+
+
+--- PAGE 327 ---
+Item Description
+Data Capacity Total capacity of all the associated volumes.
+(VSP 5000 series) If the journal uses multiple mirror IDs, the capacity of volumes in
+mirrors with Hold, Holding, or Hold(Failure) status is not included.
+(VSP Gx00 models and VSP Fx00 models) With the delta resync configuration, the
+number of data volumes registered to the journal of the mirrors not for delta resync is
+displayed. The number of volumes registered to the journal of the delta resync mirrors
+(whose status is Hold, Holding, or Hold(Failure)) is not displayed.
+MP Unit ID* MP Unit ID identifier.
+Encryption* Journal's encryption information:
+Enabled: The journal contains only encrypted volumes.
+Disabled: The journal contains only unencrypted volumes.
+Mixed: The pool to which the journal volume belongs contains two or more of the
+following:
+Volume for which encryption is enabled
+Volume for which encryption is disabled
+External volume
+Note: Encryption of data is not ensured in an LDEV with the Mixed encryption
+status. To manage data encryption, use an LDEV in which Encryption is Enabled
+or Disabled.
+Hyphen (-): The pool to which the journal volume belongs is an external volume,
+created in a migration volume (VSP 5000 series) or blocked.
+Inflow Control* Whether the flow of update data to the journal volume is restricted by slowing the
+response to hosts.
+Data Overflow
+Watch*
+Number of seconds the system monitors metadata and journal data when the journal
+volume is full (100%). If Inflow Control is disabled, a hyphen (-) is displayed.
+Cache Mode* Whether journal data is stored in cache memory in the restore journal.
+Enable: Journal data is stored in cache memory. When the available cache
+memory becomes insufficient, the journal data is also stored in a journal volume.
+Disable: Journal data is stored in a journal volume instead of cache memory.
+This setting is disabled in the master journal. However, this setting is enabled if
+you use the horctakeover command of CCI (for Universal Replicator) or the YK
+RESYNC REVERSE command of Business Continuity Manager (for Universal
+Replicator for Mainframe) to change the master journal to the restore journal.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 327/477
+
+
+--- PAGE 328 ---
+Item Description
+Timer Type* (VSP
+5000 series)
+Type of clock used for consistency time. A hyphen (-) is displayed for UR pairs.
+System: Mainframe system clock
+Local: System clock is not used
+None: Mainframe system clock
+EXCTG Setting*
+(VSP 5000 series)
+If journals are registered in the EXCTG, the following information is displayed.
+EXCTG ID: Displays the EXCTG ID.
+Super DKC: Displays the Super DKC device name followed by slash (/), and the
+serial number on the right side of the slash (/).
+A hyphen (-) is displayed if no journal is registered in the EXCTG.
+Create Journals Opens the Create Journals window
+Edit Journal
+Options
+Opens the Edit Journal Options window
+Delete Journals Opens the Delete Journals window
+More Actions When clicked, opens menu for accessing:
+Assign MP Unit ID window
+Force Remove Journals from EXCTG window (VSP 5000 series)
+Export window
+*These items do not appear in the table by default. To display these items, you must change the column
+settings for the table (click Column Settings).
+EXCTGs tab (VSP 5000 series)
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 328/477
+
+
+--- PAGE 329 ---
+Item Description
+Add Journals Clicking opens the Add Journal window, which is used to register journals in an EXCTG.
+Remove Journals Clicking opens the Remove Journal window, which is used to remove journals from an
+EXCTG.
+Initialize EXCTGs Clicking the link opens the Initialize EXCTGs window, which is used to remove all
+journals from an EXCTG.
+Export Clicking opens a window for exporting information about the EXCTG.
+EXCTG ID EXCTG identifier. Clicking the link opens the EXCTG Properties window.
+Attribute ECXTG attributes, which can be:
+Master: Primary storage system EXCTG
+Restore: Secondary storage system EXCTG
+Initializing: Journal deletion is in progress.
+Free: No journal is registered in the EXCTG.
+Updating: Registering journals is in process.
+Number of Storage
+Systems
+Number of storage systems registered in the EXCTG.
+Number of
+Journals
+Number of journals registered in the EXCTG.
+Journal Volumes window
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 329/477
+
+
+--- PAGE 330 ---
+Use this window to view detailed information about individual journals, including the mirrors and journal
+volumes assigned to it.
+Summary section
+Item Description
+Journal ID Journal identifier.
+Journal Type (VSP
+5000 series)
+Journal type (same value as Copy Type).
+Attribute Whether the journal is Master, Restore, Master/Restore, or Initial (registered but no pair
+volumes assigned).
+Number of Journal
+VOLs
+Number of journal volumes registered in the journal, with the maximum number allowed
+in parentheses.
+Journal Capacity Capacity of the journal volume registered in the journal. If two journal volumes are
+registered, the capacity of the reserve journal volume is subtracted from the total
+capacity.
+Number of Data
+VOLs
+Number of volumes associated with the journal.
+(VSP 5000 series) If the journal uses multiple mirror IDs, volumes in mirrors with Hold,
+Holding, or Hold(Failure) status are not included.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 330/477
+
+
+--- PAGE 331 ---
+Item Description
+(VSP Gx00 models and VSP Fx00 models) With the delta resync configuration, the
+number of data volumes registered to the journal of the mirrors not for delta resync is
+displayed. The number of volumes registered to the journal of the delta resync mirrors
+(whose status is Hold, Holding, or Hold(Failure)) is not displayed.
+Data Capacity Total capacity of all the associated volumes.
+(VSP 5000 series) If the journal uses multiple mirror IDs, volumes in mirrors with Hold,
+Holding, or Hold(Failure) status are not included.
+(VSP Gx00 models and VSP Fx00 models)With the delta resync configuration, the
+number of data volumes registered to the journal of the mirrors not for delta resync is
+displayed. The number of volumes registered to the journal of the delta resync mirrors
+(whose status is Hold, Holding, or Hold(Failure)) is not displayed.
+MP Unit ID MP unit identifier
+Encryption Journal's encryption information:
+Enabled: The journal contains only encrypted volumes.
+Disabled: The journal contains only unencrypted volumes.
+Mixed: The pool to which the journal volume belongs contains two or more of the
+following:
+Volume for which encryption is enabled
+Volume for which encryption is disabled
+External volume
+Note: Encryption of data is not ensured in an LDEV with the Mixed encryption
+status. To manage data encryption, use an LDEV in which Encryption is Enabled
+or Disabled.
+Hyphen (-): The pool to which the journal volume belongs is an external volume,
+created in a migration volume (VSP 5000 series), or blocked.
+Inflow Control Whether flow of update data to the journal volume is restricted by slowing the response
+to hosts.
+Data Overflow
+Watch
+Number of seconds the system monitors metadata and journal data when the journal
+volume is full (100%). A hyphen (-) displays if Inflow Control is disabled.
+Cache Mode Whether journal data is stored in cache memory on the remote side (restore journal).
+Enable: Journal data is stored in cache memory. When the available cache
+memory becomes insufficient, the journal data is also stored in a journal volume.
+Disable: Journal data is stored in a journal volume instead of cache
+memory.This setting is disabled in the master journal. However, this setting is
+enabled if you use the horctakeover command of CCI (for Universal
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 331/477
+
+
+--- PAGE 332 ---
+Item Description
+Replicator) or the YKRESYNC REVERSE command of Business Continuity
+Manager (for Universal Replicator for Mainframe) to change the master journal
+to the restore journal.
+Timer Type (VSP
+5000 series)
+Type of clock used for consistency time. A hyphen (-) is displayed for UR pairs.
+System: Mainframe system clock
+Local: System clock is not used
+None: Mainframe system clock
+Mirrors tab
+This tab displays information about the selected journal’s mirrors.
+Item Description
+Mirror ID Mirror identifier.
+Attribute Whether the journal is Master, Restore, or Initial (registered but no pair volumes
+assigned).
+Status Mirror’s status. For definitions, see Monitoring journal (mirror) status.
+Remote Storage
+System
+Displays the following information about the system connected to the system you
+accessed.:
+Model/Serial Number: Storage system model and serial number. A hyphen
+displays if the mirror attribute is Initial.
+Journal ID: Journal identifier. A hyphen displays if the mirror attribute is Initial.
+Path Group ID Path group identifier specified during pair creation.
+Number of Data
+VOLs
+Number of volumes associated with the journal.
+(VSP 5000 series) If the journal uses multiple mirror IDs, volumes in mirrors with Hold,
+Holding, or Hold(Failure) status are not included.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 332/477
+
+
+--- PAGE 333 ---
+Item Description
+(VSP Gx00 models and VSP Fx00 models) With the delta resync configuration, the
+number of data volumes registered to the journal of the mirrors not for delta resync is
+displayed. The number of volumes registered to the journal of the delta resync mirrors
+(whose status is Hold, Holding, or Hold(Failure)) is not displayed.
+Data Capacity Total capacity of all the associated volumes.
+(VSP 5000 series) If the journal uses multiple mirror IDs, volumes in mirrors with Hold,
+Holding, or Hold(Failure) status are not included.
+(VSP Gx00 models and VSP Fx00 models) With the delta resync configuration, the
+number of data volumes registered to the journal of the mirrors not for delta resync is
+displayed. The number of volumes registered to the journal of the delta resync mirrors
+(whose status is Hold, Holding, or Hold(Failure)) is not displayed.
+Remote Command
+Device
+LDEV number of the remote command device if it is assigned to the mirror.
+The column is blank if the remote command device is not assigned to the mirror.
+A hyphen (-) indicates the remote command device cannot be assigned to the
+mirror.
+CTG ID* Mirror’s consistency group identifier. A hyphen indicates there is no consistency group.
+CTG Utilization* Whether the consistency group is shared by multiple storage systems.
+Single: The consistency group consists of a single pair of primary and secondary
+storage systems.
+Multi: The consistency group consists of multiple storage systems.
+Path Watch Time* Interval from the time when a physical path failure occurs, such as a path disconnection,
+to the time when the mirror is suspended. A hyphen indicates if the status of the
+secondary mirror on the primary storage system is Hold, Holding or Hold(Failure).
+This option becomes valid when both advanced system settings No. 16 and No. 15 are
+set to OFF.
+Path Watch Time
+Transfer*
+Whether to assign the master journal’s Path Watch Time value to the restore journal.
+When transferred, the Path Watch Time values of the mirror's primary side (MCU) and
+the secondary side (RCU) will be consistent.
+Yes: Path Watch Time value will be transferred to the mirror's secondary side
+(RCU).
+No: Path Watch Time value will not be transferred to the mirror's secondary side
+(RCU).
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 333/477
+
+
+--- PAGE 334 ---
+Item Description
+Copy Pace* Pace for copying data during initial copy: Slower (default), Medium, Faster. A hyphen
+indicates that the journal is a restore journal.
+Transfer Speed* Data transfer line speed in Mbps (megabits per second): 3, 10, 100, or 256.
+Delta Resync
+Failure*
+Processing that takes place in the event of delta resync operation failure Entire Copy,
+No Copy.
+Entire Copy: The entire P-VOL is copied to the S-VOL.
+No Copy: No processing occurs. The S-VOL is not updated.
+Split Mirrors Opens the Split Mirrors window.
+Resync Mirrors Opens the Resync Mirrors window.
+Create UR Pairs Opens the Create UR Pairs window
+More Actions When clicked, opens a menu for accessing:
+Edit Mirror Options window
+View Remote Connection Properties window
+Delete Mirrors window
+Assign Remote Command Devices window
+Release Remote Command Devices window
+Export window
+*These items do not appear in the table by default. To display these items, you must change the column
+settings for the table (click Column Settings).
+Journal Volumes tab
+This tab displays information about the selected journal’s journal volumes.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 334/477
+
+
+--- PAGE 335 ---
+Item Description
+LDEV ID Journal volume’s identifier consisting of the LDKC number, CU number, and LDEV
+number. Clicking the link opens the LDEV Properties window.
+LDEV Name Name of the journal volume’s LDEV.
+Pool Name (ID) Identifier consisting of the pool name and the pool ID. Clicking the link opens a window
+with pool information.
+RAID Level Type of RAID implementation for the journal volume.
+Capacity Journal volume’s capacity.
+CLPR Journal volume’s CLPR. The CLPR ID is displayed before the colon, and the CLPR
+name is displayed after the colon.
+Encryption* Encryption information:
+Enabled: Encryption of the parity group to which the LDEV belongs is enabled,
+or a V-VOL is associated with a pool in which a pool volume has encryption
+enabled.
+Disabled: Encryption of the parity group to which the LDEV belongs is disabled,
+or a V-VOL is associated with a pool in which a pool volume has encryption
+disabled.
+Mixed: The pool to which the LDEV belongs contains two or more of the
+following:
+Volume for which encryption is enabled
+Volume for which encryption is disabled
+External volume
+Note: Encryption of data is not ensured in an LDEV with the Mixed encryption
+status. To manage data encryption, use an LDEV in which Encryption is Enabled
+or Disabled.
+Hyphen (-): The LDEV is an external volume. For DP-VOL or DP-VOL for
+Mainframe, the pool to which the LDEV belongs is either an external volume or
+blocked.
+Resource Group
+Name (ID)
+LDEV’s resource group name and identifier. The ID is enclosed in parentheses.
+Type Type of journal volume:
+Journal: Journal volume
+Reserve Journal: Reserve journal volume
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 335/477
+
+
+--- PAGE 336 ---
+Item Description
+Assign Journal
+Volumes
+Opens the Assign Journal Volumes window.
+Export Opens the window for exporting table information
+*This item does not appear in the table by default. To display this item, you must change the column settings
+for the table (click Column Settings).
+Journal Properties window
+Use this window to view information about the selected journal.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 336/477
+
+
+--- PAGE 337 ---
+Journal Properties table
+Item Description
+Journal ID Journal identifier.
+Journal Type (VSP
+5000 series)
+Journal type (same value as Copy Type).
+MP Unit ID MP unit identifier
+Encryption Journal's encryption information:
+Enabled: The journal contains only encrypted volumes.
+Disabled: The journal contains only unencrypted volumes.
+Mixed: The pool to which the journal volume belongs contains two or more of the
+following:
+Volume for which encryption is enabled
+Volume for which encryption is disabled
+External volume
+Note: Encryption of data is not ensured in an LDEV with the Mixed encryption
+status. To manage data encryption, use an LDEV in which Encryption is Enabled
+or Disabled.
+Hyphen (-): The pool to which the journal volume belongs is an external volume,
+created in a migration volume (VSP 5000 series), or blocked.
+Inflow Control Indicates whether the flow of update data to the journal volume is restricted by slowing
+the response to hosts.
+Data Overflow
+Watch
+Number of seconds the system monitors metadata and journal data when the journal
+volume is full (100%). A hyphen (-) displays if Inflow Control is disabled.
+Cache Mode Whether journal data is stored in cache memory on the remote side (restore journal).
+Enable: Journal data is stored in cache memory. When the available cache
+memory becomes insufficient, the journal data is also stored in a journal volume.
+Disable: Journal data is stored in a journal volume instead of cache memory.
+This setting is disabled in the master journal. However, this setting is enabled if
+you use the horctakeover command of CCI (for Universal Replicator) or the
+YKRESYNC REVERSE command of Business Continuity Manager (for
+Universal Replicator for Mainframe) to change the master journal to the restore
+journal.
+Timer Type (VSP
+5000 series)
+URz only.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 337/477
+
+
+--- PAGE 338 ---
+Item Description
+Type of clock used for consistency time. A hyphen (-) is displayed when Copy Type is
+UR.
+System: Mainframe system clock
+Local: System clock is not used
+None: Mainframe system clock
+Number of Journal
+VOLs
+Number of journal volumes registered in the journal, with the maximum number allowed
+in parentheses.
+Journal Capacity Capacity of the journal volume registered in the journal. If two journal volumes are
+registered, the capacity of the reserve journal volume is subtracted from the total
+capacity.
+Journal Volumes table
+Item Description
+LDEV ID Journal volume’s identifier consisting of the LDKC number, CU number, and LDEV
+number. Clicking the link opens the LDEV Properties window.
+LDEV Name Name of the journal volume’s LDEV.
+Pool Name (ID) Identifier consisting of the pool name and the pool ID. Clicking the link opens a window
+with pool information.
+RAID Level Type of RAID implementation for the journal volume.
+Capacity Journal volume’s capacity.
+CLPR Journal volume’s CLPR. The CLPR ID is displayed before the colon, and the CLPR
+name is displayed after the colon.
+Encryption Encryption information:
+Enabled: Encryption of the parity group to which the LDEV belongs is enabled,
+or a V-VOL is associated with a pool in which a pool volume has encryption
+enabled.
+Disabled: Encryption of the parity group to which the LDEV belongs is disabled,
+or a V-VOL is associated with a pool in which a pool volume has encryption
+disabled.
+Mixed: The pool to which the LDEV belongs contains two or more of the
+following:
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 338/477
+
+
+--- PAGE 339 ---
+Item Description
+Volume for which encryption is enabled
+Volume for which encryption is disabled
+External volume
+Note: Encryption of data is not ensured in an LDEV with the Mixed encryption
+status. To manage data encryption, use an LDEV in which Encryption is Enabled
+or Disabled.
+Hyphen (-): The LDEV is an external volume. For DP-VOL or DP-VOL for
+Mainframe, the pool to which the LDEV belongs is either an external volume or
+blocked.
+Resource Group
+Name (ID)
+LDEV’s resource group name and identifier. The ID is enclosed in parentheses.
+Type Type of journal volume:
+Journal: Journal volume
+Reserve Journal: Reserve journal volume
+Create Journals wizard
+Use this wizard to create journals and add journal volumes.
+Create Journals window
+Use this window to create journals and add journal volumes.
+For instructions, see the procedure in Creating journals and adding journal volumes .
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 339/477
+
+
+--- PAGE 340 ---
+Settings
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 340/477
+
+
+--- PAGE 341 ---
+Item Description
+System Type (VSP
+5000 series)
+Storage system type: Open or Mainframe.
+Journal ID Identifier for the journal, displayed in ascending order. Blank if no number is available.
+Journal Volume
+Selection
+Select Journal Volumes: When clicked, opens the Select Journal Volumes dialog
+box.
+Total Selected Journal Volumes: Number of selected journal volumes.
+Total Selected Capacity: Capacity of selected journal volumes.
+Total Selected
+Journal Volumes
+Number of journal volumes selected in the Select Journal Volumes dialog box.
+Total Selected
+Capacity
+Total capacity of the journal volume selected in the Select Journal Volumes dialog box.
+MP Unit ID Journal MP unit. Options are:
+Availability depends on system configuration.
+Auto: The default. Available when one or more MP units can be assigned
+automatically. If Auto cannot be selected, the default is the MP unit with the
+lowest number.
+Inflow Control Controls the flow of update data to the journal volume by slowing the response to hosts.
+Enable: The flow of update data is restricted.
+Disable: The flow of update data is not restricted.
+Data Overflow
+Watch
+Number of seconds the system will monitor metadata and journal data when the journal
+volume is full (100%). When the metadata area or journal data area is full and no more
+data can be stored, the system regards this as an error and suspends the pairs in the
+journal. Range is 0-600 seconds. The UR default is 60; the URz default is 20.
+In a 3DC multi-target configuration in which three UR sites are combined, if the status of
+the two mirrors in the primary site is Active and the master journal volume utilization
+exceeds 80%, a mirror with high journal utilization in the journal will be suspended by
+error, regardless of the value in Data Overflow Watch.
+Cache Mode Whether to store journal data in cache memory on the restore journal.
+Enable: Journal data is stored in cache memory. When the available cache
+memory becomes insufficient, the journal data is also stored in a journal volume.
+Disable: Journal data is stored in a journal volume instead of cache memory.
+This setting is disabled in the master journal. However, this setting is enabled if
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 341/477
+
+
+--- PAGE 342 ---
+Item Description
+you use the horctakeover command of CCI (for Universal Replicator) or the YK
+RESYNC REVERSE command of Business Continuity Manager (for Universal
+Replicator for Mainframe) to change the master journal to the restore journal.
+Timer Type (VSP
+5000 series)
+Type of clock used for consistency time. Values must be the same on primary and
+secondary storage systems. Displayed only when Mainframe is selected for System
+Type.
+System: The local storage system acquires the time-stamp information for each
+journal data.
+When a URz pair is created, the local storage system reports state-change-
+interrupt (SCI) to all hosts. The host then issues a series of sense group
+commands to determine the device status change. The local storage system
+returns the same response as if the device was added to an XRC session to
+activate I/O time-stamping for the device. When I/O time-stamping is activated,
+the MVS IOS routine adds the time stamp information (contents of time-of-day
+(TOD) clock) to each write I/O instruction for the device. A time stamp indicates
+the time when an update was made on the main host during start sub-channel
+(SSCH). Time stamps are transferred to the local storage system at each start
+I/O instruction.
+Local: The local storage system does not obtain time stamp information from
+host I/O time stamp.
+None: The local storage system obtains time stamp information from host I/O
+time stamp. Available only when copy direction is reversed, S-VOL to P-VOL.
+Add The journal setting in left hand side window is added to the Selected Journals table.
+Selected Journals table
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 342/477
+
+
+--- PAGE 343 ---
+Item Description
+Journal ID Identifier for the journal LDEV, displayed in ascending order. Blank if no number is
+available.
+Journal Type (VSP
+5000 series)
+Journal type (same value as Copy Type).
+Number of Journal
+VOLs
+Number of journal volumes registered in the journal.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 343/477
+
+
+--- PAGE 344 ---
+Item Description
+Journal Capacity Capacity of the journal volume registered in the journal. If two journal volumes are
+registered, the capacity of the reserve journal volume is subtracted from the total
+capacity.
+MP Unit ID MP unit identifier
+Encryption Journal's encryption information:
+Enabled: The journal contains only encrypted volumes.
+Disabled: The journal contains only unencrypted volumes.
+Mixed: The pool to which the journal volume belongs contains two or more of the
+following:
+Volume for which encryption is enabled
+Volume for which encryption is disabled
+External volume
+Note: Encryption of data is not ensured in an LDEV with the Mixed encryption
+status. To manage data encryption, use an LDEV in which Encryption is Enabled
+or Disabled.
+Hyphen (-): The pool to which the journal volume belongs is an external volume,
+created by migration (VSP 5000 series), or blocked.
+Inflow Control Whether flow of update data to the journal volume is restricted by slowing the response
+to hosts.
+Data Overflow
+Watch (sec)
+Number of seconds the system monitors metadata and journal data when the journal
+volume is full (100%). A hyphen (-) displays if Inflow Control is disabled.
+Cache Mode Indicates whether journal data is stored in cache memory on the restore journal.
+Enable: Journal data is stored in cache memory. When the available cache
+memory becomes insufficient, the journal data is also stored in a journal volume.
+Disable: Journal data is stored in a journal volume instead of cache
+memory.This setting is disabled in the master journal. However, this setting is
+enabled if you use the horctakeover command of CCI (for Universal
+Replicator) or the YKRESYNC REVERSE command of Business Continuity
+Manager (for Universal Replicator for Mainframe) to change the master journal
+to the restore journal.
+Timer Type (VSP
+5000 series)
+Type of clock used for consistency time. A hyphen (-) is displayed when UR is selected
+for Copy Type.
+System: Mainframe system clock
+Local: System clock is not used
+None: Mainframe system clock
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 344/477
+
+
+--- PAGE 345 ---
+Item Description
+Detail Opens the Journal Properties window for the selected journal.
+Remove Removes the selected journal from the list.
+Select Journal Volumes dialog box
+Available LDEVs table
+Item Description
+LDEV ID Journal volume’s identifier consisting of the LDKC number, CU number, and LDEV
+number.
+LDEV Name Name of the journal volume’s LDEV.
+Pool Name (ID) Identifier consisting of the pool name and the pool ID. Clicking the link opens a window
+with pool information.
+RAID Level Type of RAID implementation for the journal volume.
+Attribute Journal volume's attribute.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 345/477
+
+
+--- PAGE 346 ---
+Item Description
+SLU: Volume with SLU attribute.
+- (hyphen): The attribute is not set.
+Capacity Journal volume’s capacity.
+CLPR Journal volume’s CLPR. The CLPR ID is displayed before the colon, and the CLPR
+name is displayed after the colon.
+Encryption Encryption information:
+Enabled: Encryption of the parity group to which the LDEV belongs is enabled,
+or a V-VOL is associated with a pool in which a pool volume has encryption
+enabled.
+Disabled: Encryption of the parity group to which the LDEV belongs is disabled,
+or a V-VOL is associated with a pool in which a pool volume has encryption
+disabled.
+Mixed: The pool to which the LDEV belongs contains two or more of the
+following:
+Volume for which encryption is enabled
+Volume for which encryption is disabled
+External volume
+Note: Encryption of data is not ensured in an LDEV with the Mixed encryption
+status. To manage data encryption, use an LDEV of which Encryption is Enabled
+or Disabled.
+Hyphen (-) : The LDEV is an external volume. For DP-VOL or DP-VOL for
+Mainframe, the pool to which the LDEV belongs is either an external volume or
+blocked.
+Resource Group
+Name (ID)
+LDEV’s resource group name and identifier. The ID is enclosed in parentheses.
+Add The LDEV selected from the Available LDEVs table is added to the Selected Journal
+Volumes table.
+Remove The selected journal volume is removed from the Selected Journal Volumes table.
+Selected Journal Volumes table
+Item Description
+LDEV ID Journal volume’s identifier consisting of the LDKC number, CU number, and LDEV
+number.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 346/477
+
+
+--- PAGE 347 ---
+Item Description
+LDEV Name Name of the journal volume’s LDEV.
+Pool Name (ID) Identifier consisting of the pool name and the pool ID. Clicking the link opens a window
+with pool information.
+RAID Level Type of RAID implementation for the journal volume.
+Attribute Journal volume's attribute.
+SLU: Volume with SLU attribute.
+- (hyphen): The attribute is not set.
+Capacity Journal volume’s capacity.
+CLPR Journal volume’s CLPR. The CLPR ID is displayed before the colon, and the CLPR
+name is displayed after the colon.
+Encryption Encryption information:
+Enabled: Encryption of the parity group to which the LDEV belongs is enabled,
+or a V-VOL is associated with a pool in which a pool volume has encryption
+enabled.
+Disabled: Encryption of the parity group to which the LDEV belongs is disabled,
+or a V-VOL is associated with a pool in which a pool volume has encryption
+disabled.
+Mixed: The pool to which the LDEV belongs contains two or more of the
+following:
+Volume for which encryption is enabled
+Volume for which encryption is disabled
+External volume
+Note: Encryption of data is not ensured in an LDEV with the Mixed encryption
+status. To manage data encryption, use an LDEV of which Encryption is Enabled
+or Disabled.
+Hyphen (-) : The LDEV is an external volume. For DP-VOL or DP-VOL for
+Mainframe, the pool to which the LDEV belongs is either an external volume or
+blocked.
+Resource Group
+Name (ID)
+LDEV’s resource group name and identifier. The ID is enclosed in parentheses.
+Create Journals confirmation window
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 347/477
+
+
+--- PAGE 348 ---
+Item Description
+Journal ID Identifier for the journal LDEV, displayed in ascending order. Blank if no number is
+available.
+Journal Type (VSP
+5000 series)
+Journal type (same value as Copy Type).
+Number of Journal
+VOLs
+Number of journal volumes registered in the journal.
+Journal Capacity Capacity of the journal volume registered in the journal. If two journal volumes are
+registered, the capacity of the reserve journal volume is subtracted from the total
+capacity.
+MP Unit ID MP unit identifier
+Encryption Journal's encryption information:
+Enabled: The journal contains only encrypted volumes.
+Disabled: The journal contains only unencrypted volumes.
+Mixed: The pool to which the journal volume belongs contains two or more of the
+following:
+Volume for which encryption is enabled
+Volume for which encryption is disabled
+External volume
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 348/477
+
+
+--- PAGE 349 ---
+Item Description
+Note: Encryption of data is not ensured in an LDEV with the Mixed encryption
+status. To manage data encryption, use an LDEV in which Encryption is Enabled
+or Disabled.
+Hyphen (-): The pool to which the journal volume belongs is an external volume,
+created in a migration volume (VSP 5000 series), or blocked.
+Inflow Control Whether flow of update data to the journal volume is restricted by slowing the response
+to hosts.
+Data Overflow
+Watch (sec)
+Number of seconds the system monitors metadata and journal data when the journal
+volume is full (100%). A hyphen (-) displays if Inflow Control is disabled.
+Cache Mode Indicates whether journal data is stored in cache memory on the restore journal.
+Enable: Journal data is stored in cache memory. When the available cache
+memory becomes insufficient, the journal data is also stored in a journal volume.
+Disable: Journal data is stored in a journal volume instead of cache
+memory.This setting is disabled in the master journal. However, this setting is
+enabled if you use the horctakeover command of CCI (for Universal
+Replicator) or the YKRESYNC REVERSE command of Business Continuity
+Manager (for Universal Replicator for Mainframe) to change the master journal
+to the restore journal.
+Timer Type (VSP
+5000 series)
+URz only.
+Type of clock used for consistency time. A hyphen (-) is displayed for UR pairs.
+System: Mainframe system clock
+Local: System clock is not used
+None: Mainframe system clock
+Detail Opens the Journal Properties window for the selected journal.
+Assign Journal Volumes wizard
+Use this wizard to assign journal volumes to a journal.
+Assign Journal Volumes window
+Use this window to assign journal volumes to a journal.
+For instructions, see Creating journals and adding journal volumes and Adding an additional journal volume to
+an existing journal.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 349/477
+
+
+--- PAGE 350 ---
+Unassigned Journal Volumes table
+Item Description
+LDEV ID Journal volume’s LDEV identifier: LDKC number, CU number and LDEV number.
+LDEV Name Journal volume’s LDEV name.
+Pool Name (ID) Journal volume’s pool name and ID.
+RAID Level Journal volume’s RAID level.
+Attribute Journal volume's attribute:
+JNL VOL: Journal volume
+SLU: Volume with SLU attribute.
+- (hyphen): The attribute is not set.
+Capacity Journal volume capacity.
+CLPR Journal volume’s CLPR ID and name.
+Encryption Encryption information:
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 350/477
+
+
+--- PAGE 351 ---
+Item Description
+Enabled: Encryption of the parity group to which the LDEV belongs is enabled,
+or a V-VOL is associated with a pool in which a pool volume has encryption
+enabled.
+Disabled: Encryption of the parity group to which the LDEV belongs is disabled,
+or a V-VOL is associated with a pool in which a pool volume has encryption
+disabled.
+Mixed: The pool to which the LDEV belongs contains two or more of the
+following:
+Volume for which encryption is enabled
+Volume for which encryption is disabled
+External volume
+Note: Encryption of data is not ensured in an LDEV with the Mixed encryption
+status. To manage data encryption, use an LDEV in which Encryption is Enabled
+or Disabled.
+Hyphen (-) : The LDEV is an external volume. For DP-VOL or DP-VOL for
+Mainframe, the pool to which the LDEV belongs is either an external volume or
+blocked.
+Resource Group
+Name (ID)
+LDEV's resource group name and ID (in parentheses).
+Add The journal volume selected from the Unassigned Journal Volumes table is added to the
+Assigned Journal Volumes table.
+Remove The selected journal volume is removed from the Assigned Journal Volumes table.
+Assigned Journal Volumes table
+Item Description
+LDEV ID Journal volume’s LDEV identifier: LDKC number, CU number and LDEV number.
+LDEV Name Journal volume’s LDEV name.
+Pool Name (ID) Journal volume’s pool name and ID.
+RAID Level Journal volume’s RAID level.
+Attribute Journal volume's attribute:
+JNL VOL: The volume is a journal volume.
+SLU: Volume with SLU attribute.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 351/477
+
+
+--- PAGE 352 ---
+Item Description
+- (hyphen): The attribute is not set.
+Capacity Journal volume capacity.
+CLPR Journal volume’s CLPR ID and name.
+Encryption Encryption information:
+Enabled: Encryption of the parity group to which the LDEV belongs is enabled,
+or a V-VOL is associated with a pool in which a pool volume has encryption
+enabled.
+Disabled: Encryption of the parity group to which the LDEV belongs is disabled,
+or a V-VOL is associated with a pool in which a pool volume has encryption
+disabled.
+Mixed: The pool to which the LDEV belongs contains two or more of the
+following:
+Volume for which encryption is enabled
+Volume for which encryption is disabled
+External volume
+Note: Encryption of data is not ensured in an LDEV with the Mixed encryption
+status. To manage data encryption, use an LDEV in which Encryption is Enabled
+or Disabled.
+Hyphen (-) : The LDEV is an external volume. For DP-VOL or DP-VOL for
+Mainframe, the pool to which the LDEV belongs is either an external volume or
+blocked.
+Resource Group
+Name (ID)
+LDEV's resource group name and ID (in parentheses).
+Removable Wether the journal volumes can be removed (Yes or No). If the mirror status to which
+the journals belong is Active, the journal volumes cannot be removed.
+Assign Journal Volumes confirmation window
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 352/477
+
+
+--- PAGE 353 ---
+Selected Journal table
+Item Description
+Journal ID Journal identifier.
+Assigned Journal Volumes table
+Item Description
+LDEV ID Journal volume’s LDEV identifier: LDKC number, CU number and LDEV number.
+LDEV Name Journal volume’s LDEV name.
+Type Type of journal volume:
+Journal: Journal volume
+Reserve Journal: Reserve journal volume
+Pool Name (ID) Journal volume’s pool name and ID.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 353/477
+
+
+--- PAGE 354 ---
+Item Description
+RAID Level Journal volume’s RAID level.
+Capacity Journal volume capacity.
+CLPR Journal volume’s CLPR ID and name.
+Encryption Encryption information:
+Enabled: Encryption of the parity group to which the LDEV belongs is enabled,
+or a V-VOL is associated with a pool in which a pool volume has encryption
+enabled.
+Disabled: Encryption of the parity group to which the LDEV belongs is disabled,
+or a V-VOL is associated with a pool in which a pool volume has encryption
+disabled.
+Mixed: The pool to which the LDEV belongs contains two or more of the
+following:
+Volume for which encryption is enabled
+Volume for which encryption is disabled
+External volume
+Note: Encryption of data is not ensured in an LDEV with the Mixed encryption
+status. To manage data encryption, use an LDEV in which Encryption is Enabled
+or Disabled.
+Hyphen (-) : The LDEV is an external volume. For DP-VOL or DP-VOL for
+Mainframe, the pool to which the LDEV belongs is either an external volume or
+blocked.
+Resource Group
+Name (ID)
+LDEV's resource group name and ID (in parentheses).
+Unassigned Journal Volumes table
+Item Description
+LDEV ID Journal volume’s LDEV identifier: LDKC number, CU number and LDEV number.
+LDEV Name Journal volume’s LDEV name.
+Type Type of journal volume:
+Journal: Journal volume
+Reserve Journal: Reserve journal volume
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 354/477
+
+
+--- PAGE 355 ---
+Item Description
+Pool Name (ID) Journal volume’s pool name and ID.
+RAID Level Journal volume’s RAID level.
+Capacity Journal volume capacity.
+CLPR Journal volume’s CLPR ID and name.
+Encryption Encryption information:
+Enabled: Encryption of the parity group to which the LDEV belongs is enabled,
+or a V-VOL is associated with a pool in which a pool volume has encryption
+enabled.
+Disabled: Encryption of the parity group to which the LDEV belongs is disabled,
+or a V-VOL is associated with a pool in which a pool volume has encryption
+disabled.
+Mixed: The pool to which the LDEV belongs contains two or more of the
+following:
+Volume for which encryption is enabled
+Volume for which encryption is disabled
+External volume
+Note: Encryption of data is not ensured in an LDEV with the Mixed encryption
+status. To manage data encryption, use an LDEV in which Encryption is Enabled
+or Disabled.
+Hyphen (-) : The LDEV is an external volume. For DP-VOL or DP-VOL for
+Mainframe, the pool to which the LDEV belongs is either an external volume or
+blocked.
+Resource Group
+Name (ID)
+LDEV's resource group name and ID (in parentheses).
+Delete Journals window
+Use this window to delete journals.
+For instructions, see the procedure in Deleting journals.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 355/477
+
+
+--- PAGE 356 ---
+Item Description
+Journal ID Journal identifier.
+Journal Type (VSP
+5000 series)
+Journal type (same value as Copy Type).
+Number of Journal
+VOLs
+Number of journal volumes registered in the journal.
+Journal Capacity Capacity of the journal volume registered in the journal. If two journal volumes are
+registered, the capacity of the reserve journal volume is subtracted from the total
+capacity.
+Detail Opens the Journal Properties window for the selected journal.
+Edit Journal Options wizard
+Use this wizard to change journal options.
+Edit Journal Options window
+Use this window to change journal options.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 356/477
+
+
+--- PAGE 357 ---
+For instructions, see the procedure in Changing options used by journals .
+Item Description
+Inflow Control Whether flow of update data to the journal volume is restricted by slowing the response
+to hosts. This item cannot be set if the specified journal includes a mirror of the
+secondary site.
+Data Overflow
+Watch
+Number of seconds the system will monitor metadata and journal data to the journal
+volume when the journal volume is full (100%). The field is blank if Inflow Control is
+disabled.
+When the metadata area or journal data area are full and no more data can be stored,
+the system regards this as an error and suspends the pairs in the journal.
+The range is between 0 and 600, and the default is the value set when the journal was
+created. This item cannot be set if the specified journal includes a mirror of the
+secondary site.
+In a 3DC multi-target configuration in which three UR sites are combined, if the status of
+the two mirrors in the primary site is Active and the master journal volume utilization
+exceeds 80%, a mirror with high journal utilization in the journal will be suspended by
+error, regardless of the value in Data Overflow Watch.
+Cache Mode Indicates whether journal data is stored in cache memory on the restore journal.
+Enable: Journal data is stored in cache memory. When the available cache
+memory becomes insufficient, the journal data is also stored in a journal volume.
+Disable: Journal data is stored in a journal volume instead of cache memory.
+This setting is disabled in the master journal. However, this setting is enabled if you use
+the horctakeover command of CCI (for Universal Replicator) or the YKRESYNC REVERS
+E command of Business Continuity Manager (for Universal Replicator for Mainframe) to
+change the master journal to the restore journal.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 357/477
+
+
+--- PAGE 358 ---
+Item Description
+This item cannot be set for the intermediate site in a 3DC cascade configuration with
+three UR sites.
+Timer Type (VSP
+5000 series)
+Type of clock used for consistency time. Values must be the same on primary and
+secondary storage systems. Displayed only when Mainframe is selected for System
+Type. Not displayed for UR journals.
+System: The local storage system acquires the time-stamp information for each
+journal data.
+When a URz pair is created, the local storage system reports state-change-
+interrupt (SCI) to all hosts. The host then issues a series of sense group
+commands to determine the device status change. The local storage system
+returns the same response as if the device was added to an XRC session to
+activate I/O time-stamping for the device. When I/O time-stamping is activated,
+the MVS IOS routine adds the time stamp information (contents of time-of-day
+(TOD) clock) to each write I/O instruction for the device. A time stamp indicates
+the time when an update was made on the main host during start sub-channel
+(SSCH). Time stamps are transferred to the local storage system at each start
+I/O instruction.
+Local: The local storage system does not obtain time stamp information from
+host I/O time stamp.
+None: The local storage system obtains time stamp information from host I/O
+time stamp. Available only when copy direction is reversed, S-VOL to P-VOL.
+Edit Journal Options confirmation window
+Item Description
+Journal ID Journal identifier.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 358/477
+
+
+--- PAGE 359 ---
+Item Description
+Journal Type (VSP
+5000 series)
+Journal type (same value as Copy Type).
+Attribute Master, Restore, Master/Restore or Initial (registered but no pair volumes assigned).
+Number of Journal
+VOLs
+Number of journal volumes registered in the journal.
+Journal Capacity Capacity of the journal volume registered in the journal. If two journal volumes are
+registered, the capacity of the reserve journal volume is subtracted from the total
+capacity.
+Number of Data
+VOLs
+Number of volumes associated with the journal.
+(VSP 5000 series) If the journal uses multiple mirror IDs, volumes in mirrors with Hold,
+Holding, or Hold(Failure) status are not included.
+(VSP Gx00 models and VSP Fx00 models) With the delta resync configuration, the
+number of data volumes registered to the journal of the mirrors not for delta resync is
+displayed. The number of volumes registered to the journal of the delta resync mirrors
+(whose status is Hold, Holding, or Hold(Failure)) is not displayed.
+Data Capacity Total capacity of all the associated volumes.
+(VSP 5000 series) If the journal uses multiple mirror IDs, the capacity of volumes in
+mirrors with Hold, Holding, or Hold(Failure) status is not included.
+(VSP Gx00 models and VSP Fx00 models) With the delta resync configuration, the
+number of data volumes registered to the journal of the mirrors not for delta resync is
+displayed. The number of volumes registered to the journal of the delta resync mirrors
+(whose status is Hold, Holding, or Hold(Failure)) is not displayed.
+Inflow Control Whether flow of update data to the journal volume is restricted by slowing the response
+to hosts.
+Data Overflow
+Watch
+Number of seconds the system monitors metadata and journal data when the journal
+volume is full (100%). A hyphen (-) displays if Inflow Control is disabled.
+Cache Mode Indicates whether journal data is stored in cache memory on the restore journal.
+Enable: Journal data is stored in cache memory. When the available cache
+memory becomes insufficient, the journal data is also stored in a journal volume.
+Disable: Journal data is stored in a journal volume instead of cache memory.
+This setting is disabled in the master journal. However, this setting is enabled if
+you use the horctakeover command of CCI (for Universal Replicator) or the YK
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 359/477
+
+
+--- PAGE 360 ---
+Item Description
+RESYNC REVERSE command of Business Continuity Manager (for Universal
+Replicator for Mainframe) to change the master journal to the restore journal.
+Timer Type (VSP
+5000 series)
+URz only.
+Type of clock used for consistency time. Not displayed for UR journals.
+System: Mainframe system clock.
+Local: System clock is not used.
+None: Mainframe system clock.
+Assign MP Unit ID wizard
+Use this wizard to assign a MP unit to a journal.
+Assign MP Unit ID window
+Use this window to assign a MP unit to a journal.
+For instructions, see the procedure in Assigning an MP unit to a journal.
+Item Description
+MP Unit ID Options for selecting an MP unit.
+Availability depends on system configuration.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 360/477
+
+
+--- PAGE 361 ---
+Item Description
+Default is the current MP unit number. Blank if the MP unit numbers in the selected row
+are mixed.
+Assign MP Unit ID confirmation window
+Item Description
+Journal ID Journal identifier.
+Journal Type (VSP
+5000 series)
+Journal type (same value as Copy Type).
+Attribute Whether the journal is Master, Restore, Master/Restore, or Initial (registered but no pair
+volumes assigned).
+Number of Journal
+VOLs
+Number of journal volumes registered in the journal.
+Journal Capacity Capacity of the journal volume registered in the journal. If two journal volumes are
+registered, the capacity of the reserve journal volume is subtracted from the total
+capacity.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 361/477
+
+
+--- PAGE 362 ---
+Item Description
+Number of Data
+VOLs
+Number of volumes associated with the journal.
+(VSP 5000 series) If the journal uses multiple mirror IDs, volumes in mirrors with Hold,
+Holding, or Hold(Failure) status are not included.
+(VSP Gx00 models and VSP Fx00 models) With the delta resync configuration, the
+number of data volumes registered to the journal of the mirrors not for delta resync is
+displayed. The number of volumes registered to the journal of the delta resync mirrors
+(whose status is Hold, Holding, or Hold(Failure)) is not displayed.
+Data Capacity Total capacity of all the associated volumes.
+(VSP 5000 series) If the journal uses multiple mirror IDs, volumes in mirrors with Hold,
+Holding, or Hold(Failure) status are not included.
+(VSP Gx00 models and VSP Fx00 models) With the delta resync configuration, the
+number of data volumes registered to the journal of the mirrors not for delta resync is
+displayed. The number of volumes registered to the journal of the delta resync mirrors
+(whose status is Hold, Holding, or Hold(Failure)) is not displayed.
+MP Unit ID MP unit identifier.
+Edit Mirror Options wizard
+Use this wizard to change a mirror’s options.
+Edit Mirror Options window
+Use this window to change a mirror’s options.
+For instructions, see the procedure in Changing options used by mirrors.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 362/477
+
+
+--- PAGE 363 ---
+Item Description
+Path Watch Time Interval from the time when a physical path failure, such as disconnection of a path,
+occurs to the time when the mirror is suspended.
+The Path Watch Time value can be specified using Minutes, Hours, or Days. The range
+is 1 to 59 minutes, 1 to 23 hours, or 1 to 30 days.
+This setting becomes valid when both advanced system settings No. 16 and No. 15 are
+set to OFF.
+Path Watch Time
+Transfer
+Indicates whether to transfer the master journal's Path Watch Time value to the mirror's
+secondary side (RCU). When transferred, the Path Watch Time values of the mirror's
+primary side (MCU) and the secondary side (RCU) will be consistent.
+Yes: Path Watch Time value will be transferred to the mirror's secondary side
+(RCU).
+No: Path Watch Time value will not be transferred to the mirror's secondary side
+(RCU). Default value is No.
+Copy Pace Specifies the copy pace at which the initial copy operation is performed for each
+volume. However, Copy Pace cannot be set at the secondary site.
+Slower: An update I/O during the initial copy operation can be accepted. If you
+want to reduce the ratio of the initial copy transfer to the data transfer bandwidth,
+it is recommended to set the copy pace to Slower. The default is Slower.
+Medium: An update I/O during the initial copy operation can be accepted.
+Faster: If Faster is specified, make sure not to cause an update I/O (write from
+the host to a P-VOL). If an update I/O occurs, a data volume pair might be split
+(suspended).
+Transfer Speed Data transfer line speed in Mbps (megabits per second): 3, 10, 100, or 256.
+Delta Resync
+Failure
+Processing that takes place in the event of delta resync operation failure.
+Entire Copy: The entire P-VOL is copied to the S-VOL.
+No Copy: No processing occurs. The S-VOL is not updated.
+Delta Resync Failure cannot be set at the secondary site. Use Entire Copy if your
+journals are part of a multiple-journal configuration in a CCI consistency group.
+When you use UR with GAD, NO COPY applies regardless of the setting. If delta resync
+processing fails, no processing is performed and the S-VOL is not updated. In that case,
+resync the UR pair.
+Edit Mirror Options confirmation window
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 363/477
+
+
+--- PAGE 364 ---
+Item Description
+Journal ID Journal identifier.
+Mirror ID Mirror identifier.
+Journal Type (VSP
+5000 series)
+Journal type (same value as Copy Type).
+Attribute Whether the journal is Master, Restore, or Initial (registered but no pair volumes
+assigned).
+Status Mirror’s status.
+Path Watch Time Interval from the time when a physical path failure occurs, such as a path disconnection,
+to the time when the mirror is suspended.
+When the status of the mirror's secondary side (RCU) is Hold, Holding, or Hold(Failure),
+a hyphen (-) is displayed.
+Path Watch Time
+Transfer
+Indicates whether to transfer the master journal's Path Watch Time value to the mirror's
+secondary side (RCU). When transferred, the Path Watch Time values of the mirror's
+primary side (MCU) and the secondary side (RCU) will be consistent.
+Yes: Path Watch Time value will be transferred to the mirror's secondary side
+(RCU).
+No: Path Watch Time value will not be transferred to the mirror's secondary side
+(RCU).
+Copy Pace Pace for copying data during initial copy: Slower is the default, Medium, Faster.
+If the selected journal is a restore journal, a hyphen is displayed.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 364/477
+
+
+--- PAGE 365 ---
+Item Description
+Transfer Speed Data transfer line speed in Mbps (megabits per second): 3, 10, 100, or 256.
+This setting is disabled for the master journal. However, if you change the master
+journal to a restore journal by using CCI horctakeover command (for Universal
+Replicator) or the YKRESYNC REVERSE command of Business Continuity Manager
+(for Universal Replicator for Mainframe), this setting is enabled.
+Delta Resync
+Failure
+Processing that takes place in the event of delta resync operation failure.
+Entire Copy: The entire P-VOL is copied to the S-VOL.
+No Copy: No processing occurs. The S-VOL is not updated.
+Remote Storage
+System
+Displays the following information about the system connected to the system you
+accessed:
+Model/Serial Number: Storage system’s model and serial number. A hyphen
+displays if the mirror attribute is Initial.
+Journal ID: Journal identifier. A hyphen displays if the mirror attribute is Initial.
+Path Group ID Path group identifier specified at DKC registration.
+Number of Data
+VOLs
+Number of volumes associated with the journal.
+(VSP 5000 series) If the journal uses multiple mirror IDs, volumes in mirrors with Hold,
+Holding, or Hold(Failure) status are not included.
+(VSP Gx00 models and VSP Fx00 models) With the delta resync configuration, the
+number of data volumes registered to the journal of the mirrors not for delta resync is
+displayed. The number of volumes registered to the journal of the delta resync mirrors
+(whose status is Hold, Holding, or Hold(Failure)) is not displayed.
+Data Capacity Total capacity of all the associated volumes.
+(VSP 5000 series) If the journal uses multiple mirror IDs, volumes in mirrors with Hold,
+Holding, or Hold(Failure) status are not included.
+(VSP Gx00 models and VSP Fx00 models) With the delta resync configuration, the total
+capacity of the data volumes registered to the journal of the mirrors not for delta resync
+is displayed. The total capacity of the data volumes registered to the journal of the delta
+resync mirrors (whose status is Hold, Holding, or Hold(Failure)) is not displayed.
+Remote Command
+Device
+LDEV number of the remote command device if it is assigned to the mirror.
+The column is blank if the remote command device is not assigned to the mirror.
+A hyphen (-) indicates the remote command device cannot be assigned to the
+mirror.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 365/477
+
+
+--- PAGE 366 ---
+Assign Remote Command Devices wizard
+Use this wizard to assign remote command devices.
+Assign Remote Command Devices window
+Use this window to assign mirrors to remote command devices.
+For details, see Assigning mirrors to remote command devices for delta resync operations.
+Available Mirrors table
+Item Description
+Journal ID Journal identifier.
+Mirror ID Mirror identifier.
+Status Mirror status.
+Information Settings area
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 366/477
+
+
+--- PAGE 367 ---
+Item Description
+Remote Command
+Device
+Select the remote command device (LDKC, CU, and LDEV numbers) you want to
+assign to the mirror
+Add Adds the mirror selected in Available Mirrors table and the remote command device
+selected in Remote Command Device to the Selected Mirrors table.
+Selected Mirrors table
+Item Description
+Journal ID Journal identifier.
+Mirror ID Mirror identifier.
+Remote Command
+Device
+Displays the LDKC, CU, and LDEV numbers of the remote command device selected in
+the Remote Command Device.
+Remove Removes the mirror selected in the Selected Mirrors table.
+Assign Remote Command Devices confirmation window
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 367/477
+
+
+--- PAGE 368 ---
+Item Description
+Journal ID Journal identifier.
+Mirror ID Mirror identifier.
+Remote Command
+Device
+LDKC, CU, and LDEV numbers of the remote command device.
+Release Remote Command Devices window
+Use this window to release a remote command device from a mirror.
+For details, see the procedure in Releasing a remote command device for delta resync operations assigned to
+a mirror
+Selected Mirrors table
+Item Description
+Journal ID Journal identifier.
+Mirror ID Mirror identifier.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 368/477
+
+
+--- PAGE 369 ---
+Item Description
+Remote Command
+Device
+LDKC, CU, and LDEV numbers of the remote command device assigned to the mirror.
+Journal Type (VSP
+5000 series)
+Journal type (same value as Copy Type).
+Attribute Whether the journal is Master, Restore, or Initial (registered but no pair volumes
+assigned).
+Status Mirror’s status.
+Remote Storage
+System
+Displays the following information about the Remote Storage System.
+Model/Serial Number: Storage system model and serial number. A hyphen
+displays if the mirror attribute is Initial.
+Journal ID: Journal identifier. A hyphen displays if the mirror attribute is Initial.
+Path group ID Path group’s identifier.
+Number of Data
+VOLs
+Number of volumes associated with the journal.
+(VSP 5000 series) If the journal uses multiple mirror IDs, volumes in mirrors with Hold,
+Holding, or Hold(Failure) status are not included.
+(VSP Gx00 models and VSP Fx00 models) With the delta resync configuration, the
+number of data volumes registered to the journal of the mirrors not for delta resync is
+displayed. The number of volumes registered to the journal of the delta resync mirrors
+(whose status is Hold, Holding, or Hold(Failure)) is not displayed.
+Data Capacity Total capacity of all the associated volumes.
+(VSP 5000 series) If the journal uses multiple mirror IDs, the capacity of volumes in
+mirrors with Hold, Holding, or Hold(Failure) status is not included.
+(VSP Gx00 models and VSP Fx00 models) With the delta resync configuration, the total
+capacity of the data volumes registered to the journal of the mirrors not for delta resync
+is displayed. The total capacity of the data volumes registered to the journal of the delta
+resync mirrors (whose status is Hold, Holding, or Hold(Failure)) is not displayed.
+View Pair Synchronization Rate window
+Use this window to view the percentage of synchronized data between P-VOL and S-VOL.
+For detailed information, see Monitoring UR pair synchronization rate.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 369/477
+
+
+--- PAGE 370 ---
+Item Description
+Local Storage
+System
+Displays the following information about pair volumes in the Local Storage System.
+LDEV ID: LDEV identifier.
+LDEV Name: LDEV name.
+Pair Position: Identifies the volume as primary or secondary.
+Journal ID: Journal identifier.
+Mirror ID: Pair's mirror ID
+CLPR: CLPR ID
+Virtual storage machine: Virtual storage machine's model type and serial number.
+Virtual LDEV ID: Volume's virtual LDEV identifier.
+Virtual Device Name: Volume's virtual device name, in the format:
+virtual emulation type/number of virtual LUSE volumes/virtual CVS attribute
+- Only attributes that are specified display.
+- "CVS" displays at the end of the device name, if the virtual CVS attribute is
+specified.
+- A blank indicates no values are specified.
+Virtual SSID: Volume's virtual SSID. A blank indicates that no virtual SSID is
+specified.
+Copy Type Type of pair:
+UR: Universal Replicator
+(VSP 5000 series) URMF: Universal Replicator for Mainframe
+(VSP Gx00 models and VSP Fx00 models) TC: TrueCopy
+Status Pair's status. For more information, see Pair status definitions.
+Sub Status (VSP
+5000 series)
+S-VOL's consistency status. For URz, the SEQCHK status is displayed if there is no
+consistency in the update sequence between the S-VOL and other S-VOLs in the journal.
+Synchronization
+Rate (%)
+Displayed as follows:
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 370/477
+
+
+--- PAGE 371 ---
+Item Description
+When the volume on the local storage system is a P-VOL: Initial copy progress is
+displayed.
+When the volume on the local storage system is an S-VOL: The synchronization
+rate depends on whether the pair is split:
+If the pair is not split, a hyphen (-) is displayed.
+If the pair is split, the S-VOL synchronization rate between before and
+after the split is displayed. For example, if the S-VOL content before and
+after the split is the same, 100 is displayed.
+Caution: If the pair is split due to initial copy failure, a hyphen (-) is
+displayed. If initial copy fails, the status Initial copy failed is displayed in
+the View Pair Properties window.
+If processing has not started, "(Queuing)" is displayed.
+For the following cases, a hyphen (-) is displayed:
+When the volume in the local storage system is neither a P-VOL nor an S-
+VOL.
+When the volume in the local storage system has one of the following pair
+statuses: HOLD, HOLDING, HLDE for Universal Replicator pairs, and
+Hold, Holding, Hlde for Universal Replicator for Mainframe pairs.
+Remote Storage
+System
+Displays the following information about pair volumes in the Remote Storage System.
+Model/Serial Number: Storage system model name and serial number.
+LDEV ID: LDEV identifier.
+Journal ID: Journal identifier.
+Virtual storage machine: Virtual storage machine's model type and serial number.
+Virtual LDEV ID: Volume's virtual LDEV identifier.
+Path Group ID Path group identifier
+Refresh When clicked, updates information in the window.
+Create UR Pairs wizard
+Use this wizard to create UR pairs.
+Create UR Pairs window
+Use this window to create pairs.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 371/477
+
+
+--- PAGE 372 ---
+Settings
+Item Description
+Copy Type Type of pair:
+Universal Replicator
+Universal Replicator for Mainframe
+Remote Storage System Selections in the remote system.
+Model / Serial Number: Select the model and
+serial number.
+Path Group ID: Select the ID of the path
+group.
+Primary Volume Selection
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 372/477
+
+
+--- PAGE 373 ---
+Item Description
+Use Existing Volumes of UR
+Pairs
+UR only.
+Yes: Create a pair using the existing volumes of UR pairs. Select this
+item when creating a pair with 3DC multi-target by 3 UR sites or with
+cascade configuration.
+No: Create a pair without using the existing volumes of UR pairs.
+Select this item when not creating a pair with 3DC multi-target by 3 UR
+sites or with cascade configuration.
+Use Existing Volumes of
+URMF Pairs (VSP 5000
+series)
+URz only.
+Yes: Create a pair using the existing volumes of URz pairs. Select this
+item when creating a pair with 3DC multi-target by 3 URz sites or with
+cascade configuration.
+No: Create a pair without using the existing volumes of URz pairs.
+Select this item when not creating a pair with 3DC multi-target by 3
+URz sites or with cascade configuration.
+Selection Object ( VSP E
+series)
+Select a port in the local storage system.
+Fibre: Select when specifying LU for Fibre port.
+iSCSI: Select when specifying LU for iSCSI port.
+If only one port type (Fibre or iSCSI) has an LU, the port type is selected
+automatically.
+LU Selection Select an LU in the local storage system.
+Port ID: Local system's port identifier.
+Host Group Name: Host group name. Displays only when Fibre port is
+selected in Port Name.
+iSCSI Target Alias: Selections for iSCSI target alias. All of the LUNs in
+the indicated port for Available LDEVs if Any is selected. Displays
+when iSCSI port is selected for Port Name.
+Available Primary Volumes Information about P-VOLs. Displayed when Fibre port is selected in Port ID for
+LU Selection.
+Port ID: Port identifier.
+Host Group Name / iSCSI Target Alias: Host group name or iSCSI
+target alias.
+iSCSI Target Name: Volume's iSCSI target name.
+LUN ID: LUN identifier.
+LDEV ID: LDEV identifier.
+LDEV Name: LDEV name.
+Pair Position: Identifies the volume as primary or secondary. A blank is
+displayed if the volume is not used by a pair.
+Journal ID: Journal identifier. A blank is displayed if the volume is not
+used by a pair.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 373/477
+
+
+--- PAGE 374 ---
+Item Description
+Mirror ID: Mirror ID. A blank is displayed if the volume is not used by a
+pair.
+Provisioning Type: Whether the volume is Basic (internal) or External.
+Attribute
+ALU: Volume with ALU attribute.
+SLU: Volume with SLU attribute.
+Data Direct Mapping: Volume with the data direct mapping
+attribute.
+If the attribute is not set, a hyphen (-) is displayed.
+Emulation Type: Emulation type (VSP 5000 series)
+Capacity: LDEV's capacity.
+CLPR: CLPR ID.
+Encryption: Encryption information.
+Enabled: The parity group encryption to which LDEV belongs is
+enabled, or a V-VOL is associated with a pool in which a pool
+volume has encryption enabled.
+Disabled: The parity group encryption to which LDEV belongs
+is disabled, or a V-VOL is associated with a pool in which a
+pool volume has encryption disabled.
+Mixed: The pool to which the LDEV belongs contains two or
+more of the following:
+Volume for which encryption is enabled
+Volume for which encryption is disabled
+External volume
+Note: Encryption of data is not ensured in an LDEV with the
+Mixed encryption status. To manage data encryption, use an
+LDEV for which Encryption is Enabled or Disabled.
+A hyphen (-) is displayed for an external volume. For DP-VOLs, the
+pool to which the LDEV belongs is either an external volume or
+blocked.
+Capacity Saving: Information on the capacity saving function.
+Compression: The compression function is used.
+Deduplication and Compression: The deduplication function
+and the compression function are used.
+Disabled: The capacity saving function is not used.
+(VSP 5000 series) T10 PI: T10 PI attribute of the volume.
+Enabled: T10 PI attribute of the volume is enabled.
+Disabled: T10 PI attribute of the volume is disabled.
+A hyphen (-) is displayed if the emulation type is other than OPEN-V.
+Paired Volume: Paired volume information. A blank is displayed if the
+volume is not used by a pair.
+Model / Serial Number: Model and serial number.
+LDEV ID: LDEV identifier.
+Port ID: Port identifier of the volume.
+Host Group ID / iSCSI Target ID: Host group ID or iSCSI target
+ID.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 374/477
+
+
+--- PAGE 375 ---
+Item Description
+LUN ID: LUN identifier of the volume.
+Secondary Volume Selection
+Item Description
+Base Secondary Volume Information about Base Secondary Volume.
+UR only.
+Port ID: Port identifier.
+Host Group ID/iSCSI Target ID: Host group identifier or iSCSI target
+identifier.
+LUN ID: LUN identifier.
+URz only.
+LDKC: "00" is displayed, cannot be changed.
+CU: the CU number of the remote system, ranging from 00 to FE.
+LDEV: LDEV number, ranging from 00 to FF.
+Selection Type Default is Interval.
+Interval: Interval for allocating S-VOLs.
+Relative Primary Volume: S-VOLs paired with P-VOLs relative to LUN
+or LDEV numbers.
+Mirror Selection
+Item Description
+Master Journal Select the master journal to which you allocate the primary volume.
+Registered journal IDs (except for those of restore journals) are displayed.
+Mirror ID Mirror's identifier.
+Restore Journal Select the restore journal to which you allocate secondary volumes. All
+journal IDs (000 to 0FF) are displayed.
+Current Number of Master
+Journal Mirrors
+Number of mirrors in the master journal.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 375/477
+
+
+--- PAGE 376 ---
+Item Description
+Total Number of Master
+Journal Mirrors
+Displays the following:
+Number of mirrors in the master journal.
+Number of mirrors added during the Create UR Pairs operation.
+Number of mirrors for the selected volume in Selected Pairs table.
+CTG ID Displays consistency groups registered in the storage system. An asterisk
+indicates it is assigned to a pair in the Select Pairs table. Displayed for UR
+pairs only.
+Options
+Item Description
+Initial Copy Type Indicates whether data is copied to the S-VOL during this operation.
+Entire Volume: Data is copied. The default.
+None: Data is not copied.
+Delta: Data is not copied.
+Initial Copy Priority Scheduling order for the initial copy operation. Range is 1 to 256; default is
+32.
+Error Level Whether to split all pairs in the mirror if a failure occurs during this operation:
+Mirror: Pairs in the mirror are split.
+However, if a volume failure occurs while the pair status is COPY,
+only the target pair in the mirror is split, even if Mirror is specified.
+LU: Only the failed pair is split.
+(VSP 5000 series) Volume (URz): Only the failed pair is split.
+CFW (VSP 5000 series) URz only.
+Whether to copy cache fast write (CFW) data to the S-VOL.
+Primary Volume Only: Does not copy. Default.
+Secondary Volume Copy: Copies.
+Add The pair specified in left hand side window is added to the Selected Pairs
+table.
+Selected Pairs table
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 376/477
+
+
+--- PAGE 377 ---
+Item Description
+Local Storage System Information about volumes in the accessed system.
+LDEV ID: LDEV identifier.
+LDEV Name: LDEV name.
+Port ID: Port identifier.
+Host Group Name / iSCSI Target Alias: Host group name or iSCSI
+target alias.
+iSCSI Target Name: Volume's iSCSI target name.
+LUN ID: LUN identifier.
+Pair Position: Indicates whether the volume is the P-VOL or S-VOL
+of the pair.
+Attribute:
+ALU: The volume has the ALU attribute.
+SLU: The volume has the SLU attribute.
+Data Direct Mapping: The volume has the data direct
+mapping attribute.
+If the attribute is not set, a hyphen (-) is displayed.
+Emulation Type: Emulation type of the volume.
+Journal ID: Journal's identifier.
+Mirror ID: Mirror identifier.
+Capacity: Volume's capacity.
+CLPR: Volume's CLPR.
+Encryption: Encryption information:
+Enabled: Encryption of the parity group to which the LDEV
+belongs is enabled, or a V-VOL is associated with a pool in
+which a pool volume has encryption enabled.
+Disabled: Encryption of the parity group to which the LDEV
+belongs is disabled, or a V-VOL is associated with a pool in
+which a pool volume has encryption disabled.
+Mixed: The pool to which the LDEV belongs contains two or
+more of the following:
+Volume for which encryption is enabled
+Volume for which encryption is disabled
+External volume
+Note: Encryption of data is not ensured in an LDEV with the
+Mixed encryption status. To manage data encryption, use an
+LDEV in which Encryption is Enabled or Disabled.
+For an external volume, a hyphen (-) is displayed.
+For V-VOLs of Dynamic Provisioning or Dynamic Provisioning for
+Mainframe, the pool to which the LDEV belongs is an external
+volume or blocked.
+Journal Encryption: Journal's encryption status. UR or URz only.
+Enabled: The journal contains encrypted volumes.
+Disabled: The journal contains unencrypted volumes.
+Mixed: The pool to which the journal volume belongs
+contains two or more of the following:
+Volume for which encryption is enabled
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 377/477
+
+
+--- PAGE 378 ---
+Item Description
+Volume for which encryption is disabled
+External volume
+Note: Encryption of data is not ensured in an LDEV with the
+Mixed encryption status. To manage data encryption, use an
+LDEV in which Encryption is Enabled or Disabled.
+A hyphen (-) is displayed if the pool to which the journal
+volume belongs is an external volume, created by migration,
+or blocked.
+Capacity Saving: Information on the capacity saving function.
+Compression: The compression function is used.
+Deduplication and Compression: The deduplication function
+and the compression function are used.
+Disabled: The capacity saving function is not used.
+T10 PI: T10 PI attribute of the volume. UR only.
+Enabled: T10 PI attribute of the volume is enabled.
+Disabled: T10 PI attribute of the volume is disabled.
+Remote Storage System Information about the remote system.
+Model / Serial Number: Model and serial number.
+Port ID: Port identifier. UR only.
+Host Group ID / iSCSI Target ID: Host group or iSCSI target
+identifier. UR only.
+LUN ID: LUN identifier. UR only.
+LDEV ID: LDEV identifier. URz pairs only.
+Journal ID: Journal's identifier. URz pairs only.
+Path Group ID Path group ID.
+CTG ID Consistency group identifier.
+Initial Copy Type Type of the pair create operation.
+Initial Copy Priority Scheduling order for pair create operation by using a decimal number from 0
+to 255.
+Error Level Indicates whether all pairs in the mirror are split if a failure occurs during this
+operation.
+CFW Whether CFW data is copied to the S-VOL. URz pairs only.
+Change Settings Opens the Change Settings window.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 378/477
+
+
+--- PAGE 379 ---
+Item Description
+Remove Removes the specified pair from the table.
+Change Settings window
+Use this window in the pair creation wizard to change options that affect how the pair is created.
+Item Description
+Base Secondary Volume Select when changing Base Secondary Volume setting.
+For UR pairs:
+Port ID: Port identifier.
+Host Group ID/iSCSI Target ID: Host group or iSCSI target
+identifier.
+LUN ID: LUN identifier.
+For URz pairs:
+LDKC: "00" is displayed, cannot be changed.
+CU: For TCz: the CU number of the volume.
+For URz: the CU number of the remote system, ranging
+from 00 to FF.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 379/477
+
+
+--- PAGE 380 ---
+Item Description
+LDEV: LDEV number, ranging from 00 to FF.
+Interval: The interval for allocating S-VOLs to P-VOLs. For UR and
+URz pairs.
+Initial Copy Type Indicates whether data is copied to the S-VOL when the pair is created.
+Entire Volume: Data is copied. The default.
+None: Data is not copied. If you choose this option, you should
+confirm the data be equal between the P-VOL and S-VOL.
+Delta: Data is not copied.
+For Universal Replicator delta resync pairs, the status will be
+changed to HOLD or HOLDING.
+For Universal Replicator for Mainframe delta resync pairs, the
+status will be changed to Hold or Holding.
+Initial Copy Priority Scheduling order for the initial copy operation. Range is 1 to 256; default
+is 32.
+Error Level Indicates whether to split all pairs in the mirror if a failure occurs during
+this operation:
+LU: Only the failed pair is split.
+Mirror: Pairs in the mirror are split.
+However, if a volume failure occurs while the pair status is COPY,
+only the target pair in the mirror is split, even if Mirror is specified.
+Volume: Only the failed pair is split. URz pairs only.
+CFW (VSP 5000 series) Whether to copy cache fast write (CFW) data to the S-VOL. URz pairs
+only.
+Primary Volume Only: Does not copy. Default.
+Secondary Volume Copy: Copies.
+Create UR Pairs confirmation window
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 380/477
+
+
+--- PAGE 381 ---
+Selected Pairs table
+Item Description
+Local Storage System Information about volumes in the accessed system.
+LDEV ID: LDEV identifier.
+LDEV Name: LDEV name.
+Port ID: Port identifier.
+Host Group Name / iSCSI Target Alias: Host group name or iSCSI
+target alias.
+iSCSI Target Name: Volume's iSCSI target name.
+LUN ID: LUN identifier.
+Pair Position: Identifies the volume as primary or secondary. A
+blank is displayed if the volume is not used by a pair.
+(VSP 5000 series) Emulation Type: Emulation type of the volume.
+TCz/TC/URz only.
+Journal ID: Journal's identifier.
+Mirror ID: Mirror identifier.
+Attribute:
+ALU: The volume has the ALU attribute.
+SLU: The volume has the SLU attribute.
+Data Direct Mapping: The volume has the data direct
+mapping attribute.
+If the attribute is not set, a hyphen (-) is displayed.
+Capacity: Volume's capacity.
+CLPR: Volume's CLPR.
+Encryption: Encryption information:
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 381/477
+
+
+--- PAGE 382 ---
+Item Description
+Enabled: Encryption of the parity group to which the LDEV
+belongs is enabled, or a V-VOL is associated with a pool in
+which a pool volume has encryption enabled.
+Disabled: Encryption of the parity group to which the LDEV
+belongs is disabled, or a V-VOL is associated with a pool
+in which a pool volume has encryption disabled.
+Mixed: The pool to which the LDEV belongs contains two
+or more of the following:
+Volume for which encryption is enabled
+Volume for which encryption is disabled
+External volume
+Note: Encryption of data is not ensured in an LDEV with
+the Mixed encryption status. To manage data encryption,
+use an LDEV in which Encryption is Enabled or Disabled.
+For an external volume, a hyphen (-) is displayed.
+For V-VOLs of Dynamic Provisioning or Dynamic Provisioning for
+Mainframe, the pool to which the LDEV belongs is an external
+volume or blocked.
+Journal Encryption: Journal's encryption status. UR or URz only.
+Enabled: The journal contains encrypted volumes.
+Disabled: The journal contains unencrypted volumes.
+Mixed: The pool to which the journal volume belongs
+contains two or more of the following:
+Volume for which encryption is enabled
+Volume for which encryption is disabled
+External volume
+Note: Encryption of data is not ensured in an LDEV with
+the Mixed encryption status. To manage data encryption,
+use an LDEV in which Encryption is Enabled or Disabled.
+A hyphen (-) is displayed if the pool to which the journal
+volume belongs is an external volume, created by
+migration, or blocked.
+Capacity Saving: Information on the capacity saving function.
+Compression: The compression function is used.
+Deduplication and Compression: The deduplication
+function and the compression function are used.
+Disabled: The capacity saving function is not used.
+T10 PI: T10 PI attribute of the volume. UR only.
+Enabled: T10 PI attribute of the volume is enabled.
+Disabled: T10 PI attribute of the volume is disabled.
+Copy Type (VSP 5000 series) Type of pair:
+UR: Universal Replicator
+URMF: Universal Replicator for Mainframe
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 382/477
+
+
+--- PAGE 383 ---
+Item Description
+Remote Storage System Information about volumes in the system connected to the system you
+accessed.
+Model / Serial Number: Model and serial number.
+Port ID: Port identifier. UR only.
+Host Group Name / iSCSI Target Alias: Host group name or iSCSI
+target alias. UR only.
+LUN ID: LUN identifier. UR only.
+(VSP 5000 series) LDEV ID: LDEV identifier. TCz/URz only.
+Journal ID: Journal's identifier.
+Path Group ID Path group identifier.
+CTG ID Consistency group identifier. UR only.
+Initial Copy Type Type of initial copy operation.
+Initial Copy Priority Scheduling order for the initial copy operation. Range is 1 to 256; default
+is 32.
+Error Level Indicates whether to split all pairs in the mirror if a failure occurs during
+this operation:
+Mirror: Pairs in the mirror are split.
+Volume: Only the failed pair is split.
+CFW (VSP 5000 series) URz only.
+Whether to copy cache fast write (CFW) data to the S-VOL.
+Primary Volume Only: Does not copy. Default.
+Secondary Volume Copy: Copies.
+View Pair Properties window
+Use this window to view the data related to pairs and their volumes.
+For instructions, see Monitoring pair activity_ status_ license capacity.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 383/477
+
+
+--- PAGE 384 ---
+Pair Properties
+Item Description
+Local Storage
+System box
+Displays the following information about the volume on the local storage system.
+LDEV ID (LDEV name): LDEV identifier and name. "---" displays for long names.
+Hover the mouse over it to display the complete name.
+Number of paths: Number of data paths between primary and secondary
+storage systems.
+Clicking the number displays the path list (UR only (VSP 5000 series)).
+Provisioning Type, Encryption status, T10 PI: Provisioning type, encryption
+status, and T10 PI attribute of the local storage system's volume. Encryption
+status is displayed only when the volume's encryption is Enabled or Mixed. If ...
+is displayed, move the cursor over ... to display the hidden contents as a tooltip.
+T10 PI attribute information is displayed only if the T10 PI attribute is enabled.
+(VSP 5000 series) Emulation Type, Capacity: System’s emulation type and
+capacity.
+(VSP Gx00 models and VSP Fx00 models) Attribute, capacity: Local storage
+system's volume attribute and capacity. If the volume does not have an attribute,
+only the capacity is displayed.
+Journal ID (Encrypted): Journal identifier and encryption status. The encryption
+status is displayed only when the volume's encryption is Enabled or Mixed. If an
+elipsis (...) is displayed, move the cursor over the elipsis to display the hidden
+contents as a tooltip.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 384/477
+
+
+--- PAGE 385 ---
+Item Description
+Model/Serial number, CLPR ID:CLPR name: Local storage system’s model,
+serial number, CLPR ID, and CLPR name.
+Copy type (VSP
+5000 series)
+Pair’s copy type.
+Status Pair’s status.
+Path Group Pair’s path group. Clicking the path group number displays the remote path list if the P-
+VOL is in the Local Storage System..
+Mirror ID Pair’s mirror identifier
+Remote Storage
+System box
+Displays the information about the Remote Storage System.
+LDEV ID: LDEV identifier and name, which displays when you hover the mouse
+over it.
+Port name/Host group ID or iSCSI target ID/LUN ID: System’s port name, host
+group ID or iSCSI target ID and LUN ID. This information is useful when
+specifying an LDEV ID at pair creation. It does not change, even if you change
+path settings.
+(VSP 5000 series) Emulation type, Capacity: System's volume emulation type
+and capacity.
+Journal ID: Journal identifier.
+(VSP Gx00 models and VSP Fx00 models) Capacity: Remote system's volume
+capacity
+Model/Serial number: System’s model, serial number.
+Pair Detail
+Item Description
+Status The pair’s status
+Processing Status The processing status for a pair volume is displayed.
+Expanding: The capacity of a UR pair volume is being expanded.
+If the volume capacity is not being expanded, or if V-VOLs other than DP-VOLs are
+used as pair volumes, this field remains blank.
+CTG ID Consistency group identifier
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 385/477
+
+
+--- PAGE 386 ---
+Item Description
+Sub Status (VSP
+5000 series)
+S-VOL's consistency status. For URz, the SEQCHK status is displayed if there is no
+consistency in the update sequence between the S-VOL and other S-VOLs in the
+journal.
+Reverse Resync
+(VSP 5000 series)
+Indicates that a reverse resync has changed the copy direction.
+Error Level Whether pairs are split if an error occurs. Specified during the create pair procedure.
+Secondary Volume
+Write
+Indicates whether data can be written (Enabled) or not written (Disabled) to the S-VOL.
+The pair must be split for Enabled to display.
+If the volume accessed is an S-VOL and can be written to, Enabled/Received or
+Enabled/Not Received is displayed. Indicates whether a write operation is received from
+the host or not.
+In a 3DC multi-target and 3DC cascade configuration in which three UR sites are
+combined, if one of the mirrors set for the S-VOL is for delta resync, data cannot be
+written to the S-VOL, even if Enabled is set.
+Initial Copy Priority Initial copy scheduling order. The range is from 1 to 256 for UR in decimal.
+(VSP 5000 series) The range is from 0 to 256 for URz in decimal.
+Paired Time Date and time pair-creation completed.
+Last Update Time Date and time that the last update was run.
+Pair Copy Time Time used to copy the P-VOL.
+Consistency Time
+(VSP 5000 series)
+Time when data consistency is guaranteed.
+Timer Type (VSP
+5000 series)
+URz only.
+Type of clock used for consistency time, specified during journal creation. A hyphen (-)
+is displayed for UR pairs.
+System: Mainframe system clock.
+Local: System clock is not used.
+None: Mainframe system clock.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 386/477
+
+
+--- PAGE 387 ---
+Item Description
+Local Storage
+System
+Virtual storage machine: Virtual storage machine’s model type and serial
+number.
+Virtual LDEV ID: Volume’s virtual LDEV identifier.
+Device Name: Volume’s vrtual device name, in the format:
+virtual emulation type/number of virtual LUSE volumes/virtual CVS attribute
+- Only attributes that are specified display.
+- "CVS" displays at the end of the device name, if the virtual CVS attribute is
+specified.
+- A blank indicates no values are specified.
+Virtual SSID: Volume’s virtual SSID. A blank indicates that no virtual SSID is
+specified.
+Remote Storage
+System
+Virtual storage machine: Virtual storage machine’s model type and serial
+number.
+Virtual LDEV ID: Volume’s virtual LDEV identifier.
+CFW (VSP 5000
+series)
+URz only.
+Whether CFW data is copied to the S-VOL; specified during pair creation.
+Page Number Current/Selected
+Split Pairs wizard
+Use this wizard to split pairs.
+Split Pairs window
+Use this window to split pairs.
+For instructions, see the procedure in Splitting a UR pair.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 387/477
+
+
+--- PAGE 388 ---
+Selected Pairs table
+Item Description
+Local Storage
+System
+Displays the following information about pair volumes in the Local Storage System.
+LDEV ID: Pair volume LDEV identifier.
+LDEV Name: Pair volume LDEV name.
+Pair Position: Identifies the volume as primary or secondary.
+Journal ID: Journal identifier.
+Mirror ID: Mirror identifier
+(VSP 5000 series) Emulation Type: Pair volume emulation type.
+(VSP Gx00 models and VSP Fx00 models) Attribute: LDEV attribute.
+Capacity: Pair volume capacity
+CLPR: CLPR ID
+Copy Type Type of pair:
+UR: Universal Replicator
+(VSP 5000 series) URMF: Universal Replicator for Mainframe
+(VSP Gx00 models and VSP Fx00 models) TC: TrueCopy
+Status Pair status.
+Remote Storage
+System
+Displays the following information about pair volumes in the Remote Storage System.
+Model/Serial Number: Storage system model name and serial number.
+LDEV ID: Pair volume LDEV identifier.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 388/477
+
+
+--- PAGE 389 ---
+Item Description
+Journal ID: Journal identifier.
+Path Group ID Path group identifier.
+CTG ID Pair’s consistency group identifier
+Settings
+Item Description
+Secondary Volume
+Write
+Indicates whether data can be written to the S-VOL while the pair is split.
+Enable: Data can be written to the S-VOL. Available only when the selected
+mirror’s Attribute is Master. If Restore, Disable is used automatically.
+Disable: The default. Data cannot be written to the S-VOL.
+Split Pairs confirmation window
+Selected Pairs table
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 389/477
+
+
+--- PAGE 390 ---
+Item Description
+Local Storage
+System
+Displays the following information about pair volumes in the Local Storage System.
+LDEV ID: Pair volume LDEV identifier.
+LDEV Name: Pair volume LDEV name.
+Pair Position: Identifies the volume as primary or secondary.
+Journal ID: Journal identifier.
+Mirror ID: Mirror identifier
+(VSP 5000 series) Emulation Type: Pair volume emulation type.
+(VSP Gx00 models and VSP Fx00 models) Attribute: LDEV attribute.
+Capacity: Pair volume capacity
+CLPR: CLPR ID
+Copy Type Type of pair:
+UR: Universal Replicator
+(VSP 5000 series) URMF: Universal Replicator for Mainframe
+(VSP Gx00 models and VSP Fx00 models) TC: TrueCopy
+Status Pair status.
+Secondary Volume
+Write
+Indicates whether data can be written to the S-VOL when the pair is split.
+A hyphen displays if performing the split operation from the secondary storage system,
+regardless of the option selected.
+Split Mode Indicates whether update data is written to S-VOLs in the mirror before the split
+operation.
+Flush: Data is copied to S-VOLs.
+Purge: Data is not copied to S-VOLs until resynchronization.
+Remote Storage
+System
+Displays the following information about pair volumes in the Remote Storage System.
+Model/Serial Number: Storage system model name and serial number.
+LDEV ID: Pair volume LDEV identifier
+Journal ID: Journal identifier.
+Path Group ID Path group identifier.
+CTG ID Pair’s consistency group identifier
+Split Mirrors wizard
+Use this wizard to split mirrors.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 390/477
+
+
+--- PAGE 391 ---
+Split Mirrors window
+Use this window to split pairs.
+For instructions, see the procedure in Splitting a mirror.
+Selected Mirrors table
+Item Description
+Journal ID Journal identifier.
+Mirror ID Mirror’s identifier
+Journal Type (VSP
+5000 series)
+Journal type (same value as Copy Type).
+Attribute Mirror’s attribute: Master, Restore, or Initial.
+Master is displayed when the P-VOL is paired (initial copy performed).
+Restore is displayed when the S-VOL is paired (initial copy performed).
+Initial is displayed when neither data volume is paired yet (initial copy not
+performed).
+Status Mirror’s status.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 391/477
+
+
+--- PAGE 392 ---
+Item Description
+Remote Storage
+System
+Displays the following information about pair volumes in the Remote Storage System.
+Model/Serial Number: Storage system model name and serial number.
+Journal ID: Journal identifier.
+Path Group ID Path group identifier.
+Number of Data
+VOLs
+Number of volumes associated with the journal.
+(VSP Gx00 models and VSP Fx00 models) With the delta resync configuration, the
+number of data volumes registered to the journal of the mirrors not for delta resync is
+displayed. The number of volumes registered to the journal of the delta resync mirrors
+(whose status is Hold, Holding, or Hold(Failure)) is not displayed.
+Data Capacity Total capacity of all the data volumes.
+(VSP 5000 series) If the journal uses multiple mirror IDs, the capacity of volumes in
+mirrors with Hold, Holding, or Hold(Failure) status is not included.
+(VSP Gx00 models and VSP Fx00 models) With the delta resync configuration, the total
+capacity of the data volumes registered to the journal of the mirrors not for delta resync
+is displayed. The total capacity of the data volumes registered to the journal of the delta
+resync mirrors (whose status is Hold, Holding, or Hold(Failure)) is not displayed.
+Remote Command
+Device
+LDEV number of the remote command device if it is assigned to the mirror.
+The column is blank if the remote command device is not assigned to the mirror.
+A hyphen (-) indicates the remote command device cannot be assigned to the
+mirror.
+CTG ID Consistency group identifier.
+CTG Utilization Whether the consistency group is shared by multiple storage systems.
+Single: The consistency group consists of a single pair of primary and secondary
+storage systems.
+Multi: The consistency group consists of multiple storage systems.
+Settings
+Item Description
+Secondary Volume
+Write
+Whether data can be written to the S-VOL while the pair is split.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 392/477
+
+
+--- PAGE 393 ---
+Item Description
+Enable: Data can be written to the S-VOL. Available only when the selected
+mirror’s Attribute is Master. If Restore, Disable is used automatically.
+Disable: Data cannot be written to the S-VOL (default).
+Split Mode Whether update data is written to S-VOLs in the mirror before the split operation.
+Flush: Data is copied to S-VOLs.
+Purge: Data is not copied to S-VOLs until resynchronization.
+Split Mirrors confirmation window
+Selected Mirrors table
+Item Description
+Journal ID Journal identifier.
+Mirror ID Mirror’s identifier
+Journal Type (VSP
+5000 series)
+Journal type (same value as Copy Type).
+Attribute Mirror’s attribute: Master, Restore, or Initial.
+Master is displayed when the P-VOL is paired (initial copy performed).
+Restore is displayed when the S-VOL is paired (initial copy performed).
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 393/477
+
+
+--- PAGE 394 ---
+Item Description
+Initial is displayed when neither data volume is paired yet (initial copy not
+performed).
+Status Mirror’s status.
+Secondary Volume
+Write
+Indicates whether data can be written to the S-VOL while the pair is split.
+Enable: Data can be written to the S-VOL.
+Disable: Data cannot be written to the S-VOL.
+A hyphen displays if performing the split operation from the secondary storage system,
+regardless of the option selected.
+Split Mode Whether update data is written to S-VOLs in the mirror before the split operation.
+Flush: Data is copied to S-VOLs.
+Purge: Data is not copied to S-VOLs until resynchronization.
+Remote Storage
+System
+Displays the following information about pair volumes in the Remote Storage System.
+Model/Serial Number: Storage system model name and serial number.
+LDEV ID: Pair volume LDEV identifier
+Journal ID: Journal identifier.
+Path Group ID Path group’s identifier.
+Number of Data
+VOLs
+Number of volumes associated with the journal.
+(VSP Gx00 models and VSP Fx00 models) With the delta resync configuration, the
+number of data volumes registered to the journal of the mirrors not for delta resync is
+displayed. The number of volumes registered to the journal of the delta resync mirrors
+(whose status is Hold, Holding, or Hold(Failure)) is not displayed.
+Data Capacity Total capacity of all the data volumes.
+(VSP 5000 series) If the journal uses multiple mirror IDs, the capacity of volumes in
+mirrors with Hold, Holding, or Hold(Failure) status is not included.
+(VSP Gx00 models and VSP Fx00 models) With the delta resync configuration, the total
+capacity of the data volumes registered to the journal of the mirrors not for delta resync
+is displayed. The total capacity of the data volumes registered to the journal of the delta
+resync mirrors (whose status is Hold, Holding, or Hold(Failure)) is not displayed.
+Remote Command
+Device
+LDEV number of the remote command device if it is assigned to the mirror.
+The column is blank if the remote command device is not assigned to the mirror.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 394/477
+
+
+--- PAGE 395 ---
+Item Description
+A hyphen (-) indicates the remote command device cannot be assigned to the
+mirror.
+CTG ID Consistency group identifier.
+CTG Utilization Whether the consistency group is shared by multiple storage systems.
+Single: The consistency group consists of a single pair of primary and secondary
+storage systems.
+Multi: The consistency group consists of multiple storage systems.
+Resync Pairs wizard
+Use this wizard to resynchronize pairs.
+Resync Pairs window
+Use this window to resynchronize pairs.
+For instructions, see the procedure in Resynchronizing a UR pair.
+Selected Pairs table
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 395/477
+
+
+--- PAGE 396 ---
+Item Description
+Local Storage
+System
+Displays the following information about pair volumes in the accessed system.
+LDEV ID: Pair volume LDEV identifier.
+LDEV Name: Pair volume LDEV name.
+Journal ID: Journal identifier.
+Mirror ID: Mirror identifier.
+(VSP 5000 series) Emulation Type: Pair volume emulation type.
+(VSP Gx00 models and VSP Fx00 models) Attribute: LDEV attribute.
+Capacity: Pair volume capacity.
+CLPR: CLPR ID.
+Copy Type Type of pair:
+UR: Universal Replicator
+(VSP 5000 series) URMF: Universal Replicator for Mainframe
+(VSP Gx00 models and VSP Fx00 models) TC: TrueCopy.
+Status Pair status.
+Copy Priority Scheduling order for resync operations.
+The range is from 1 to 256 for UR.
+(VSP 5000 series) 0-256 for URz.
+Remote Storage
+System
+Displays the following information about pair volumes in the Remote Storage System.
+Model/Serial Number: Storage system model name and serial number.
+LDEV ID: Pair volume LDEV identifier
+Journal ID: Journal identifier.
+Path Group ID Path group identifier.
+CTG ID Pair’s consistency group identifier
+Copy Priority
+button
+Scheduling order for resync operations. The range is from 1 to 256 for UR.
+(VSP 5000 series) 0-256 for URz.
+Settings
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 396/477
+
+
+--- PAGE 397 ---
+Item Description
+Error Level Used to select which pairs are split if an error occurs.
+Mirror: All pairs in the mirror are split.
+LU: Only the failed pair is split. UR only.
+(VSP 5000 series) Volume: Only the failed pair is split. URz only.
+Resync Pairs confirmation window
+Item Description
+Local Storage
+System
+Displays the following information about pair volumes in the accessed system.
+LDEV ID: Pair volume LDEV identifier.
+LDEV Name: Pair volume LDEV name.
+Journal ID: Journal identifier.
+Mirror ID: Mirror identifier.
+(VSP 5000 series) Emulation Type: Pair volume emulation type.
+(VSP Gx00 models and VSP Fx00 models) Attribute: LDEV attribute.
+Capacity: Pair volume capacity.
+CLPR: CLPR ID.
+Copy Type Type of pair:
+UR: Universal Replicator
+(VSP 5000 series) URMF: Universal Replicator for Mainframe
+(VSP Gx00 models and VSP Fx00 models) TC: TrueCopy.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 397/477
+
+
+--- PAGE 398 ---
+Item Description
+Status Pair status.
+Copy Priority Scheduling order for resync operations. The range is from 1 to 256 for UR.
+(VSP 5000 series) 0-256 for URz.
+Error Level Which pairs are split if an error occurs.
+Mirror: All pairs in the mirror are split.
+(Open systems) LU: Only failed pair is split.
+(Mainframe systems) Volume: Only failed pair is split.
+Remote Storage
+System
+Displays the following information about pair volumes in the system connected to the
+system you accessed.
+Model/Serial Number: Storage system model name and serial number.
+LDEV ID: Pair volume LDEV identifier
+Journal ID: Journal identifier.
+Path Group ID Path group identifier.
+CTG ID Pair’s consistency group identifier
+Resync Mirrors wizard
+Use this wizard to resynchronize mirrors.
+Resync Mirrors window
+Use this window to resynchronize mirrors.
+For instructions, see the procedure in Resynchronizing a mirror .
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 398/477
+
+
+--- PAGE 399 ---
+Selected Mirrors table
+Item Description
+Journal ID Journal identifier.
+Mirror ID Mirror’s identifier
+Journal Type (VSP
+5000 series)
+Journal type (same value as Copy Type).
+Attribute Attribute of the mirror: Master, Restore, or Initial.
+Master is displayed when the P-VOL is paired (initial copy performed).
+Restore is displayed when the S-VOL is paired (initial copy performed).
+Initial is displayed when neither data volume is paired yet (initial copy not
+performed).
+Status Status of the mirror.
+Resync Mode The type of mirror resynchronization to be performed.
+Normal: Resynchronizes split pairs in the mirror that are in PSUS or PSUE
+status (open systems) or Suspend status (mainframe systems).
+Delta: Runs the delta resync operation for all pairs in the mirror.
+Return to standby: Recovers the status of pairs in the mirror from HLDE to
+HOLD for open systems (Hlde to Hold for mainframe).
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 399/477
+
+
+--- PAGE 400 ---
+Item Description
+Remote Storage
+System
+Displays the following information about pair volumes in the Remote Storage System.
+Model/Serial Number: Storage system model name and serial number.
+Journal ID: Journal identifier.
+Path Group ID Path group identifier.
+Number of Data
+VOLs
+Number of volumes associated with the journal.
+(VSP Gx00 models and VSP Fx00 models) With the delta resync configuration, the
+number of data volumes registered to the journal of the mirrors not for delta resync is
+displayed. The number of volumes registered to the journal of the delta resync mirrors
+(whose status is Hold, Holding, or Hold(Failure)) is not displayed.
+Data Capacity Total capacity of all the data volumes.
+(VSP 5000 series) If the journal uses multiple mirror IDs, the capacity of volumes in
+mirrors with Hold, Holding, or Hold(Failure) status is not included.
+(VSP Gx00 models and VSP Fx00 models) With the delta resync configuration, the total
+capacity of the data volumes registered to the journal of the mirrors not for delta resync
+is displayed. The total capacity of the data volumes registered to the journal of the delta
+resync mirrors (whose status is Hold, Holding, or Hold(Failure)) is not displayed.
+Remote Command
+Device
+LDEV number of the remote command device if it is assigned to the mirror.
+The column is blank if the remote command device is not assigned to the mirror.
+A hyphen (-) indicates the remote command device cannot be assigned to the
+mirror.
+CTG ID Consistency group identifier.
+CTG Utilization Whether the consistency group is shared by multiple storage systems.
+Single: The consistency group consists of a single pair of primary and secondary
+storage systems.
+Multi: The consistency group consists of multiple storage systems.
+Delta Resync
+Failure
+Processing to take place if delta resync cannot be performed.
+Entire Copy: All data in the P-VOL is copied to the S-VOL.
+No Copy: No data is copied to the S-VOL.
+Delete Pairs wizard
+Use this wizard to delete pairs.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 400/477
+
+
+--- PAGE 401 ---
+Delete Pairs window
+Use this window to delete pairs.
+For instructions, see the procedure in Deleting a UR pair.
+Item Description
+Local Storage
+System
+Displays the following information about pair volumes in the Local Storage System.
+LDEV ID: Pair volume LDEV identifier.
+LDEV Name: Pair volume LDEV name.
+Pair Position: Whether the volume is a primary or secondary volume
+Journal ID: Journal identifier.
+Mirror ID: Mirror identifier.
+(VSP 5000 series) Emulation Type: Pair volume emulation type.
+(VSP Gx00 models and VSP Fx00 models) Attribute: LDEV attribute.
+Capacity: Pair volume capacity.
+CLPR: CLPR ID.
+Copy Type Type of pair:
+UR: Universal Replicator
+(VSP 5000 series) URMF: Universal Replicator for Mainframe
+(VSP Gx00 models and VSP Fx00 models) TC: TrueCopy.
+Status Pair status.
+Delete Mode Options for deleting pairs. Only Normal is available.
+Remote Storage
+System
+Displays the following information about pair volumes in the Remote Storage System.
+Model/Serial Number: Storage system model name and serial number.
+LDEV ID: Pair volume LDEV identifier
+Journal ID: Journal identifier.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 401/477
+
+
+--- PAGE 402 ---
+Item Description
+Path Group ID Path group identifier.
+CTG ID Pair’s consistency group identifier
+Delete Pairs confirmation window
+Selected Pairs table
+Item Description
+Local Storage System Information about volumes in the accessed system.
+LDEV ID: LDEV identifier.
+LDEV Name: LDEV name.
+Pair Position: Whether volume is a P-VOL or S-VOL.
+(VSP 5000 series) Emulation Type: Emulation type of the volume.
+(VSP E series) Attribute: LDEV attribute.
+Capacity: Capacity of the volume.
+CLPR: CLPR ID of the volume.
+Copy Type Type of pair:
+TC: TrueCopy
+(VSP 5000 series) TCMF: TrueCopy for Mainframe
+Status Pair status.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 402/477
+
+
+--- PAGE 403 ---
+Item Description
+Delete Mode How the pair is deleted.
+Remote Storage System Information about the remote system.
+Model / Serial Number: Model and serial number.
+(VSP 5000 series) SSID: SSID number. TCz only.
+LDEV ID: LDEV identifier.
+Path Group ID TC only.
+Path group identifier.
+CTG ID Pair's consistency group identifier.
+CTG Utilization Whether the consistency group is shared by multiple storage systems.
+Single: The consistency group consists of a single pair of primary
+and secondary storage systems.
+Multi: The consistency group consists of multiple storage systems.
+Preserve Mirror Status (VSP
+5000 series)
+TCz only.
+Blank: Indicates that it is a Preserve Mirror status without any
+problem or it is not a Preserve Mirror pair.
+Withdrawn: Indicates that pair volume data does not match due to
+suspending copy of Compatible FlashCopy® V2.
+Fence Level P-VOL fence level.
+Force Delete Pairs window
+Use this window to forcibly delete pairs.
+For instructions, see the procedure in Forcibly deleting pairs.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 403/477
+
+
+--- PAGE 404 ---
+Item Description
+LDEV ID The Pair volume LDEV identifier
+LDEV Name Name of the pair volume LDEV.
+Emulation Type
+(VSP 5000 series)
+The volume’s emulation type.
+Capacity The volume’s Capacity.
+CLPR The volume’s CLPR ID.
+Delete Mirrors wizard
+Use this wizard to delete mirrors.
+Delete Mirrors window
+Use this window to delete mirrors.
+For instructions, see the procedure in Deleting a mirror.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 404/477
+
+
+--- PAGE 405 ---
+Item Description
+Journal ID Journal identifier.
+Mirror ID Mirror’s identifier
+Journal Type (VSP
+5000 series)
+Journal type (same value as Copy Type).
+Attribute Mirror’s attribute: Master, Restore, or Initial.
+Master is displayed when the P-VOL is paired (initial copy performed).
+Restore is displayed when the S-VOL is paired (initial copy performed).
+Initial is displayed when neither data volume is paired yet (initial copy not
+performed).
+Status Mirror’s status.
+Remote Storage
+System
+Displays the following information about pair volumes in the Remote Storage System.
+Model/Serial Number: Storage system model name and serial number.
+Journal ID: Journal identifier.
+Path Group ID Path group identifier.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 405/477
+
+
+--- PAGE 406 ---
+Item Description
+Number of Data
+VOLs
+Number of volumes associated with the journal.
+(VSP Gx00 models and VSP Fx00 models) With the delta resync configuration, the
+number of data volumes registered to the journal of the mirrors not for delta resync is
+displayed. The number of volumes registered to the journal of the delta resync mirrors
+(whose status is Hold, Holding, or Hold(Failure)) is not displayed.
+Data Capacity Total capacity of all the data volumes.
+(VSP 5000 series) If the journal uses multiple mirror IDs, the capacity of volumes in
+mirrors with Hold, Holding, or Hold(Failure) status is not included.
+(VSP Gx00 models and VSP Fx00 models) With the delta resync configuration, the total
+capacity of the data volumes registered to the journal of the mirrors not for delta resync
+is displayed. The total capacity of the data volumes registered to the journal of the delta
+resync mirrors (whose status is Hold, Holding, or Hold(Failure)) is not displayed.
+Remote Command
+Device
+LDEV number of the remote command device if it is assigned to the mirror.
+The column is blank if the remote command device is not assigned to the mirror.
+A hyphen (-) indicates the remote command device cannot be assigned to the
+mirror.
+CTG ID Consistency group identifier.
+CTG Utilization Indicates whether the consistency group is shared by multiple storage systems.
+Single: The consistency group consists of a single pair of primary and secondary
+storage systems.
+Multi: The consistency group consists of multiple storage systems.
+Delete Mode Options for deleting pairs
+Normal: Delete pairs only when the primary storage system can change both the
+P-VOL and S-VOL to unpaired volumes.
+Force: Forcibly deletes pairs regardless of primary storage system’s ability to
+change both volumes to unpaired. Force allows host operations to continue.
+Delete Mirrors confirmation window
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 406/477
+
+
+--- PAGE 407 ---
+Item Description
+Journal ID Journal identifier.
+Mirror ID Mirror’s identifier
+Journal Type (VSP
+5000 series)
+Journal type (same value as Copy Type).
+Attribute Mirror’s attribute: Master, Restore, or Initial.
+Master is displayed when the P-VOL is paired (initial copy performed).
+Restore is displayed when the S-VOL is paired (initial copy performed).
+Initial is displayed when neither data volume is paired yet (initial copy not
+performed).
+Status Mirror’s status.
+Delete Mode Shows whether mirrors are deleted forcibly or not.
+Remote Storage
+System
+Displays the following information about pair volumes in the Remote Storage System.
+Model/Serial Number: Storage system model name and serial number.
+Journal ID: Journal identifier.
+Path Group ID Path group identifier.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 407/477
+
+
+--- PAGE 408 ---
+Item Description
+Number of Data
+VOLs
+Number of volumes associated with the journal.
+(VSP Gx00 models and VSP Fx00 models) With the delta resync configuration, the
+number of data volumes registered to the journal of the mirrors not for delta resync is
+displayed. The number of volumes registered to the journal of the delta resync mirrors
+(whose status is Hold, Holding, or Hold(Failure)) is not displayed.
+Data Capacity Total capacity of all the data volumes.
+(VSP 5000 series) If the journal uses multiple mirror IDs, the capacity of volumes in
+mirrors with Hold, Holding, or Hold(Failure) status is not included.
+(VSP Gx00 models and VSP Fx00 models) With the delta resync configuration, the total
+capacity of the data volumes registered to the journal of the mirrors not for delta resync
+is displayed. The total capacity of the data volumes registered to the journal of the delta
+resync mirrors (whose status is Hold, Holding, or Hold(Failure)) is not displayed.
+Remote Command
+Device
+LDEV number of the remote command device if it is assigned to the mirror.
+The column is blank if the remote command device is not assigned to the mirror.
+A hyphen (-) indicates the remote command device cannot be assigned to the
+mirror.
+CTG ID Consistency group identifier.
+CTG Utilization Whether the consistency group is shared by multiple storage systems.
+Single: The consistency group consists of a single pair of primary and secondary
+storage systems.
+Multi: The consistency group consists of multiple storage systems.
+Edit Pair Options wizard
+Use this wizard to change pair options.
+Edit Pair Options window
+Use this window to change pair options.
+For instructions, see the procedure in Changing the pair options.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 408/477
+
+
+--- PAGE 409 ---
+Item Description
+Error Level The pairs that are split if an error occurs.
+Mirror: All pairs in the mirror are split.
+However, if a volume failure occurs while the pair status is COPY, only the target
+pair in the mirror is split, even if Mirror is specified.
+LU (UR): Only the failed pair is split.
+(VSP 5000 series) Volume (URz): Only the failed pair is split.
+CFW (VSP 5000
+series)
+URz only.
+Whether CFW data is copied to the S-VOL or not.
+Primary Volume Only: Data is not copied to the S-VOL.
+Secondary Volume Copy: Data is copied to the S-VOL.
+Edit Pair Options confirmation window
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 409/477
+
+
+--- PAGE 410 ---
+Item Description
+Local Storage
+System
+Displays the following information about pair volumes in the accessed system.
+LDEV ID: Pair volume LDEV identifier.
+LDEV Name: Pair volume LDEV name.
+Pair Position: Whether the volume is a primary or secondary volume
+Journal ID: Journal identifier.
+Mirror ID: Mirror identifier.
+(VSP 5000 series) Emulation Type: Pair volume emulation type.
+(VSP Gx00 models and VSP Fx00 models) Attribute: LDEV attribute.
+Capacity: Pair volume capacity.
+CLPR: CLPR ID.
+Copy Type Type of pair:
+UR: Universal Replicator
+(VSP 5000 series) URMF: Universal Replicator for Mainframe
+(VSP Gx00 models and VSP Fx00 models) TC: TrueCopy
+Error Level The pairs that are split if an error occurs:
+Mirror: All pairs in the mirror are split.
+LU (UR): Only the failed pair is split.
+(VSP 5000 series) Volume (URz): Only the failed pair is split.
+CFW (VSP 5000
+series)
+URz only.
+Whether CFW data is copied to the S-VOL or not.
+P-VOL Only: Data is not copied to the S-VOL.
+Copy to S-VOL: Data is copied to the S-VOL.
+Remote Storage
+System
+Displays the following information about pair volumes in the Remote Storage System.
+Model/Serial Number: Storage system model name and serial number.
+LDEV ID: Pair volume LDEV identifier
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 410/477
+
+
+--- PAGE 411 ---
+Item Description
+Journal ID: Journal identifier.
+Path Group ID Path group identifier.
+Complete SIMs (UR) window (VSP 5000 series)
+Item Description
+Task Name Displays the default name of the task (date in the format yymmdd and description) and
+allows you to enter a different task name (maximum 32 characters, case sensitive).
+Go to tasks
+window for status
+When selected, the Tasks window opens automatically after you click Apply.
+Replication window
+Use this window to view information about pairs and pair volumes.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 411/477
+
+
+--- PAGE 412 ---
+In this topic, you can view the following tables.
+Summary section
+Replica LDEVs tab
+Summary section
+Item Description
+Licensed Capacity
+(Used/Licensed)
+Used capacity and licensed capacity for each local and remote replication
+program product.
+Number of Replica LDEVs Number of LDEVs used in replication.
+Number of FCv2/FCSE
+relationships (VSP 5000 series)
+Number of Compatible FlashCopy® V2 and Compatible FlashCopy® SE
+relationships.
+Number of differential tables The number and the maximum number of differential tables that are
+already used in local replication.
+The number of differential tables that are already used in remote
+replication is not included.
+Differential tables will not be used for the following operations. Therefore,
+number of differential tables will not change when you execute the
+following operations.
+SI pair operations for a DP-VOL that exceeds 4 TB.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 412/477
+
+
+--- PAGE 413 ---
+Item Description
+TI pair operations.
+(VSP 5000 series) SIz pair operations for a DP-VOL that exceeds
+262,668 cylinders.
+(VSP 5000 series) Compatible FlashCopy® V2 or Compatible
+FlashCopy® SE relationship operations.
+View History - Local Replication Opens the History window for local replication.
+View History - Remote
+Replication
+Opens the History window for remote replication.
+Edit Options - Local Replication Opens the Edit Local Replica Options window.
+Edit Options - Remote
+Replication
+Opens the Edit Remote Replica Options window.
+Edit Options - SCP Time (VSP
+5000 series)
+Opens the Edit SCP Time window.
+Replica LDEVs tab
+Item Description
+LDEV ID LDEV identifier. Clicking the link opens the LDEV Properties window.
+LDEV Name LDEV name.
+Emulation Type (VSP 5000
+series)
+LDEV's emulation type.
+Capacity LDEV's capacity.
+Copy Type Copy and volume type of the pair.
+SI-L1: ShadowImage L1 pair
+SI-L2: ShadowImage L2 pair
+(VSP 5000 series) SIMF: ShadowImage for Mainframe pair
+TI: Thin Image
+(VSP 5000 series) FCv2: Compatible FlashCopy® V2 relationship
+(VSP 5000 series) FCSE: Compatible FlashCopy® SE
+relationship
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 413/477
+
+
+--- PAGE 414 ---
+Item Description
+TC: TrueCopy pair
+(VSP 5000 series) TCMF: TrueCopy for Mainframe pair
+UR: Universal Replicator pair
+(VSP 5000 series) URMF: Universal Replicator for Mainframe pair
+GAD: global-active device pair
+Volume types (SI, TI, SIMF, TC, UR, TCMF, URMF, GAD)
+Primary: Primary volume
+Secondary: Secondary volume
+Primary/Secondary: Primary volume and Secondary volume
+Volume types (FCv2, FCSE)
+S indicates the source volume and T indicates the target volume:
+S-Normal: Normal source volume
+T-Normal: Normal target volume
+ST-Normal: Normal volumes set for both the source and target
+volumes
+S-Failed, S-Full, S-Full & Failed: Abnormal source volume
+T-Failed, T-Full, T-Full & Failed: Abnormal target volume
+ST-Failed, ST-Full, ST-Full & Failed: Abnormal volume set for both
+the source and target volumes.
+A hyphen (-) is displayed if no pair is set.
+Virtual Storage Machine* Information about the LDEV's virtual storage machine and about the
+LDEV.
+Model type/Serial number: Model type and serial number.
+LDEV ID: Virtual LDEV identifier of the volume.
+Device Name: Virtual device name of the volume, in the format:
+virtual emulation type/number of virtual LUSE volumes/virtual
+CVS attribute
+Only attributes that are specified are displayed.
+If the virtual CVS attribute is specified, "CVS" is displayed
+at the end of the device name.
+A blank indicates that no values are specified.
+SSID: Virtual SSID of the volume. A blank indicates that no virtual
+SSID is specified.
+Export Opens the window for exporting the table information.
+* This item does not appear in the window by default. To display this item, change the Column Settings option
+for the table.
+Remote Replication window
+Use this window to view information about remote replication pairs and mirrors.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 414/477
+
+
+--- PAGE 415 ---
+Summary section
+Item Description
+Number of Pairs Number of pairs for each remote replication product and the total of all
+pairs.
+Number of Mirrors (VSP 5000 series)
+Open: Number of mirrors for open systems
+Mainframe: Number of mirrors for mainframe systems
+Total: Total number of mirrors
+TC Pairs tab
+Only the pairs to which the volumes of the local storage system are allocated for each user are displayed.
+Item Description
+Local Storage System Information about volumes in the accessed storage system.
+LDEV ID: LDEV identifier. Click to open the LDEV Properties
+window.
+LDEV Name: LDEV name.
+Port ID: Port identifier. TC only. A hyphen (-) is displayed for
+TrueCopy for Mainframe pairs.
+Host Group Name/iSCSI Target Alias: Host group name or iSCSI
+target alias. TC only. A hyphen (-) is displayed for TrueCopy for
+Mainframe pairs.
+iSCSI Target Name: Volume's iSCSI target name. TC only. A
+hyphen (-) is displayed for TrueCopy for Mainframe pairs.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 415/477
+
+
+--- PAGE 416 ---
+Item Description
+LUN ID: LUN identifier. TC only. A hyphen (-) is displayed for
+TrueCopy for Mainframe pairs or for volumes connected to hosts
+using NVMe-oF.
+Namespace ID: Namespace identifier of the volume. A hyphen (-)
+is displayed for TrueCopy for Mainframe pairs or for volumes
+connected to hosts using Fibre Channel or iSCSI. This item is not
+displayed for VSP E series other than VSP E1090.
+Pair Position: Whether the volume is a primary or secondary
+volume.
+Provisioning Type1: Provisioning type of the volume.
+(VSP 5000 series) Emulation Type1: Emulation type of the
+volume.
+(VSP E series) Attribute1: Volume's LDEV attribute.
+Capacity1: Capacity of the volume.
+CLPR1: CLPR ID of the volume.
+Encryption1: Encryption information
+Enabled: Encryption of the parity group to which the LDEV
+belongs is enabled, or a V-VOL is associated with a pool
+in which a pool volume has encryption enabled.
+Disabled: Encryption of the parity group to which the
+LDEV belongs is disabled, or a V-VOL is associated with a
+pool in which a pool volume has encryption disabled.
+Mixed: The pool to which the LDEV belongs contains two
+or more of the following:
+Volume for which encryption is enabled
+Volume for which encryption is disabled
+External volume
+Note: Encryption of data is not ensured in an LDEV with
+the Mixed encryption status. To manage data encryption,
+use an LDEV in which Encryption is Enabled or Disabled.
+For an external volume or migration volume, a hyphen (-) is
+displayed.
+For DP-VOL's, the pool to which the LDEV belongs is an external
+volume or blocked.
+Capacity Saving1: Information on the capacity saving function.
+Compression: The compression function is used.
+Deduplication and Compression: The deduplication
+function and the compression function are used.
+Disabled: The capacity saving function is not used.
+Compression Acceleration1: Information on the compression
+accelerator settings.
+Enabled: Compression accelerator is enabled.
+Disabled: Compression accelerator is disabled.
+- (hyphen): Compression accelerator is not available for
+an LDEV. Alternatively, compression accelerator is
+available for an LDEV whose capacity saving setting is
+Disabled and whose capacity saving status is Disabled.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 416/477
+
+
+--- PAGE 417 ---
+Item Description
+T10 PI1: T10 PI attribute of the volume.
+Enabled: T10 PI attribute of the volume is enabled.
+Disabled: T10 PI attribute of the volume is disabled.
+A hyphen (-) is displayed if the emulation type is other than
+OPEN-V.
+Virtual storage machine1: Virtual storage machine's model type
+and serial number.
+Virtual LDEV ID1: Virtual LDEV identifier of the volume.
+Virtual Device Name1: Virtual device name of the volume, in the
+format: virtual emulation type/number of virtual LUSE
+volumes/virtual CVS attribute
+Only attributes that are specified are displayed.
+If the virtual CVS attribute is specified, "CVS" is displayed
+at the end of the device name.
+A blank indicates no values are specified.
+Virtual SSID1: Virtual SSID of the volume. A blank indicates that
+no virtual SSID is specified.
+Copy Type (VSP 5000 series) TC: TrueCopy
+TCMF: TrueCopy for Mainframe
+Status Pair status. In Storage Navigator, the pair status is displayed as pair-
+status-in-Storage Navigator/pair-status-in-CCI-or-Business-Continuity-
+Manager. If the pair status in Device Manager - Storage Navigator and
+the pair status in CCI or Business Continuity Manager are the same, the
+pair status in CCI or Business Continuity Manager is not displayed.
+Processing Status1 The processing status for a pair volume is displayed.
+Expanding: The capacity of a TC pair volume is being expanded.
+If the volume capacity is not being expanded, or if V-VOLs other than DP-
+VOLs are used as pair volumes, this field remains blank.
+Attribute1 The attribute for a pair volume is displayed.
+MTIR: MTIR pair
+This field is blank if the attribute is other than MTIR.
+Remote Storage System Information about volumes in the storage system connected to the
+accessed system.
+Model / Serial Number: Remote system's model and serial
+number.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 417/477
+
+
+--- PAGE 418 ---
+Item Description
+(VSP 5000 series) SSID: Remote system's SSID number. TCz
+only.
+LDEV ID: LDEV identifier.
+Port ID: Port identifier when specifying an LDEV ID at pair
+creation. Note that this field does not change if the remote system
+path settings are changed. TC only. A hyphen (-) is displayed for
+TrueCopy for Mainframe pairs.
+Host Group ID/iSCSI Target ID: Host group identifier or iSCSI
+target identifier when specifying an LDEV ID at pair creation. Note
+that this field does not change even if the remote system path
+settings are changed. TC only. A hyphen (-) is displayed for
+TrueCopy for Mainframe pairs.
+LUN ID: LUN identifier. TC only. A hyphen (-) is displayed for
+TrueCopy for Mainframe pairs or for volumes connected to hosts
+using NVMe-oF.
+Namespace ID: Namespace identifier of the volume. This
+information is used to identify the LDEV ID when a pair is created,
+and is not updated when the path settings are changed at the
+connection target. A hyphen (-) is displayed for TrueCopy for
+Mainframe pairs or for volumes connected to hosts using Fibre
+Channel or iSCSI. This item is not displayed for VSP E series
+other than VSP E1090.
+Virtual storage machine1: Virtual storage machine's model type
+and serial number.
+Virtual LDEV ID1: Virtual LDEV identifier of the volume.
+Path Group ID Path group identifier.
+Update Type1 One of the following:
+Sync: It is a TC or TCMF pair which is not assigned to
+consistency group.
+Sync (Specified CTG): It is a TC or TCMF pair created by
+specifying consistency group.
+CTG ID1 Pair's consistency group identifier.
+CTG Utilization1 Whether the consistency group is shared by multiple storage systems.
+Single: The consistency group consists of a single pair of primary
+and secondary storage systems.
+Multi: The consistency group consists of multiple storage systems.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 418/477
+
+
+--- PAGE 419 ---
+Item Description
+Preserve Mirror Status1 (VSP
+5000 series)
+- (hyphen): Indicates that it is a Preserve Mirror status without any
+problem or it is not a Preserve Mirror pair.
+Withdrawn: Indicates that pair volume data does not match due to
+suspending copy of Compatible FlashCopy® V2.
+Fence Level1 Specified P-VOL fence level.
+Host I/O Time Stamp Transfer1
+(VSP 5000 series)
+Whether the host time stamp is transferred to an S-VOL.
+Multi-target1
+Shows the pair can be used for PPRC multi-target.
+Enabled: The pair can be used for PPRC.
+Disabled: The pair cannot be used for PPRC.
+Create TC Pairs Opens the Create TC Pairs window.
+Split Pairs Opens the Split Pairs window.
+Resync Pairs Opens the Resync Pairs window.
+View Pair Synchronization Rate2 Opens the View Pair Synchronization Rate window when the pair's
+primary system is accessed.
+View Pair Properties2 Opens the View Pair Properties window.
+View Remote Connection
+Properties2
+Opens the View Remote Connection Properties window.
+Edit Pair Options2 Opens the Edit Pair Options window.
+Delete Pairs2 Opens the Delete Pairs window.
+Export2 Opens the window for exporting the table information.
+Notes:
+1. This item does not appear in the window by default. To display this item, change the Column Settings
+option for the table.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 419/477
+
+
+--- PAGE 420 ---
+Item Description
+2. This item is displayed when you select More Actions.
+UR Pairs tab
+Only the pairs to which the volumes of the local storage system are allocated for each user are displayed.
+Item Description
+Local Storage System Information about volumes in the accessed storage system.
+LDEV ID: LDEV identifier. Clicking the link opens the LDEV
+Properties window.
+LDEV Name: LDEV name.
+Port ID: Port identifier. UR only. A hyphen (-) is displayed for URz
+pairs.
+Host Group Name/iSCSI Target Alias: Host group name or iSCSI
+target alias. UR only. A hyphen (-) is displayed for URz pairs.
+iSCSI Target Name: iSCSI target name. UR only. A hyphen (-) is
+displayed for URz pairs.
+LUN ID: LUN identifier. UR only. A hyphen (-) is displayed for URz
+pairs or for volumes connected to hosts using NVMe-oF.
+Namespace ID: Namespace identifier of the volume. A hyphen (-)
+is displayed for URz pairs or for volumes connected to hosts
+using Fibre Channel or iSCSI. This item is not displayed for VSP
+E series other than VSP E1090.
+Pair Position: Whether the volume is a primary or secondary
+volume.
+Journal ID: Journal identifier.
+Mirror ID: Mirror identifier.
+SLU ID: For an LDEV with the SLU attribute, the SLU ID is
+displayed. For an LDEV with other than the SLU attribute, a
+hyphen (-) is displayed. If the SLU ID is not set, a question mark
+(?) is displayed.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 420/477
+

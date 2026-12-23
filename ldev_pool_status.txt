@@ -1,0 +1,523 @@
+=== PAGE 365 ===
+Changing full allocation settings in DP-VOLs
+Note: This operation cannot be performed on the following types of DP-VOLs:
+Deduplication system data volumes
+DP-VOLs with a capacity saving function enabled
+Note: To perform the operations on the Edit LDEVs window, you must wait for the current task to complete
+before starting the next operation. If the next operation is performed before the completion of the current task,
+the current settings are overwritten by the next operation, and therefore the settings might not be configured as
+expected.
+In addition, to change the LDEV settings, if you use CCI first, and then use HDvM - SN, refresh the HDvM - SN
+window before changing the LDEV settings. If you use HDvM - SN without refreshing the window, the settings
+with CCI are overwritten by the settings with HDvM - SN, and therefore the settings might not be configured as
+expected.
+The Storage Administrator (Provisioning) role is required to perform this task.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. Click Pools.
+3. On the Pools tab, click the pool name associated with the volume that has settings that you want to
+change.
+4. Select the Virtual Volumes tab, and then click More Actions > Edit LDEVs.
+5. In the Edit LDEVs window, check Full Allocation and select one of these options.
+Option Description
+Enable All pages of a DP-VOL are allocated to the current pool.
+Disable All pages of a DP-VOL might not be allocated to the current pool.
+Tip: If the pool of DP-VOLs contains an LDEV enabled with accelerated compression in the parity
+group, Enable is inactive.
+6. Click Finish.
+7. In the confirmation window:
+a. Confirm the settings.
+b. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except these:
+\ / : , ; * ? " < > |
+c. If you want to view the list of tasks for the storage system after clicking Apply, select Go to tasks
+window for status.
+8. Click Apply to submit the task.
+Related reference
+Used capacity, mapped capacity, and reserved capacity
+Edit LDEVs window
+Enabling or disabling tier relocation of a DP-VOL
+You can enable or disable tier relocation of individual DP-VOLs or on all DP-VOLs.
+CAUTION:
+This operation cannot be performed on the following types of DP-VOLs:
+Deduplication system data volumes
+DP-VOLs with a capacity saving function enabled
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 365/779
+
+=== PAGE 366 ===
+DP-VOLs on which tier relocation is disabled are excluded from the targets for the tier range calculation and
+are not reflected in the performance information of pools. If tier relocation is disabled on all DP-VOLs in a pool,
+performance information of a pool is unavailable in the Tier Properties window.
+Note: To perform the operations on the Edit LDEVs window, you must wait for the current task to complete
+before starting the next operation. If the next operation is performed before the completion of the current task,
+the current settings are overwritten by the next operation, and therefore the settings might not be configured as
+expected.
+In addition, to change the LDEV settings, if you use CCI first, and then use HDvM - SN, refresh the HDvM - SN
+window before changing the LDEV settings. If you use HDvM - SN without refreshing the window, the settings
+with CCI are overwritten by the settings with HDvM - SN, and therefore the settings might not be configured as
+expected.
+The Storage Administrator (Provisioning) role is required to perform this task.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. Click Pools.
+3. On the Pools tab, click the pool name associated with the DP-VOL you want to rename.
+4. Select the Virtual Volumes tab, select an LDEV ID, and then click More Actions > Edit LDEVs.
+5. In the Edit LDEVs window, check Tier Relocation and select one of these options.
+Option Description
+Enable Enable this attribute if you want to allow tier relocation to be performed to the DP-VOL.
+Disable Enable this attribute if you want to disallow tier relocation to be performed on the DP-VOL in
+the case of both automatic and manual tier relocation.
+6. Click Finish.
+7. In the confirmation window:
+a. Confirm the settings.
+b. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except these:
+\ / : , ; * ? " < > |
+c. If you want to view the list of tasks for the storage system after clicking Apply, select Go to tasks
+window for status.
+8. Click Apply to submit the task.
+Related reference
+Tier relocation process workflow
+Tier relocation rules, restrictions, and guidelines
+Edit LDEVs window
+Tier Properties window
+Enabling capacity saving on DP-VOLs
+Use this procedure to enable the capacity saving function (compression, or deduplication and compression) on
+an existing DP-VOL.
+Note: The following conditions are required to enable the capacity saving settings:
+This operation cannot be performed on a deduplication system data volume.
+The capacity saving setting cannot be changed from Deduplication and Compression to Compression.
+The capacity saving setting cannot be enabled unless the subscription limit of the target pool is set to
+Unlimited.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 366/779
+
+=== PAGE 367 ===
+If the capacity saving setting is changed from Disabled to Compression or Deduplication and
+Compression on the storage system with the accelerator fan module (ACLF) that includes the
+compression accelerator feature installed in all slots in which an ACLF can be installed, the
+Compression Accelerator setting is automatically set to Enabled even if the checkbox for Enable
+Compression Acceleration is not selected.
+Requirements for enabling deduplication on a DP-VOL:
+The deduplication function must be enabled on the pool.
+The pool must not be blocked.
+A sufficient number of cache management devices must be available.
+The LDEV status of the DP-VOL must be Normal.
+The emulation type must be OPEN-V.
+The capacity saving status of the pool must not be Deleting Volume, Failed, or Rehydrating.
+Data direct mapping must be disabled.
+The full allocation function must be disabled.
+The DP-VOL must not be used as a Universal Replicator journal volume.
+A deduplication system data volume (data store) must not be in the process of deletion.
+Subscription Limit of the pool must be blank (Unlimited).
+If there are no deduplication system data volumes in the pool, the total amount of the following volume
+capacities is within the supported limit:
+The total capacity of DP-VOLs that have already been created
+The capacity of deduplication system data volumes (fingerprint) created during this operation
+The capacity of deduplication system data volumes (data store) created during this operation
+Note: If the LDEV status of a deduplication system data volume in the pool is other than Normal, Deduplication
+and Compression cannot be selected. If the first DP-VOLs of which the capacity saving setting is Deduplication
+and Compression are created in a pool, then the deduplication system data volumes are automatically created.
+Note: To perform the operations on the Edit LDEVs window, you must wait for the current task to complete
+before starting the next operation. If the next operation is performed before the completion of the current task,
+the current settings are overwritten by the next operation, and therefore the settings might not be configured as
+expected.
+In addition, to change the LDEV settings, if you use CCI first, and then use HDvM - SN, refresh the HDvM - SN
+window before changing the LDEV settings. If you use HDvM - SN without refreshing the window, the settings
+with CCI are overwritten by the settings with HDvM - SN, and therefore the settings might not be configured as
+expected.
+The Storage Administrator (Provisioning) role is required to perform this task.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. Click Logical Devices.
+3. In the LDEVs pane, select an LDEV ID, and click Edit LDEVs.
+4. In the Edit LDEVs window, click Capacity Saving, and then select either Compression or Deduplication
+and Compression.
+CAUTION:
+If you enable Deduplication and Compression on a DP-VOL, you will not be able to change the setting
+from Deduplication and Compression to Compression later.
+CAUTION:
+You can enable the capacity saving function only if the pool subscription limit is set to Unlimited.
+5. Click Finish.
+6. In the confirmation window:
+a. Confirm the settings.
+b. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except these:
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 367/779
+
+=== PAGE 368 ===
+\ / : , ; * ? " < > |
+c. If you want to view the list of tasks for the storage system after clicking Apply, select Go to tasks
+window for status.
+7. Click Apply to submit the task.
+Related tasks
+Disabling capacity saving on DP-VOLs
+Related reference
+Edit LDEVs window
+Disabling capacity saving on DP-VOLs
+When you disable capacity saving, the used capacity of the pool increases due to the process of expanding the
+data (rehydration). I/Os can be received during rehydration (Rehydrating status).
+Use this formula to calculate what the used capacity of the pool will be after the expanding process completes:
+pool-used-capacity-size-after-expanding = 
+   used-pool-capacity-size + (used-DP-VOL-capacity × saving-ratio-of-the-pool-[%])
+Note: To perform the operations on the Edit LDEVs window, you must wait for the current task to complete
+before starting the next operation. If the next operation is performed before the completion of the current task,
+the current settings are overwritten by the next operation, and therefore the settings might not be configured as
+expected.
+In addition, to change the LDEV settings, if you use CCI first, and then use HDvM - SN, refresh the HDvM - SN
+window before changing the LDEV settings. If you use HDvM - SN without refreshing the window, the settings
+with CCI are overwritten by the settings with HDvM - SN, and therefore the settings might not be configured as
+expected.
+Device Manager - Storage Navigator displays this information as follows:
+used-pool-capacity-size: Displayed as Capacity - Used on the Pools window.
+saving-ratio-of-the-pool-[%]: Displayed as Software Saving (%) on the Pools window.
+used-DP-VOL-capacity: Displayed as Capacity - Used on the Virtual Volumes tab of each pool window.
+CAUTION:
+This operation cannot be performed on the following volumes:
+Deduplication system data volumes
+Data reduction shared volumes (DRS-VOLs)
+When the capacity saving setting is disabled, data to which compression or deduplication was applied
+is decompressed, and the used capacity of the pool increases. Before disabling the capacity saving
+function, verify that the pool has enough free capacity.
+Do not disable the capacity saving function on DP-VOLs when the pool capacity is depleted.
+After the processing to disable the setting has started, it cannot be stopped.
+The expanding process is suspended when the size of the used capacity of a pool reaches the
+depletion threshold. If this occurs, you must resolve the causes of the SIM message. When enough
+pool capacity is ensured, the expanding process will start again.
+If the SVP or a Device Manager - Storage Navigator secondary window is in Modify mode while the
+rehydration processing of the capacity-saving-enabled DP-VOLs is in progress, a conflict occurs and
+the rehydration processing does not complete (Capacity Saving Status remains Rehydrating). In this
+case, change the SVP or secondary window to View mode.
+The Storage Administrator (Provisioning) role is required to perform this task.
+The status of the pool must be other than Blocked by pool failure.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 368/779
+
+=== PAGE 369 ===
+The Capacity Saving status must be other than Deleting Volume or Failed.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. Click Logical Devices.
+3. In the LDEVs pane, select the desired LDEV ID, and click Edit LDEVs.
+4. In the Edit LDEVs window, click Capacity Saving, and select Disabled.
+Note: If the LDEV status of the deduplication system data volume (data store) in the pool is other than
+Normal, you cannot change the setting from Deduplication and Compression to Disabled.
+5. Click Finish.
+6. In the confirmation window:
+a. Confirm the settings.
+b. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except these:
+\ / : , ; * ? " < > |
+c. If you want to view the list of tasks for the storage system after clicking Apply, select Go to tasks
+window for status.
+7. Click Apply to submit the task.
+Related tasks
+Enabling capacity saving on DP-VOLs
+Related reference
+Edit LDEVs window
+About deleting a DP-VOL
+You cannot delete a deduplication system data volume (DSD volume). The deduplication DSD for a
+pool is deleted automatically in either of these cases:
+If you delete all DP-VOLs for which capacity saving is Deduplication and Compression in the
+pool, or if you delete the pool.
+If you change the capacity saving from Deduplication and Compression to Disable for all DP-
+VOLs in the pool by using the Edit LDEVs window.
+You cannot delete a DP-VOL if the status is online.
+If you are deleting a DP-VOL with deduplication and compression enabled, you must first disable
+deduplication and compression on the DP-VOL before beginning this procedure.
+If you are deleting DP-VOLs for which capacity saving is enabled, you can delete the DP-VOLs, or you
+can block and format the DP-VOLs and then delete them. The total time to delete DP-VOLs for each
+method is approximately the same.
+Deleting DP-VOLs with deduplication and compression enabled might take a while to complete. Also,
+the pool usage might increase by the deletion processing. Once the deletion processing starts, it cannot
+be stopped.
+If you want to delete all DP-VOLs in a pool that have capacity saving enabled, first block all DP-VOLs
+with capacity saving enabled and the deduplication system data volume, and then format the
+deduplication system data volume. This procedure can reduce the DP-VOL format processing time and
+prevent the increase in pool usage.
+After you delete a DP-VOL for which capacity saving is enabled, if you perform other operations during
+or just after the DP-VOL deletion processing, those operations might fail. If this occurs, wait for a while,
+and then retry those operations.
+The LDEV deletion process is suspended when the size of the used capacity of a pool reaches the
+depletion threshold. If this occurs, you must resolve the causes of the SIM message. When enough
+pool capacity is ensured, the deletion process will start again.
+Related tasks
+Deleting a DP-VOL
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 369/779
+
+=== PAGE 370 ===
+Deleting a DP-VOL
+The Storage Administrator (Provisioning) role is required to perform this task.
+If the SVP or a Device Manager - Storage Navigator secondary window is in Modify mode while the
+rehydration processing of the capacity-saving-enabled DP-VOLs is in progress, a conflict occurs and
+the rehydration processing does not complete (Capacity Saving Status remains Rehydrating). In this
+case, change the SVP or secondary window to View mode.
+CAUTION:
+If you try to delete a volume soon after you perform any of the following operations on that volume, deletion of
+the volume might fail. If deletion of the volume fails, use Performance Monitor to confirm that the write-pending
+rate (%) for the MP unit to which the volume to be deleted is assigned is lower than 70%, and then try the
+operation again after waiting for about 10 minutes.
+Changing MP unit assignment for a volume
+Deleting a Thin Image pair
+Deleting a ShadowImage pair
+Migrating a volume by using Volume Migration
+Deleting a journal volume of Universal Replicator
+Disabling a volume with capacity saving enabled
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. Click Pools.
+3. Select the DP-VOL to be deleted.
+4. If you selected a DP-VOL with data direct mapping, do the following:
+a. Block the DP-VOL.
+b. Disconnect the external volume that has the Data Direct Mapping attribute that is associated
+with the DP-VOL blocked. Either disconnect the external storage system or disconnect the
+external volume.
+Disconnecting the external volume might output SIM RC=627xxx (xxx is the pool ID), which
+indicates blocked pool-VOLs.
+5. Select the Virtual Volumes tab.
+6. From the table, select the DP-VOL to be deleted.
+Do the following, if necessary:
+a. In the Filter option, select ON to filter the rows.
+b. Click Select All Pages to select all DP-VOLs in the list.
+c. Click Options to specify the unit of volumes or the number of rows to view.
+7. Click More Actions > Delete LDEVs.
+8. In the Delete LDEVs window, click Finish.
+9. In the confirmation window:
+a. Confirm the settings.
+b. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except these:
+\ / : , ; * ? " < > |
+c. If you want to view the list of tasks for the storage system after clicking Apply, select Go to tasks
+window for status.
+10. Click Apply to submit the task.
+Related concepts
+About deleting a DP-VOL
+Related reference
+Delete LDEVs window
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 370/779
+
+=== PAGE 371 ===
+Deletion of all capacity saving-enabled DP-VOLs in a pool workflow
+When a deduplication system data volume is assigned to a pool, use this workflow to delete all of the capacity
+saving-enabled DP-VOLs in the pool. If the pool does not have a deduplication system data volume, you must
+use the delete DP-VOL procedure.
+This operation formats DP-VOLs. Its execution time is increased by one minute per total capacity 40 TB of all
+DP-VOLs whose Deduplication Data status is Enabled.
+Execution time = 5 [min.] + ceiling(total capacity [TB] / 40 [TB])
+For example, when the total capacity is 100 TB, the execution time is calculated as follows:
+5 + ceiling(100 / 40) = 5 + ceiling(2.5) = 8 [min.]
+1. Block all of the following volumes that are allocated to the target pool using the Block LDEVs window.
+For instructions, see Blocking LDEVs.
+All of the DP-VOLs whose Deduplication Data status is Enabled.
+The deduplication system data volume for the pool.
+2. Format the (blocked) deduplication system data volume using the Format LDEVs window. Make sure to
+specify only the single deduplication system data volume for the target pool. For instructions, see
+Formatting a specific LDEV.
+3. Format all of the (blocked) DP-VOLs whose Deduplication Data status is Enabled in the pool using the
+Format LDEVs window.
+Note: The formatting operations for DP-VOLs whose Deduplication Data status is Enabled might take a
+lot of time.
+4. Delete all of the (formatted) DP-VOLs whose Deduplication Data status is Enabled in the pool.
+You cannot delete a deduplication system data volume (DSD volume). The deduplication system data
+volume for a pool is deleted automatically when you disable the Capacity Saving setting for the pool or
+delete the pool.
+Related reference
+Block LDEVs window
+Setting compression accelerator for a DRD-VOL
+For VSP 5200 or VSP 5600, compression accelerator is available to perform data compression on a DRD-
+VOL.
+Note:
+If compression accelerator applies to a DRD-VOL whose capacity saving setting is Deduplication and
+Compression, compression accelerator applies to the duplicated data on all DRD-VOLs that are
+created from the pool containing the DRD-VOL.
+If HDvM - SN is used, after compression accelerator applies, the data compression method cannot be
+changed to a different one that does not use compression accelerator. To change the data compression
+method to a different one that does not use compression accelerator, use CCI.
+To apply compression accelerator for each pool, select Pools from the Storage Systems tree, and then
+select all DP-VOLs in the pool. Alternatively, you can use CCI.
+To apply compression accelerator for each system, select Logical Devices from the Storage Systems
+tree, and then on the LDEVs tab, select all LDEVs whose capacity saving setting is Compression or
+Deduplication and Compression. Alternatively, you can use CCI.
+Note: To perform the operations on the Edit LDEVs window, you must wait for the current task to complete
+before starting the next operation. If the next operation is performed before the completion of the current task,
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 371/779
+
+=== PAGE 372 ===
+the current settings are overwritten by the next operation, and therefore the settings might not be configured as
+expected.
+In addition, to change the LDEV settings, if you use CCI first, and then use HDvM - SN, refresh the HDvM - SN
+window before changing the LDEV settings. If you use HDvM - SN without refreshing the window, the settings
+with CCI are overwritten by the settings with HDvM - SN, and therefore the settings might not be configured as
+expected.
+This procedure can be applied to FMDs and SSDs.
+The capacity saving setting for the target DRD-VOL is Compression or Deduplication and Compression.
+The Storage Administrator (Provisioning) role is required to perform this operation.
+Install the accelerator fan modules (ACLFs) in all slots in which an ACLF can be installed.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. Click Pools.
+3. On the Pools tab, click the target pool containing the DRD-VOL.
+4. Select the Virtual Volumes tab, click More Actions, and then Edit LDEVs.
+5. In the Edit LDEVs window, check Enable Compression Acceleration.
+6. In the confirmation window:
+a. Confirm the settings.
+b. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except these:
+\ / : , ; * ? " < > |
+c. If you want to view the list of tasks for the storage system after clicking Apply, select Go to tasks
+window for status.
+Verifying and changing the compression accelerator settings for
+deduplication system data volumes (data store)
+If you perform the Initialize Duplicated Data function, the compression accelerator settings might not match
+between a DRD-VOL with Compression, or Deduplication and Compression enabled in the initialized pool, and
+a deduplication system data volume (data store) in the pool.
+Verify the compression accelerator settings after the initialization is complete. If they do not match, change the
+compression accelerator setting for the deduplication system data volume (data store).
+1. Display the DRD-VOL information for each pool.
+Example:
+# raidcom get ldev -ldev_list dp_volume -pool_id 010
+2. Verify that compression accelerator applies to a DRD-VOL with Compression or Deduplication and
+Compression enabled.
+From the results of step 1, search a DRD-VOL whose VOL_ATTR is not DS.
+If compression accelerator applies, COMPRESSION_ACCELERATION displays ENABLED.
+3. Verify that compression accelerator applies to a deduplication system data volume (data store).
+From the results of step 1, search a DRD-VOL whose VOL_ATTR is not DS.
+If compression accelerator applies, COMPRESSION_ACCELERATION_STATUS displays ENABLED.
+4. Compare the results of step 2 with the results of step 3.
+If one or more compression accelerator settings apply to the DRD-VOLs with Compression or
+Deduplication and Compression enabled, verify that COMPRESSION_ACCELERATION_STATUS
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 372/779
+
+=== PAGE 373 ===
+for all deduplication system data volumes (data store) displays ENABLED.
+If it displays DISABLED, go to step 5.
+If no compression accelerator settings apply to the DRD-VOLs with Compression or Deduplication and
+Compression enabled, verify that COMPRESSION_ACCELERATION_STATUS for all deduplication
+system data volumes (data store) displays DISABLED. If it displays ENABLED, go to step 6.
+5. Change the compression accelerator settings for the deduplication system data volumes (data store) to
+Enable.
+Example:
+# raidcom modify ldev -ldev_id 200 -compression_acceleration enable 
+-request_id auto
+If you have performed step 5, skip step 6.
+6. Change the compression accelerator settings for the deduplication system data volumes (data store) to
+Disable.
+Example:
+# raidcom modify ldev -ldev_id 200 -compression_acceleration disable 
+-request_id auto
+Starting pool monitoring manually
+The Storage Administrator (Provisioning) role is required to perform this task.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. Click Pools.
+3. On the Pools tab, select the pool you want to start monitoring.
+4. Click More Actions > Monitor Pools.
+5. In the Monitor Pools window:
+a. Confirm the settings.
+b. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except these:
+\ / : , ; * ? " < > |
+c. If you want to view the list of tasks for the storage system after clicking Apply, select Go to tasks
+window for status.
+6. Click Apply to submit the task.
+Related tasks
+Stopping pool monitoring manually
+Related reference
+Monitor Pools window
+Stopping pool monitoring manually
+The Storage Administrator (Provisioning) role is required to perform this task.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. Click Pools.
+3. From the Pools table, click the row of a pool you want to stop monitoring.
+4. Click More Actions > Stop Monitoring Pools.
+5. In the Stop Monitoring Pools window:
+a. Confirm the settings.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 373/779
+
+=== PAGE 374 ===
+b. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except these:
+\ / : , ; * ? " < > |
+c. If you want to view the list of tasks for the storage system after clicking Apply, select Go to tasks
+window for status.
+6. Click Apply to submit the task.
+Related tasks
+Starting pool monitoring manually
+Related reference
+Stop Monitoring Pools window
+Starting tier relocation manually
+The Storage Administrator (Provisioning) role is required to perform this task.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. Click Pools.
+3. On the Pools tab, click the row of a pool you want to start monitoring.
+4. Click More Actions > Start Tier Relocation.
+5. In the Start Tier Relocation window:
+a. Confirm the settings.
+b. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except these:
+\ / : , ; * ? " < > |
+c. If you want to view the list of tasks for the storage system after clicking Apply, select Go to tasks
+window for status.
+6. Click Apply to submit the task.
+Related tasks
+Stopping tier relocation manually
+Related reference
+Start Tier Relocation window
+Stopping tier relocation manually
+The Storage Administrator (Provisioning) role is required to perform this task.
+1. Click Storage Systems, and then expand the Storage Systems tree.
+2. Click Pools.
+3. From the Pools, click the row of a pool you want to start monitoring.
+4. Click More Actions > Stop Tier Relocation.
+5. In the Stop Tier Relocation window:
+a. Confirm the settings.
+b. Accept the default task name or enter a unique name.
+You can enter up to 32 letters, numbers, and symbols, except these:
+\ / : , ; * ? " < > |
+c. If you want to view the list of tasks for the storage system after clicking Apply, select Go to tasks
+window for status.
+6. Click Apply to submit the task.
+Related tasks
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 374/779
+
+=== PAGE 375 ===
+Starting tier relocation manually
+Related reference
+Stop Tier Relocation window
+Enabling data direct mapping for external volumes, pools, and DP-VOLs
+The data direct mapping attribute allows you to use an external volume larger than 4 TB without having to
+change its capacity.
+About DP-VOLs with data direct mapping enabled
+By using a DP-VOL for which data direct mapping is enabled, you can create a mapping of an external volume
+larger than 4 TB without having to change its capacity as a DP-VOL of the local storage system.
+A DP-VOL with data direct mapping enabled is associated with these pool-VOLs: an external volume for which
+the data direct mapping attribute is enabled, and a pool-VOL with System Area.
+To use DP-VOLs with data direct mapping enabled, you must enable data direct mapping for pool-VOLs, pools,
+and DP-VOLs.
+1. In the Add External Volumes window, add a volume (1 in the figure below) of an external storage
+system to an external volume group.
+Tip: In the Add External Volumes window, you can create an external volume on which the data direct
+mapping attribute is enabled at the same time as the mapping settings in step 1. For more information
+about the procedure, see the Universal Volume Manager User Guide.
+If an external volume with the data direct mapping attribute enabled is created during the mapping
+settings, skip step 2.
+2. In the Create LDEVs window, create an external volume (2 in the figure) with the data direct mapping
+attribute enabled. For more information about the procedure, see Creating external volumes with data
+direct mapping enabled.
+3. In the Create LDEVs window, if there are no volumes (3 in the figure) used as a pool-VOL with system
+area, create one or more volumes.
+4. In the Create Pools window, create a Dynamic Provisioning pool (hereinafter referred to as a pool with
+the data direct mapping attribute) (4 in the figure) for which the data direct mapping attribute is enabled.
+Specify the following volumes as pool-VOLs:
+The external volume with the data direct mapping attribute enabled created in step 2.
+One or more normal volumes or external volumes created in step 3.
+For more information about the procedure, see Creating pools with data direct mapping
+enabled.
+5. In the Create LDEVs window, create a DP-VOL with the data direct mapping attribute enabled. For
+more information about the procedure, see Creating DP-VOLs with data direct mapping enabled.
+6. In the Add LUN Paths window, configure an LU path to the DP-VOL with the data direct mapping
+attribute enabled.
+10/6/26, 9:03 PM Provisioning Guide for Open Systems for VSP 5000 Series
+https://docs.hitachivantara.com/internal/api/webapp/print/dc3ba549-76a1-4db3-9c34-9f6517a96896 375/779
+

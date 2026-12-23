@@ -1,0 +1,1562 @@
+--- PAGE 22 ---
+PSUE Type Applies to Description
+Initial Copy
+Failed
+P-VOL, S-VOL The pair was suspended before the initial copy operation was
+complete. The data on the S-VOL is not identical to the data on the
+P-VOL.
+CCI might display this status as SSWS.
+MCU P/S OFF S-VOL The primary storage system is powered off.
+CCI displays this as SSUS.
+When a pair is suspended, the primary storage system stops performing journal-obtain operations for the pair.
+However, the primary storage system continues the following operations:
+Continues accepting write I/Os for the suspended P-VOL
+Keeps track of the P-VOL cylinders/tracks that are updated
+Keeps track of journal data discarded during the pair suspension. (Both primary and secondary storage
+systems do this.)
+A split or suspended S-VOL has a separate consistency status that indicates its update sequence consistency
+with respect to the other S-VOLs in the associated journal. Consistency status displays on the secondary
+storage system only. Table 1 describes S-VOL consistency statuses.
+When the pair is resynchronized, the primary and secondary storage systems perform the following operations:
+The secondary storage system sends the S-VOL bitmap to the primary storage system
+The primary storage system merges the P-VOL and S-VOL bitmaps to synchronize the tracks
+These actions ensure that all cylinders/tracks containing journal data discarded on the secondary storage
+system are resynchronized.
+3DC configurations with three UR sites
+You create a 3DC multi-target or 3DC cascade configuration by combining three Universal Replicator sites. A
+3DC multi-target configuration involves one primary site and two secondary sites. A 3DC cascade configuration
+involves a primary site, an intermediate site, and a secondary site.
+The following table describes the combinations of storage systems and DKCMAIN microcode versions that can
+be used in the 3DC configuration with three Universal Replicator sites.
+Storage system that supports 3DC configuration
+with three UR sites
+Storage systems that can be connected to
+VSP 5000 series (90-08-22-xx/xx or later) VSP E series (93-06-22-xx/xx or later)
+VSP 5200, VSP 5600 (90-08-61-xx/xx or later) VSP G/F700, VSP G/F900 (88-08-08-xx/xx or later)
+VSP E590, VSP E790 (93-06-22-xx/xx or later) VSP 5000 series, VSP E series
+VSP E990 VSP 5000 series, VSP G1x00, VSP F1500, VSP E
+series, VSP G/F900, VSP G800, VSP F800
+VSP E1090 (93-06-22-xx/xx or later) VSP 5000 series, VSP E series
+VSP E1090 (93-06-61-xx/xx or later) VSP 5000 series, VSP E series
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 22/477
+
+
+--- PAGE 23 ---
+Storage system that supports 3DC configuration
+with three UR sites
+Storage systems that can be connected to
+VSP G700, VSP F700 (88-08-08-xx/xx or later)
+VSP G/F900 (88-08-08-xx/xx or later)
+Note: A 3DC multi-target or 3DC cascade configuration created by combining three Universal Replicator sites is
+not supported for a volume connected to a host using NVMe-oF.
+3DC multi-target configuration with three UR sites
+With Universal Replicator, you can set up two secondary sites for one primary site.
+The following illustration shows the 3DC multi-target configuration with three UR sites:
+UR primary site
+UR secondary site (copies data with a mirror whose ID is an arbitrary number (M in the illustration) from
+the primary site).
+UR secondary site (copies data with a mirror whose ID is an arbitrary number (N in the illustration) from
+the primary site).
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 23/477
+
+
+--- PAGE 24 ---
+Note: In a 3DC multi-target configuration using delta resync with three UR sites, both the P-VOL and S-VOL of
+a delta-resync pair are displayed as secondary volumes in the Remote Replication window (Pair Position
+column).
+3DC multi-target configuration with three UR sites using delta resync
+You should create a UR pair that connects the two secondary sites so that the remote copy system created
+with the host operation site and backup site can be created immediately in the event of a failure or disaster at
+the primary site. A UR pair that is created to make a triangle-shaped remote copy connection among the three
+sites is called a UR delta resync pair. By creating a UR delta resync pair in advance, you can transfer the
+copying operations from between the secondary sites back to from the primary to the secondary site in a short
+time when the failure is corrected and the primary site is brought back online.
+The following illustration shows the 3DC multi-target configuration with three UR sites using delta resync:
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 24/477
+
+
+--- PAGE 25 ---
+3DC cascade configuration with three UR sites
+With Universal Replicator, you can set up one intermediate site and one secondary site for one primary site. It
+is advisable that you create a UR pair that connects the primary and secondary sites so that the remote
+copying system that is created with the host operation site and backup site is configured immediately in the
+event of a failure or disaster at the intermediate site. A UR pair that is created to make a triangle-shaped
+remote copy connection among the three sites is called UR delta resync pair. By creating a UR delta resync
+pair in advance, you can transfer the copying operations from between the primary and secondary sites back to
+between the intermediate and secondary sites in a short time when the intermediate site failure is corrected
+and the intermediate site is brought back online.
+The following illustration shows the 3DC cascade configuration with three UR sites:
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 25/477
+
+
+--- PAGE 26 ---
+UR primary site (copies data with a mirror whose ID is an arbitrary number (M in the illustration) to the
+intermediate site). Data can be copied with a mirror whose ID is an arbitrary number (P in the
+illustration) to the secondary site.
+UR intermediate site (copies data with a mirror whose ID is an arbitrary number (M in the illustration)
+from the primary site and copies data with a mirror whose ID is an arbitrary number (N in the
+illustration) to the secondary site). Data can be copied with a mirror whose ID is an arbitrary number (P
+in the illustration) from the primary site.
+UR secondary site (copies data with a mirror whose ID is an arbitrary number (N in the illustration) from
+the intermediate site). Data can be copied with a mirror whose ID is an arbitrary number (P in the
+illustration) from the primary site.
+Requirements and specifications
+You need to understand the system and interoperability requirements to successfully use Hitachi Universal
+Replicator.
+System requirements
+The following table lists the system requirements for UR operations.
+Item Requirement
+Supported storage systems
+(VSP 5100 and VSP 5500)
+VSP 5100 and VSP 5500 can be paired with the following:
+VSP 5100 and VSP 5500 (90-01-00-00/00 or later)
+VSP G1000 (80-06-70-00/00 or later)
+VSP G1500, and VSP F1500 (80-06-70-00/00 or later)
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 26/477
+
+
+--- PAGE 27 ---
+Item Requirement
+VSP (70-06-63-00/00 or later)
+VSP E990 (93-02-01 or later)
+VSP E590, VSP E790 (93-03-22 or later)
+In addition, VSP 5100 and VSP 5500 with DKCMAIN microcode
+version 90-08-01-xx/xx or later can be connected to:
+VSP 5200 and VSP 5600: all microcode versions
+VSP 5100 and VSP 5500 with DKCMAIN microcode version 90-08-
+22-00/00 or later can be connected to:
+VSP E1090: 93-06-22-x0/00 or later
+VSP G350, G370, G700, G900, and VSP F350, F370, F700, F900:
+88-03-26-xx/xx or later
+Supported storage systems
+(VSP 5200 and VSP 5600)
+VSP 5200 and VSP 5600 can be paired with the following:
+VSP 5000 series: 90-08-01-xx/xx or later
+VSP G1000, VSP G1500, and VSP F1500: 80-06-87-xx/xx or later
+VSP E590, VSP E790, VSP E990: 93-05-93-xx/xx or later
+In addition, VSP 5200 and VSP 5600 with DKCMAIN microcode
+version 90-08-22-00/00 or later can be connected to:
+VSP E1090: 93-06-22-x0/00 or later
+In addition, VSP 5200 and VSP 5600 with DKCMAIN microcode
+version 90-08-61-xx/xx or later can be connected to:
+VSP G700, VSP F700, VSP G/F900 (88-08-08-xx/xx or later)
+Supported storage systems
+(VSP 5600)
+VSP 5600 with DKCMAIN microcode version 90-08-24-xx/xx or later can be
+connected to:
+VSP G600: 83-05-48-xx to 83-05-xx-xx/xx
+For more information, see the VSP G600 release notes for SVOS
+7.4 and this DKCMAIN microcode version.
+Supported storage systems
+(VSP E590 or VSP E790)
+VSP E590, VSP E790 can be connected to:
+VSP E590, VSP E790, VSP E990: 93-03-22-x0/00 or later
+VSP G350, VSP G370, VSP G700, VSP G900, VSP F350, VSP
+F370, VSP F700, VSP F900: 88-07-01-x0/00 or later
+VSP G200, G400, G600, G800, VSP F400, F600, F800: 83-05-38-
+x0/00 or later
+VSP 5100 and VSP 5500: 90-05-01-00/00 or later
+In addition, VSP E590 and VSP E790 with microcode version 93-05-03-
+xx/xx or later can be connected to:
+VSP 5200 and VSP 5600: all microcode versions
+VSP E1090: all microcode versions
+Supported storage systems
+(VSP E990)
+VSP E990 can be connected to:
+VSP E590, VSP E790, VSP E990: All models
+VSP G350, VSP G370, VSP G700, VSP G900, VSP F350, VSP
+F370, VSP F700, VSP F900: 88-04-02-xx/00 or later
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 27/477
+
+
+--- PAGE 28 ---
+Item Requirement
+VSP G200, G400, G600, G800, VSP F400, F600, F800: 83-05-36-
+xx/00 or later
+VSP 5100 and VSP 5500: 90-02-01-00/00 or later
+In addition, VSP E990 with microcode version 93-05-03-xx/xx or later can
+be connected to:
+VSP 5200 and VSP 5600: all microcode versions
+VSP E1090: all microcode versions
+Supported storage systems
+(VSP E1090)
+VSP E1090 can be connected to:
+VSP E series: 93-06-01-00/00 or later
+VSP 5000 series: 90-08-02-00/00 or later
+VSP G700, VSP F700, VSP G/F900 (88-08-08-xx/xx or later)
+Number of storage systems
+(VSP 5000 series)
+A maximum of 64 units can be connected to one unit storage system. For
+example, you can make a configuration of one unit storage system for the
+primary site and 64 units storage system for the secondary site.
+When you create a 3DC cascade configuration with TC, at least one unit of
+the storage system is required for each of the primary site, intermediate
+site, or secondary site.
+When you create a 3DC multi-target delta resync configuration with TC, at
+least one unit of the storage system is required for each site. When you
+create a 3DC cascade multi-target delta resync configuration with three UR
+sites, at least one unit of the storage system is required for each site. For
+information about VSP 5000 series URxUR support, contact customer
+support
+Number of storage systems
+(VSP E series)
+The maximum number of storage systems that can be connected to one
+unit storage system depends on the models.
+A maximum of 64 units can be connected to one unit storage system. For
+example, you can make a configuration of one unit storage system for the
+primary site and 64 units storage system for the secondary site.
+When you create a 3DC cascade configuration with TC, at least one unit of
+the storage system is required for each of the primary site, intermediate
+site, or secondary site.
+When you create a 3DC multi-target delta resync configuration with TC, at
+least one unit of the storage system is required for each site. When you
+create a 3DC cascade multi-target delta resync configuration with three UR
+sites, at least one unit of the storage system is required for each site.
+Universal Replicator Must be installed on the primary and secondary storage systems.
+License keys required.
+UR and URz can coexist in the same storage system.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 28/477
+
+
+--- PAGE 29 ---
+Item Requirement
+The pair with the available licensed capacity exceeded cannot be
+created.
+For licensing capacity requirements when UR volumes are shared
+with other software products, see Dynamic Provisioning.
+For information on expired licenses or exceeding licensed capacity,
+see the System Administrator Guide.
+Other licenses required TrueCopy is required, whether or not TC volumes are shared with
+UR.
+Remote Replication Extended is required for 3DC configurations.
+Dynamic Provisioning. DP-VOLs are required for journal volumes.
+Interfaces Device Manager - Storage Navigator:
+Must be LAN-attached to the primary storage system.
+Not required on the secondary storage system, but
+recommended in order to change UR parameters and
+access the S-VOL for disaster recovery and maintenance.
+The following roles are required:
+Storage Administrator (Remote Copy), to perform pair
+operations
+Storage Administrator (System Resource Management), to
+configure settings
+CCI:
+Command device required
+(VSP 5000 series) When using virtual storage machine
+volumes, specify the LDEV ID, serial number, and virtual
+information in the configuration definition file.
+Supported host platforms
+(when Fibre Channel or iSCSI
+is used for connection between
+the host and storage system)
+AIX
+HP-UX
+OpenVMS
+Red Hat Enterprise Linux
+Solaris
+SuSE Linux
+VMWare ESX
+Windows Server
+For the supported version, refer to the Hitachi Vantara interoperability
+matrix at https://compatibility.hitachivantara.com.
+Supported host platforms
+(when NVMe-oF is used for
+connection between the host
+and storage system)
+A UR pair that uses a volume connected to a host using NVMe-oF is
+supported by the following storage systems:
+VSP 5000 series with the DKCMAIN microcode version 90-08-21-
+XX or later
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 29/477
+
+
+--- PAGE 30 ---
+Item Requirement
+VSP E1090 with the DKCMAIN microcode version 93-06-61-XX or
+later
+For details about the supported host platforms, contact customer support.
+Data path The following interfaces with direct, switch, or channel extenders are
+available:
+Fibre channel
+iSCSI
+For details, see Supported data path configurations.
+Note that a data path of the NVMe-oF interface is not supported.
+Up to eight paths can be registered in one path group.
+You can use multiple path groups by registering path groups with multiple
+path group IDs in the same storage system, but note that only one path
+group can be specified for a mirror.
+Path group Groups of remote paths, which allows you to configure or change the
+configuration of multiple paths at the same time.
+A maximum of eight remote paths can be registered in a path group.
+A maximum of 64 path groups can be set in a storage system.
+The range of values for the path group ID is 0-255.
+Two path group IDs can be set in a port.
+All remote paths in a path group must be the same protocol, either
+Fibre Channel or iSCSI.
+Remote paths for Fibre Channel and iSCSI cannot coexist within the
+same path group.
+If iSCSI is used in a remote path, the Blocked Path Monitoring
+remote replica option must be set to at least 40 seconds (default).
+If Blocked Path Monitoring is less than 40 seconds, the path might
+be blocked due to a delay in the network such as many switches in
+a spanning tree protocol (STP) network or a long distance
+connection.
+For a mirror, the path group ID that is used to connect the primary
+storage system to the secondary storage system must also be used
+to connect the systems in the reverse direction.
+The path group is specified during the create pair operation. It
+cannot be changed by resynchronization or the swap operation.
+Path groups can be created and specified using BCM or CCI.
+See configuration setting commands in Command Control Interface
+User and Reference Guide and sample configuration definition files
+in Command Control Interface Installation and Configuration Guide.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 30/477
+
+
+--- PAGE 31 ---
+Item Requirement
+Specify different paths and path groups for TC and UR secondary
+storage systems when using CU Free.
+Pair volumes The P-VOL and S-VOL must be equal in size.
+The P-VOL and S-VOL must be the same emulation type.
+Supported emulation type: OPEN-V
+(VSP 5000 series) The maximum capacity of the P-VOL and S-VOL
+is 256 TB.
+(VSP 5000 series) The minimum volume size of the P-VOL and S-
+VOL is 46.875 MB (96,000 blocks).
+( VSP E series) The maximum and minimum capacity of the P-VOL
+and S-VOL is:
+Internal and external volume: Same as the maximum and
+minimum capacity of the CVs.
+DP-VOL: Same as the maximum and minimum capacity of
+the DP-VOL.
+For details, see the Provisioning Guide for your storage system.
+You need to set the same value for T10 PI attribute for both P-VOL
+and S-VOL.
+The LUN paths must be defined for both P-VOL and S-VOL, or both
+P-VOL and S-VOL must be defined as namespaces on the NVM
+subsystems to which NVM subsystem ports have been added.
+A volume (LDEV) from a parity group with accelerated compression
+enabled cannot be used directly as a pair volume. Such volumes
+must be used as pool volumes for an HDP or HDT pool.
+The following storage systems support Universal Replicator
+configurations that use, as pair volumes, the volumes (namespaces)
+connected to hosts using the NVMe-oF interface:
+VSP E1090 (DKCMAIN microcode version: 93-06-61-XX/XX
+or later)
+VSP 5000 series (DKCMAIN microcode version: 90-08-21-
+XX/XX or later)
+However, VSP E1090 supports such Universal Replicator
+configurations only when both the primary and secondary sites
+consist only of VSP E1090 storage systems.
+(VSP E series) In a Universal Replicator configuration, if a volume
+connected to a host by using a port on the 25-Gbps iSCSI channel
+board is used as a pair volume, the DKCMAIN microcode version
+93-07-01-XX/XX or later is required.
+Journals and journal volumes
+(VSP 5000 series)
+Maximum number of journals supported per storage system: 256 (0
+to 255)
+Preferred number of journals: up to 4 for each MP unit
+Maximum number of journal volumes: 2.
+Note: The second journal volume becomes the reserve journal
+volume and is not used for normal operations.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 31/477
+
+
+--- PAGE 32 ---
+Item Requirement
+Maximum number of data volumes: 16,384 for each journal, and
+8,192 for each mirror. When you create a 3DC multi-target or 3DC
+cascade configuration with three UR sites, use the same data
+volume in two mirrors.
+Maximum journal volume size: 256 TB
+Minimum journal volume size: 10 GB
+Maximum number of data volumes per journal: 8,192
+Emulation types for journal volumes: OPEN-V. Journal volumes
+must be DP-VOLs.
+The following volumes cannot be registered to a journal:
+A DP-VOL with the Data Direct Mapping attribute.
+A DP-VOL with the capacity saving enabled.
+A deduplication system data volume.
+The relationship between a master journal and a restore journal is
+called a mirror. Mirror IDs are 0 to 3.
+Journal IDs cannot be duplicated among the virtual storage
+machines.
+For details, see Planning journal volumes .
+LU number, namespace ID LU number: 0 to 4095.
+The number of LU paths that can be created can be up to 4096 for
+VSP 5000 series whose DKCMAIN program version is 90-02-0x-
+xx/xx or later.
+The number of LU paths that can be created when connecting a
+VSP 5000 series with an earlier DKCMAIN program version is
+limited to 2048.
+The number of LU paths that can be created when connecting a
+different source storage system is limited to 2048.
+For details about an LU number, see Restrictions when creating an LU
+whose LU number is 2048 or greater. For details about a namespace ID
+and LU number, see the Provisioning Guide for Open Systems.
+Journals and journal volumes
+(VSP E series)
+Maximum number of journals:
+VSP E590, VSP E790: 128 (journal ID: 0 to 255)
+256 journal IDs are available, but you can use only 128 of
+those IDs.
+VSP E990, VSP E1090: 256 (journal ID: 0 to 255)
+Preferred number of journals:
+VSP E590: up to 4 for each MP unit (up to 8 for the whole
+storage system)
+VSP E790: up to 8 for each MP unit (up to 16 for the whole
+storage system)
+VSP E990, VSP E1090: up to 16 for each MP unit (up to 32
+for the whole storage system)
+Maximum number of data volumes in a journal:
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 32/477
+
+
+--- PAGE 33 ---
+Item Requirement
+VSP E series: 8,192 per journal
+Maximum number of journal volumes in a journal is two. The second
+journal is used as the reserve (spare) journal volume.
+Only Dynamic Provisioning virtual volumes (DP-VOLs) can be used
+as journal volumes.
+The following volumes cannot be registered to a journal:
+A DP-VOL with the Data Direct Mapping attribute.
+A DP-VOL with the capacity saving enabled.
+A deduplication system data volume.
+Virtual storage machine volumes cannot be used as journal
+volumes.
+Data volumes belonging to different virtual storage machines cannot
+be registered to the same journal.
+Maximum journal volume size: 256 TB
+Minimum journal volume size: 1.5 GB
+Journal volume capacity is not included in Universal Replicator
+capacity cost.
+Journal IDs cannot be duplicated among the virtual storage
+machines.
+Supported volume types Virtual LUN:
+Can be used for data and journal volumes.
+S-VOL capacity must equal P-VOL capacity.
+Cache Residency Manager:
+Data volume: yes
+Journal volume: no
+Maximum number of pairs VSP 5000 series: 65,280 pairs (maximum)
+VSP E590: 32,768 pairs (maximum), 16,384 pairs or fewer
+(recommended)
+VSP E790: 49,152 pairs (maximum), 24,576 pairs or fewer
+(recommended)
+VSP E990, VSP E1090: 65,280 pairs (maximum), 32,640 pairs or
+fewer (recommended)
+VSP G350, VSP F350: 16,384 pairs (maximum), 8,192 pairs or
+fewer (recommended)
+VSP G370, VSP F370: 32,768 pairs (maximum), 16,384 pairs or
+fewer (recommended)
+VSP G700, VSP F700: 49,152 pairs (maximum), 24,576 pairs or
+fewer (recommended)
+VSP G900, VSP F900: 65,280 pairs (maximum), 32,640 pairs or
+fewer (recommended)
+Number of consistency groups Requirement:
+VSP E590, VSP E790: Up to 128 CTGs (0 to 127)
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 33/477
+
+
+--- PAGE 34 ---
+Item Requirement
+VSP E990, VSP E1090: Up to 256 CTGs (0 to 255)
+VSP G350, VSP G370, VSP G700, VSP F350, VSP F370, VSP
+F700: Up to 128 CTGs (0 to 127)
+VSP G900, VSP F900: Up to 256 CTGs (0 to 255)
+Supported RAID groups RAID1, RAID5, and RAID6 are supported for both data and journal
+volumes.
+RAID1, RAID5, and RAID6 can co-exist in the same journal.
+Cache and nonvolatile storage
+(NVS)
+Must be operable for primary and secondary storage systems to ensure pair
+creation success. The secondary storage system cache must be configured
+to adequately support UR remote-copy workloads, as well as local workload
+activity. To determine the appropriate cache capacity to be increased,
+perform the following calculations A and B and use the smaller result:
+A. 1 GB × number of journals
+B. 25% of the necessary cache to support the storage capacity
+Note: When pair status is COPY, neither cache nor shared memory can be
+added to or removed from the system. When either of these tasks is to be
+performed, first split any pairs in COPY status, and then resynchronize
+when the cache or shared memory operation is completed.
+Host failover software Required for disaster recovery.
+CCI consistency groups with
+multiple primary and secondary
+storage systems
+In the CCI CTG with multiple storage systems, a maximum of four
+units storage system can be connected.
+For example, you can configure the CCI CTG storage system of four
+units each for the primary site and secondary site. Likewise, you can
+configure the CCI CTG multiple systems of two units storage system
+for the primary site and one unit storage system for the secondary
+site.
+VSP 5000 series: Up to 8,192 pairs.
+You can register the total number of pairs in the journals within one
+CCI consistency group. It is recommended that you register only up
+to 4,096 pairs.
+VSP G900, VSP F900, VSP E series: Up to 65,280 pairs.
+It is recommended that you register only up to 32,640 pairs.
+VSP G700, VSP F700: Up to 49,152 pairs.
+It is recommended that you register only up to 24,576 pairs.
+VSP G370, VSP F370: Up to 32,768 pairs.
+It is recommended that you register only up to 16,384 pairs.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 34/477
+
+
+--- PAGE 35 ---
+Item Requirement
+VSP G350, VSP F350: Up to 16,384 pairs.
+It is recommended that you register only up to 8,192 pairs.
+Related concepts
+Planning UR in multiple storage systems using a consistency group
+Related reference
+Registering multiple journals to a CCI consistency group
+Interoperability requirements
+This topic provides the interoperability requirements for Universal Replicator.
+Universal Replicator can be used extensively with TrueCopy and ShadowImage to provide additional data
+redundancy and enhanced disaster recovery solutions. For information about these configurations, see the
+following appendixes:
+Configurations with TrueCopy
+Configurations with ShadowImage
+Volume types that can be shared with Universal Replicator
+You can use volumes used by other software products as UR P-VOLs, S-VOLs, and journal volumes. The
+following table shows whether a particular software product volume can be used as a UR P-VOL, S-VOL, or
+journal volume.
+Volumes types and functions Used as UR P-
+VOL?
+Used as UR S-
+VOL?
+Used as UR
+journal volume?
+Cross-OS File Exchange (VSP 5000 series)
+Volume usable by both mainframe and open
+systems
+No No No
+Data Retention Utility
+Volume with Read/Write attribute Yes Yes Yes
+Volume with Protect attribute Yes Yes No
+Volume with Read Only attribute Yes Yes No
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 35/477
+
+
+--- PAGE 36 ---
+Volumes types and functions Used as UR P-
+VOL?
+Used as UR S-
+VOL?
+Used as UR
+journal volume?
+Volume that is disabled for use as an S-VOL Yes Only when
+resyncing a UR
+pair.
+No
+Dynamic Provisioning 6
+Virtual volume Yes Yes Yes
+Virtual volume with Data Direct Mapping
+attribute
+Yes Yes No
+Pool volume with Data Direct Mapping
+attribute
+No No No
+Pool-VOL No No No
+V-VOL with capacity saving enabled Yes Yes No
+Deduplication system data volume No No No
+Dynamic Tiering / Active flash
+Virtual volume Yes Yes No
+Pool-VOL No No No
+Global-active device13
+P-VOL Yes19 No No
+S-VOL Yes9, 19 No No
+Quorum disk No No No
+Volume with reserve attribute for S-VOL No No No
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 36/477
+
+
+--- PAGE 37 ---
+Volumes types and functions Used as UR P-
+VOL?
+Used as UR S-
+VOL?
+Used as UR
+journal volume?
+Global storage virtualization
+Volumes in a virtual storage machine Yes5, 19 Yes5 No
+LUN Manager
+Volume to which an LU path is defined Yes Yes No
+Volume defined as a namespace for NVMe
+Yes20 Yes20 No
+Volume that is protected by namespace
+security for NVMe-oF Yes20 Yes20 No
+Volume to which no LU path is defined or a
+volume that is not defined as a namespace
+for NVMe
+No No Yes
+Volume to which LUN security is applied Yes Yes No
+Resource Partition Manager
+Resource Partition Manager volume Yes17 Yes17 Yes18
+ShadowImage7
+P-VOL in PSUS status Yes Yes 12, 16 No
+P-VOL in PSUE status Yes Yes 12, 16 No
+P-VOL in COPY(RS-R)/RCPY status No No No
+P-VOL that is also used as a TC P-VOL or
+S-VOL
+Yes Yes 12, 16 No
+P-VOL (None of the above) Yes Yes 6, 12, 16 No
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 37/477
+
+
+--- PAGE 38 ---
+Volumes types and functions Used as UR P-
+VOL?
+Used as UR S-
+VOL?
+Used as UR
+journal volume?
+S-VOL in PSUS status Yes No No
+S-VOL in PSUE status Yes No No
+S-VOL (None of the above) No No No
+Thin Image10, 14
+P-VOL in all statuses except RCPY Yes1 Yes2, 10, 11 No
+P-VOL in RCPY status No No No
+S-VOL No No No
+pool-VOL No No No
+Thin Image Advanced(VSP 5000 series)10, 14
+P-VOL in all statuses except RCPY Yes Yes No
+P-VOL in RCPY status No No No
+S-VOL
+No No No
+TrueCopy 8, 15
+P-VOL in COPY status No No No
+P-VOL in PAIR status Yes19, 21 No No
+P-VOL in PSUS status Yes19, 21 No3 No
+P-VOL in PSUE status Yes19, 21 No3 No
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 38/477
+
+
+--- PAGE 39 ---
+Volumes types and functions Used as UR P-
+VOL?
+Used as UR S-
+VOL?
+Used as UR
+journal volume?
+S-VOL in COPY status No No No
+S-VOL in PAIR status Yes19, 21 No No
+S-VOL in PSUS status Yes19, 21 No No
+S-VOL in SSWS status Yes19, 21 No3 No
+S-VOL in PSUE status Yes19, 21 No No
+Universal Volume Manager
+Universal Volume Manager volume Yes Yes No
+Virtual LUN
+Virtual LUN volume Yes Yes No
+Volume Migration15
+Source volume (when volume migration is in
+progress)
+Yes4 Yes4 No
+Source volume (after volume migration is
+finished)
+Yes Yes No
+Notes:
+1. The volume can be used as a UR pair volume for delta resync.
+2. The UR pair must be created first, otherwise No.
+3. The volume can be used as an S-VOL only when you resync a UR pair or perform the horctakeover
+operation, though even in these cases, it cannot be used in a pair for a delta resync operation.
+4. UR pair status must be other than COPY or PAIR to use the P-VOL or the S-VOL as a source volume
+and perform volume migration. The migration operation stops if UR pair status changes to COPY or
+PAIR.
+5. A volume whose virtual LDEV ID is deleted cannot be used as a UR pair volume.
+6. When a DP-VOL is used as a pair volume shared by ShadowImage and UR, the UR create pair
+operation can fail. For information about how to ensure against failure, see the bullet on DP-VOL s
+and ShadowImage in Dynamic Provisioning.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 39/477
+
+
+--- PAGE 40 ---
+Volumes types and functions Used as UR P-
+VOL?
+Used as UR S-
+VOL?
+Used as UR
+journal volume?
+7. For complete information, see Configurations with ShadowImage.
+8. For complete information, see Configurations with TrueCopy.
+9. The volume must be used as the P-VOL of a UR delta resync pair.
+10. You cannot specify a volume used as a Thin Image P-VOL as an S-VOL when creating a UR pair.
+11. You can specify a Thin Image P-VOL as an S-VOL when creating a UR delta resync pair in a 3DC
+multi target or 3DC cascade configuration with three UR sites.
+12. If you want to use DP-VOLs that are also used by a ShadowImage pair or used by a Volume
+Migration migration plan, perform the following operations:
+a. Delete the ShadowImage pair and disable the Volume Migration setting first.
+b. Create a UR pair.
+c. Re-create a ShadowImage pair and a Volume Migration migration plan.
+13. For more information on using Universal Replicator with global-active device, see the Global-Active
+Device User Guide.
+14. For the node volume or the leaf volume of Thin Image and Thin Image Advanced, see the description
+of the S-VOL, not the P-VOL.
+15. In a 3DC multi-target or 3DC cascade configuration in which three UR sites are combined, the volume
+shared with the two UR pairs cannot be used by this software. Also, the volume used in this software
+cannot be used as the volume shared with the two UR pairs.
+16. For 3DC configurations with three UR sites, do not assign the P-VOL of an SI pair that uses DP-VOLs
+of Dynamic Provisioning as the S-VOL of a UR pair for delta resync.
+17. Only volumes assigned to user group to which the user belongs can be used.
+18. Only OPEN-V virtual volumes assigned to user group to which the user belongs can be used.
+19. The following configurations are not supported for a volume connected to a host by using NVMe-oF:
+3DC cascade, 3DC multi-target, and 3DC delta resync configurations with UR and TC
+3DC cascade, 3DC multi-target, and 3DC delta resync configurations with three UR sites
+3DC delta resync configuration with GAD and UR
+20. Volumes that are set as NVMe namespaces can be used for Universal Replicator pair volumes with
+the following DKCMAIN microcode versions:
+VSP 5000 series: DKCMAIN version 90-08-21-xx or later
+VSP E series: DKCMAIN microcode version 93-06-61-XX-XX/XX or later
+21. (VSP 5000 series) The pair creation or the pair resync operation is available.
+Related tasks
+Using DP-VOLs that are also used by ShadowImage pairs or Volume Migration
+Using DP-VOLs that are also used by ShadowImage pairs or Volume Migration
+You can use DP-VOLs that are also used by a ShadowImage pair or that is used in a Volume Migration
+migration plan, but the UR pair must be created first.
+If the ShadowImage pair or the Volume Migration setting is enabled before you create the UR pair, you must
+delete or disable them before creating the UR pair.
+1. Delete the ShadowImage pair or disable the Volume Migration setting.
+2. Create the UR pair.
+3. Re-create the ShadowImage pair or the Volume Migration migration plan.
+Data Retention Utility
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 40/477
+
+
+--- PAGE 41 ---
+You can create a Universal Replicator pair using volumes that have been assigned the access attribute by the
+Data Retention Utility. However, you cannot specify a volume with the "S-VOL Disable" attribute as a Universal
+Replicator S-VOL.
+The following table shows whether the access attribute can be changed or referenced.
+Table. UR pair status and DRU operations
+UR volume UR pair status DRU access attribute changed? DRU access attribute
+referenced?
+P-VOL Unpaired Yes Yes
+COPY See next table. Yes
+PAIR See next table. Yes
+PSUS Yes Yes
+PSUE Yes Yes
+S-VOL Unpaired Yes Yes
+COPY No Yes
+PAIR No Yes
+PSUS No Yes
+PSUE No Yes
+The following table shows when changes can be made to the access attribute when the Universal Replicator P-
+VOL status is PAIR or COPY.
+Table. Whether access attribute can be changed when UR P-VOL status is PAIR or COPY
+Change access
+attribute from
+Change access attribute to
+Read/Write Read Only Protect S-VOL
+Disable
+Read/Write - No No Yes
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 41/477
+
+
+--- PAGE 42 ---
+Change access
+attribute from
+Change access attribute to
+Read/Write Read Only Protect S-VOL
+Disable
+Read Only Yes - Yes Yes
+Protect Yes Yes - Yes
+S-VOL Disable. Yes No No -
+Dynamic Provisioning
+You can create a Universal Replicator pair by specifying a DP-VOL (Dynamic Provisioning virtual volume).
+DP-VOLs can be used for either the UR P-VOL or S-VOL, or both P-VOL and S-VOL.
+A DP-VOL with the capacity saving enabled can be used as a P-VOL or S-VOL of a UR pair. The
+deduplication system data volume cannot be used as a P-VOL or S-VOL of a UR pair, or as a journal
+volume.
+When the UR pair using a DP-VOL with capacity saving disabled is in COPY status, the P-VOL capacity
+saving can be enabled. Capacity savings of a UR pair P-VOL does not begin until after the pair status
+changes to something other than COPY.
+DP-VOLs cannot be used as journal volumes.
+When a DP-VOL is used for a UR P-VOL or S-VOL, the UR of the allocated pages for the DP-VOL is
+included in the UR licensed capacity. If the actual licensed capacity exceeds the available licensed
+capacity, the pair creation cannot be performed, regardless of whether a normal volume or a DP-VOL is
+used. In addition, 30 days after the licensed capacity is exceeded, UR pairs may only be split or
+released, regardless of whether a normal volume or a DP-VOL is used.
+The UR licensed capacity for a volume with capacity saving enabled is the capacity before savings.
+When you specify a DP-VOL that has allocated pages to a UR S-VOL, the used pool capacity will
+become temporarily larger than the actual capacity, because pages must be reallocated in the DP-VOL.
+Therefore, before creating the pair:
+Make sure that DP-VOL pool capacity is sufficient.
+Make sure that the pool-VOLs, which are added to a pool, are not blocked. If the pool-VOLs are
+blocked, restore the volume status and then create the pair.
+If you want to use DP-VOLs that are also used by a ShadowImage pair or that are in a Volume
+Migration migration plan, proceed as follows:
+1. Delete the ShadowImage pair or disable the Volume Migration setting.
+2. Create the UR pair.
+3. Re-create the ShadowImage pair or the Volume Migration migration plan.
+When a DP-VOL is used as the UR S-VOL, you might not be able to update the UR S-VOL because the
+capacity of the pool-VOL is full. In this instance:
+The pair is suspended.
+With CCI, the UR pair status changes to PFUS.
+In Device Manager - Storage Navigator, the UR pair status changes to PSUS.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 42/477
+
+
+--- PAGE 43 ---
+When both of the following conditions exist, pages that do not exist in the P-VOL might be assigned to
+the S-VOL when splitting and then resynchronizing the pair:
+The copy pace is Faster.
+The pair is created and the pair status is COPY.
+To delete S-VOL pages that do not exist in the P-VOL, use the Reclaim Zero Pages function for the DP-
+VOL.
+(Virtual Storage Platform 5000 series) Data compressed or deduplicated by the capacity saving
+function is copied to a volume after compression and deduplication are released. The capacity saving
+function is not performed immediately for copied data. Before creating or resynchronizing a UR pair,
+make sure that the available capacity in the copy destination volume is greater than the used capacity
+in the copy origination volume before capacity saving. For details, see the Provisioning Guide.
+If you create a UR pair using a volume for which the capacity saving function is used, compressed or
+deduplicated data is copied. Copy or I/O performance might be degraded because of this.
+When installing Universal Replicator, if you enable the capacity saving function of the S-VOL to create a
+UR pair, specify Slower or Medium for Copy Pace in HDvM - SN, or execute the raidcom modify journal
+command of CCI by specifying a value between 1 to 3 for the -copy_size option. If you specify Faster,
+and perform an initial copy, the processing for the capacity saving function conflicts with restoration. As
+a result, the copy pace becomes slower than Faster.
+If you want to specify Faster, disable the capacity saving function first, and then enable it again after the
+copy processing completes.
+When the capacity saving function is used, management information is stored in a pool. As a result,
+there might be differences between a P-VOL and an S-VOL in the number of used pages or licensed
+capacity.
+You can expand the capacity of DP-VOLs used as UR pair volumes if the microcode version for both
+the primary and secondary storage systems is the following version:
+VSP 5000 series: 90-04-04-00/00 or later
+VSP G/F350, G/F370, G/F700, G/F900: 88-06-02-x0/00 or later
+VSP E series: 93-02-03-x0/00 or later
+For more information about the procedure for expanding the DP-VOL capacity, see Expansion of DP-
+VOL capacity while keeping pair status.
+Preparing a virtual volume for use as an S-VOL
+You need to prepare a virtual volume for use as the S-VOL of a UR pair if that virtual volume has capacity
+saving enabled and has assigned pages.
+1. Perform LDEV formatting on the volume you want to use as the S-VOL.
+If you create a pair without performing LDEV formatting, the initialization is performed during the copy
+operation, which might increase the required time for copying or might raise the processor operating
+rate.
+2. Set the capacity saving mode that you want to use on the S-VOL to the mode that satisfies your user
+requirements.
+Set the post-process mode if the user requirement is to suppress the impact on the I/O
+performance.
+Using this mode, the S-VOL requires the pool capacity to be as large as the P-VOL because
+capacity saving is performed after the pair is created.
+Set the inline mode if the user requirement is to suppress the required pool capacity.
+The required time for copying might be longer or the processor operating rate might be greater
+than that in the post-process mode. Consider applying the post-process mode to suppress the
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 43/477
+
+
+--- PAGE 44 ---
+required time or processor operating rate.
+If you use any of the following DKCMAIN firmware versions and create a pair without performing
+LDEV formatting, the post-process mode is applied even if you set the inline mode. Therefore,
+ensure that the pool capacity is as large as the P-VOL.
+VSP 5000 series: Earlier than 90-05-04-xx/xx
+VSP 5000 series: 90-06-01-xx.xx or later, earlier than 90-06-21-xx/xx
+VSP E series: Earlier than 93-04-02-xx/xx
+Global-active device
+In a GAD system, the server accesses the primary site and GAD secondary site simultaneously and shares the
+same data between the two sites (at campus distance). If a failure occurs at one of the sites, you can continue
+operations at the other site. However, if a failure occurs at both sites, for example due to a large-scale disaster,
+you will not be able to continue operations with the data redundancy provided only by GAD.
+To manage this situation, you can implement a three-data-center (3DC) configuration by combining GAD and
+Universal Replicator. This configuration is called a GAD+UR configuration. If there is a failure at both the
+primary site and the GAD secondary site, the GAD+UR configuration enables you to continue operations using
+the UR secondary site (at metro distance).
+The following figure shows a GAD+UR configuration. Always use this configuration for GAD+UR operations.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 44/477
+
+
+--- PAGE 45 ---
+In a GAD+UR configuration:
+The P-VOL of the GAD pair functions as the P-VOL of the UR pair.
+The S-VOL of the GAD pair functions as the P-VOL of the UR delta resync pair.
+The UR delta resync pair consists of the GAD S-VOL at the GAD secondary site and the UR S-VOL at
+the UR secondary site. This UR delta resync pair allows you to synchronize the UR pair S-VOL by
+using the journal data at the GAD secondary site in the event of a failure at the primary site.
+A special case for using the GAD+UR configuration is to migrate the UR environment between the current
+primary and secondary sites to different primary and secondary sites while keeping the UR pairs. You can also
+migrate the GAD+UR environment to different sites using GAD. For details about the GAD+UR configuration
+and about migrating the UR environment or the GAD+UR using GAD, see the Global-Active Device User
+Guide.
+Global storage virtualization
+Pairs can be created using volumes in a virtual storage machine. Note the following:
+Though Device Manager - Storage Navigator displays the virtual LDEV ID of a volume belonging to a
+virtual storage machine, make sure when running pair operations in Device Manager - Storage
+Navigator that you specify the physical LDEV ID.
+A volume’s virtual ID used with Universal Replicator cannot be deleted.
+LUN Manager
+LUN Manager operations do not affect Universal Replicator operations. The following volumes can also
+be assigned to UR pairs:
+Volumes that are under secure ports assigned to host groups or iSCSI targets
+Volumes that are protected by namespace security of NVMe-oF
+UR pair volumes can be protected by LUN Manager or namespace security.
+Universal Replicator S-VOLs cannot be accessed by any UNIX® or PC server host except when the
+pair is split.
+Resource Partition Manager
+You can specify Resource Partition Manager volumes as UR P-VOL and S-VOL as long as they belong to the
+same resource group. For journal volumes, use a Resource Partition Manager OPEN-V virtual volume.
+For details, see the Provisioning Guide for your storage system.
+Thin Image
+Universal Replicator pair volumes can be shared with Thin Image (TI) P-VOLs, with limitations on how they can
+be used together.
+A UR P-VOL or S-VOL can be used as a TI P-VOL.
+A UR P-VOL or S-VOL that is part of a delta resync configuration with TrueCopy can also be used as a
+TI P-VOL.
+A TI P-VOL cannot be specified as an S-VOL when creating a UR pair. However, you can specify a TI
+P-VOL as an S-VOL when creating a UR delta resync pair in a 3DC multi-target or 3DC cascade
+configuration with three UR sites.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 45/477
+
+
+--- PAGE 46 ---
+UR basic configuration with TI
+The UR pair must be created before the secondary site TI pair.
+3DC cascade configuration with TI
+The TC pair must be created before the intermediate TI pair.
+The UR pair must be created before the secondary site TI pair.
+3DC multi-target configuration with TI
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 46/477
+
+
+--- PAGE 47 ---
+You can create either the TC pair or the primary site TI pair first.
+The TC pair must be created before the secondary site TI pair (campus distance).
+The UR pair must be created before the secondary site TI pair (metro distance).
+Delta Resync configuration with TI
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 47/477
+
+
+--- PAGE 48 ---
+The TC, UR, and UR delta resync pairs must be created before the secondary site TI pairs.
+You can create a primary site TI pair before or after the delta resync pairs.
+For the 3DC multi-target delta resync configuration and the 3DC cascade delta resync configuration
+with three UR sites, first you need to create the 3DC multi-target configuration or the 3DC cascade
+configuration. You need to create the UR pairs before the TI pair in a "URxUR" 3DC delta configuration.
+You do not need to create the UR delta resync pair before the TI pairs at the secondary site.
+Universal Volume Manager
+You can create UR pairs using Universal Volume Manager-configured volumes.
+For details, see the Hitachi Universal Volume Manager User Guide.
+Virtual LUN
+Universal Replicator supports the Virtual LUN feature, which allows you to configure custom-size LU that are
+smaller than standard-size LUs. When custom-size LUs are assigned to a Universal Replicator pair, the S-VOL
+must have the same capacity as the P-VOL.
+To perform Virtual LUN operations on a pair’s P-VOL and S-VOL, the pair must be deleted and the volumes’
+status returned to SMPL.
+Volume Migration
+You can specify the Universal Replicator P-VOL or S-VOL as Volume Migration source volumes. However,
+when UR pair status is COPY or PAIR, do not perform the volume migration operation; otherwise, the operation
+is stopped.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 48/477
+
+
+--- PAGE 49 ---
+UR pair volumes and journal volumes cannot be used as Volume Migration target volumes.
+Planning for Universal Replicator
+Planning the Universal Replicator system is tied to your business requirements and production system
+workload. You must define your business requirements for disaster downtime and measure the amount of
+changed data your storage system produces over time. Using this information, you can calculate the size of
+journal volumes and the amount of bandwidth required to handle the transfer of data over the data path
+network.
+Planning and design
+Use the information you develop during your planning and design activities to work with your Hitachi Vantara
+account team to determine your UR implementation plan.
+Plan and design activities
+Assess your organization’s business requirements to determine the recovery requirements.
+Measure the write workload (MB/sec and IOPS) of your host applications to begin matching actual data
+loads with the planned UR system.
+Use the collected data along with your organization’s recovery point objective (RPO) to size UR journal
+volumes. Journal volumes must have enough capacity to hold accumulating data over extended
+periods.
+The sizing of journal volumes is influenced by the amount of bandwidth. These factors are interrelated.
+You can adjust journal volume size in conjunction with bandwidth to fit your organization’s needs.
+Use IOPS to determine data transfer speed into and out of the journal volumes. Data transfer speed is
+determined by the number of Fibre Channel or iSCSI ports you assign to UR, and by RAID group
+configuration. You need to know port transfer capacity and the number of ports that your workload data
+will require.
+Use collected workload data to size bandwidth for the Fibre Channel data path. As mentioned,
+bandwidth and journal volume sizing, along with data transfer speed, are interrelated. Bandwidth can
+be adjusted with the journal volume capacity and data transfer speed you plan to implement.
+Design the data path network configuration, based on supported configurations, Fibre Channel
+switches, and the number of ports required for data transfer.
+Plan data volumes (primary and secondary volumes) based on the sizing of P-VOLs and S-VOLs, RAID
+group configurations, and other considerations.
+Review host OS requirements for data and journal volumes.
+Adjust cache memory capacity for UR.
+Assessing business requirements for data recovery
+In a UR system, the journals remain fairly empty when the data path is able to transfer the updated data to the
+secondary site. However, if a path failure occurs, or if the amount of write-data exceeds bandwidth for an
+extended period of time, data flow can stop. Updated data that cannot be transferred to the secondary storage
+system accumulates in the master journal.
+Use the following information to size the journals so they can hold the amount of data that can accumulate:
+The amount of changed data that your application generates. Measure the write-workload to gather this
+information.
+The maximum amount of time that journals can accumulate updated data. This information depends on
+your operation’s recovery point objective (RPO).
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 49/477
+
+
+--- PAGE 50 ---
+Determining your RPO
+Your operation’s RPO is the maximum time that can pass after a failure or disaster occurs before data loss is
+greater than the operation can tolerate.
+For example, if a disaster occurs at 10:00 AM and the operation can tolerate a loss of up to one hour of data,
+then the system must be corrected by 11:00 AM.
+For proper journal sizing, the journal must have the capacity to hold the maximum amount of data that can
+accumulate in one hour. If the RPO is 4 hours, then the journal must be sized to hold 4 hours of update data.
+To assess RPO, you must know the host application’s write-workload.
+By measuring write workload and IOPS, you can analyze the number of transactions the write workload
+represents, determine the number of transactions the operation could lose and still remain viable, determine
+the amount of time required to recover lost data from log files or re-enter lost data, and so on. The result is your
+RPO.
+Write-workload
+Write-workload is the amount of data that changes in your production system in MB per second. As you will
+see, write-workload varies according to the time of day, week, month, quarter. That is why workload is
+measured over an extended period.
+With the measurement data, you can calculate workload averages, locate peak workload, and calculate peak
+rolling averages, which show an elevated average. Use this data to calculate the amount of data that
+accumulates over your RPO time, for example, 2 hours. This is a base capacity for your journal volumes or
+represents a base amount of bandwidth that your system requires.
+Whether you select average, rolling average, or peak, workload is based on the amount of bandwidth you
+provide the data path (which is also determined by write-workload). Bandwidth and journal volume capacity
+work together and depend on your strategy for protecting data.
+Measuring write-workload
+Workload data is collected using Hitachi Performance Monitor or your operating system’s performance-
+monitoring feature. You will use IOPS to set up a proper data transfer speed, which you ensure through RAID
+group configuration and by establishing the number of Fibre Channel or iSCSI ports your UR system requires.
+Each RAID group has a maximum transaction throughput; the ports and their microprocessors have an IOPS
+threshold.
+Workload and IOPS collection is best performed during the busiest time of month, quarter, and year. This helps
+you to collect data that shows your system’s actual workloads during high peaks and spikes, when more data
+is changing, and when the demands on the system are greatest. Collecting data over these periods ensures
+that the UR design you develop will support your system in all workload levels.
+Data transfer speed considerations
+The ability of your UR system to transfer data in a timely manner depends on the following two factors:
+RAID group configuration
+Fibre Channel or iSCSI port configuration
+You must plan both of these elements to handle the amount of data and number of transactions your system
+will generate under extreme conditions.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 50/477
+
+
+--- PAGE 51 ---
+RAID group configuration
+A RAID group can consist of physical volumes with a different number of revolutions, physical volumes of
+different capacities, and physical volumes of different RAID configurations (for example, RAID-1 and RAID-5).
+The data transfer speed of RAID groups is affected by physical volumes and RAID configurations.
+Fibre Channel or iSCSI port configuration
+Your Fibre Channel or iSCSI ports have an IOPS threshold of which you should be aware so that you can
+configure an appropriate number of Fibre Channel or iSCSI ports.
+You can use the performance monitoring information for the number of IOPS your production system generates
+to calculate the number of Fibre Channel or iSCSI ports the UR system requires.
+Related concepts
+Planning ports for data transfer
+Sizing journal volumes
+Journals volumes should be sized to meet all possible data scenarios, based on your business requirements. If
+the amount of data exceeds capacity, performance problems and suspensions result.
+Journal volumes cannot be registered if capacity is lower than 10 GB (VSP 5000 series) or 1.5 GB (VSP E
+series).
+Only DP-VOLs can be registered in journals. Therefore, a Dynamic Provisioning pool must have 10 GB (VSP
+5000 series) or 1.5 GB (VSP E series) for each journal as the capacity for journal volumes.
+1. Follow the instructions for Measuring write-workload.
+2. Use your system’s peak write-workload and your organization’s RPO to calculate journal size. For
+example:
+RPO = 2 hours
+Write-workload = 30 MB/second
+Calculate write-workload for the RPO. In the example, write-workload over a two-hour period is
+calculated as follows:
+30 MB/second × 60 seconds = 1,800 MB/minute
+1,800 MB/minute × 60 minutes = 108,000 MB/hour
+108,000 MB/hour × 2 hours = 216,000 MB
+Basic journal volume size = 216,000 MB (216 GB)
+Journal volume capacity and bandwidth size work together. Also, your strategy for protecting your data might
+allow you to adjust bandwidth or the size of your journal volumes. For details about sizing strategies, see Five
+sizing strategies.
+Note: Journal data stored in the master journal volume is not deleted until the data is restored to the secondary
+volume. Therefore, if the restore journal volume is larger than the master journal volume, the master journal
+volume first becomes full. If you are planning for disaster recovery, the secondary storage system must be
+large enough to handle the production workload, and therefore, must be the same size as master journals.
+Planning journals
+UR manages pair operations for data consistency through the use of journals. UR journals enable update
+sequence consistency to be maintained across a group of volumes.
+Understanding the consistency requirements for an application (or group of applications) and their volumes will
+indicate how to structure journals.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 51/477
+
+
+--- PAGE 52 ---
+For example, databases are typically implemented in two sections. The bulk of the data is resident in a central
+data store, while incoming transactions are written to logs that are subsequently applied to the data store.
+If the log volume "gets ahead" of the data store, it is possible that transactions could be lost at recovery time.
+Therefore, to ensure a valid recovery image on a replication volume, it is important that both the data store and
+logs are I/O consistent by placing them in the same journal.
+Use the following information about journal volumes and journals to plan your journals:
+A journal consists of one or more journal volumes and associated data volumes.
+A journal can have only P-VOLs/master journals, or S-VOLs/restore journals.
+A journal cannot belong to more than one storage system (primary or secondary).
+All the P-VOLs, or S-VOLs, in a journal must belong to the same storage system.
+Data volumes in different virtual storage machines cannot be registered in the same journal.
+Master and restore journal IDs that are paired can be different.
+If using a consistency group ID, the consistency group ID of the P-VOL and S-VOL must be the same.
+Each pair relationship in a journal is called a mirror. Each pair is assigned a mirror ID. The maximum
+number of mirror IDs is 4 (0 to 3) per system.
+When UR and URz are used in the same system, individual journals must be dedicated either to one or
+the other, not both.
+Master and restore journals are managed according to the journal ID.
+Review journal specifications in System requirements.
+A journal can contain a maximum of 2 journal volumes.
+Planning journal volumes
+In addition to sizing journal volumes, you must also consider the following requirements and restrictions:
+Only DP-VOLs whose emulation type is OPEN-V can be used for journal volumes.
+Exceptions are the DP-VOL with Data Direct Mapping attribute enabled or capacity saving enabled, and
+the deduplication system data volume. They cannot be used as journal volumes.
+Volumes in a virtual storage machine cannot be used as journal volume.
+A journal ID can be used in one virtual storage machine only.
+Volumes to which an LU path or a namespace for NVMe is set from a host cannot be registered as
+journal volumes.
+An LU path or a namespace for NVMe cannot be set on journal volumes.
+Journal volumes must be registered in a journal before the initial copy operation is performed.
+Journal volumes must be registered on both the primary and secondary storage systems.
+You can register two journal volumes in a journal in the primary storage system and in the secondary
+storage system, but we recommend using one journal volume in each system. The second journal
+volume becomes the reserve journal volume and is not used for normal operations.
+Journal volumes should be sized according to RPO and write-workload. For details, see Sizing journal
+volumes .
+Journal volume capacity:
+Journal volumes in a journal can have different capacities.
+A master journal volume and the corresponding restore journal volume can have different
+capacities.
+The displayed journal volume capacity is the master journal capacity and restore journal
+capacity. The reserve journal volume is not included in the displayed journal volume capacity.
+Journal volume capacity is not included in accounting capacity.
+In the GUI documents the journal volume capacity is called the journal capacity.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 52/477
+
+
+--- PAGE 53 ---
+In the CCI documents the journal volume capacity is called the "capacity for the journal data on
+the journal volume" and "capacity of the data block size of the journal volume".
+See the Provisioning Guide for information about adding capacity to a journal volume.
+The number of journal volumes in the master journal does not have to be equal to the number of
+volumes in the restore journal.
+A data volume and its associated journal volume can belong to only one journal.
+( VSP E series) Data volumes and journal volumes in the same journal must belong to the same
+controller.
+(VSP E series) Do not register a volume to a journal during quick formatting. Doing so stalls the
+operation.
+Journal volumes consist of two areas: One area stores journal data, and the other area stores metadata
+for remote copy.
+Expanding the capacity of a journal volume while remote copy is in progress causes only the journal
+data area to be used, but not the metadata area for the expanded capacity of the journal volume,
+because it is unavailable. To make the metadata area available in this case, split and resynchronize all
+pairs in the journal group.
+If you extend the journal volume when the journal volume size exceeds 36 GB, you need to restore the
+journal that is used for the extension to the S-VOL to use the extended capacity. However, it might take
+some time until the extended capacity becomes ready for use.
+Related reference
+Planning journals
+System requirements
+Planning journal volumes for delta resync
+For the 3DC multi-target configuration using delta resync, use the following formula to determine the journal
+volume capacity in the Universal Replicator primary site (TrueCopy secondary site).
+Perform the following calculations A and B, and use the larger result:
+A. journal-volume-capacity > (VH-L - VL-R) × t
+where:
+VH-L: data transfer speed between the host and the primary system
+VL-R: data transfer speed between the primary system and the secondary system
+t: the time length of the data transfer peak work load duration
+B. journal-volume-capacity > (VH-L × t) × 1.5
+where:
+VH-L: data transfer speed between the host and the primary system
+t: the time it takes until the delta resync operation is performed
+In formula B, 1.5 is used because, when updating the UR delta resync P-VOL, delta resync fails if the data
+capacity of the journal volume at the UR delta resync primary site (TC secondary site) exceeds 70%.
+Planning pair volumes
+The following information can help you prepare volumes for configuration. For more information, see system
+requirements and specifications in Requirements and specifications.
+Each P-VOL requires one S-VOL only, and each S-VOL requires one P-VOL only.
+The emulation and capacity for the S-VOL must be the same as for the P-VOL
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 53/477
+
+
+--- PAGE 54 ---
+When the S-VOL is connected to the same host as the P-VOL, the S-VOL must be defined to remain
+offline.
+The LUN paths must be defined for both P-VOL and S-VOL, or both P-VOL and S-VOL must be defined
+as namespaces on the NVM subsystems to which NVM subsystem ports have been added.
+When creating multiple pairs in the same operation using Device Manager - Storage Navigator, make
+sure that you set up S-VOL LUNs in a way that allows the system to correctly match them to selected
+P-VOLs.
+Even though you select multiple volumes as P-VOLs in the Device Manager - Storage Navigator Create
+UR Pairs procedure, you are able to specify only one S-VOL. The system automatically assigns LUs on
+the secondary storage system as S-VOLs for the other selected P-VOLs according to LUN.
+You will have two options for specifying how the system matches S-VOLs to P-VOLs.
+- Interval: The interval you specify will be skipped between LU numbers in the secondary storage
+system.
+For example, suppose you specify LU 01 as the initial (base) S-VOL, and specify 3 for Interval. This
+results in secondary storage system LU 04 being assigned to the next P-VOL, 07 assigned to the
+subsequent P-VOL, and so on. To use Interval, you set up secondary storage system LU numbers
+according to the interval between them.
+- Relative Primary Volume. The difference is calculated between the LDEV numbers of two successive
+P-VOLs. S-VOLs are assigned according to the closest LUN number.
+For example, if the LUN numbers of three P-VOLs are 1, 5, and 6; and you set LUN numbers for the
+initial S-VOL (Base Secondary Volume) at 2, the LUN numbers of the three S-VOLs will be set at 2, 6,
+and 7, respectively.
+You can create a UR pair using a TrueCopy initial copy, which takes less time. To do this, system option
+474 must be set on the primary and secondary storage systems. Also, a script is required to perform
+this operation. For more on system option 474 and how to do this operation, contact customer support.
+UR supports the Virtual LUN feature, which allows you to configure custom LUs that are smaller than
+standard LUs. When custom LUs are assigned to a UR pair, the S-VOL must have the same capacity
+as the P-VOL. For details about Virtual LUN feature, see the Provisioning Guide for your storage
+system.
+Identify the volumes that will become the P-VOLs and S-VOLs. Note the port, host group ID, iSCSI
+target ID, and LUN ID of each volume. This information is used during the initial copy operation. When
+you use a volume connected to a host using NVMe-oF for a pair volume, specify the pair volume as a
+dummy LU. For details, see the relevant topic in the Command Control Interface User and Reference
+Guide.
+You can create multiple pairs at the same time. Review the prerequisites and steps in Creating a UR
+pair.
+When you create a UR pair, you will have the option to create only the relationship, without copying
+data from P-VOL to S-VOL. You can use this option only when data in the two volumes is identical.
+Maximum number of pairs allowed
+The maximum number of pairs might be smaller than the number listed in System requirements because the
+amount of used bitmap area differs depending on the user environment (volume size). The maximum number
+for your storage system is limited by:
+The number of cylinders in the volumes, which must be calculated.
+The number of bitmap areas required for Universal Replicator data and journal volumes. This is
+calculated using the number of cylinders.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 54/477
+
+
+--- PAGE 55 ---
+If the volume size is larger than 4,194,304 MB (8,589,934,592 blocks), the bitmap area is not used.
+Therefore, it is not necessary to calculate the maximum number of pairs when creating UR pairs with
+DP-VOL whose size is larger than 4,194,304 MB (8,589,934,592 blocks).
+Note: When Advanced System Setting No. 5 is enabled, the bitmaps for all pairs created with DP-VOLs
+smaller than 262,668 cylinders (4 TB), are managed in hierarchical memory and not in shared memory
+when a pair is created or resynchronized. In this case, the bitmap area in shared memory is not used,
+so you do not need to calculate the maximum number of pairs when Advanced System Setting No. 5 is
+enabled.
+Note: When Advanced System Setting No. 6 is enabled, the bitmaps for all pairs created with DP-VOLs
+smaller than 262,668 cylinders, are managed in hierarchical memory and not in shared memory when a
+pair is created. In this case, the bitmap area in shared memory is not used, so you do not need to
+calculate the maximum number of pairs when Advanced System Setting No. 6 is enabled.
+CAUTION:
+The bitmap areas that are used for UR are also used for URz, TC, TCz, and GAD. If you use UR with any of
+these products, use the total number of each pair’s bitmap areas to calculate the maximum number of pairs. In
+addition, if UR and TC share the same volume, use the total number of both pairs regardless of whether the
+shared volume is primary or secondary.
+Calculating maximum number of pairs
+The calculations in this topic use the following conventions:
+ceil (<value>) indicates that the value enclosed in parentheses must be rounded up to the next
+integer, for example: ceil (2.2) = 3
+Number of logical blocks indicates volume capacity measured in blocks.
+Number of logical blocks - Volume capacity (in bytes) / 512
+Calculating the number of cylinders
+Use the following formula:
+Number of cylinders = (ceil ( (ceil (number of logical blocks / 512)) / 15))
+Calculating the number of required bitmap areas
+Use the following formula:
+ceil((number of cylinders × 15) / 122,752) )
+where:
+number of cylinders × 15 indicates the number of slots
+122,752 is the number of slots that a bitmap area can manage
+Doing this calculation for multiple volumes can result in inaccuracies. Perform the calculation for each
+volume separately, and then total the bitmap areas. The following examples show correct and incorrect
+calculations. Two volumes are used: one of 10,017 cylinders and another of 32,760 cylinders.
+Correct calculation
+ceil ((10,017 × 15) / 122,752) = 2
+ceil ((32,760 × 15) / 122,752) = 5
+Total: 7
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 55/477
+
+
+--- PAGE 56 ---
+Incorrect calculation
+10,017 + 32,760 = 42,777 cylinders
+ceil ((42,777 × 15) / 122,752) = 6
+Total: 6
+Calculating the maximum number of pairs
+The maximum number of pairs is determined by the following:
+The number of bitmap areas required for Universal Replicator (previously calculated).
+The total number of bitmap areas in VSP 5000 series: 65,536.
+The total number of bitmap areas in VSP E series: 65,536.
+Bitmap areas reside in an additional shared memory, which is required for Universal Replicator.
+Bitmap areas are used by TrueCopy, Universal Replicator, TrueCopy for Mainframe, Universal
+Replicator for Mainframe, and global-active device. Therefore, the number of bitmap areas used
+by these other program products (if any) must be subtracted from the total number of bitmap
+areas (65,536 for example), with the difference used to calculate the maximum number of pairs
+available for Universal Replicator.
+If TrueCopy and Universal Replicator share the same volume, you must use the total number of
+bitmap areas for both pairs regardless of whether the shared volume is primary or secondary.
+If you are using a CCI command device, the maximum number of pairs supported is one less than the
+maximum supported by the storage system.
+Calculate the maximum number of pairs using the following formula.
+Maximum number of pairs = floor( Number of bitmap areas / required number of bitmap areas 
+)
+For VSP 5000 series, if the calculated maximum number of pairs exceeds the total number of LDEVs, and the
+total LDEVs are less than 65,280, then the total LDEV number is the maximum number of pairs that can be
+created.
+For VSP E series, if the calculated maximum number of pairs exceeds the maximum number for each model
+listed in System requirements, the maximum number for each model will be the maximum number.
+Maximum initial copy operations and priorities
+During configuration, you specify the maximum number of initial copies that can be run at one time. The
+system allows up to 128 initial copies to run concurrently for UR. You do this for performance reasons (the
+more initial copies running concurrently, the slower the performance).
+You will also specify the priority for each initial copy during the create pair operation. Priority is used when you
+are creating multiple initial copies during an operation. Creating multiple initial copies in one operation is
+possible because you can specify multiple P-VOLs and S-VOLs in the Paircreate dialog box. The pair with
+priority 1 runs first, and so on.
+When you create more pairs than the maximum initial copy setting, the pairs with priorities within the maximum
+number specified run concurrently, while the pairs with priorities higher than the maximum number wait. When
+one pair completes, a waiting pair begins, and so on.
+If you perform a pair operation for multiple pairs (for a specific kind of data, for example), and then perform
+another operation for multiple pairs (for another kind of data, for example), the pairs in the first operation are
+completed in the order of their assigned priorities. The system begins processing pairs in the second set when
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 56/477
+
+
+--- PAGE 57 ---
+the number of pairs left in the first set drops below the maximum number of initial copy setting. The following
+figure illustrates how the maximum number of initial copy setting works to control the impact of concurrent
+operations.
+See the step for Priority in the procedure in Creating a UR pair.
+Restrictions when creating an LU whose LU number is 2048 or greater
+A pair can be created using LUs whose LU numbers are 2048 to 4095 if you connect VSP 5000 series, whose
+DKCMAIN program version is 90-02-0x-xx/xx or later, as the source storage system.
+Do not try to create a pair using LUs whose LU numbers are 2048 to 4095 unless the storage system to which
+you are connecting is also VSP 5000 series, whose DKCMAIN program version is 90-02-0x-xx/xx or later.
+Failures, such as Pair Suspend, might occur if you try to create a pair using LUs whose LU numbers are 2048
+or greater and the storage system to which you are connecting is one of the following:
+A storage system other than a VSP 5000 series
+A VSP 5000 series whose DKCMAIN program version is earlier than 90-02-0x-xx/xx.
+For VSP 5000 series whose DKCMAIN program version is 90-02-0x-xx/xx or later, up to 4096 LU paths are
+possible for a Fibre Channel port or iSCSI port. These restrictions are not applied to NVMe-oF ports.
+If you set a host group for a Fibre Channel port, up to 4096 LU paths can be set for a host group. In
+addition, up to 4096 LU paths can be set for a port through the host group.
+If you configure an iSCSI target for an iSCSI port, you can configure up to 4096 LU paths for an iSCSI
+target. In addition, up to 4096 LU paths can be set for a port through the iSCSI target.
+For VSP E series, up to 2048 LU paths are possible. These restrictions are not applied to NVMe-oF ports.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 57/477
+
+
+--- PAGE 58 ---
+If you set a host group for a Fibre Channel port, up to 2048 LU paths can be set for a host group. In
+addition, up to 2048 LU paths can be set for a port through the host group.
+If you configure an iSCSI target for an iSCSI port, you can configure up to 2048 LU paths for an iSCSI
+target. In addition, up to 2048 LU paths can be set for a port through the iSCSI target.
+The following table lists LU numbers that can be used when different target storage systems and DKCMAIN
+program versions are connected to VSP 5000 series.
+Source storage
+system*
+Target storage system Restrictions
+Storage system Program version of
+DKCMAIN
+LU number that
+can create a pair
+Number of LU
+paths that can be
+set for a port
+VSP 5100, VSP
+5500
+VSP 70-06-63-xx/xx or
+later
+0 to 2047 0 to 2048
+VSP G1x00, VSP
+F1500
+80-06-7x-xx/xx or
+later
+0 to 2047 0 to 2048
+VSP 5100, VSP
+5500
+Earlier than 90-02-
+0x-xx/xx
+0 to 2047 0 to 2048
+90-02-0x-xx/xx or
+later
+0 to 4095 0 to 4096
+VSP 5200, VSP
+5600
+Any 0 to 4095 0 to 4096
+VSP G/F350,
+G/F370, G/F700,
+G/F900
+88-04-0x-xx/xx or
+later
+0 to 2047 0 to 2048
+VSP E590, VSP
+E790
+93-03-22-xx/xx or
+later
+0 to 2047 0 to 2048
+VSP E990 93-02-01-xx/xx or
+later
+0 to 2047 0 to 2048
+VSP E1090 93-06-22-x0/00 or
+later
+0 to 2047 0 to 2048
+VSP 5200, VSP
+5600
+VSP G1x00, VSP
+F1500
+80-06-87-xx/xx or
+later
+0 to 2047 0 to 2048
+VSP 5100, VSP
+5500
+90-08-01-xx/xx or
+later
+0 to 4095 0 to 4096
+VSP 5200, VSP
+5600
+Any 0 to 4095 0 to 4096
+VSP G/F350,
+G/F370, G/F700,
+G/F900
+88-08-04-xx/xx or
+later
+0 to 2047 0 to 2048
+VSP E590, VSP
+E790, VSP E990
+93-05-03-xx/xx or
+later
+0 to 2047 0 to 2048
+VSP E1090 93-06-22-x0/00 or
+later
+0 to 2047 0 to 2048
+* For details about the supported DKCMAIN microcode versions for the source and target storage systems,
+see your system requirements.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 58/477
+
+
+--- PAGE 59 ---
+Disaster recovery considerations
+You begin a disaster recovery solution when planning the UR system. The following are the main tasks for
+preparing for disaster recovery:
+Identify the data volumes that you want to back up for disaster recovery.
+Pair the identified volumes using UR.
+Establish file and database recovery procedures.
+Install and configure host failover software error reporting communications (ERC) between the primary
+and secondary sites.
+For more information about host failover error reporting, see Host failover software. Also, review UR disaster
+recovery operations to become familiar with disaster recovery processes.
+Host failover software
+Host failover software is a critical component of any disaster recovery effort. When a primary storage system
+fails to maintain synchronization of a UR pair, the primary storage system generates sense information. This
+information must be transferred to the secondary site using the host failover software for effective disaster
+recovery. CCI provides failover commands that interface with industry-standard failover products.
+Cache and additional shared memory
+Cache must be operable for the pair's primary and secondary system, otherwise pairs cannot be created. The
+secondary system cache must be configured to adequately support Universal Replicator remote copy
+workloads and any local workload activity.
+(VSP E series) Perform the following calculations and use the smaller result to add the cache memory capacity
+for Universal Replicator. You can remove the cache memory or shared memory that is no longer necessary.
+1 GB × number-of-journals
+25% of the cache memory mounted on the storage system
+The following workflows describe how to add and remove the cache memory or shared memory when it is used
+with UR pairs.
+Adding and removing cache memory
+Use the following workflow to add or remove cache memory in a storage system in which UR pairs already
+exist:
+1. Identify the status of the UR volumes in the storage system.
+2. If a UR volume is in the COPY status, wait until the status changes to PAIR, or split the UR pair.
+Do not add or remove cache memory when any volumes are in the COPY status.
+3. When the status of all volumes has been confirmed, cache memory can be added to or removed from
+the storage system by your service representative. Contact customer support for adding or removing
+cache memory.
+4. After the addition or removal of cache memory is complete, resynchronize the pairs that you split in
+step 2.
+Adding shared memory
+Use the following workflow to add shared memory to a storage system in which UR pairs already exist:
+1. Identify the status of the UR volumes in the storage system.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 59/477
+
+
+--- PAGE 60 ---
+2. If a UR volume is in the COPY status, wait until the status changes to PAIR, or split the UR pair.
+Do not add shared memory when any volumes are in the COPY status.
+3. When the status of all volumes has been confirmed, shared memory can be added to the storage
+system by your service representative. Contact customer support for adding shared memory.
+4. After the addition of shared memory is complete, resynchronize the pairs that you split in step 2.
+Removing shared memory
+You can remove shared memory if it is redundant.
+1. Identify the status of all volumes in the storage system.
+2. If a volume is used by a UR pair, delete the UR pair.
+3. (VSP E series) If you used journals exceeding the maximum number, release all the registered journals.
+See the system requirements table for the maximum number of journals.
+4. Shared memory can be removed from the storage system by your service representative. Contact
+customer support for removing shared memory.
+Sharing volumes with other product volumes
+Universal Replicator volumes can be shared with other product volumes. Sharing pair volumes enhances
+replication solutions, for example, when Universal Replicator and TrueCopy or ShadowImage volumes are
+shared.
+Related concepts
+Interoperability requirements
+Overview of UR/SI configurations
+Planning UR in multiple storage systems using a consistency group
+You can perform copy operations simultaneously on multiple UR pairs residing in multiple primary and multiple
+secondary storage systems by placing journals in the primary storage systems in a CCI consistency group.
+Data update order in copy processing is guaranteed to the secondary storage systems.
+With multiple systems, the journals in the paired secondary storage systems are automatically placed in the
+consistency group.
+With multiple systems, you can also place the journals from both open and mainframe systems in the same
+CCI consistency group.
+In addition, Universal Replicator volumes in multiple systems can be shared with other UR pairs and with
+TrueCopy pairs. For details, see Configurations with TrueCopy.
+The UR system can configure a maximum of four units primary storage system and a maximum of four units
+secondary storage system.
+VSP 5100, VSP 5500 and VSP E series can connect to the following:
+VSP G/F350, G/F370, G/F700, G/F900
+VSP G200, G400, G600, G800, VSP F400, F600, F800
+VSP G1x00, VSP F1500
+VSP 5100, VSP 5500
+HUS VM
+VSP 5200, VSP 5600 can connect to the following:
+VSP 5000 series
+VSP E series
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 60/477
+

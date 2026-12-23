@@ -1,0 +1,1058 @@
+=== Page 1 ===
+Global Active Device
+9.8.7
+SVOS
+MK-98RD9024-19
+Last updated: 2025-10-30
+Generated from docs.hitachivantara.com
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 1/616
+
+=== Page 2 ===
+Overview of global-active device
+An overview of the global-active device feature helps you to understand its components and capabilities.
+About global-active device
+Global-active device (GAD) enables you to create and maintain synchronous, remote copies of data volumes.
+A virtual storage machine is configured in the primary and secondary storage systems using the actual
+information of the primary storage system, and the global-active device primary and secondary volumes are
+assigned the same virtual LDEV number in the virtual storage machine. This enables the host to see the pair
+volumes as a single volume on a single storage system, and both volumes receive the same data from the
+host.
+A quorum disk, which can be located in a third and external storage system or in an iSCSI server, including
+cloud-based virtual servers (for example, running in Azure), is used to monitor the GAD pair volumes. The
+quorum disk acts as a heartbeat for the GAD pair, with both storage systems accessing the quorum disk to
+check on each other. A communication failure between systems results in a series of checks with the quorum
+disk to identify the problem for the system able to receive host updates.
+Alternate path software on the host runs in the Active/Active configuration. While this configuration works well
+at campus distances, at metro distances Hitachi Dynamic Link Manager is required to support
+preferred/nonpreferred paths and ensure that the shortest path is used.
+If the host cannot access the primary volume (P-VOL) or secondary volume (S-VOL), host I/O is redirected by
+the alternate path software to the appropriate volume without any impact to the host applications.
+Global-active device provides the following benefits:
+Continuous server I/O when a failure prevents access to a data volume
+Server failover and failback without storage impact
+Load balancing through migration of virtual storage machines without storage impact
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 2/616
+
+=== Page 3 ===
+Global-active device components
+A typical global-active device system consists of storage systems, paired volumes, a consistency group, a
+quorum disk, a virtual storage machine, paths and ports, alternate path software, and cluster software.
+The following illustration shows the components of a typical global-active device system.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 3/616
+
+=== Page 4 ===
+Storage systems
+The supported combination of storage systems at the primary and secondary sites differ, depending on the
+models and microcode versions of the storage systems. For details, see Requirements and restrictions.
+An external storage system or iSCSI-attached or cloud-based server, which is connected to the primary and
+secondary storage systems using Universal Volume Manager, is required for the quorum disk.
+Paired volumes
+A global-active device pair consists of a P-VOL in the primary storage system and an S-VOL in the secondary
+storage system. For model connectivity support requirements, see System requirements.
+Consistency group
+A consistency group consists of multiple global-active device pairs. By registering GAD pairs to a consistency
+group, you can resynchronize or suspend the GAD pairs by consistency group.
+For details about storage system support (microcode) for consistency groups, see Requirements and
+restrictions.
+Quorum disk
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 4/616
+
+=== Page 5 ===
+The quorum disk is used to determine the storage system on which server I/O should continue when a storage
+system or path failure occurs. The quorum disk is virtualized from an external storage system that is connected
+to both the primary and secondary storage systems. Alternatively, a disk in an iSCSI server, including cloud-
+based virtual servers (for example, running in Azure), can be used as a quorum disk if the server is supported
+by Universal Volume Manager.
+Virtual storage machine
+A virtual storage machine (VSM) is configured in the secondary storage system with the same model and serial
+number as the (actual) primary storage system. The servers treat the virtual storage machine and the storage
+system at the primary site as one virtual storage machine.
+You can create GAD pairs using volumes in virtual storage machines. When you want to create a GAD pair
+using volumes in VSMs, the VSM for the volume in the secondary site must have the same model and serial
+number as the VSM for the volume in the primary site.
+Paths and ports
+GAD operations are carried out between hosts and primary and secondary storage systems that are connected
+by data paths composed of one or more physical links.
+The data path, also referred to as the remote connection, connects ports on the primary storage system to
+ports on the secondary storage system. Both Fibre Channel and iSCSI remote copy connections are
+supported. The ports have attributes that enable them to send and receive data. One data path connection is
+required, but you should use two or more independent connections for hardware redundancy.
+To establish iSCSI connections between the storage systems, make sure to use ports on the 10-Gbps iSCSI
+channel board. The 25-Gbps iSCSI channel board cannot be used for iSCSI connections between the storage
+systems.
+Note: You do not need to set the port attributes on VSP G/F350, G/F370, G/F700, G/F900 models, VSP E
+series.
+Alternate path software
+Alternate path software is used to set redundant paths from servers to volumes and to distribute host workload
+evenly across the data paths. Alternate path software is required for the single-server and cross-path GAD
+system configurations.
+Cluster software
+Cluster software is used to configure a system with multiple servers and to switch operations to another server
+when a server failure occurs. Cluster software is required when two servers are in a global-active device
+server-cluster system configuration.
+Global-active device solutions
+Fault-tolerant storage infrastructure
+If a failure prevents host access to a volume in a GAD pair, read and write I/O can continue to the pair volume
+in the other storage system to provide continuous server I/O to the data volume.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 5/616
+
+=== Page 6 ===
+Failover clustering without storage impact
+In a server-cluster configuration with global-active device, the cluster software is used to perform server
+failover and failback operations, and the global-active device pairs do not need to be suspended or
+resynchronized.
+Server load balancing without storage impact
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 6/616
+
+=== Page 7 ===
+When the I/O load on a virtual storage machine at the primary site increases global-active device enables you
+to migrate the virtual machine to the paired server without performing any operations on the storage systems.
+As shown in this example, the server virtualization function is used to migrate virtual machine VM3 from the
+primary-site server to the secondary-site server. Because the GAD primary and secondary volumes contain the
+same data, you do not need to migrate any data between the storage systems.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 7/616
+
+=== Page 8 ===
+System configurations for GAD solutions
+You have the option of implementing three different system configurations: a single-server configuration, a
+server-cluster configuration, and a cross-path configuration. The system configuration depends on the GAD
+solution that you are implementing.
+The following table lists the GAD solutions and specifies the system configuration for each solution.
+CAUTION:
+When you register GAD pairs to a consistency group, you should use the cross-path configuration. If GAD
+pairs in the Mirrored status are suspended due to a path failure between the primary site and the secondary
+site in the following condition, some GAD pairs might be able to be accessed only from the server at the
+primary site, and other GAD pairs might be able to be accessed only from the server at the secondary site.
+GAD pairs both in the Mirrored status and in the Mirroring status are in the consistency group.
+GAD pairs both in the Mirrored status and in the Suspended status are in the consistency group.
+When you use the cross-path configuration that enables both servers at the primary and secondary sites to
+access both volumes at the primary and secondary sites, the servers can continue to access the GAD volumes
+even in this situation. If you use a configuration other than the cross-path configuration, the servers cannot
+access the GAD volumes.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 8/616
+
+=== Page 9 ===
+GAD solution Software System
+configuration
+Alternate path software Cluster
+software
+Continuous server I/O (if a failure
+occurs in a storage system)
+Required Not required Single-server
+configuration
+Failover and failback on the servers
+without using the storage systems
+Not required Required Server-cluster
+configuration
+Migration of a virtual machine of a
+server without using the storage
+systems
+Not required Required Server-cluster
+configuration
+Both of the following:
+Continuous server I/O (if a
+failure occurs in a storage
+system)
+Migration of a virtual storage
+machine of a server without
+using the storage systems
+Required Required Cross-path
+configuration
+Single-server configuration
+In a single-server configuration, the primary and secondary storage systems connect to the host server at the
+primary site. If a failure occurs in one storage system, you can use alternate path software to switch server I/O
+to the other site.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 9/616
+
+=== Page 10 ===
+Server-cluster configuration
+In a server-cluster configuration, servers are located at both the primary and secondary sites. The primary
+storage system connects to the primary-site server, and the secondary storage system connects to the
+secondary-site server. The cluster software is used for failover and failback. When I/O on the virtual machine of
+one server increases, you can migrate the virtual machine to the paired server to balance the load.
+Note: In the server-cluster configuration, set I/O preference mode when remote path failed for a GAD pair to
+Primary Volume. For more information, see I/O preference mode when remote path failed in a GAD pair.
+Cross-path configuration
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 10/616
+
+=== Page 11 ===
+In a cross-path configuration, primary-site and secondary-site servers are connected to both the primary and
+secondary storage systems. If a failure occurs in one storage system, alternate path software is used to switch
+server I/O to the paired site. The cluster software is used for failover and failback.
+Note: In the cross-path configuration with the preferred and nonpreferred path settings using ALUA enabled,
+set I/O preference mode when remote path failed for a GAD pair to Primary Volume. For more information, see
+I/O preference mode when remote path failed in a GAD pair.
+Global-active device and global storage virtualization
+GAD operations are based on the global storage virtualization function. When virtual information is sent to the
+server in response to the SCSI Inquiry command, the server views multiple storage systems as multiple paths
+to a single storage system.
+The global storage virtualization function is enabled when you install the license for Resource Partition
+Manager, which is provided with the Storage Virtualization Operating System (SVOS). For more information
+about Resource Partition Manager, see the Provisioning Guide for the storage system.
+About the virtual ID
+The server is able to identify multiple storage systems as a single virtual storage machine when the resources
+listed below are virtualized and the virtual identification (virtual ID) information is set. You can set virtual IDs on
+resource groups and on individual volumes, as described in the following table.
+Virtual information required by the server Resource on which virtual IDs are set
+Serial number Resource group
+Product Resource group
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 11/616
+
+=== Page 12 ===
+Virtual information required by the server Resource on which virtual IDs are set
+LDEV ID* Volume
+Emulation type* Volume
+Number of concatenated LUs of LUN Expansion
+(LUSE)*
+Volume
+SSID* Volume
+* A volume whose virtual LDEV ID has been deleted cannot accept I/O from a server. You must delete the
+virtual LDEV ID and set the GAD reserve attribute on a volume to be used as a GAD S-VOL. When you
+create a GAD pair, the P-VOL's LDEV ID, emulation type, number of concatenated LUs of LUSE, and SSID
+are set as the S-VOL's virtual information. When you delete the GAD pair, these virtual information items are
+initialized, and the GAD reserve attribute is set for the LDEV ID.
+When using global storage virtualization you can set the following:
+The same serial number or product as the virtual ID for more than one resource group
+Up to 15 virtual IDs for resource groups in a single storage system (VSP 5000 series)
+Up to 15 virtual IDs for resource groups in a single storage system (VSP E series)
+Up to seven types of virtual IDs for resource groups in a single storage system (VSP G/F350, G/F370,
+G/F700, G/F900)
+Virtual IDs for a maximum of 1,023 resource groups (excluding resource group #0)
+Virtual IDs for a maximum of 65,279 volumes
+For instructions on setting virtual IDs, see the Command Control Interface Command Reference.
+GAD status monitoring
+GAD operations are managed based on the following information: Pair status, I/O mode of the P-VOL and S-
+VOL, and GAD status, which is a combination of pair status and I/O mode
+GAD status
+It is important to be able to understand what the meaning of a GAD status is and what that status tells you
+about the GAD pair.
+The following table lists and describes the GAD statuses.
+GAD status Description Data
+redundancy
+Updated
+volume
+Volume with
+latest data
+Simplex The volume is not a pair volume. No Not applicable Not applicable
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 12/616
+
+=== Page 13 ===
+GAD status Description Data
+redundancy
+Updated
+volume
+Volume with
+latest data
+Mirroring The pair is changing to Mirrored status.
+This status is issued when you do the
+following:
+Prepare a quorum disk.
+Copy data from the P-VOL to the
+S-VOL.
+No P-VOL and S-
+VOL
+P-VOL
+Mirrored The pair is operating normally. Yes P-VOL and S-
+VOL
+P-VOL and S-
+VOL
+Quorum disk
+blocked or no
+quorum disk
+volume
+Quorum disk is blocked, but the data is
+mirrored.
+Alternatively, the data is mirrored when
+no volume is set for the quorum disk.
+Yes P-VOL and S-
+VOL
+P-VOL and S-
+VOL
+Suspended The pair is suspended. I/O from the
+server is sent to the volume with the
+latest data.
+When a failure occurs or the pair is
+suspended, the status changes to
+Suspended.
+The status changes to Suspended after
+the time specified for Read Response
+Guaranteed Time When Quorum
+Monitoring Stopped elapses.
+No P-VOL or S-
+VOL
+P-VOL or S-
+VOL
+Blocked I/O is not accepted by either pair
+volume. This status occurs when:
+Both the P-VOL and S-VOL have
+the latest data. If the pair is
+forcibly deleted, I/O can be
+restarted in either of the
+volumes.
+A failure occurs in the primary or
+secondary storage system, and
+I/O to the volume in the paired
+system is also stopped.
+If more than one failure occurs at the
+same time, the GAD status changes to
+Blocked.
+No None P-VOL and S-
+VOL
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 13/616
+
+=== Page 14 ===
+GAD status transitions
+The GAD status changes depending on the pair operation and failure.
+The following illustration shows the GAD pair status transitions.
+If you resynchronize a pair specifying the P-VOL, I/O continues on the P-VOL. If you resynchronize a pair
+specifying the S-VOL, data flow switches from the S-VOL to the P-VOL, and then I/O continues on the new P-
+VOL.
+If you suspend a pair specifying the P-VOL, I/O continues to the P-VOL. If you suspend a pair specifying the S-
+VOL, I/O continues to the S-VOL.
+Pair status
+You should understand the meaning of the pair status to understand the current state of a global-active device
+pair.
+The following table lists and describes the pair statuses, which indicate the current state of a global-active
+device pair. As shown in the following table, the pair status terms displayed by the user interfaces are slightly
+different.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 14/616
+
+=== Page 15 ===
+Pair status Description
+CCI HDvM - SN
+SMPL SMPL The volume is not paired.
+COPY INIT/COPY The initial copy or pair resynchronization is in progress (including
+creation of a GAD pair that does not perform data copy). A quorum disk
+is being prepared.
+COPY The initial copy is in progress; data is being copied from the P-VOL to
+the S-VOL (including creation of a GAD pair that does not perform data
+copy).
+PAIR PAIR The pair is synchronized.
+PSUS PSUS* The pair was suspended by the user. This status appears on the P-
+VOL.
+PSUE PSUE* The pair was suspended due to a failure.
+SSUS SSUS* The pair was suspended by the user, and update of the S-VOL is
+interrupted. This status appears on the S-VOL.
+SSWS SSWS* The pair was suspended either by the user or due to a failure, and
+update of the P-VOL is interrupted. This status appears on the S-VOL.
+* When a GAD pair is suspended, you can view the suspend type on the View Pair Properties window.
+GAD suspend types
+When a GAD pair is suspended, the suspend type is displayed in the Status field of the View Pair Properties
+window. The suspend type is not displayed by CCI.
+The following table lists and describes the GAD suspend types.
+Suspend type Volume Description
+Primary Volume by Operator P-VOL The user suspended the pair from the primary storage
+system. The S-VOL suspend type is "by MCU".
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 15/616
+
+=== Page 16 ===
+Suspend type Volume Description
+Secondary Volume by Operator P-VOL
+S-VOL
+The user suspended the pair from the secondary storage
+system.
+by MCU S-VOL The secondary storage system received a request from
+the primary storage system to suspend the pair. The P-
+VOL suspend type is Primary Volume by Operator or
+Secondary Volume by Operator.
+by RCU P-VOL The primary storage system detected an error condition at
+the secondary storage system, which caused the primary
+storage system to suspend the pair. The S-VOL suspend
+type is Secondary Volume Failure.
+Secondary Volume Failure P-VOL
+S-VOL
+The primary storage system detected an error during
+communication with the secondary storage system, or an
+I/O error during update copy. In this case, the S-VOL
+suspend type is usually Secondary Volume Failure. This
+suspend type is also used when the number of paths falls
+below the minimum number of paths setting on the Add
+Remote Connection window.
+MCU IMPL P-VOL
+S-VOL
+The primary storage system could not find valid control
+information in its nonvolatile memory during IMPL. This
+condition occurs only if the primary storage system is
+without power for more than 48 hours (that is, power
+failure and fully discharged backup batteries).
+Initial Copy Failed P-VOL
+S-VOL
+The pair was suspended before the initial copy operation
+was complete. The data on the S-VOL is not identical to
+the data on the P-VOL.
+I/O modes
+You should understand the I/O actions on the P-VOL and the S-VOL of a GAD pair.
+The following table lists and describes the GAD I/O modes. As shown in the following table, the I/O mode terms
+displayed by the user interfaces are slightly different.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 16/616
+
+=== Page 17 ===
+I/O mode Read processing Write processing
+I/O mode CCI 1 HDvM - SN
+Mirror (RL) L/M Mirror (Read
+Local)
+Sends data from the
+storage system that
+received a read request to
+the server.
+Writes data to the P-VOL
+and then the S-VOL.
+Local L/L Local Sends data from the
+storage system that
+received a read request to
+the server.
+Writes data to the volume
+on the storage system
+that received a write
+request.
+Block2 B/B Block Rejected (Replies to
+illegal requests).
+Rejected (Replies to
+illegal requests).
+Notes:
+1. In CCI, the I/O mode is displayed as <read processing>/<write processing> in which L indicates
+Local, M indicates Mirror, and B indicates Block (for example, L/L indicates Local read processing and
+Local write processing).
+2. For volumes whose I/O mode is Block, a response indicating that the LU is undefined is returned to
+the Report LUN and Inquiry commands. Therefore, servers cannot identify a volume whose I/O mode
+is Block, or the path of this volume is blocked.
+Relationship between GAD status, pair status, and I/O mode
+You should understand the relationship between the GAD status, pair status, and I/O mode to be informed
+about your GAD pairs.
+The following table lists the GAD statuses and describes the relationship between the GAD status, pair status,
+and I/O mode. "N" indicates that pair status or I/O mode cannot be identified due to a failure in the storage
+system.
+GAD status When to
+suspend
+P-VOL S-VOL Volume that
+has the
+latest data
+Pair status I/O mode Pair status I/O mode
+Simplex Not
+applicable
+SMPL Not
+applicable
+SMPL Not
+applicable
+Not
+applicable
+Mirroring Not
+applicable
+INIT Mirror(RL) INIT Block P-VOL
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 17/616
+
+=== Page 18 ===
+GAD status When to
+suspend
+P-VOL S-VOL Volume that
+has the
+latest data
+Pair status I/O mode Pair status I/O mode
+Not
+applicable
+COPY Mirror(RL) COPY Block P-VOL
+Mirrored Not
+applicable
+PAIR Mirror(RL) PAIR Mirror(RL) P-VOL and S-
+VOL
+Quorum disk
+blocked or no
+quorum disk
+volume
+Not
+applicable
+PAIR Mirror(RL) PAIR Mirror(RL) P-VOL and S-
+VOL
+Suspended Pair operation PSUS Local SSUS Block P-VOL
+Failure PSUE1 Local PSUE Block P-VOL
+PSUE1 Local SMPL Not
+applicable
+P-VOL
+PSUE1 Local N N P-VOL
+Pair operation PSUS Block SSWS Local S-VOL
+Failure PSUE Block SSWS1 Local S-VOL
+SMPL Not
+applicable
+SSWS1 Local S-VOL
+N N SSWS1 Local S-VOL
+Blocked Not
+applicable
+PSUE Block PSUE Block P-VOL and S-
+VOL
+Not
+applicable
+PSUE Block N N P-VOL and S-
+VOL
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 18/616
+
+=== Page 19 ===
+GAD status When to
+suspend
+P-VOL S-VOL Volume that
+has the
+latest data
+Pair status I/O mode Pair status I/O mode
+Not
+applicable
+N N PSUE Block P-VOL and S-
+VOL
+Notes:
+1. If the server does not issue the write I/O, the pair status might be PAIR, depending on the failure location.
+Global-active device and server I/O
+I/O requests from the server to a GAD pair volume are managed according to the volume's I/O mode. The GAD
+status determines the I/O mode of the P-VOL and S-VOL of a pair.
+Server I/O (GAD status: Mirrored)
+When the GAD status is Mirrored, the I/O mode of the P-VOL and S-VOL is Mirror (RL).
+As shown in the following figure, a write request sent to a GAD volume is written to both pair volumes, and then
+a write-completed response is returned to the host.
+Read requests are read from the volume connected to the server and then sent to the server. There is no
+communication between the primary and secondary storage systems.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 19/616
+
+=== Page 20 ===
+Server I/O (GAD status: Mirroring or Quorum disk blocked or no
+quorum disk volume)
+When the GAD status is Mirroring or Quorum disk blocked or no volume is set for the quorum disk, the I/O
+mode for the P-VOL is Mirror(RL), and the I/O mode for the S-VOL is Mirror(RL).
+Write requests are written to both pair volumes and then the write-completed response is returned to the
+server.
+Read requests are read by the P-VOL or S-VOL and then sent to the server.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 20/616
+
+=== Page 21 ===
+Server I/O when the GAD status is Suspended
+When the GAD status is Suspended, the I/O mode differs depending on where the latest data is.
+When the GAD status is Suspended and the latest data is on the P-VOL, the I/O mode is as follows:
+P-VOL: Local
+S-VOL: Block
+When the latest data is on the S-VOL, the I/O mode is as follows:
+P-VOL: Block
+S-VOL: Local
+When the latest data is on the P-VOL, write requests are written to the P-VOL, and then the write-completed
+response is returned to the host, as shown in the following figure. The S-VOL's I/O mode is Block, so it does
+not accept I/O from the server, and the P-VOL's I/O mode is Local, so the data written to the P-VOL is not
+written to the S-VOL.
+Read requests are read by the P-VOL and then sent to the host. There is no communication between the
+primary and secondary storage systems.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 21/616
+
+=== Page 22 ===
+Server I/O when the GAD status is Blocked
+When the GAD status is Blocked, the I/O mode of the P-VOL and S-VOL is Block. Neither volume accepts
+read/write processing.
+Quorum disk and server I/O
+The quorum disk is used to determine the storage system on which server I/O should continue when a path or
+storage system failure occurs.
+The quorum disk is a volume virtualized from an external storage system or from a disk in an iSCSI server,
+including cloud-based virtual servers (for example, running in Azure), if the server is supported by Universal
+Volume Manager and supported as a quorum disk. The primary and secondary storage systems check the
+quorum disk for the physical path statuses.
+When the primary and secondary storage systems cannot communicate, the storage systems take the
+following actions:
+1. The primary storage system cannot communicate over the data path and writes this status to the
+quorum disk.
+2. When the secondary storage system detects from the quorum disk that a path failure has occurred, it
+stops accepting read/write.
+3. The secondary storage system communicates to the quorum disk that it cannot accept read/write.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 22/616
+
+=== Page 23 ===
+4. When the primary storage system detects that the secondary storage system cannot accept read/write,
+the primary storage system suspends the pair. Read/write continues to the primary storage system.
+If the primary storage system cannot detect from the quorum disk that the secondary storage system cannot
+accept I/O within five seconds of a communication stoppage, the primary storage system suspends the pair
+and I/O continues.
+If both systems simultaneously write to the quorum disk that communication has stopped, this communication
+stoppage is considered to be written by the system that receives the first write I/O after the communication
+stoppage.
+GAD pairs without a quorum disk
+To use a quorum disk, an external storage system is required. Because of this, if you needed a GAD pair
+temporarily to migrate data, you needed to set up an external storage system. A quorum disk on an external
+storage system is no longer required for data migration using GAD. If you do not set a volume for the quorum
+disk, you can create GAD pairs without using an external storage system.
+In this configuration, I/Os from the server might stop if a failure occurs in a path or a storage system. Therefore,
+determine whether to set a volume using an external volume for the quorum disk or not according to the
+requirements of your planned usage. The following figure illustrates the configuration without a volume set for
+the quorum disk.
+For supported primary to secondary storage system configurations, see Requirements and restrictions.
+When you do not set a volume for a quorum disk, you do not need the following components and steps:
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 23/616
+
+=== Page 24 ===
+External storage system
+External port between storage systems (A) and (B)
+Path and a switch between storage system (A) and the external storage system
+Path and a switch between storage system (B) and the external storage system
+The following describes the differences between the configuration with a volume set for the quorum disk and
+the configuration without a volume set for the quorum disk.
+As shown in the following figure and table, if a failure occurs in the primary storage system when an external
+storage system is not used for the quorum disk, the operation stops. Because this failure can occur, you should
+use the configuration that does not set volumes for the quorum disk temporarily for migrating data. If the
+operation is not allowed to stop due to a failure in the primary storage system, create a configuration with a
+volume set for the quorum disk.
+The figure shows failure points and the table describes whether the operation stops or not according to the
+location in which the failure occurred.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 24/616
+
+=== Page 25 ===
+Number in
+the figure
+Failure location Operation
+With volumes set
+for quorum disks
+Without volumes set
+for quorum disks
+1 Primary storage system Continues Stops
+2 Secondary storage system Continues Continues
+3 External storage system Continues Not applicable
+4 Primary volume Continues Continues
+5 Secondary volume Continues Continues
+6 Quorum disk Continues Not applicable
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 25/616
+
+=== Page 26 ===
+Number in
+the figure
+Failure location Operation
+With volumes set
+for quorum disks
+Without volumes set
+for quorum disks
+7 Remote path from the primary storage
+system to the secondary storage system
+Continues Continues
+8 Remote path from the secondary storage
+system to the primary storage system
+Continues Continues
+9 Path between the primary storage system
+and the quorum disk
+Continues Not applicable
+10 Path between the secondary storage system
+and the quorum disk
+Continues Not applicable
+11 When the failures occur at the same time in
+the following locations:
+Remote path from the primary storage
+system to the secondary storage
+system
+Remote path from the secondary
+storage system to the primary storage
+system
+Continues Continues
+12 When the failures occur at the same time in
+the following locations:
+Remote path from the primary storage
+system to the secondary storage
+system
+Remote path from the secondary
+storage system to the primary storage
+system
+Quorum disk
+Stops Not applicable
+A second difference between the configuration with a volume set for the quorum disk and the configuration
+without a volume set for the quorum disk is cost. If you do not set a volume for the quorum disk, you can save
+the preparation cost because you do not need an external storage system and the path. Also, some steps for
+configuring the GAD environment are not necessary.
+I/O stoppage detected in the counterpart system
+When a stoppage is detected within 5 seconds in the counterpart system, the pair volume that will continue to
+receive read/write after the stoppage is determined based on the pair status.
+When the pair status is PAIR, read/write continues to the volume that wrote the communication
+stoppage to the quorum disk.
+When the pair status is INIT/COPY, read/write continues to the P-VOL. Read/write to the S-VOL
+remains stopped.
+When the pair status is PSUS, PSUE, SSWS, or SSUS, read/write continues to the volume whose I/O
+mode is Local. Read/write is stopped to the volume whose I/O mode is Block.
+I/O stoppage not detected in the counterpart system
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 26/616
+
+=== Page 27 ===
+When a stoppage is not detected within 5 seconds in the counterpart system, the pair volume whose system
+wrote the communication stoppage to the quorum disk will continue to receive read/write after the stoppage.
+Read/write processing depends on the pair status and I/O mode of the volume that did not detect the write as
+follows:
+When the pair status is PAIR, read/write continues.
+When the pair status is INIT/COPY, read/write continues to the P-VOL.
+Read/write to the S-VOL remains stopped.
+When the pair status is PSUS, PSUE, SSWS, or SSUS, read/write continues to the volume whose I/O
+mode is Local.
+Read/write is stopped to the volume whose I/O mode is Block. In addition, server I/O does not continue
+to the volume that should have notified the quorum disk, but did not, that it cannot accept I/O, because
+either a storage system failure occurred or the quorum disk is no longer accessible.
+Server I/Os and data mirroring with blocked quorum disk or without
+quorum disk volumes
+You should understand the server I/Os and data mirroring that occur when a failure occurs on the quorum disk
+or when no volume is set for the quorum disk.
+GAD pairs that meet the following requirements can continue operation using the S-VOL if the P-VOL is
+blocked:
+The option for setting no LDEVs for the quorum disk is enabled when the quorum disk is created.
+The pair is created using the quorum ID assigned when the quorum disk is created.
+If the quorum disk is blocked, GAD pairs can keep the same data in the P-VOL and S-VOL, but the operation
+stops if the P-VOL is blocked. To continue the operation, you must delete the GAD pair.
+Server I/Os for GAD pairs and GAD pair data mirroring
+Server I/Os for GAD pairs and GAD pair data mirroring are as follows:
+When the quorum disk is blocked and the pair status is PAIR or when no volume is set for the quorum disk and
+the pair status is PAIR
+The primary and secondary storage systems communicate through remote paths. Because the P-VOL
+and S-VOL pair status and the I/O mode remain PAIR (Mirror(RL)), server I/Os continue in the P-VOL
+and the S-VOL. Data mirroring can be maintained through remote paths between the primary and
+secondary storage systems.
+When the quorum disk is blocked and the pair status is INIT/COPY
+Server I/Os continue in the P-VOL; however, that the pair might be suspended if the quorum disk is
+blocked immediately after the pair status changes to COPY.
+When no volume is set for the quorum disk and the pair status is INIT/COPY
+Server I/Os continue in the P-VOL.
+When the pair is suspended (pair status is PSUS, PSUE, SSWS, or SSUS) and the quorum disk is blocked or
+when the pair is suspended and no volume is set for the quorum disk
+Server I/Os continue in the volume of which I/O mode is Local. I/Os to the volume of which I/O mode is
+Block remains stopped, and data mirroring remains suspended.
+When the remote paths are disconnected after the quorum disk is blocked or when the remote paths are
+disconnected and no volume is set for the quorum disk
+After the quorum disk is blocked, the pair is suspended when the remote paths are disconnected or if
+no volume is set for the quorum disk. The P-VOL status and the I/O mode change to PSUE (Local), and
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 27/616
+
+=== Page 28 ===
+the S-VOL status and the I/O mode change to PAIR (Block). Server I/Os continue in the P-VOL. The
+pair might be suspended and the status and the I/O mode of the P-VOL and the S-VOL might change to
+PSUE (Block) depending on the timing of the remote path disconnection after the quorum disk is
+blocked or if no volume is set for the quorum disk.
+Before the pair status of the S-VOL and the I/O mode change to PAIR (Block), reading data might be delayed.
+If you want to minimize the delay, set a smaller value for Read Response Guaranteed Time When Quorum
+Monitoring Stopped. The time between the remote path disconnection and the pair suspension is also
+shortened.
+When you want to restore the remote path quickly and do not want to suspend pairs immediately after the
+remote path is disconnected, set a larger value for Read Response Guaranteed Time When Quorum
+Monitoring Stopped. If you set a value larger than the server timeout time, a timeout might occur on the server.
+The following table lists the recommended values for Read Response Guaranteed Time When Quorum
+Monitoring Stopped.
+Setting value for Blocked Path
+Monitoring (sec)
+Recommended setting value for Read Response Guaranteed
+Time When Quorum Monitoring Stopped
+40 (Default) 40 (Default)
+2 to 5 5*
+6 to 25 6 to 25*
+26 to 44 26 to 44
+45 45
+* A GAD pair might be suspended if remote path communication is blocked temporarily due to an MP or path
+failure. To avoid this, a value which is greater than the RIO MIH time or at least 25 seconds must be set for
+Read Response Guaranteed Time When Quorum Monitoring Stopped. Note, however, that reading data
+might delay up to the time set for Read Response Guaranteed Time When Quorum Monitoring Stopped.
+Setting the same value as the blocked path monitoring for Read Response Guaranteed Time When Quorum
+Monitoring Stopped is recommended. Until the pair status and I/O mode of the S-VOL change to PSUE (Block),
+delay of reading data can be maintained within the seconds set for Read Response Guaranteed Time When
+Quorum Monitoring Stopped. Note that if a value equal to or less than 5 seconds is set for the blocked path
+monitoring, set 5 for Read Response Guaranteed Time When Quorum Monitoring Stopped.
+If a value equal to or greater than 46 seconds is set for Read Response Guaranteed Time When Quorum
+Monitoring Stopped, GAD pair suspension caused by a remote path failure might be avoided. When you set a
+value of 46 or a greater, make sure that the application timeout setting for server I/Os is greater than this value.
+Also, make sure that multiple remote paths are set (at least four paths are recommended). Reading data might
+be delayed until the time set for Read Response Guaranteed Time When Quorum Monitoring Stopped elapses.
+Quorum disk status
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 28/616
+
+=== Page 29 ===
+You need to check the status of the quorum disk before you replace the external storage system currently used
+by the quorum disk while you keep GAD pairs.
+You can check the quorum disk status using the raidcom get quorum command. For details, see the Command
+Control Interface Command Reference.
+You can replace the external storage system currently used by the quorum disk with a new external storage
+system while keeping GAD pairs.
+There are five statuses for the quorum disk.
+Quorum disk
+status
+Display by CCI Description
+Normal NORMAL The quorum disk is operating normally.
+Transitioning TRANSITIONING The status of the quorum disk is being changed.
+Blocked BLOCKED The quorum disk is blocked.
+Replacing REPLACING The quorum disk is being replaced.
+Failed FAILED The primary and secondary storage systems are connected to different
+quorum disks. Specify the external volume again, so that they can be
+connected to the same quorum disk, and reconfigure the quorum disk.
+- (Hyphen) - (Hyphen) No volume is set for the quorum disk.
+Recovering from Failed quorum disk status
+You need to recover from a Failed status before you can replace the external storage system currently used by
+the quorum disk with a new external storage system while keeping GAD pairs.
+When the status of the quorum disk is Failed, the primary storage system and the secondary storage system
+are connected to different quorum disks.
+Specify an external volume that allows both the primary and secondary storage systems to connect with the
+same quorum disk.
+Initial copy and differential copy
+There are two types of GAD copy operations that synchronize the data on the P-VOL and S-VOL of a pair,
+initial copy and differential copy.
+For an initial copy operation, all data in the P-VOL is copied to the S-VOL, which ensures that the data in the
+two volumes is consistent. The initial copy is executed when the GAD status changes from Simplex to
+Mirrored.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 29/616
+
+=== Page 30 ===
+For a differential copy operation, only the differential data between the P-VOL and the S-VOL is copied.
+Differential copy is used when the GAD status changes from Suspended to Mirrored.
+When a GAD pair is suspended, the storage systems record the update locations and manage the differential
+data. The following figure shows the differential copy operation for a pair in which the P-VOL received server
+I/O while the pair was suspended. If the S-VOL receives server I/O while a pair is suspended, the differential
+data is copied from the S-VOL to the P-VOL.
+GAD consistency groups
+You can manage multiple GAD pairs as a group by using consistency groups.
+The GAD pairs in a GAD 3DC delta resync (GAD+UR) configuration must be registered to a consistency
+group.
+Registering GAD pairs to consistency groups enables you to perform operations on all GAD pairs in a
+consistency group at the same time. In addition, when a failure occurs, the GAD pairs are suspended by
+consistency group (concurrent suspension).
+For details about storage system support (microcode) for consistency groups, see Requirements and
+restrictions.
+Note: When you register GAD pairs to a consistency group, you should use the cross-path configuration. For
+details, see System configurations for GAD solutions.
+Operations on GAD pairs by consistency group
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 30/616
+
+=== Page 31 ===
+By registering multiple GAD pairs to a consistency group, you can resynchronize or suspend the GAD pairs by
+consistency group. You can resynchronize all GAD pairs registered to a consistency group by performing a
+single pair resynchronization operation. In addition, you can suspend all GAD pairs registered to a consistency
+group by performing a single pair suspension operation.
+For details about storage system support (microcode) for consistency groups, see Requirements and
+restrictions.
+Suspension of GAD pairs by consistency group
+When a failure occurs, suspension of GAD pairs by consistency group guarantees data consistency among
+primary volumes if the I/O mode of a primary volume changes to Block, or among secondary volumes if the I/O
+mode of a secondary volume changes to Block.
+If some GAD pairs in a consistency group are suspended due to a failure, all GAD pairs in the consistency
+group to which the suspended GAD pairs are registered change to the suspended state. This is called
+concurrent suspension.
+Note: After a failure occurs, the I/O modes of all GAD pairs in a consistency group basically change to the
+same mode (Local or Block). However, for some failures, both I/O modes (Local and Block) might be mixed. If
+this is the case, see Restoring pair statuses when a GAD consistency group contains local I/O mode pairs and
+block I/O mode pairs and restore pair statuses.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 31/616
+
+=== Page 32 ===
+The volumes that have the most recent data are aggregated to a single storage system.
+If a failure occurs in some pairs, and all GAD pairs registered to a consistency group are in the
+Suspended state, the volumes that have the most recent data are aggregated to the storage system at
+either the primary site or the secondary site.
+Data consistency is guaranteed before and after the suspension of the GAD pairs.
+If all GAD pairs registered to a consistency group are in the Suspended state, only the volumes (of
+either the primary or the secondary site) that have the most recent data will receive I/O from the server.
+The volumes of the other site will stop receiving I/O from the server (including I/O for volumes where no
+failure occurred). In addition, processing to write data will also stop. This ensures data consistency
+before and after the GAD pair suspension in the volumes that stopped receiving I/O from the server.
+For example, a server issues write operations A to D. After the storage system receives write operation B, all
+GAD pairs registered to the consistency group change to the Suspended state because of an LDEV failure in
+the primary volume. In such a case, write operations A and B received before the GAD pairs changed to the
+Suspended state were completed for both the primary and secondary volume. Write operations C and D
+received after the GAD pairs changed to the Suspended state were completed only for the secondary volume.
+Therefore, the volumes that have the most recent data are aggregated to the storage system at the secondary
+site.
+For details about storage system support (microcode) for consistency groups, see Requirements and
+restrictions.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 32/616
+
+=== Page 33 ===
+Use cases for consistency groups
+You can use GAD consistency groups for many use cases, for example, batch failover or resuming operations
+by using consistent backup data.
+Batch failover
+By using consistency groups, you can perform a remote site batch failover operation for GAD pairs by
+consistency group.
+When consistency groups are not used, a remote site failover operation is performed only for the applications
+that access the volume where the failure occurred.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 33/616
+
+=== Page 34 ===
+When using consistency groups, if a failure occurs, you can perform a remote site failover operation for all
+applications that access the volume, together with the GAD pairs in the consistency group.
+Resuming operations by using consistent backup data
+A use case for consistency groups is when you want to resume operations by using consistent data for
+circumstances in which the most recent data is inaccessible.
+If GAD pairs change to the Suspended state, I/O from servers continues only for the volume that has the most
+recent data. While GAD pairs are in the Suspended state, if a failure occurs in the storage system that has the
+most recent data, thus making it impossible to access the most recent data, you can resume operations from
+the point when GAD pair suspension started by using the consistent data (old data).
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 34/616
+
+=== Page 35 ===
+For example, assume that GAD pairs changed to the Suspended state due to a path failure of the primary
+volume. At this point, the primary volume has finished performing the write operation data up to data B.
+Then, a failure occurred in the storage system of the secondary volume, making it impossible to access the
+most recent data in that volume. In such a case, after deleting the GAD pairs, you can resume the write
+processing for data C by using the primary volume.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 35/616
+
+=== Page 36 ===
+GAD consistency group statuses
+You can view the status of a consistency group by using Device Manager - Storage Navigator.
+The following table describes the statuses of GAD consistency groups.
+Status Description
+SMPL All volumes in the consistency group are not used as GAD pair volumes.
+INIT/COPY The initial copy or pair resynchronization of all GAD pairs in the consistency group is
+in progress (including creation of a GAD pair that does not perform data copy). A
+quorum disk is being prepared.
+COPY The initial copy of all GAD pairs in the consistency group is in progress; data is
+being copied from the P-VOL to the S-VOL (including creation of a GAD pair that
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 36/616
+
+=== Page 37 ===
+Status Description
+does not perform data copy).
+PAIR All GAD pairs in the consistency group are synchronized, including pairs whose
+quorum disk is blocked. The data is duplicated.
+PSUS All GAD pairs in the consistency group were suspended by the user. This status
+appears when the volumes in the consistency group on the local storage system are
+P-VOLs.
+PSUE All GAD pairs in the consistency group were suspended due to a failure.
+SSUS All GAD pairs in the consistency group were suspended by the user, and update of
+the S-VOL is interrupted. This status appears when the volumes in the consistency
+group on the local storage system are S-VOLs.
+SSWS All GAD pairs in the consistency group were suspended either by the user or due to
+a failure, and update of the P-VOL is interrupted. This status appears when the
+volumes in the consistency group on the local storage system are S-VOLs.
+Suspending GAD pair suspension processing is being performed by consistency group.
+Resynchronizing GAD pair resynchronization processing is being performed by consistency group.
+Mixed More than one pair status exists in the consistency group.
+Unknown The consistency group status cannot be obtained.
+Blank The consistency group is not used.
+I/O preference mode when remote path failed in a GAD pair
+If the data in a GAD pair cannot be mirrored due to a remote path failure between the primary and secondary
+storage systems, the GAD pair is suspended. In a GAD pair that is suspended due to a remote path failure, an
+I/O from the server usually continues on a volume on the storage system that has received an I/O from the
+server. At that time, a volume on which an I/O from the server continues cannot be selected by the user, and
+therefore an unintended switchover between the preferred and nonpreferred paths or a failover might be
+caused if a remote path failure occurs.
+You can prevent an unintended path switchover or a failover by setting a path connected to the P-VOL for the
+preferred path or by performing the operations on the P-VOL. When you set I/O preference mode when remote
+path failed, I/O from the server can continue on a P-VOL even if a remote path failure occurs.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 37/616
+
+=== Page 38 ===
+Unintended switchover in a cross-path configuration with the preferred
+and nonpreferred path settings using ALUA enabled
+An ALUA I/O is issued asynchronously with an I/O operation performed by the user on the nonpreferred path
+side, and therefore an I/O from the server might continue on a volume on the storage system connected to the
+nonpreferred path if a remote path failure occurs. This might cause an unintended switchover between the
+preferred and nonpreferred paths.
+When you set I/O preference mode when remote path failed, a path connected to a P-VOL can be set for the
+preferred path if a remote path failure occurs, which prevents an unintended switchover between the preferred
+and nonpreferred paths
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 38/616
+
+=== Page 39 ===
+Unintended failover in a server cluster configuration
+From the standby server, a health check I/O is issued asynchronously with an I/O operation performed by the
+user, and therefore an I/O from the server might continue on a volume on the storage system connected to the
+standby server if a remote path failure occurs. This might cause an unintended failover.
+When I/O preference mode when remote path failed is set, an I/O from the server can continue on a P-VOL
+and the operations can be performed on the P-VOL if a remote path failure occurs, which prevents an
+unintended failover.
+CAUTION:
+When I/O preference mode when remote path failed is set to Primary Volume, if a failure that prevents an
+access to a P-VOL (for example, a path failure from the server to the P-VOL) occurs at the same time, the
+access might be lost.
+Storage system interoperability and required microcode versions
+You can set I/O preference mode when remote path failed for a GAD pair to be created or resynchronized
+between the storage systems listed in the following table.
+Primary Secondary
+ VSP 5000
+series
+VSP G1x00 and
+VSP F1500
+VSP E series VSP G/F350,
+G/F370,
+G/F700, G/F900
+VSP G200,
+G400, G600,
+G800, VSP
+F400, F600,
+F800
+VSP 5000
+series
+Y Y Y Y Y
+VSP G1x00 and
+VSP F1500
+Y Y N Y N
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 39/616
+
+=== Page 40 ===
+Primary Secondary
+VSP E series Y N Y Y Y
+This feature requires the following microcode versions for storage system models:
+VSP 5000 series
+90-06-01-00/00 or later.
+VSP E series
+93-04-01-x0/00 or later.
+VSP G/F350, G/F370, G/F700, G/F900
+88-08-01-x0/00 or later.
+VSP G1x00 andVSP F1500
+80-06-84-00/00 or later.
+VSP G200, G400, G600, G800, VSP F400, F600, F800
+83-06-12-x0/00 or later.
+Modes of operation
+There are two modes in I/O preference mode when remote path failed. According to the selected mode, an I/O
+operation from the server is specified for a GAD pair that is suspended due to a remote path failure.
+Disabled (default)
+An I/O from the server continues on a volume on the storage system that has received an I/O from the
+server. If an I/O from the server has been received on both the primary and secondary storage
+systems, the I/O from the server continues only on a volume on either of the storage systems.
+Primary Volume
+An I/O from the server preferentially continues on a P-VOL.
+Note:
+When no volume is set for the quorum disk, an I/O from the server can continue on a P-VOL regardless
+of setting I/O preference mode when remote path failed.
+A different I/O preference mode when remote path failed cannot be set for a GAD pair in the same
+consistency group.
+If a failure occurs in a location other than a remote path (for example, the storage system failure), an
+I/O from the server might continue on an S-VOL even if I/O preference mode when remote path failed is
+set to Primary Volume.
+CAUTION:
+When I/O preference mode when remote path failed is set to Primary Volume, if a failure that prevents an
+access to a P-VOL (for example, a path failure from the server to the P-VOL) occurs at the same time, the
+access might be lost.
+For information about setting I/O preference mode when remote path failed, see Creating a GAD pair with I/O
+preference mode when remote path failed or Changing I/O preference mode when remote path failed for an
+existing pair.
+User interfaces for global-active device operations
+Global-active device operations are performed using the management software and the command-line
+interface (CLI) software for the storage system.
+Command Control Interface
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 40/616
+

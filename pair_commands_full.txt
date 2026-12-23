@@ -1,0 +1,3113 @@
+=== PAGE 14 ===
+Use case Best practice command Reason
+installed from the Disaster
+prevention website site when
+starting the BCM server at
+the Disaster prevention
+website site.
+paircreate
+Warning: Use the paircreate command with caution. The command starts the initial copy operation, which
+overwrites all data on the secondary (target) volume of the pair. If the primary and secondary volumes are
+not identified correctly, or if the wrong options are specified (for example, vl instead of vr), data is copied to
+the wrong volume and the data in the secondary volume is overwritten.
+The paircreate command is used to create a new volume pair from two unpaired volumes. The paircreate
+command can create either a paired logical volume or a group of paired volumes. The paircreate command
+allows you to specify the direction (local or remote) of the pair generation (see the following figure for pair
+creation). If local (-vl) option is specified, the server issuing the paircreate command has the primary volume.
+If remote (-vr) option is specified, the remote server has the primary volume. For ShadowImage and Copy-
+on-Write Snapshot, the -split option allows you to simultaneously create and split pairs. When the -split is
+used, the pair status changes from COPY to PSUS (instead of PAIR) when the initial copy operation is
+complete.
+Before issuing the paircreate command, make sure that the secondary volume is not mounted on any
+system. If the secondary volume is found to be mounted after the paircreate is issued, delete the pair
+(pairsplit -S), unmount the secondary volume, and then reissue the paircreate command.
+When you use TrueCopy, TrueCopy for Mainframe, TrueCopy Async, TrueCopy Asynchronous for
+Mainframe, Universal Replicator, Universal Replicator for Mainframe, or global-active device, if a failure that
+requires maintenance operations, such as blocking the controller board or the cache memory, occurs on the
+primary storage system, the paircreate command cannot be executed.
+When you use global-active device, if a failure that requires maintenance operations occurs on the
+secondary storage system, the paircreate command cannot be executed as well.
+The paircreate command terminates before the initial copy operation is complete (except when the nocopy
+option is specified). Use the pairevtwait or pairdisplay command to verify that the initial copy operation
+completed successfully (status changes from COPY to PAIR, or from COPY to PSUS if the -split option was
+specified).
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 14/620
+
+=== PAGE 15 ===
+If you want to add a new pair to a group that contains pairs whose status is other than PAIR or COPY,
+specify the -d option. If you add a pair without specifying the -d option, an EX_INVSTP error occurs.
+If the ROW column in the pairdisplay command displays "Y", a Thin Image Advanced pair can be created. To
+create a Thin Image Advanced pair, specify a DRS-VOL with an LU path configured as the P-VOL and the S-
+VOL, and then specify the pool ID of the P-VOL and the S-VOL using the -pid option.
+A Thin Image pair created by using this command does not belong to a snapshot group. Perform the pair
+operations by using the raidcom command only when the created Thin Image pair cannot be deleted by
+using the pairsplit -S command.
+When a Thin Image Advanced pair is created by using this command, the available range of CTG IDs is 0
+through 255. However, if the maximum of the CTG ID range supported by the storage system is less than
+255, the maximum CTG ID supported by the storage system is the available maximum CTG ID used by this
+command.
+If a Thin Image Advanced pair is created by using this command, an audit log of "+Command=Add
+Snapshot" is output. If a Thin Image Advanced pair cannot be created, an SSB1 error code starting with 2E
+might be output. For details about the actions to take if this SSB code is output, see the Command Control
+Interface User and Reference Guide. The SSB code description is not displayed in the command output.
+The operations can be complicated in a cascade configuration in which the S-VOL of a Thin Image Advanced
+pair is used as the P-VOL of a Thin Image Advanced pair. Therefore, do not create this cascade
+configuration by using the paircreate command.
+If a volume belonging to a virtual storage machine created by a user is specified for HORCM_CMD in the
+configuration definition file, this command cannot be run for the Thin Image Advanced pair. If this command
+is run, an EX_CMDRJE (SSB1=2EF3, SSB2=9300) error is displayed.
+Specify the remote replication volume pairs by combining the following options. For details about the option,
+see Options and parameters. There are no restrictions on the order in which the options are specified.
+To create a Universal Replicator or Universal Replicator for Mainframe volume pair:
+Specify -I[H] or -I[TC].
+It can be omitted if the HORCC_MRCF environment variable is not set in the command
+execution environment.
+Specify -jp -js -f async [|-startctg].
+To create a TrueCopy or TrueCopy for Mainframe volume pair:
+Specify -I[H] or -I[TC].
+It can be omitted if the HORCC_MRCF environment variable is not set in the command
+execution environment.
+Specify -f[g]{data|status|never} [|-startctg].
+Do not specify -jp (or -jq), and -js.
+To create a global-active device volume pair:
+Specify -I[H] or -I[TC].
+It can be omitted if the HORCC_MRCF environment variable is not set in the command
+execution environment.
+Specify -jp (or -jq) -f[g] never [|-startctg].
+Do not specify -js.
+Specify the local replication volume pairs by combining the following options. For details about the option,
+see Options and parameters. There are no restrictions on the order in which the options are specified.
+To create a Volume Migration volume pair:
+Specify -I[M] or -I[SI].
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 15/620
+
+=== PAGE 16 ===
+It can be omitted if the HORCC_MRCF environment variable is set in the command execution
+environment.
+Specify -m cc. Do not specify -pid.
+To create a Thin Image (TI only) or Thin Image Advanced volume pair:
+Specify -I[M] or -I[SI].
+It can be omitted if the HORCC_MRCF environment variable is set in the command execution
+environment.
+Specify -pid. Do not specify -m cc.
+To create a of ShadowImage or ShadowImage for Mainframe volume pair:
+Specify -I[M] or -I[SI].
+It can be omitted if the HORCC_MRCF environment variable is set in the command execution
+environment.
+Do not specify -m cc and -pid.
+Note: While the paircreate -m grp command is run, if the command is suspended because the host on which
+CCI is running is down or the storage system has lost communication with CCI, a consistency group with no
+pairs registered might remain in the storage system. In this case, use the following procedure to delete the
+consistency group with no pairs registered, and then retry the command:
+1. Identify the consistency group in which no pairs are registered.
+VSP One Block 85, VSP One B20 series: Run the raidcom get ctg command to find a
+consistency group in which the STS is in the CHG status. The consistency group in which the
+STS is in the CHG status is the one in which no pairs are registered.
+All other models: On the Consistency Group tab in the Local Replication window in HDvM -
+SN, the consistency group with a status of Changing is the one in which no pairs are
+registered.
+2. Specify the ID of the consistency group identified in step 1 for the -m grp option in the paircreate
+command, and then create a ShadowImage pair or a Thin Image pair. If the consistency group ID is
+128 or more, create a Thin Image pair.
+3. Delete the ShadowImage pair or the Thin Image pair created in step 2.
+Note: When a consistency group is created with TC, GAD, and UR by using the CCI paircreate or pairresync
+command, the same CTG ID cannot be used between different software. For example, if a consistency
+group including a GAD pair whose CTG ID is 0 exists, a consistency group including a UR pair whose CTG
+ID is 0 cannot be created. Therefore, if a consistency group is created with multiple software products by
+using CCI, the maximum number of consistency groups supported by the storage system might not be
+created. The following example shows the consistency groups created with multiple software products by
+using CCI. If you want to create the maximum number of consistency groups supported by the storage
+system, you can use the raidcom add remote_copy_pair command or Device Manager - Storage Navigator.
+The following example lists the allowed maximum numbers and the range of assigned CTG IDs of
+consistency groups if they are created in 3DC configurations with GAD and UR for VSP G1x00 and VSP
+F1500.
+GAD: 85 (CTG ID 0 through CTG ID 84)
+UR: 85 (CTG ID 85 through CTG ID 169)
+UR delta resync: 85 (CTG ID 170 through CTG ID 254)
+Syntax
+paircreate { -h | -q | -z[x] | -I[H][M][instance#] or 
+   -I[TC][SI][instance#]| -g <group>| -d <pair Vol> | -d[g] <raw_device>
+   [MU#][-n] | -FHORC [MU#] or -FCA[MU#] | -d[g] <seq#> <ldev#> 
+   [MU#]| -f[g] <fence> [<CTG ID> | -startctg <START CTG ID>] | -v | -c <size> | -nocop
+y | -nomsg | 
+   -split | [-m <mode>] | -jp <id> | -jq <id> | -js <id> | -pid <PID> | 
+   -fq <mode>| -cto <o-time> [c-time] [r-time] | -pvol(svol)[ldevgrp] | -nocsus | -pr <
+io preference>| -el <error level> }
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 16/620
+
+=== PAGE 17 ===
+Note: If the HORCC_CHECK_CHARACTER_CODE environment variable is set when executing the
+command, the command checks the codes of the characters used for the command options and parameters.
+If the HORCC_CHECK_CHARACTER_CODE environment variable is set, when you specify a character
+code of 0x1F or less, or 0x7F or more as a command option or parameter, then the command stops the
+processing and responds EX_INVARG.
+Options and parameters
+-h
+Displays help/usage and version information.
+-q
+Terminates the interactive mode and exits the command.
+-z or -zx
+Makes the paircreate command enter interactive mode. The -zx option monitors if the HORCM is
+operating in interactive mode. When this option detects a HORCM shutdown, interactive mode
+terminates.
+OpenVMS cannot use the -zx option.
+-I[H][M] [instance#] or -I[TC][SI] [instance#]
+Specifies a target pair type and instance number on which the command operates.
+-I[H][M] or -I[TC][SI]
+Specifies a target pair type on which the command operates.
+[H] or [TC]
+a TrueCopy, Universal Replicator, or global-active device pair
+[M] or [SI]
+a ShadowImage, Volume Migration, or Thin Image pair
+If not specified, the target pair type is determined by whether the HORCC_MRCF
+environment variable is set in the command execution environment.
+If the HORCC_MRCF environment variable is not set:
+a TrueCopy, Universal Replicator, or global-active device pair
+If the HORCC_MRCF environment variable is set:
+a ShadowImage, Volume Migration, or Thin Image pair
+[instance#]
+Specifies a number of an instance that is used when running the command.
+If not specified, the instance number is determined by whether the HORCMINST environment
+variable is set in the command execution environment.
+If the HORCMINST environment variable is not set:
+an instance with no instance number is used.
+If the HORCMINST environment variable is set:
+an instance whose instance number is set as the HORCMINST environment variable
+is used.
+Example
+Specify TrueCopy, Universal Replicator, or global-active device as a target pair type on which
+the command operates, and an instance number: -IH0
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 17/620
+
+=== PAGE 18 ===
+-g <group>
+Specifies a group name defined in the configuration definition file. The command is executed for the
+specified group unless the -d <pair Vol> option is specified.
+-d <pair Vol>
+Specifies paired logical volume name defined in the configuration definition file. When this option is
+specified, the command is executed for the specified paired logical volume.
+-d[g] <raw_device> [MU#] [-n]
+Searches whether the specified raw_device is included in a group on the configuration definition file
+(local instance). If it is in the group, the target volume is executed as the paired logical volume (-d) or
+group (-dg). This option is effective without specification of -g <group> option. If the specified
+raw_device is contained in two or more groups, the command is executed for the first group.
+This -n option is specified to use a device file for NVMe. Specifying this option enables the use of
+both device files for NVMe and SCSI.
+If the HORCC_NVME environment variable is specified, both device files for NVMe and SCSI can be
+used without the -n option specified.
+To specify this option, a command device must be enabled in a namespace on the storage system.
+For more information about whether a command device can be enabled in a namespace on the
+storage system, see the Provisioning Guide for your storage system.
+For details about MU#, see Specifying a mirror unit (MU) number by using the -d option.
+-d[g] <seq#> <ldev#> [MU#]
+Searches whether the specified LDEV is included in a group on the configuration definition file (local
+instance). If it is in the group, the target volume is executed as the paired logical volume (-d) or group
+(-dg). This option is effective without specification of '-g <group>' option. If the specified LDEV is
+contained in two or more groups, the command is executed on the first group. The <seq#> <LDEV#>
+values can be specified in hexadecimal (add the '0x' prefix) or decimal notation.
+When specifying the serial number for VSP One Block 85, add a “9” at the beginning of the
+serial number. For example, for serial number 12345, enter 912345.
+When specifying the serial number for VSP 5000 series, add a “5” at the beginning of the
+serial number. For example, for serial number 12345, enter 512345.
+When specifying the serial number for VSP G1x00 or VSP F1500, add a “3” at the beginning
+of the serial number. For example, for serial number 12345, enter 312345.
+For details about MU#, see Specifying a mirror unit (MU) number by using the -d option.
+-f[g] <fence> [<CTG ID> | -startctg <START CTG ID>]
+TrueCopy, TrueCopy Async, Universal Replicator, global-active device only.
+Specifies the fence level for assuring the consistency of paired volume data. A fence level of 'data',
+'status', 'never', or 'async' must be specified. This option must always be specified. Fence level '-f
+async' can be specified only for TrueCopy Async/Universal Replicator. The '-fg' option is used to
+create a TrueCopy Sync CTG volume, and fence level must be specified as '-fg data', '-fg status', or '-
+fg never'.
+Specifies the fence level of '-f never' or '-fg never' for GAD. The '-fg never' option is used to create a
+CTG volume.
+'CTG ID' is assigned as follows:
+When no CTG ID is assigned to the other device in the specified volume group:
+The CTG ID specified by the "CTGID" option is assigned.
+If the "CTGID" option is omitted, a new CTG ID is assigned.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 18/620
+
+=== PAGE 19 ===
+When the CTG ID is already assigned to another device in the specified volume group:
+The CTG ID which has been assigned to the other device in the volume group is assigned.
+Use the raidcom get ctg command to verify how the CTG is being used. For details about the
+storage system models that support the command and how to use the command, see the
+command summary section.
+Note that the CTG ID specified by "CTGID" option is invalid.
+If 'CTGID' is not specified (with '-f async' or '-fg' option) and the maximum number of consistency
+groups already exists, an EX_ENOCTG error is returned. Therefore, the 'CTG ID' option can forcibly
+assign an existing CTG ID to a volume group on the RAID storage systems only when no CTG ID
+has been assigned to the volume group. The CTGID option is ignored unless you specify the '-f
+async' or '-fg' option.
+The "-startctg" option is valid only when "-fg" is specified. START CTG ID is a value indicating the
+search start position of CTG automatic allocation. Using "START CTG ID", an unassigned CTG ID to
+another device is searched from the value specified by the "START CTG ID" option to the maximum
+value of the consistency group in ascending order. If the unassigned CTG ID is found, the search
+ends and the CTG ID is assigned to CTG. If the unassigned CTG ID is not found, an EX_ENOCTG
+error is returned. Use the raidcom get ctg command to verify how the CTG is being used.
+-vl or -vr ; -pvol [ldevgrp] or -svol [ldevgrp]
+Specifies the direction in which the data is transferred. Make sure to specify this option.
+If the -vl option is specified, the volume managed by the instance from which the command is issued
+becomes a P-VOL. If -pvol [ldevgrp] is specified, the device group specified in [ldevgrp] becomes the
+P-VOL. If the -vr option is specified, the volume managed by the remote instance of the instance from
+which the command is issued becomes the P-VOL. If -svol[ldevgrp] is specified, the device group
+specified in [ldevgrp] becomes the S-VOL.
+-c <size>
+TrueCopy/TrueCopy for Mainframe/TrueCopy Async/TrueCopy Asynchronous for
+Mainframe/ShadowImage/global-active device only.
+Specifies the track size of extents (1 to 15) to be used for the copy operation. If you specify a large
+number, the time for the copy operation will be shortened. When you want to copy in a short time,
+specify the maximum value (15). If this option is not specified, the default value (3) is used.
+The relationship between the track size and the copy pace is shown as follows. If the copy pace is
+fast, host I/O performance might be degraded. To reduce the effect on host I/O performance, lower
+the copy pace.
+TrueCopy/TrueCopy Async/global-active device
+When the track size is 1, the copy pace is slow.
+When the track size is 2 or 3, the copy pace is medium.
+When the track size is 4 or more, the copy pace is fast.
+ShadowImage
+When the track size is 1 or 2, the copy pace is slow.
+When the track size is 3, the copy pace is medium.
+When the track size is 4 or more, the copy pace is fast.
+TrueCopy for Mainframe/TrueCopy Asynchronous for Mainframe
+When the track size is 1 to 3, the number of the tracks copied simultaneously is 3 and
+the copy pace is slow.
+When the track size is 4 or more, the number of the tracks copied simultaneously is
+15 and the copy pace is fast.
+The range is different depending on the volume type:
+OPEN-V: The range is 1 to 4, where 1 is slow, 2 to 3 is medium, and 4 is fast. If you enter a
+number from 5 to 15, the speed of 4 (fast) is used.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 19/620
+
+=== PAGE 20 ===
+1: Transfer size is 256 KB.
+2. Transfer size is 512 KB.
+3. Transfer size is 768 KB.
+4. Transfer size is 1024 KB.
+Other than OPEN-V: The range is 1 to 15, where 1 to 5 is slow, 6 to 10 is medium, and 11 to
+15 is fast.
+1: Transfer size is 58 KB.
+2. Transfer size is 116 KB.
+3. Transfer size is 174 KB.
+4. Transfer size is 232 KB.
+5: Transfer size is 290 KB.
+6. Transfer size is 348 KB.
+7. Transfer size is 406 KB.
+8. Transfer size is 464 KB.
+9: Transfer size is 522 KB.
+10. Transfer size is 580 KB.
+11. Transfer size is 638 KB.
+12. Transfer size is 696 KB.
+13. Transfer size is 754 KB.
+14. Transfer size is 812 KB.
+15. Transfer size is 870 KB.
+3390: The range is 1 or 3, where 1 is slow, and 3 is fast.
+1: Transfer size is 174 KB.
+3. Transfer size is 870 KB.
+Other than 3390: The range is 1 to 15, where 1 to 3 is slow (transfer size is 174 KB), and 3 to
+15 is fast (transfer size is 870 KB ).
+Note:
+This option is disabled in Universal Replicator, Universal Replicator for Mainframe, and
+ShadowImage for Mainframe. To change the copy pace in Universal Replicator or Universal
+Replicator for Mainframe, use the raidcom modify journal command or Device Manager -
+Storage Navigator.
+ShadowImage for Mainframe works only at medium pace.
+-nocopy
+Creates paired volumes without the initial copy operation when the data consistency of simplex
+volumes is assured by the user.
+Note: This option cannot be specified for ShadowImage or ShadowImage for Mainframe.
+-nomsg
+Suppresses messages to be displayed when this command is executed. It is used to execute this
+command from a user program. This option must be specified at the beginning of a command
+argument. The command execution log is not affected by this option.
+-split
+ShadowImage/Copy-on-Write Snapshot only.
+Splits the paired volume after the initial copy operation is complete. This option will return after
+changed the state in P-VOL_PSUS & S-VOL_COPY immediately, and S-VOL state is changed to
+'SVOL_SSUS' after all data is copied.
+-m <mode>
+Specifies the mode.
+mode = noread (ShadowImage only): Specifies the noread mode for hiding the secondary volume.
+The secondary volume cannot be read when this mode option is specified. The secondary volume
+can be read when this mode option is omitted.
+Note: The primary volume becomes read-disabled during a reverse resync operation (restore option
+of pairresync command).
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 20/620
+
+=== PAGE 21 ===
+mode = cyl (TrueCopy/TrueCopy Async/Universal Replicator/global-active device only): Set this value
+when the difference of bitmap is managed by a cylinder unit.
+mode = trk (TrueCopy/TrueCopy Async/Universal Replicator/global-active device only): Set this value
+when the difference of bitmap is managed by a track unit.
+Note:
+When this mode (cyl or trk) is not specified, the default value is used. About the default value, see the
+user guide of the storage system or software product.
+Note: When the storage system does not support the bitmap management by a unit of cylinder, the
+bitmap difference is managed by track even if you specify "cyl". For details about the bitmap
+management which is supported by the storage system, see the user guide of the storage system or
+software product.
+Note: When the connection destination storage system does not support the bitmap management by
+a unit of cylinder, the bitmap difference is managed by track even if you specify "cyl". For details
+about the bitmap management which is supported by the storage system, see the user guide of the
+storage system or software product.
+mode = grp [CTG ID] (ShadowImage, Thin Image). Creates a ShadowImage or Thin Image pair and
+then registers the pair in a consistency group. Like a TrueCopy Async or Universal Replicator
+consistency group, ShadowImage guarantees data consistency in a group at a single point in time
+when splitting a pair using the pairsplit -g <group> command (except '-S' or '-E' option).
+'CTG ID' is assigned as follows:
+When no CTG ID is assigned to other devices in the specified volume group:
+The CTG ID specified by "CTG ID" option is assigned.
+If the "CTG ID" option is omitted, new CTG ID is assigned.
+When the CTG ID is already assigned to another device in the specified volume group:
+The CTG ID which has been assigned to the other device in the volume group is assigned.
+Use the raidcom get ctg command to verify how the CTG is being used. For details about the
+storage system models that support the command and how to use the command, see the
+command summary section.
+Note that the CTG ID specified by "CTG ID" option is invalid.
+If 'CTG ID' is not specified and the number of consistency groups reaches the maximum, an
+EX_ENOCTG error is returned. Therefore, the 'CTG ID' option can forcibly assign an existing CTG ID
+to a volume group (for example, 0 to 127) only when no CTG ID has been assigned to the volume
+group.
+For detail, please refer to Restrictions on specified volumes with -m grp option.
+Note: This option cannot be specified with -split option in the same command.
+mode = cc (Volume Migration only): Specifies Volume Migration.
+The -vl option specifies 'local', and copies data from the local instance LU (P-VOL) to the remote
+instance LU (S-VOL). The original volume as the local instance LU is migrated from P-VOL to S-VOL,
+and the physical volume mapping between P-VOL and S-VOL is switched after copied.
+The -vr option specifies 'remote', and copies data from the remote instance LU (P-VOL) to the local
+instance LU (S-VOL). The original volume as the remote instance LU is migrated from P-VOL to S-
+VOL, and the physical volume mapping between P-VOL and S-VOL is switched after copied. During
+maintenance work on the storage system (Device Manager - Storage Navigator or the maintenance
+utility is in modify mode), this operation cannot be completed.
+Note: This option cannot be specified with the -split option in the same command. This option ignores
+the '-c <size>' option.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 21/620
+
+=== PAGE 22 ===
+-jp <id> or -jq <id>
+Universal Replicator, HAM, or GAD configurations only.
+For Universal Replicator:
+You can use -jp <id> option when specifying a journal ID for P-VOL.
+The -jp <id> option is valid when the fence level is set to 'ASYNC', and a journal ID is
+automatically bound to the CTG ID.
+For a GAD configuration:
+You can create GAD pairs by using the -jp <id> or -jq <id> option.
+Specify the quorum ID with the -f fence (never) option and quorum ID when creating GAD
+pairs. You do not need to check the resource group of the quorum volume.
+The following conditions must be met for the GAD configuration.
+The fence level is set to 'Never'.
+The RCU path is set to 'CU Free'.
+-js <id>
+Universal Replicator only.
+This option is used when specifying a journal ID for S-VOL.
+Both the -jp <id> and -js <id> options are valid when the fence level is set to 'ASYNC', and each
+journal ID is automatically bound to the CTG ID.
+-pid <PID>
+Copy-on-Write Snapshot and Thin Image only.
+This option is used to specify the ID of the pool in which snapshot data to be created is stored.
+If a V-VOL in Copy-on-Write Snapshot or Thin Image (TI only) is specified as an S-VOL, and a pool
+for Thin Image (TI only) or Dynamic Provisioning is specified with this option, a Thin Image (TI only)
+pair is created. If this option is omitted, the default ID of the pool containing the snapshot data is set
+to zero.
+If a V-VOL in Copy-on-Write Snapshot or Thin Image (TI only) is specified as an S-VOL, and a pool
+for Copy-on-Write Snapshot is specified with this option, a Copy-on-Write Snapshot pair is created. If
+this option is omitted, the default ID of the pool containing the snapshot data is set to zero.
+If DRS-VOLs are specified as a P-VOL and an S-VOL, the ROW row in the pairdisplay command
+displays Y, and a pool for Dynamic Provisioning is specified with this option, a Thin Image Advanced
+pair is created. If this option is omitted, a ShadowImage pair or a Volume Migration pair is created.
+If a volume with the DP attribute is used as the S-VOL with this option, a Thin Image (TI only) pair
+cannot be created. Use the raidcom add snapshot command.
+-fq <mode>
+Supported storage systems:
+VSP One Block 85
+VSP 5000 series
+VSP G1x00 and VSP F1500
+VSP One B20 series
+VSP E series
+VSP G130, G/F350, G/F370, G/F700, G/F900
+VSP G200, G400, G600, G800 and VSP F400, F600, F800
+ShadowImage only.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 22/620
+
+=== PAGE 23 ===
+This option is used when specifying the mode whether -split is performed or not as 'QUICK'.
+mode = normal The paircreate -split command is performed as non-quick mode regardless of
+setting of $HORCC_SPLT environment variable or the system option mode 122.
+mode = quick The paircreate -split command is performed as Quick Split regardless of setting
+of $HORCC_SPLT environment variable or the system option mode 122.
+If this option is not specified, then the performing of the 'Split' depends on $HORCC_SPLT
+environment variable or the system option mode setting through the SVP, whether the paircreate
+operation is Quick Split or not.
+This -fq option is also valid for TrueCopy-TrueCopy/ShadowImage cascading operations using the -
+FBC [MU#] option.
+The relationship between the -fq option and $HORCC_SPLT is as shown below:
+-fq
+option
+$HORCC_SPLT Behavior
+quick Invalid Quick Split
+normal Invalid Normal Split
+Omitted QUICK Quick Split
+Omitted NORMAL Normal Split
+Omitted Omitted Depends on system option mode (SOM)122.
+If SOM 122 is disabled, Normal Split is performed, whereas if SOM
+122 is enabled, Quick Split is performed. This option is disabled by
+default.
+-FHORC [MU#] or -FCA [MU#]
+This option is used to create the cascading configuration with -g <group> and -gs <group> options
+from the local node (takeover node).
+-g <group> is used when specifying the cascaded P-VOL, and -gs <group> option is used when
+specifying the cascaded S-VOL. This operation ignores the -vl or vr option, because S-VOL is
+specified with -gs <group> option.
+-gs <group>: This 's' option is used when specifying a group name for cascading S-VOL (defined in
+the configuration definition file). The command is executed for the specified group unless the -ds
+<pair Vol> option shown below is specified.
+-ds <pair Vol>: The following options can be specified for cascading S-VOL.
+-d[g]s <raw_device> [MU#] ...
+-d[g]s <seq#> <LDEV#> [MU#]
+When specifying the serial number for VSP One Block 85, add a “9” at the beginning of the
+serial number. For example, for serial number 12345, enter 912345.
+When specifying the serial number for VSP 5000 series, add a “5” at the beginning of the
+serial number. For example, for serial number 12345, enter 512345.
+When specifying the serial number for VSP G1x00 or VSP F1500, add a “3” at the beginning
+of the serial number. For example, for serial number 12345, enter 312345.
+-cto <o-time> [c-time] [r-time]
+TrueCopy Async and Universal Replicator only.
+If you specify -cto <o-time> [c-time] [r-time] option on TrueCopy Sync, it is ignored.
+o-time:
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 23/620
+
+=== PAGE 24 ===
+This option is used when setting offloading timer for controlling inflow of write I/Os to the specified
+consistency group.
+For TrueCopy Async, an integer from 1 through 255 (seconds) must be specified. If this option is not
+specified, 90 seconds is set by default.
+For Universal Replicator, an integer from 1 through 255 (seconds) must be specified. If this option is
+not specified, the value set for the journal on the P-VOL side is applied. Use the raidcom modify
+journal command to change the value range to 256 to 600.
+If o-time=0 is specified, the inflow of write I/O becomes invalid.
+When the sidefile capacity exceeds the limit of the sidefile area, write I/Os from the host wait, within
+the specified timeout period, until the space which is large enough to store next new data becomes
+available. As the timeout period, you can specify a value from 1 through 255 (seconds) for TrueCopy
+Async, 1 through 600 (seconds) for Universal Replicator. The default timeout values are 90 seconds
+for TrueCopy Async, and 60 seconds for Universal Replicator. If the timeout happens occurs during
+this waiting state, then the pair status changes from PAIR to PSUS of sidefile (Journal) Full, and its
+host side Write I/Os continue and data in waiting state is managed by BITMAP mode.
+Therefore the o-time timeout value must be less than the I/O timeout value of the host system
+[c-time](TrueCopy Async only): This option is used when setting Copy Pending timer to the specified
+consistency group. Specify an integer from 1 to 15 (minutes) for c-time. If this option is not specified,
+then this value is set as follows:
+If a consistency group is created, 5 (minutes) is set by default.
+If a consistency group is not created, the setting is not changed.
+[r-time] (TrueCopy Async only): This option is used when specifying RCU Ready timer for the
+specified consistency group. r-time can be set from 1 to 10 minutes. If this option is not specified, this
+value is set as follows:
+If a consistency group is created, 5 (minutes) is set by default.
+If a consistency group is not created, the setting is not changed.
+Note: For TrueCopy Async, settings changed by these options are invalid if a consistency group
+already exists. These parameters are also forwarded to the S-VOL side with the paircreate
+command, and are used when S-VOL is changed to P-VOL. These parameters are maintained and
+become valid until and when the pair-volumes are changed to SMPL.
+For Universal Replicator, these parameters can be set and changed when a pair is created in a
+journal volume in the P(S)JSN status. The parameters are set for the journal on the P-VOL side when
+the pair is created. To set parameters for the journals on both P-VOL and S-VOL sides, specify as
+follows:
+1. paircreate -g <group> -vr -f async -nocopy -jp <id> -js <id> -cto <o-time>
+2. pairsplit -g <group> -S
+3. paircreate -g <group> -vl -f async -jp <id> -js <id> -cto <o-time>
+These parameters are maintained on each journal. Therefore, if you set the value for offloading timer,
+execute the raidcom modify journal command on both P-VOL and S-VOL sides.
+-nocsus
+Universal Replicator only.
+This option is used to create the suspended journal volumes without copying data in order to make
+the delta-resync between DC2 (Sync-S-VOL) and DC3 (Universal Replicator-S-VOL).
+-pr <io preference>
+This option is only available for global-active device.
+Sets the I/O preference mode (I/O preference mode when remote path failed) when a failure occurs
+in the remote path between the storage systems of the primary site and the secondary site and
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 24/620
+
+=== PAGE 25 ===
+communication becomes impossible. For details of the I/O preference mode when remote path failed,
+see the Global-Active Device User Guide. If this option is specified for any pair that is not a global-
+active device pair, the command returns an error.
+The following value can be specified for <io preference>:
+pvol: Primary Volume. When remote path failed, the primary volume continues host I/O preferentially.
+If this option is omitted, the I/O Preference Mode When Remote Path Failed is disabled.
+-el <error level>
+This option is only available for Universal Replicator and specified only for VSP One Block 85 and
+VSP One B20 series.
+Specify this option with the -f async option at the same time.
+This option specifies an error level in Universal Replicator. If specifying this option is omitted, the
+error level is group. If this option is specified for any pair that is not a Universal Replicator pair, the
+command returns an error.
+The following value can be specified as -el <error level>:
+volume: The error level is volume.
+This option cannot be used with the -FHORC option at the same time.
+Returned values
+The paircreate command sets either of the following returned values in exit (), which allows users to check
+the execution results using a user program.
+Normal termination: 0
+When creating groups, 0 = normal termination for all pairs.
+Abnormal termination: other than 0
+Refer to the error code for error details.
+Error codes
+Unrecoverable errors are not resolved, even after re-executing the command. If the command fails, the
+detailed status is logged in the CCI command log ($HORCC_LOG).
+Note: When an option that is valid for only specific volumes is specified for other volumes, the error code
+might be EX_UNWOPT or EX_UNWCMD. Check whether the specified option is valid for the volume.
+Category Error Code Error Message Recommended Action Value
+Volume status
+(Unrecoverable)
+EX_ENQVOL Unmatched
+volume status
+within the group
+Using pairdisplay, confirm that all volumes in
+the group have the following pair status and
+volume attributes:
+Same fence level
+Same volume attributes
+Same CTG ID
+Pairs in the same software
+236
+EX_INCSTG Inconsistent
+status in group
+Using pairdisplay, confirm that all volumes in
+the group have the following pair status and
+volume attributes:
+Same fence level
+229
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 25/620
+
+=== PAGE 26 ===
+Category Error Code Error Message Recommended Action Value
+Same volume attributes
+Same CTG ID
+Pairs in the same software
+EX_INVVOL Invalid volume
+status
+Using pairdisplay (-l option) or 'raidvchkdsp -v
+aou', confirm that all volumes in the group
+have the following pair status and volume
+attributes:
+Same fence level
+Same volume attributes
+Same CTG ID
+Pairs in the same software
+222
+EX_INVSTP Invalid pair
+status
+Confirm pair status and volume attributes, and
+then use pairdisplay to change the
+combination of the volumes.
+228
+EX_ENQSIZ Unmatched
+volume size for
+pairing
+Confirm volume size or number of LUSE
+volume using raidscan -f, and make sure
+volume sizes are identical.
+212
+Resource
+(Unrecoverable)
+EX_ENOCTG Not enough
+consistency
+groups in the
+RAID
+Choose an existing CTG ID (pairvolchk
+displays CTG IDs). Use '-f async <CTG ID>' or
+'-m grp <CTG ID>' option of paircreate to force
+the pair into a pre-existing CTG ID.
+217
+EX_ENXCTG No consistency
+groups left for
+OPEN Vol use.
+Confirm whether all consistency groups are
+already used by TrueCopy/TrueCopy
+Async/GAD or ShadowImage.
+215
+EX_ENOPOL Not enough
+Pool in RAID
+Unable to retain the pool for executing a
+command because the threshold rate has
+been exceeded.
+Delete unnecessary/earlier generations paired
+volume, or re-synchronize unnecessary/earlier
+generations split volume.
+206
+Restrictions on specified volumes with -m grp option
+Volume group definition
+Volume groups specified with -m grp cannot be defined across the storage systems.
+When multiple groups of CCI are contained within the same consistency group (CTG ID),
+pairs with the specified group are operated for the entire consistency group.
+When ShadowImage, Thin Image, or Copy-on-Write Snapshot volumes are cascaded by
+TrueCopy, TrueCopy Async, Universal Replicator, or GAD volumes, the data consistency is
+not guaranteed by the pairsplit command (including pairsplit -FMRCF) for which I/Os are
+being processed.
+Registration and limitations of the number of CTG IDs
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 26/620
+
+=== PAGE 27 ===
+When you create a pair, CCI maps and assigns the configuration definition file group to a CTG ID
+managed by the storage system. The maximum number of consistency groups that can be registered
+to a storage system is shown below. If you register over the maximum number of consistency groups,
+pair creation terminates with EX_ENOCTG error.
+(ShadowImage) VSP One B20 series, VSP E series, VSP G130, G/F350, G/F370, G/F700,
+G/F900: 128 (CTG ID 0 to CTG ID 127)
+(Thin Image Advanced, Thin Image) VSP One B20 series, VSP E series, VSP G130, G/F350,
+G/F370, G/F700, G/F900: 2048 (CTG ID 0 to CTG ID 2047)
+VSP One B85 and VSP 5000 series (Global-active device): 1024 (CTG ID 0 to CTG ID 1023)
+VSP One B85 and VSP 5000 series (other than global-active device): 256 (CTG ID 0 to CTG
+ID 255)
+VSP G1x00 and VSP F1500: 256 (CTG ID 0 to CTG ID 255)
+VSP G800, VSP F800: 128 (CTG ID 0 to CTG ID 127)
+VSP G400, VSP G600, VSP F400, VSP F600: 64 (CTG ID 0 to CTG ID 63)
+VSP G200: 16 (CTG ID 0 - CTG ID 15)
+(TrueCopy, Universal Replicator, global-active device)VSP G/F350, G/F370, G/F700, VSP
+E590, VSP E790: 128 (CTG ID 0 to CTG ID 127)
+(TrueCopy, Universal Replicator, global-active device) VSP G/F900, VSP E990, VSP E1090:
+256 (CTG ID 0 to CTG ID 255)
+Example 1
+The following figure shows an example of creating a cascading configuration with -g <group> and -gs
+<group> option from the local node (takeover node).
+Example 2
+The following figure shows an example for creating a suspended journal volume.
+On DC1 side:
+paircreate -g G1 -gs G2 -FHORC 2 -nocsus -f async <CTG ID> -jp <id> 
+-js <id>
+On DC2 side:
+paircreate -g G3 -vl  -nocsus -f async <CTG ID>  -jp <id> -js <id>
+On DC3 side:
+paircreate -g G3 -vr  -nocsus -f async <CTG ID>  -jp <id> -js <id>
+Note: The journal ID for the shared Universal Replicator-SVOL must be specified the same journal ID for S-
+VOL currently. The CTG ID for paircreate can be specified the same consistency group for S-VOL currently.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 27/620
+
+=== PAGE 28 ===
+Example 3
+The following figure shows a takeover example used to suspend a journal volume.
+Note: The pairresync command must be issued after TC_Sync volume became SVOL_SSWS or
+PVOL_COPY/PAIR through the horctakeover command.
+pairsplit
+The pairsplit command is used to split or delete volume pairs. This command stops updates to the secondary
+volume of a pair and can either maintain (status = PSUS) or delete (status = SMPL) the pairing status of the
+volumes. The pairsplit command can be applied to a paired logical volume or a group of paired volumes. The
+pairsplit command allows read access or read/write access to the secondary volume, depending on the
+selected options. When the pairsplit command is specified, acceptance of write requests to the primary
+volume depends on the fence level of the pair (data, status, never, or async). For Volume Migration, only the
+-S option is accepted.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 28/620
+
+=== PAGE 29 ===
+The following figure illustrates the pair splitting process.
+The primary volume's server is automatically detected by the pairsplit command, so the server does not
+need to be specified in the pairsplit command parameters. If the -S option (simplex) is used, the volume pair
+is deleted, the volumes are returned to the simplex state, and the primary and secondary volume status is
+lost. Paired volumes are split as soon as the pairsplit command is issued. If you want to synchronize the
+volumes, the pairsplit command must be issued after write I/Os to the paired volume have completed.
+You can create and split ShadowImage pairs simultaneously using the -split option of the paircreate
+command.
+You can delete pairs by using the -S option of the pairsplit command. When the pairsplit -S command is
+issued, the specified pair is deleted, and each volume is changed to SMPL (simplex) mode. If you want to re-
+establish a pair that has been deleted, you must use the paircreate command (not pairresync).
+For Volume Migration, options other than -S are rejected.
+Note on Quick Split: 
+If '$HORCC_SPLT=QUICK' environment variable is set for any of the following storage systems, the pairsplit
+and paircreate -split operations are performed as Quick Split regardless of the system option mode 122
+setting:
+VSP One B85
+VSP 5000 series
+VSP One B20 series
+VSP G1x00 and VSP F1500
+VSP E series
+VSP G130, G/F350, G/F370, G/F700, G/F900
+VSP G200, G400, G600, G800 and VSP F400, F600, F800
+The Thin Image Advanced pair operations are available if both of the following conditions are met:
+Both the P-VOL and the S-VOL are DRS-VOLs with LU paths configured.
+The ROW column in the pairdisplay command displays "Y".
+If the Thin Image Advanced pair operations are performed by using this command, an audit log of
+"+Command=Modify Snapshot" or "+Command=Delete Snapshot" is output. If the Thin Image Advanced pair
+cannot be created, an SSB1 error code starting with 2E might be output. For details about the actions to be
+taken if this SSB code is output, see the Command Control Interface User and Reference Guide. The SSB
+code description is not displayed in the command output.
+If a volume belonging to a virtual storage machine created by a user is specified for HORCM_CMD in the
+configuration definition file, this command cannot be run for the Thin Image Advanced pair. If this command
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 29/620
+
+=== PAGE 30 ===
+is run, an EX_CMDRJE (SSB1=2EF3, SSB2=9300) error is displayed.
+Syntax
+pairsplit {-h | -q | -z[x] | -I[H][M][instance#] or -I[TC][SI]
+[instance#] | -g <group> | -d <pair Vol> | -d[g] <raw_device> 
+[MU#][-n] | -FHORC [MU#] | -FMRCF [MU#] | -d[g] <seq#> <LDEV#> [MU#] 
+| -r |  -rw | -S | -SF[V] | -R[S|B] | -RF[V] | -P | -l | 
+-t <timeout> | -nomsg | -c <size> | -E | -fq <mode>} | -iomd <mode>
+Note: If the HORCC_CHECK_CHARACTER_CODE environment variable is set when executing the
+command, the command checks the codes of the characters used for the command options and parameters.
+If the HORCC_CHECK_CHARACTER_CODE environment variable is set, when you specify a character
+code of 0x1F or less, or 0x7F or more as a command option or parameter, then the command stops the
+processing and responds EX_INVARG.
+Options and parameters
+Only one pairsplit option (-r, -rw, -S, -R, -P, -c, or -E) can be specified unless stated in the description of each
+option. If more than one option is specified, only the last specified option will be executed, unless stated in
+the description of each option.
+-h
+Displays help/usage and version information.
+-q
+Terminates the interactive mode and exits this command.
+-z or -zx
+Makes the pairsplit command enter the interactive mode. The -zx option guards performing of the
+HORCM in the interactive mode. When this option is specified and a HORCM shutdown is detected,
+interactive mode terminates.
+OpenVMS cannot use the -zx option
+-I[H][M] [instance#] or -I[TC][SI] [instance#]
+Specifies a target pair type and instance number on which the command operates.
+-I[H][M] or -I[TC][SI]
+Specifies a target pair type on which the command operates.
+[H] or [TC]
+a TrueCopy, Universal Replicator, or global-active device pair
+[M] or [SI]
+a ShadowImage, Volume Migration, or Thin Image pair
+If not specified, the target pair type is determined by whether the HORCC_MRCF
+environment variable is set in the command execution environment.
+If the HORCC_MRCF environment variable is not set:
+a TrueCopy, Universal Replicator, or global-active device pair
+If the HORCC_MRCF environment variable is set:
+a ShadowImage, Volume Migration, or Thin Image pair
+[instance#]
+Specifies a number of an instance that is used when running the command.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 30/620
+
+=== PAGE 31 ===
+If not specified, the instance number is determined by whether the HORCMINST environment
+variable is set in the command execution environment.
+If the HORCMINST environment variable is not set:
+an instance with no instance number is used.
+If the HORCMINST environment variable is set:
+an instance whose instance number is set as the HORCMINST environment variable
+is used.
+Example
+Specify TrueCopy, Universal Replicator, or global-active device as a target pair type on which
+the command operates, and an instance number: -IH0
+-g <group>
+Specifies a group name defined in the configuration definition file. The command is executed for the
+specified group unless the -d <pair Vol> option is specified.
+If the HORCC_CHECK_PAIRSPLIT_GOPTION environment variable is set, when you specify more
+than one parameter in the -g option, then the command suspends the processing and respond with
+EX_INVARG.
+-d <pair Vol>
+Specifies the paired logical volume name defined in the configuration definition file. When this option
+is specified, the command is executed for the specified paired logical volumes. This option is valid
+when the -g <group> option is specified.
+-d[g] <raw_device> [MU#][-n]
+Searches whether the specified raw_device is included in a group on the configuration definition file
+(local instance). If it is in the group, the target volume is executed as the paired logical volume (-d) or
+group (-dg). This option is effective without specification of -g <group> option. If the specified
+raw_device is contained in two or more groups, the command is executed for the first group.
+This -n option is specified to use a device file for NVMe. Specifying this option enables the use of
+both device files for NVMe and SCSI.
+If the HORCC_NVME environment variable is specified, both device files for NVMe and SCSI can be
+used without the -n option specified.
+To specify this option, a command device must be enabled in a namespace on the storage system.
+For more information about whether a command device can be enabled in a namespace on the
+storage system, see the Provisioning Guide for your storage system.
+For details about MU#, see Specifying a mirror unit (MU) number by using the -d option.
+-d[g] <seq#> <LDEV#> [MU#]
+Searches whether the specified LDEV is included in a group on the configuration definition file (local
+instance). If it is in the group, the target volume is executed as the paired logical volume (-d) or group
+(-dg). This option is effective without specification of '-g <group>' option. If the specified LDEV is
+contained in two or more groups, the command is executed on the first group. The <seq#> <LDEV#>
+values can be specified in hexadecimal (add the '0x' prefix) or decimal notation.
+When specifying the serial number for VSP One Block 85, add a “9” at the beginning of the
+serial number. For example, for serial number 12345, enter 912345.
+When specifying the serial number for VSP 5000 series, add a “5” at the beginning of the
+serial number. For example, for serial number 12345, enter 512345.
+When specifying the serial number for VSP G1x00 or VSP F1500, add a “3” at the beginning
+of the serial number. For example, for serial number 12345, enter 312345.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 31/620
+
+=== PAGE 32 ===
+For details about MU#, see Specifying a mirror unit (MU) number by using the -d option.
+-r or -rw
+TrueCopy, TrueCopy Async, and Universal Replicator only.
+Specifies a mode of access to the S-VOL after paired volumes are split. If this option is omitted, -r is
+set. The -r option enables read-only access to the S-VOL. For mainframe volumes, both read and
+write are disabled.
+The -rw option enables read and write access to the S-VOL.
+-S
+Specify this option when deleting a pair to change the P-VOL and S-VOL back to the simplex status.
+Note:
+Either volume of a pair might be unpaired due to a failure. To recover from this failure, delete
+the pair by using the pairsplit -S command to cancel the P-VOL and S-VOL relation, and then
+create the pair again by using the paircreate command.
+Due to a path failure, the S-VOL might not be unpaired even if you execute the pairsplit -S
+command. If the S-VOL cannot be unpaired, CCI unpairs the P-VOL.
+-SF[V]
+Specify the -SF[V] option only when you must delete a TrueCopy, a Universal Replicator, or a GAD
+pair forcibly.
+TrueCopy pair
+This option is specified only for VSP One Block 85 and VSP One B20 series.
+This option changes the pair status of a TrueCopy pair to the unpaired status forcibly.
+Specifying [V] is ignored. Use this option only if the P-VOL status cannot be restored to
+Simplex by using the -S option.
+Universal Replicator pair
+This option is specified only for VSP One Block 85 and VSP One B20 series.
+This option changes only the P-VOL status of a Universal Replicator pair to the unpaired
+status forcibly. All CTG pairs including the operation targets are deleted regardless of whether
+-d is specified. Specifying [V] is ignored. Use this option only if the P-VOL status cannot be
+restored to Simplex by using the -S option.
+Global-active device pair
+This option changes only the P-VOL status of a GAD pair to the unpaired status forcibly, but
+dose not change the S-VOL pair status.
+-SFV option: Specify this option to access the P-VOL from the host after deleting a
+GAD pair. This option leaves the virtual LDEV ID of the P-VOL.
+-SF option: Specify this option if you do not access the P-VOL from the host after
+deleting a GAD pair. This option deletes the virtual LDEV ID of the P-VOL.
+CAUTION:
+Use the -SF[V] option only if you cannot change the P-VOL status to Simplex by using the -S option.
+Specify this option only when the I/O mode of both P-VOL and S-VOL is blocked. Contact technical
+support if you want to split GAD pair forcibly when the I/O mode is other than blocked. To confirm the
+I/O mode of the P-VOL and S-VOL, check the R/W row output with pairdisplay -fe command. B/B in
+the R/W row indicates the I/O mode of the volume is blocked.
+Note:
+The data of P-VOL and S-VOL becomes inconsistent and it might cause errors if the volume status is
+changed to Simplex by using -SFV or -RFV option when the server can access both P-VOL and S-
+VOL. Follow the steps below when you delete GAD pair forcibly.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 32/620
+
+=== PAGE 33 ===
+1. Stop the access to either the P-VOL or the S-VOL from the server.
+2. Change the volume to which you stopped access to Simplex status. For example, if you
+stopped the access to P-VOL, change the P-VOL status to Simplex by specifying the -SF
+option. If you stopped the access to S-VOL, change the S-VOL status to Simplex by
+specifying the -RF option. When the volume status is changed to Simplex by specifying the -
+SF or -RF option, the virtual LDEV ID is deleted and the GAD reserve attribute is set. The
+volume becomes inaccessible from the server when the reserve attribute is set.
+3. Change the volume to which you did not stop access to Simplex status. For example, if you
+did not stop access to the P-VOL, change the P-VOL status to Simplex by specifying the -
+SFV option. If you did not stop access to the S-VOL, change the S-VOL status to Simplex by
+specifying the -RFV option.
+Note:
+In some cases (incorrect configuration definition file or other reasons), the paired volumes that are
+the operation target of the pairsplit command might both become P-VOLs. If the pairsplit -SF[V]
+command is issued under these conditions, the CCI instance that executes the command directs the
+storage system to delete the TrueCopy, Universal Replicator, or GAD pair of only the volume
+managed by that CCI instance.
+-R[S|B]
+TrueCopy, TrueCopy Async, Universal Replicator, and GAD only.
+This option issues a command from the host at the secondary site if a failure or downtime occurs on
+the host accessing the P-VOL.
+The -R option changes the S-VOL to the unpaired status (simplex volume).
+For TrueCopy, TrueCopy Async, and Universal Replicator:
+The -R option changes the S-VOL status, but it does not change the P-VOL pair status.
+However, if communication between MCU and RCU is established, the status of the P-VOL is
+PSUS, and the S-VOL is SMPL.
+For global-active device:
+The -R option deletes a GAD pair, and it changes the pair status of both the S-VOL and the
+P-VOL to SMPL. If you use this option to delete a GAD pair, the virtual LDEV ID of the S-VOL
+remains, but the virtual LDEV ID of the P-VOL is deleted.
+This option is available only when the pair status of the S-VOL is SSWS, and the I/O mode is
+local (L/L).
+When a temporary failure such as a link failure occurs and you switch the control from the primary
+site host to the secondary site host, if you specify the -RS option, you can change the S-VOL pair
+status to SSWS.
+-R: Unpairs the S-VOL.
+-RS: Changes the S-VOL status to SSWS. If the target volume is the P-VOL, the operation on
+the pair is skipped.
+-RB: Changes the S-VOL status from SSWS back to PSUS (PSUE) (SSUS).
+Use the -RB option when the S-VOL status is SSWS and you want to resynchronize the pair from the
+P-VOL to the S-VOL. This option cannot be used for GAD.
+-RF[V]
+Specify the -RF[V] option only when you must delete a TrueCopy, Universal Replicator, orGAD pair
+forcibly. This option unpairs only the S-VOL of the GAD pair. It does not change the P-VOL pair
+status.
+TrueCopy pair
+This option is specified only for VSP One B20 series and VSP One Block 85.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 33/620
+
+=== PAGE 34 ===
+This option changes only the S-VOL status of a TrueCopy pair to the unpaired status forcibly.
+Specifying [V] is ignored. Use this option if the S-VOL status cannot be restored to Simplex by
+using the -R option.
+Universal Replicator pair
+This option is specified only for VSP One B20 series, VSP One Block 85 and VSP One SDS
+Block.
+This option changes only the S-VOL status of a Universal Replicator pair to the unpaired
+status forcibly. All CTG pairs including the operation targets are deleted regardless of whether
+the -d option is specified. Specifying [V] is ignored. Use this option if the S-VOL status cannot
+be restored to Simplex by using the -R option.
+vGlobal-active device pair
+This option changes only the S-VOL status of a GAD pair to the unpaired status forcibly, but
+does not change the P-VOL pair status.
+-RFV: Specify this option to access the S-VOL from the host after deleting a GAD pair.
+This option leaves the virtual LDEV ID of the S-VOL.
+-RF: Specify this option if you do not access the S-VOL from the host after deleting a
+GAD pair. This option deletes the virtual LDEV ID of the S-VOL.
+CAUTION:
+Use the option only if you cannot change the S-VOL status to Simplex by using the -R option. Specify
+this option only when the I/O mode of both P-VOL and S-Vol is blocked. Contact technical support if
+you want to split GAD pair forcibly when the I/O mode is other than blocked. To confirm the I/O mode
+of the P-VOL and S-Vol, check the R/W row output with pairdisplay -fe command. B/B in the R/W row
+indicates the I/O mode of the volume is blocked.
+Note: The data of P-VOL and S-VOL becomes inconsistent and it might cause errors if the volume
+status is changed to Simplex by using -SFV or -RFV option when the server can access both P-VOL
+and S-VOL. Follow the steps below when you delete GAD pair forcibly.
+1. Stop the access to either the P-VOL or the S-VOL from the server.
+2. Change the volume to which you stopped access to Simplex status. For example, if you
+stopped the access to P-VOL, change the P-VOL status to Simplex by specifying the -SF
+option. If you stopped the access to S-VOL, change the S-VOL status to Simplex by
+specifying the -RF option. When the volume status is changed to Simplex by specifying the -
+SF or -RF option, the virtual LDEV ID is deleted and the GAD reserve attribute is set. The
+volume becomes inaccessible from the server when the reserve attribute is set.
+3. Change the volume to which you did not stop access to Simplex status. For example, if you
+did not stop access to the P-VOL, change the P-VOL status to Simplex by specifying the -
+SFVoption. If you did not stop access to the S-VOL, change the S-VOL status to Simplex by
+specifying the -RFV option.
+Note: In some cases (incorrect configuration definition file or other reasons), the paired volumes that
+are the operation target of the pairsplit command might both become S-VOLs. If the pairsplit -RF[V]
+command is issued under these conditions, the CCI instance that executes the command directs the
+storage system to delete the TrueCopy, Universal Replicator, or GAD pair of only the volume
+managed by that CCI instance.
+-P
+TrueCopy, TrueCopy Async, and Universal Replicator only.
+For TrueCopy Sync, this option is used to bring the primary volume forcibly into write disabled mode
+like PSUE with 'fence=data'. It is issued by the secondary host to disable P-VOL data changes by the
+host possessing the primary volume.
+For TrueCopy Async and Universal Replicator, this option is used to suspend and purge data
+remaining in the sidefile or journal without updating S-VOL like a link failure (PSUE). This option
+stops journal operations forcibly when the journal utilization traffic becomes high. This is the same as
+the failure that S-VOL data is not updated, but it allows write access if you specify -rw -P. In that
+situation, if you are using the S-VOL as a file system (that is, UFS, NTFS, HANFS), then an
+FSCK(CHKDSK) is necessary before the volume is mounted even after the P-VOL is unmounted.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 34/620
+
+=== PAGE 35 ===
+-l
+When the remote host cannot be used due to host down, this option enables a pairsplit operation by
+a local host only. Except the -R option, the target volume of a local host must be P-VOL. The pair
+split operation in ShadowImage, Copy-on-Write Snapshot, or Thin Image pairs are available by
+specifying the S-VOL.
+-t <timeout>
+This option is for Universal Replicator. Specifies the maximum time to wait in seconds (1 to
+21474836) for splitting or deleting a volume pair. If timeout occurs, the pairsplit command fails with
+EX_EWSTOT. To avoid the timeout, specify the time required to split or delete a volume pair for this
+value. If this option is omitted, the value is set to the default value of 7,200 seconds (2 hours).
+-nomsg
+Suppresses messages to be displayed when this command is executed. It is used to execute a
+command from a user program. This option must be specified at the beginning of a command
+argument. The command execution log is not affected by this option.
+-c <size>
+ShadowImage only. Specifies the track size for copying in the range of 1 to 15.
+Copies differential data retained in the primary volume into the secondary volume, then enables
+reading and writing from/to the secondary volume after completion of the copying (default). If not
+specified, the value used for paircreate or pairresync command is used. In ShadowImage, specify 1
+or 2 for slow copy pace, specify 3 for medium copy pace, and specify 4 for fast copy pace.
+-E
+ShadowImage only.
+Specify this option when suspending a paired volume forcibly. Not normally used.
+-FHORC [MU#] or -FCA [MU#]
+Forcibly specifies a cascading remote copy volume for specified volume pair in a local copy
+environment. If the -l option is specified, a cascading remote copy volume is split on a local host
+(campus distance). If the -l option is not specified, a cascading remote copy volume is split on a
+remote host (metro distance). The target HORC volume must be a P-VOL, or '-R[S][B]' option can be
+specified for S-VOL.
+-FMRCF [MU#] or -FBC [MU#]
+Forcibly specifies a cascading local copy volume for specified volume pair in a remote copy
+environment. If the -l option is specified, a cascading local copy volume is split on a local host (near
+site). If -l option is not specified, a cascading local copy volume is split on a remote host (far site).
+The target local copy volume must be a P-VOL, and the -E option cannot be specified.
+-fq <mode>
+ShadowImage only.
+This option is used to specify the mode whether pairsplit is performed as 'QUICK'.
+mode = normal: pairsplit is performed as Non quick mode regardless of setting of $HORCC_SPLT
+environment variable and/or the system option mode 122 via SVP.
+mode = quick: pairsplit is performed as Quick Split regardless of setting of $HORCC_SPLT
+environment variable and/or the system option mode 122 via SVP.
+If this option is not specified, then performing 'Quick Split' depends on $HORCC_SPLT environment
+variable and/or the system option mode setting through the SVP.
+The -fq option is also valid for TrueCopy-TrueCopy/ShadowImage cascading operation using '-FBC
+[MU#]' option.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 35/620
+
+=== PAGE 36 ===
+The relationship between '-fq' option and $HORCC_SPLT is as shown below.
+-fq
+option
+$HORCC_SPLT Behavior
+quick Invalid Quick Split
+normal Invalid Normal Split
+Omitted QUICK Quick Split
+Omitted NORMAL Normal Split
+Omitted Omitted Depends on system option mode (SOM)122.
+If SOM 122 is disabled, Normal Split is performed, whereas if SOM
+122 is enabled, Quick Split is performed. This option is disabled by
+default.
+-iomd <mode>
+This option is supported by global-active device only.
+Specify this option to change the I/O mode of a pair volume.
+You can specify the following values for <mode>:
+local: Change the I/O mode to local.
+block: Change the I/O mode to block.
+The pair volume whose I/O mode is to be changed is the pair volume described in the configuration
+definition file of the instance used to issue the command, among the pair volumes of the spedified
+pair.
+In the following example, change the I/O mode of the pair volume described in the configuration
+definition file of "instance: 100" to Local, among the pairs in "device group: mygroup".
+Example:
+pairsplit -g mygroup -iomd local -IH100
+Returned values
+The pairsplit command sets the following returned values during exit allowing you to check the execution
+results.
+Normal termination
+0 When splitting groups, 0 = normal termination for all pairs.
+Abnormal termination
+other than 0 Refer to the error codes for error details.
+Error codes
+The following table lists and describes the error codes for the pairsplit command. Unrecoverable errors are
+not resolved, even after re-executing the command. If the command failed, the detailed status is logged in
+the CCI command log ($HORCC_LOG).
+Note: When an option that is valid for only specific volumes is specified for other volumes, the error code
+might be EX_UNWOPT or EX_UNWCMD. Check whether the specified option is valid for the volume.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 36/620
+
+=== PAGE 37 ===
+Category Error Code Error Message Recommended Action Value
+Volume status
+(Unrecoverable)
+EX_ENQVOL Unmatched volume
+status within the
+group
+Using pairdisplay, confirm that all
+volumes in the group have the
+following pair status and volume
+attributes:
+Same fence level
+Same volume attributes
+Same CTG ID
+Pairs in the same software
+236
+EX_INCSTG Inconsistent status
+in group
+Using pairdisplay, confirm that all
+volumes in the group have the
+following pair status and volume
+attributes:
+Same fence level
+Same volume attributes
+Same CTG ID
+Pairs in the same software
+229
+EX_INVVOL Invalid volume
+status
+Using pairdisplay -l or 'raidv
+chkdsp -v aou', confirm that all
+volumes in the group have the
+following pair status and volume
+attributes:
+Same fence level
+Same volume attributes
+Same CTG ID
+Pairs in the same software
+"aou" (allocation on use) refers to
+dynamic provisioning.
+222
+EX_EVOLCE Pair volume
+combination error
+Confirm pair status using
+pairdisplay, and change
+combination of volumes.
+235
+EX_INVSTP Invalid pair status Confirm pair status and volume
+attributes, and then change the
+combination of the volumes using
+pairdisplay.
+228
+EX_EWSUSE Pair suspended at
+WAIT state
+Issue pairresync manually to the
+identified failed paired volume to
+try to recover it. If the trouble
+persists, call the customer
+support.
+234
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 37/620
+
+=== PAGE 38 ===
+Category Error Code Error Message Recommended Action Value
+Timer
+(Recoverable)
+EX_EWSTOT Timeout waiting for
+specified status
+If an error occurs when the
+horctakeover or pairsplit
+command is run for a consistency
+group, verify that the pair
+configuration and the pair status
+are in the status in which the
+performed pair operation can be
+accepted by referring to the user
+guide for each software.
+If the pair operation is acceptable,
+increase the timeout value
+specified by the -t option, and
+then retry the operation.
+If this error occurs when a
+different command is run, verify
+that the operation and the timeout
+value are valid.
+233
+Examples
+See the following figure for example of -FHORC option for pairsplit command.
+See the following figure for example of -FMRCF option for pairsplit command.
+pairresync
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 38/620
+
+=== PAGE 39 ===
+The pairresync command re-establishes a split pair volume and then restarts the update copy operations to
+the secondary volume. The pairresync command can resynchronize either a paired logical volume or a group
+of paired volumes. The normal direction of resynchronization is from the primary volume to the secondary
+volume. If the -restore option is specified (ShadowImage or Thin Image only), the pair is resynchronized in
+the reverse direction (that is, secondary volume to primary volume). The primary volume remains accessible
+during pairresync, except when the -restore option is specified. The secondary volume becomes write-
+disabled when the pairresync command is issued.
+The pairresync command cannot be used for Volume Migration.
+The pairresync command terminates before resynchronization of the secondary (or primary) volume is
+complete. Use the pair event waiting (pairevtwait) or pairdisplay command to verify that the resync operation
+completed successfully (status changes from COPY to PAIR). The execution log file also shows completion
+of the resync operation. The status transition of the paired volume is judged by the status of the primary
+volume. The fence level is not changed (only for TrueCopy, TrueCopy Asynchronous, Universal Replicator, or
+global-active device).
+If no data was written to the secondary volume while the pair was split, the differential data on the primary
+volume is copied. If data was written to the secondary volume, the differential data on the primary volume
+and secondary volume is copied. This process is reversed when the ShadowImage -restore option is
+specified.
+Before issuing the pairresync command (normal or reverse direction), make sure that the secondary volume
+is not mounted on any UNIX system. Before issuing a reverse pairresync command, make sure that the
+primary volume is not mounted on any UNIX system.
+When you use TrueCopy, TrueCopy for Mainframe, TrueCopy Asynchronous, TrueCopy Asynchronous for
+Mainframe, Universal Replicator, Universal Replicator for Mainframe, or global-active device, if a failure that
+requires maintenance operations, such as blocking the controller board or the cache memory, occurs on the
+primary storage system, the paircreate command cannot be executed.
+When you use global-active device, if a failure that requires maintenance operations occurs on the
+secondary storage system, the paircreate command cannot be executed as well.
+Note on Quick Resync/Restore: 
+If the '$HORCC_RSYN=QUICK' or the '$HORCC_REST=QUICK' environment variable is set for any of the
+following systems, the pairresync operation is performed as Quick Resync regardless of the system option
+mode 87/80 setting via SVP:
+VSP One Block 85
+VSP 5000 series
+VSP G1x00 and VSP F1500
+VSP One B20 series
+VSP E series
+VSP G130, G/F350, G/F370, G/F700, G/F900
+VSP G200, G400, G600, G800 and VSP F400, F600, F800
+TrueCopy, TrueCopy Asynchronous, Universal Replicator, and GAD only: The swaps(p) option copies the
+differential data from an S-VOL to a P-VOL (pair resynchronization) after setting the P-VOL status to PSUS
+and the S-VOL status to SSWS. After the copy of the differential data is complete, the volume attributes of
+the P-VOL and the S-VOL are swapped. The swaps option is used to run the command from an instance that
+manages the S-VOL before swapping the attributes. The swapp option is used to run the command from an
+instance that manages the P-VOL before swapping the attributes. This option is used for operations, such as
+failback.
+The following figure shows the pair resynchronization operation.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 39/620
+
+=== PAGE 40 ===
+The following figure shows the Normal Resync and ShadowImage Restore Resync.
+*An option for creating a pair. When you specify -m noread, you cannot read date in the volume.
+The Thin Image Advanced pair operations are available if both of the following conditions are met:
+Both the P-VOL and the S-VOL are DRS-VOLs with LU paths configured.
+The ROW column in the pairdisplay command displays "Y".
+If the Thin Image Advanced pair operations are performed by using this command, an audit log of
+"+Command=Modify Snapshot" or "+Command=Delete Snapshot" is output. If the Thin Image Advanced pair
+cannot be created, an SSB1 error code starting with 2E might be output. For details about the actions to be
+taken if this SSB code is output, see the Command Control Interface User and Reference Guide. The SSB
+code description is not displayed in the command output.
+If a volume belonging to a virtual storage machine created by a user is specified for HORCM_CMD in the
+configuration definition file, this command cannot be run for the Thin Image Advanced pair. If this command
+is run, an EX_CMDRJE (SSB1=2EF3, SSB2=9300) error is displayed.
+Syntax
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 40/620
+
+=== PAGE 41 ===
+pairresync { -h | -q | -z[x] | -I[H][M][instance#] or -I[TC][SI][instance#]| -g <group> 
+| -d <pair Vol>| -d[g] <raw_device> [MU#][-n] | -FHORC [MU#] | -FMRCF [MU#]| -d[g] <seq
+#> <LDEV#> [MU#] |-c <size> | -nomsg | -l | -restore| -swaps | -swapp | -fq <mode>| -ct
+o <o-time> [c-time] [r-time]| -f[g] <fence> [CTG ID] | -pr <io preference>| -el <error 
+level> | -hold y }
+Note: If the HORCC_CHECK_CHARACTER_CODE environment variable is set when executing the
+command, the command checks the codes of the characters used for the command options and parameters.
+If the HORCC_CHECK_CHARACTER_CODE environment variable is set, when you specify a character
+code of 0x1F or less, or 0x7F or more as a command option or parameter, then the command stops the
+processing and responds EX_INVARG.
+Options and parameters
+The primary volume's server is automatically detected by the pairresync command, so the server does not
+need to be specified in the pairresync command options.
+-h
+Displays help/usage and version information.
+-q
+Terminates the interactive mode and exits this command.
+-z or -zx
+Makes the pairresync command enter the interactive mode. The -zx option guards performing of the
+HORCM in the interactive mode. When this option detects a HORCM shut down, interactive mode
+terminates.
+OpenVMS cannot use the -zx option.
+-I[H][M] [instance#] or -I[TC][SI] [instance#]
+Specifies a target pair type and instance number on which the command operates.
+-I[H][M] or -I[TC][SI]
+Specifies a target pair type on which the command operates.
+[H] or [TC]
+a TrueCopy, Universal Replicator, or global-active device pair
+[M] or [SI]
+a ShadowImage, Volume Migration, or Thin Image pair
+If not specified, the target pair type is determined by whether the HORCC_MRCF
+environment variable is set in the command execution environment.
+If the HORCC_MRCF environment variable is not set:
+a TrueCopy, Universal Replicator, or global-active device pair
+If the HORCC_MRCF environment variable is set:
+a ShadowImage, Volume Migration, or Thin Image pair
+[instance#]
+Specifies a number of an instance that is used when running the command.
+If not specified, the instance number is determined by whether the HORCMINST environment
+variable is set in the command execution environment.
+If the HORCMINST environment variable is not set:
+an instance with no instance number is used.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 41/620
+
+=== PAGE 42 ===
+If the HORCMINST environment variable is set:
+an instance whose instance number is set as the HORCMINST environment variable
+is used.
+Example
+Specify TrueCopy, Universal Replicator, or global-active device as a target pair type on which
+the command operates, and an instance number: -IH0
+-g <group>
+Used to specify a group name defined in the configuration definition file. The command is executed
+for the specified group unless the -d <pair Vol> option is specified.
+-d <pair Vol>
+Specifies a paired logical volume name defined in the configuration definition file. When this option is
+specified, the command is executed for the specified paired logical volumes. This option is valid
+when the -g <group> option is specified.
+-d[g] <raw_device> [MU#][-n]
+Searches whether the specified raw_device is included in a group on the configuration definition file
+(local instance). If it is in the group, the target volume is executed as the paired logical volume (-d) or
+group (-dg). This option is effective without specification of -g <group> option. If the specified
+raw_device is contained in two or more groups, the command is executed for the first group.
+This -n option is specified to use a device file for NVMe. Specifying this option enables the use of
+both device files for NVMe and SCSI.
+If the HORCC_NVME environment variable is specified, both device files for NVMe and SCSI can be
+used without the -n option specified.
+To specify this option, a command device must be enabled in a namespace on the storage system.
+For more information about whether a command device can be enabled in a namespace on the
+storage system, see the Provisioning Guide for your storage system.
+For details about MU#, see Specifying a mirror unit (MU) number by using the -d option.
+-d[g] <seq#> <LDEV#> [MU#]
+Searches whether the specified LDEV is included in a group on the configuration definition file (local
+instance). If it is in the group, the target volume is executed as the paired logical volume (-d) or group
+(-dg). This option is effective without specification of '-g <group>' option. If the specified LDEV is
+contained in two or more groups, the command is executed on the first group. The <seq#> <LDEV#>
+values can be specified in hexadecimal (add the '0x' prefix) or decimal notation.
+When specifying the serial number for VSP One Block 85, add a “9” at the beginning of the
+serial number. For example, for serial number 12345, enter 912345.
+When specifying the serial number for VSP 5000 series, add a “5” at the beginning of the
+serial number. For example, for serial number 12345, enter 512345.
+When specifying the serial number for VSP G1x00 or VSP F1500, add a “3” at the beginning
+of the serial number. For example, for serial number 12345, enter 312345.
+For details about MU#, see Specifying a mirror unit (MU) number by using the -d option.
+-FHORC [MU#] or -FCA [MU#]
+Forcibly specifies a cascaded remote copy volume for specified pair logical volumes on local copy
+environment. If the -l option is specified, this option resyncs a cascaded remote copy volume on a
+local host (near site). If no -l option is specified, this option resyncs a cascaded remote copy volume
+on a remote host (far site). The target remote copy volume must be a P-VOL. The -swapp option
+cannot be specified.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 42/620
+
+=== PAGE 43 ===
+-FMRCF [MU#] or -FBC [MU#]
+Forcibly specifies a cascaded local copy volume for specified volume pair on remote copy
+environment. If the -l option is specified, a cascaded local copy volume is split on a local host (near
+site). If -l option is not specified, a cascaded local copy volume is split on a remote host (far site). The
+target local copy volume must be a P-VOL.
+-swaps -FHORC [MU#]
+Swaps the cascaded TrueCopy, TrueCopy Asynchronous, Universal Replicator, or global-active
+device volume from the primary node for failback.
+In failback operation from a 3DC cascaded site failure, if you want to failback to DC1 from DC3
+directly, it is necessary to operate all cascaded volume from DC1.
+In order to make this operation possible, CCI supports the 'pairresync -swaps -FHORC' option that
+swaps Universal Replicator volumes on the cascaded TrueCopy, TrueCopy Asynchronous, Universal
+Replicator, or global-active device volume. If the target volume is already the P-VOL, the operation
+on the pair is skipped. For details on this behavior, see -swaps.
+-c <size>
+TrueCopy, TrueCopy for Mainframe, TrueCopy Asynchronous, TrueCopy Asynchronous for
+Mainframe, ShadowImage, and global-active device only.
+Specifies the copy pace for the resync operation (range = 1 to 15 tracks). If not specified, the value
+used for paircreate or pairsplit command is used. However, when you use the -swaps or -swapp
+option, the default value is 3.
+The relationship between the track size and the copy pace is shown as follows. If the copy pace is
+fast, the host I/O performance might be degraded. To reduce the effect on host I/O performance,
+lower the copy pace.
+TrueCopy, TrueCopy Asynchronous, and global-active device
+When the track size is 1, the copy pace is slow.
+When the track size is 2 or 3, the copy pace is medium.
+When the track size is 4 or more, the copy pace is fast.
+ShadowImage
+When the track size is 1 or 2, the copy pace is slow.
+When the track size is 3, the copy pace is medium.
+When the track size is 4 or more, the copy pace is fast.
+TrueCopy for Mainframe, TrueCopy Asynchronous for Mainframe
+When the track size is 1 to 3, the number of the tracks copied simultaneously is 3 and
+the copy pace is slow.
+When the track size is 4 or more, the number of the tracks copied simultaneously is
+15 and the copy pace is fast.
+The range is different depending on the volume type:
+OPEN-V: The range is 1 to 4, where 1 is slow, 2 to 3 is medium, and 4 is fast. If you enter a
+number from 5 to 15, the speed of 4 (fast) is used.
+1: Transfer size is 256 KB.
+2. Transfer size is 512 KB.
+3. Transfer size is 768 KB.
+4. Transfer size is 1024 KB.
+Other than OPEN-V: The range is 1 to 15, where 1 to 5 is slow, 6 to 10 is medium, and 11 to
+15 is fast.
+1: Transfer size is 58 KB.
+2. Transfer size is 116 KB.
+3. Transfer size is 174 KB.
+4. Transfer size is 232 KB.
+5: Transfer size is 290 KB.
+6. Transfer size is 348 KB.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 43/620
+
+=== PAGE 44 ===
+7. Transfer size is 406 KB.
+8. Transfer size is 464 KB.
+9: Transfer size is 522 KB.
+10. Transfer size is 580 KB.
+11. Transfer size is 638 KB.
+12. Transfer size is 696 KB.
+13. Transfer size is 754 KB.
+14. Transfer size is 812 KB.
+15. Transfer size is 870 KB.
+3390: The range is 1 or 3, where 1 is slow, and 3 is fast.
+1: Transfer size is 174 KB.
+3. Transfer size is 870 KB.
+Other than 3390: The range is 1 to 15, where 1 to 3 is slow (transfer size is 174 KB), and 3 to
+15 is fast (transfer size is 870 KB ).
+Note:
+This option is disabled in Universal Replicator, Universal Replicator for Mainframe, or
+ShadowImage for Mainframe. To change the copy pace in Universal Replicator or Universal
+Replicator for Mainframe, use the raidcom modify journal command for JNL option changes,
+or Device Manager - Storage Navigator.
+ShadowImage for Mainframe works only at medium pace.
+-nomsg
+Suppresses messages to be displayed when this command is executed. It is used to execute this
+command from a user program. This option must be specified at the beginning of a command
+argument. The command execution log is not affected by this option.
+-l
+When the remote host cannot be used for host down, this option enables the pairresync operation on
+the local host only. The target volume of the local host must be P-VOL. (For ShadowImage, Copy-on-
+Write Snapshot, or Thin Image, only S-VOLs can be resynchronized.)
+If you specify the -swapp option, this option becomes unsupported and cannot be specified at the
+same time.
+-restore
+ShadowImage, Copy-on-Write Snapshot, or Thin Image only.
+Performs reverse resync (from secondary volume to primary volume).
+-swaps
+TrueCopy, TrueCopy Asynchronous, Universal Replicator, and global-active device only.
+This option is run from the S-VOL. After swapping the S-VOL with the P-VOL, the differential data is
+resynchronized from the new P-VOL (formerly the S-VOL) to the new S-VOL. As a result of this
+resynchronization, write operations to the new S-VOL are prohibited. For an example of the swap
+operation, see the figure in Examples.
+The -l option is not valid.
+If the -c option is omitted, the default track size value (3) is used during the copy operation.
+This option cannot be run when the pair status is COPY or SMPL.
+If the target volume is already the P-VOL, processing for the pair is skipped.
+This option changes the P-VOL status to PSUS and the S-VOL status to SSWS, and then
+performs pair resynchronization by copying differential data from the S-VOL to the P-VOL.
+After the differential data copy is complete, the volume attributes of the P-VOL and the S-VOL
+are exchanged.
+-swapp
+TrueCopy, TrueCopy Asynchronous, Universal Replicator, and global-active device only.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 44/620
+
+=== PAGE 45 ===
+This option is used from the local host on the S-VOL. When this option is run, processing is
+performed by running the -swaps operation on the remote host side. The difference between -swaps
+and -swapp is that -swapp requires support from the remote host side.
+The -l option is not valid.
+If the -c option is omitted, the default track size value (3) is used during the copy operation.
+This option cannot be run when the pair status is COPY or SMPL.
+If the remote volume is already the P-VOL, processing for the pair is skipped.
+This option changes the P-VOL status to PSUS and the S-VOL status to SSWS, and then
+performs pair resynchronization by copying differential data from the S-VOL to the P-VOL.
+After the differential data copy is complete, the volume attributes of the P-VOL and the S-VOL
+are exchanged.
+-fq <mode>
+Supported storage systems:
+VSP One Block 85
+VSP 5000 series
+VSP G1x00 and VSP F1500
+VSP One B20 series
+VSP E series
+VSP G130, G/F350, G/F370, G/F700, G/F900
+VSP G200, G400, G600, G800 and VSP F400, F600, F800
+ShadowImage and Copy-on-Write Snapshot only.
+Specifies the mode whether pairresync or the -restore option is performed as 'QUICK'.
+mode = normal: pairresync is performed as Non quick mode regardless of setting of $HORCC_RSYN
+environment variable and/or the system option mode 87 via SVP.
+mode = quick: pairresync is performed as Quick Resync regardless of setting of $HORCC_RSYN
+environment variable and/or the system option mode 87 via SVP.
+If this option is not specified, then performing pairresync is determined by the $HORCC_RSYN
+environment variable and/or the system option mode setting through the SVP regardless of whether
+the pairresync operation is Quick Split or not.
+The following table shows the relationship between the -fq option and the $HORCC_RSYN
+environment variable.
+-fq
+option
+$HORCC_RSYN Behavior
+quick Invalid Quick Resync
+normal Invalid Normal Copy
+Omitted QUICK Quick Resync
+Omitted NORMAL Normal Copy
+Omitted Omitted Depends on system option mode (SOM) 87.
+If SOM 87 is disabled, the option is performed in the non quick mode,
+whereas if SOM 87 is enabled, the option is performed in the quick
+mode. If SOMs 87 and 122 are enabled at the same time, the option is
+performed in the non quick mode. This option is disabled by default.
+In the case of Restore (-restore is specified):
+mode = normal
+The pairresync -restore command is performed as Non quick mode regardless of the setting of the
+$HORCC_REST environment variable and/or the system option mode 80 via SVP.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 45/620
+
+=== PAGE 46 ===
+mode = quick
+The pairresync -restore command is performed as Quick Restore regardless of the setting of the
+$HORCC_REST environment variable and/or the system option mode 80 via SVP.
+If this option is not specified, then the performing of the pairresync is determined by the
+$HORCC_REST environment variable and/or the system option mode setting through the SVP
+regardless of whether the pairresync operation is Quick Restore or not.
+This -fq option is also valid for TrueCopy-TrueCopy or ShadowImage cascaded operations using '-F
+BC [MU#]' option.
+The relationship between the -fq option and $HORCC_REST are shown as below.
+-fq
+option
+$HORCC_REST Behavior
+quick Invalid Quick Restore
+normal Invalid Normal Restore
+Omitted QUICK Quick Restore
+Omitted NORMAL Normal Restore
+Omitted Omitted Depends on system option mode (SOM) 80.
+If SOM 80 is disabled, Quick Restore is performed, whereas if SOM
+80 is enabled, Normal Restore is performed. This option is disabled
+by default.
+Note: If this -fq option is combined with the -restore option during the maintenance work in the
+storage system (SVP is in modify mode), this operation cannot be completed.
+-cto <o-time> [c-time] [r-time]
+TrueCopy Asynchronous and Universal Replicator only.
+If you specify '-cto <o-time> [c-time] [r-time]' option on TrueCopy sync, then it is ignored.
+o-time: Sets the offloading timer for controlling inflow of write I/O to the specified consistency
+group. For TrueCopy Asynchronous, specify an integer from 1 to 255 (seconds). If this option
+is not specified, 90 seconds is set by default. For Universal Replicator, specify an integer from
+1 to 255 (seconds). If this option is not specified, the value set for the journal on the P-VOL
+side is applied. Use the raidcom modify journal command to change the value range to 256 to
+600. If o-time=0 is specified, the inflow control of write I/Os is disabled. When the sidefile
+capacity exceeds the limit of the sidefile area, write I/Os from the host wait, within the
+specified timeout period, until the space which is large enough to store next new data
+becomes available. As the timeout period, you can specify a value from 1 through 255
+(seconds) for TrueCopy Asynchronous, 1 through 600 (seconds) for Universal Replicator. The
+default timeout values are 90 seconds for TrueCopy Asynchronous, and 60 seconds for
+Universal Replicator. If the timeout occurs during this waiting state then pair status changes
+from PAIR to PSUS state of sidefile (Journal) Full, and its host side Write I/O is continued and
+data is managed by BITMAP mode. Therefore the o-time timeout value should be less than
+the I/O timeout value of the host system.
+[c-time]: (TrueCopy Asynchronous only) Sets the Copy Pending timer for the specified
+consistency group. c-time can be specified from 1 to 15 minutes in increments of 1 minute. If
+this option is not specified, then this value is set as below.
+If a consistency group is created, then 5 minutes is set as the default. If not, it is not
+changed.
+[r-time]: (TrueCopy Asynchronous only) Sets the RCU Ready timer for the specified
+consistency group. r-time can be specified from 1 to 10 minutes in increments of 1 minute. If
+this option is not specified, then the value is not changed.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 46/620
+
+=== PAGE 47 ===
+Note:
+For TrueCopy Asynchronous, settings changed by these options are invalid if a consistency group
+already exists. These parameters are also forwarded to S-VOL journal with pairresync command, and
+are used when S-VOL is changed to P-VOL. These parameters are maintained and become valid
+until and when the pair-volumes are changed to SMPL.
+For Universal Replicator, these parameters can be set and changed when a pair is resynchronized in
+a journal volume in the P(S)JSN status. The parameters are forwarded to the S-VOL side and set
+when the pair is resynchronized. To change settings of journals on the S-VOL side, specify as
+follows:
+1.  pairsplit -g <group> 
+2. pairresync -g <group> -cto <o-time>
+To change settings of journals on the P-VOL side, swap them from the P-VOL to the S-VOL before
+specifying the above. These parameters are maintained on each journal. Therefore, if you set the
+value for offloading timer, execute the raidcom modify journal command on both P-VOL and S-VOL
+sides.
+-f[g] <fence> [CTG ID]
+TrueCopy, TrueCopyAsync, Universal Replicator, and global-active device only.
+-f[g] <fence> [CTG ID] (TrueCopy only): This option is used to change from existing TrueCopy Sync
+volumes to TrueCopy Sync CTG without deleting paired-volume. It is possible to change the option
+(fence level) and the volume attribute as shown below. This option is valid without '-swaps' or '-
+swapp' option.
+Changing the option (fence level) and the volume attribute:
+Attribute Options
+-f fence -fg fence -fg fence CTG ID
+Sync Updates fence Cmd rejected
+Abnormal term
+Changes to Sync CTG Updates
+fence*
+Sync CTG Changes to Sync Updates
+fence
+Updates fence Cmd rejected Abnormal term
+Async Cmd rejected
+Abnormal term
+Cmd rejected
+Abnormal term
+Cmd rejected
+Abnormal term
+Explanation of terms:
+fence: data, status, or never ('async' cannot be specified)
+Cmd rejected/Abnormal term.: Command execution is rejected, and the operation terminates abnormally.
+*If the identical CTG ID is specified with the different group name of CCI, then the command is rejected. So
+different CTG ID must be specified for the different group name. Use the raidcom get ctg command to
+verify how the CTG is being used.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 47/620
+
+=== PAGE 48 ===
+Changing the volume attribute for global-active device:
+Attribute Options
+-f never -fg never -fg never CTG ID
+GAD No Updates Cmd rejected
+Abnormal term
+Changes to GAD CTG
+GAD CTG Cmd rejected
+Abnormal term
+No Updates Cmd rejected
+Abnormal term
+Explanation of terms:
+Cmd rejected/Abnormal term.: Command execution is rejected, and the operation terminates abnormally.
+-pr <io preference>
+This option is only available for global-active device. If this option is specified for any pair that is not a
+global-active device pair, this option is ignored. If this option is specified for a pair that is already in
+the pair status, this option is also ignored.
+Sets the I/O preference mode (I/O preference mode when remote path failed) when a failure occurs
+in the remote path between the storage systems of the primary site and the secondary site and
+communication becomes impossible. For details of the I/O preference mode when remote path failed,
+see the Global-Active Device User Guide.
+The following values can be specified for <io preference>.
+pvol: Primary Volume. When remote path failed, the primary volume continues host I/O preferentially.
+disable: I/O Preference Mode When Remote Path Failed is disabled. Specify this value to disable I/O
+Preference Mode When Remote Path Failed.
+If this option is omitted, the I/O Preference Mode When Remote Path Failed retains the current
+setting.
+Pairs with different settings of I/O preference mode when remote path failed cannot be mixed in the
+same consistency group. Therefore, if you want to change the I/O preference mode when remote
+path failed of a pair that already belongs to a consistency group, make the change for the entire
+consistency group. If you do not specify the -d option, you can change the I/O preference mode when
+remote path failed for the entire consistency group.
+-el <error level>
+This option is only available for Universal Replicator and specified only for VSP One B20 series and
+VSP One Block 85. If this option is specified for any pair that is not a Universal Replicator pair, this
+option is ignored. If this option is specified for a pair that is already in the pair status, this option is
+also ignored.
+Specifies an error level in Universal Replicator. To specify this option, make sure to specify the -d
+option at the same time. If the -d option is specified but the -el option is not specified, the error level
+is group.
+The following value can be specified as -el <error level>:
+volume: The error level is volume.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 48/620
+
+=== PAGE 49 ===
+This option cannot be used with the -FHORC option at the same time.
+| -hold y
+Changes the HOLD ERROR status to the HOLD status.
+This option cannot be used with the -FHORC option at the same time. This option is used for
+troubleshooting. Use this option by following the instructions in the Troubleshooting section in the
+Hitachi Universal Replicator User Guide.
+Returned values
+The pairresync command sets the following returned values during exit allowing you to check the execution
+results.
+Normal termination
+0 When resynchronizing groups, 0 = normal termination for all pairs.
+Abnormal termination
+other than 0 Refer to the error code for error details.
+Error codes
+Unrecoverable errors are fixed and not resolved, even after re-executing the command. If the command
+failed, the detailed status is logged in the CCI command log ($HORCC_LOG), even if the user script has no
+error handling.
+The pairresync command updates both the P-VOL and the S-VOL. When you execute this command, make
+sure that neither the P-VOL nor the S-VOL is mounted. See the following table for specific error codes for
+pairresync.
+Note: When an option that is valid for only specific volumes is specified for other volumes, the error code
+might be EX_UNWOPT or EX_UNWCMD. Check whether the specified option is valid for the volume.
+Category Error Code Error Message Recommended Action Value
+Volume status
+(Unrecoverable)
+EX_ENQVOL Unmatched
+volume status
+within the group
+Using pairdisplay, confirm that all
+volumes in the group have the following
+pair status and volume attributes:
+Same fence level
+Same volume attributes
+Same CTG ID
+Pairs in the same software
+236
+EX_INCSTG Inconsistent status
+in group
+Using pairdisplay, confirm that all
+volumes in the group have the following
+pair status and volume attributes:
+Same fence level
+Same volume attributes
+Same CTG ID
+Pairs in the same software
+229
+EX_INVVOL Invalid volume
+status
+Using pairdisplay (-l option) or raidvchk
+dsp -v aou, confirm that all volumes in
+the group have the following pair status
+and volume attributes:
+Same fence level
+Same volume attributes
+222
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 49/620
+
+=== PAGE 50 ===
+Category Error Code Error Message Recommended Action Value
+Same CTG ID
+Pairs in the same software
+EX_INVSTP Invalid pair status Confirm pair status and volume
+attributes, and then change the
+combination of the volumes using
+pairdisplay.
+228
+Examples
+See the following figure as an example of -FHORC option for pairresync
+See the following figure as an example of -FMRCF option for pairresync
+See the following figure for swap operation.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 50/620
+
+=== PAGE 51 ===
+See the following figure as an example of -swaps option with -FHORC [MU#]
+pairevtwait*
+The pairevtwait (pair event waiting) command is used to wait for another command to complete pair
+operations and to confirm the result of pair operations (see the following figure for pair even waiting
+operation.). It waits ('sleeps') until the paired volume status becomes identical to a specified status, and
+terminates abnormally if the PSUE status or any other abnormal status is detected. The transition of the
+paired volume status is judged by the status of the volume, which is searched automatically.
+The pairevtwait command can be executed by specifying a paired logical volume or a group of a paired
+volume. If the pairevtwait command is issued by specifying a group and the status, the command waits until
+the status of each volume in the group changes to the specified status. When the pairevtwait command with
+the -nowait or -nowaits option is issued for a group, the pairevtwait command returns the response
+immediately according to the status of each volume in the group. The primary and secondary volume's
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 51/620
+
+=== PAGE 52 ===
+servers are automatically detected by the pairevtwait command, so the server does not need to be specified
+in the pairevtwait command parameters. For ShadowImage pairs, this command must be used to confirm a
+pair status transition.
+The operations in a Thin Image (TI only) pair with the cascade attribute, the clone attribute, or the diff clone
+attribute, and the Thin Image Advanced pair are available if both of the following conditions are met. This
+command is used to verify the pair status of the Thin Image (TI only) pair with the cascade attribute, the
+clone attribute, or the diff clone attribute, and the Thin Image Advanced pair that are displayed in Status in
+the pairdisplay command.
+Both the P-VOL and the S-VOL are used in a Thin Image (TI only) pair with the cascade attribute, the
+clone attribute, or the diff clone attribute in which an LU path is configured, or a Thin Image Advanced
+pair in which an LU path is configured.
+The ROW column in the pairdisplay command displays "Y".
+Syntax
+pairevtwait{ -h | -q | -z[x] | -I[H][M][instance#] or 
+     -I[TC][SI][instance#] | -g <group> | -d <pair Vol> 
+     | -d[g] <raw_device> [MU#][-n] | -FHORC [MU#] | -FMRCF [MU#] 
+     | -d[g] <seq#> <LDEV#> [MU#] | -s [s] <status> ... 
+     | -t <timeout>[interval] | -nowait[s] | -l | -nomsg }
+Options and parameters
+-h
+Displays help/usage and version information.
+-q
+Terminates the interactive mode and exits this command.
+-z or -zx
+Makes the pairevtwait command enter the interactive mode. The -zx option guards performing of the
+HORCM in the interactive mode. When this option detects a HORCM shut down, interactive mode
+terminates.
+OpenVMS cannot use the -zx option.
+-I[H][M] [instance#] or -I[TC][SI] [instance#]
+Specifies a target pair type and instance number on which the command operates.
+-I[H][M] or -I[TC][SI]
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 52/620
+
+=== PAGE 53 ===
+Specifies a target pair type on which the command operates.
+[H] or [TC]
+a TrueCopy, Universal Replicator, or global-active device pair
+[M] or [SI]
+a ShadowImage, Volume Migration, or Thin Image pair
+If not specified, the target pair type is determined by whether the HORCC_MRCF
+environment variable is set in the command execution environment.
+If the HORCC_MRCF environment variable is not set:
+a TrueCopy, Universal Replicator, or global-active device pair
+If the HORCC_MRCF environment variable is set:
+a ShadowImage, Volume Migration, or Thin Image pair
+[instance#]
+Specifies a number of an instance that is used when running the command.
+If not specified, the instance number is determined by whether the HORCMINST environment
+variable is set in the command execution environment.
+If the HORCMINST environment variable is not set:
+an instance with no instance number is used.
+If the HORCMINST environment variable is set:
+an instance whose instance number is set as the HORCMINST environment variable
+is used.
+Example
+Specify TrueCopy, Universal Replicator, or global-active device as a target pair type on which
+the command operates, and an instance number: -IH0
+-g <group>
+Specifies a group name defined in the configuration definition file. The command is executed for the
+specified group unless the -d <pair Vol> option is specified.
+-d <pair Vol>
+Specifies a paired logical volume name defined in the configuration definition file. When this option is
+specified, the command is executed for the specified paired logical volumes. This option is valid
+when the -g <group> option is specified.
+-d[g] <raw_device> [MU#][-n]
+Searches whether the specified raw_device is included in a group on the configuration definition file
+(local instance). If it is in the group, the target volume is executed as the paired logical volume (-d) or
+group (-dg). This option is effective without specification of -g <group> option. If the specified
+raw_device is contained in two or more groups, the command is executed for the first group.
+This -n option is specified to use a device file for NVMe. Specifying this option enables the use of
+both device files for NVMe and SCSI.
+If the HORCC_NVME environment variable is specified, both device files for NVMe and SCSI can be
+used without the -n option specified.
+To specify this option, a command device must be enabled in a namespace on the storage system.
+For more information about whether a command device can be enabled in a namespace on the
+storage system, see the Provisioning Guide for your storage system.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 53/620
+
+=== PAGE 54 ===
+For details about MU#, see Specifying a mirror unit (MU) number by using the -d option.
+-FHORC [MU#] or -FCA [MU#]
+Forcibly specifies a cascaded remote copy volume for specified pair logical volumes on local copy
+environment. If the -l option is specified, this option tests status of a cascaded remote copy volume
+on a local host (near site). If no -l option is specified, this option tests status of a cascaded remote
+copy volume on a remote host (far site).
+-FMRCF [MU#] or -FBC [MU#]
+Forcibly specifies a cascaded local copy volume for specified pair logical volumes on remote copy
+environment. If the -l option is specified, this option tests status of a cascaded local copy volume on a
+local host (near site). If no -l option is specified, this option tests status of a cascaded local copy
+volume on a remote host (far site).
+-d[g] <seq#> <LDEV#> [MU#]
+Searches whether the specified LDEV is included in a group on the configuration definition file (local
+instance). If it is in the group, the target volume is executed as the paired logical volume (-d) or group
+(-dg). This option is effective without specification of '-g <group>' option. If the specified LDEV is
+contained in two or more groups, the command is executed on the first group. The <seq#> <LDEV#>
+values can be specified in hexadecimal (add the '0x' prefix) or decimal notation.
+Note:
+When specifying the serial number for VSP One Block 85, add a “9” at the beginning of the
+serial number. For example, for serial number 12345, enter 912345.
+When specifying the serial number for VSP 5000 series, add a “5” at the beginning of the
+serial number. For example, for serial number 12345, enter 512345.
+When specifying the serial number for VSP G1x00 or VSP F1500, add a “3” at the beginning
+of the serial number. For example, for serial number 12345, enter 312345.
+For details about MU#, see Specifying a mirror unit (MU) number by using the -d option.
+-s <status>
+Specifies the waiting status, which is 'smpl', 'copy(including 'RCPY')', 'pair', 'psus', or 'psue'. If two or
+more statuses are specified following -s, waiting is done according to the logical OR of the specified
+statuses. This option is valid when the -nowait option is not specified.
+-ss <status>
+Specifies the waiting status, which is 'smpl', 'copy'('RCPY' is included), 'pair', 'ssus','psue' on S-VOL.
+If two or more statuses are specified following -ss, waiting is done according to the logical OR of the
+specified statuses. This option is valid when the -nowaits option is not specified.
+-t <timeout> [interval]
+Specifies the interval (1 to 21474836) of monitoring a status specified using the -s and -ss option and
+the time-out period (0 to 21474836) in increments of 1 second. Unless [interval] is specified, the
+default value (3 seconds) is used. This option is valid when the -nowait option is not specified. If
+<timeout> is specified more than 1999999, then 'WARNING' message appears.
+If you execute the command in the Out-of-Band method, specify 3 seconds (default value) or more to
+<timeout>.
+This option is valid only when the -nowait or -nowaits option is not specified.
+-nowait
+When this option is specified, the pair status at that time is reported without waiting. The pair status is
+set as a returned value for this command. When this option is specified, the -t and -s options are not
+needed.
+-nowaits
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 54/620
+
+=== PAGE 55 ===
+When this option is specified, the pairing status on S-VOL at that time is reported without waiting. The
+pairing status is set as a returned value for this command. When this option is specified, the -t and -
+ss options are not needed.
+-l
+When this command cannot utilize a remote host for host down, this option executes this command
+by a local host only. When a paired volume used by this command meets any of the following
+conditions, if this option is not specified, the command fails with EX_EVOLCE:
+Both paired volumes are P-VOLs
+Both paired volumes are S-VOLs
+Either paired volume is SMPL, and the other volume is S-VOL.
+-nomsg
+Suppresses messages to be displayed when this command is executed. It is used to execute a
+command from a user program. This option must be specified at the beginning of a command
+argument. The command execution log is not affected by this option.
+Returned values
+The pairevtwait command sets the following returned values during exit allowing you to check the execution
+results. See the table below for more details.
+When the -nowait option is specified:
+Normal termination
+1 The status is SMPL.
+2 The status is COPY or RCPY.
+3 The status is PAIR.
+4 The status is PSUS.
+5 The status is PSUE.
+When monitoring groups, 1/2/3/4/5 = normal termination for all pairs.
+Abnormal termination
+other than 0 to 127: refer to the error codes for error details.
+The returned value of SSUS is set for PFUS.
+The returned value of PAIR is set for PFUL.
+When the -nowaits option is specified:
+Normal termination
+1 The status is SMPL.
+2 The status is COPY or RCPY.
+3 The status is PAIR.
+4The status is SSUS (Note that SVOL_PSUS appears as SSUS).
+5 The status is PSUE.
+Abnormal termination
+other than 0 to 127: refer to the error codes for error details.
+The returned value of SSUS is set for SSWS/PFUS.
+The returned value of PAIR is set for PFUL.
+When the -nowait and/or nowaits option is not specified:
+Normal termination
+0 When monitoring groups, 0 = normal termination for all pairs.
+Abnormal termination
+other than 0 to 127 refer to the error codes for error details.
+Error codes
+Unrecoverable errors are fixed and not resolved, even after re-executing the command. If the command
+failed, the detailed status is logged in the CCI command log ($HORCC_LOG), even if the user script has no
+error handling.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 55/620
+
+=== PAGE 56 ===
+See the table below for specific error codes for pairevtwait.
+Category Error Code Error Message Recommended Action Value
+Volume status
+(Unrecoverable)
+EX_ENQVOL Unmatched
+volume status
+within the group
+Using pairdisplay, confirm that all
+volumes in the group have the
+following pair status and volume
+attributes:
+Same fence level
+Same volume attributes
+Same CTG ID
+Pairs in the same software
+236
+EX_INCSTG Inconsistent status
+in group
+Using pairdisplay, confirm that all
+volumes in the group have the
+following pair status and volume
+attributes:
+Same fence level
+Same volume attributes
+Same CTG ID
+Pairs in the same software
+229
+EX_INVVOL Invalid volume
+status
+Using pairdisplay(-l option) or raidv
+chkdsp -v aou, confirm that all
+volumes in the group have the
+following pair status and volume
+attributes:
+Same fence level
+Same volume attributes
+Same CTG ID
+Pairs in the same software
+222
+EX_EVOLCE Pair volume
+combination error
+Confirm pair status using pairdisplay,
+and change combination of volumes.
+235
+EX_EWSUSE Pair suspended at
+WAIT state
+If the PSUE status or any other
+abnormal status is detected, this
+error message is output.
+Issue pairresync manually to the
+identified failed paired volume to try
+to recover it. If the trouble persists,
+contact customer support
+234
+Timer
+(Recoverable)
+EX_EWSTOT Timeout waiting
+for specified status
+If an error occurs when the
+horctakeover or pairsplit command is
+run for a consistency group, verify
+that the pair configuration and the
+pair status are in the status in which
+the performed pair operation can be
+233
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 56/620
+
+=== PAGE 57 ===
+Category Error Code Error Message Recommended Action Value
+accepted by referring to the user
+guide for each software.
+If the pair operation is acceptable,
+increase the timeout value specified
+by the -t option, and then retry the
+operation.
+If this error occurs when a different
+command is run, verify that the
+operation and the timeout value are
+valid.
+EX_EWSLTO Timeout waiting
+for specified status
+on the local host
+Confirm that CCI (HORCM) on the
+remote host is running.
+232
+Examples
+See the following figure as an example of -FHORC option for pairevtwait.
+See the following figure as an example of -FMRCF option for pairevtwait.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 57/620
+
+=== PAGE 58 ===
+Using the -ss <status> ... and -nowaits options.
+In PVOL_PSUS & SVOL_COPY state of ShadowImage quick mode, pairevtwait returns immediately even if
+the S-VOL is still in SVOL_COPY state because P-VOL is already in PVOL_PSUS state. If you want to wait
+the SVOL_SSUS state, then use the -ss <status> and -nowaits options to wait for the pair status on S-VOL
+side. This is needed for operating pairresync -restore or pairsplit -S.
+The figure below shows an example of waiting on ShadowImage. The figure depicts five examples of waiting
+until 'PVOL_PSUS' & 'SVOL_COPY' state is changed to SVOL_SSUS.
+The horctakeover command suspends G2 (UR) automatically if horctakeover returns 'Swap-takeover' as an
+exit code. In DC1 host failure, if APP1 wants to wait until DC3 becomes the suspend state, then they can
+verify the 'SSUS' state by using the pairevtwait command as shown below.
+The following figure shows an example for waiting 'SSUS' on 3DC using TC/UR
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 58/620
+
+=== PAGE 59 ===
+pairmon*
+The pairmon (pair monitor) command, which is connected to the HORCM daemon, obtains the pair status
+transition of each volume pair and reports the status change. If the pair status changes (due to an error or a
+user-specified command), the pairmon command displays a message.
+The pair status transition events exist in the HORCM pair state transfer queue. The -resevt option (reset
+event) deletes one/all events from the HORCM pair state transfer queue. If reset event is not specified, the
+pair state transfer queue is maintained. If the -s option is not specified, pairmon displays all events for which
+it receives information from HORCM. If the -s option is specified, only the specified status transitions are
+displayed.
+The CCI software supports the error monitoring and configuration confirmation commands for linkage with
+the system operation management of the UNIX server.
+The operations in a Thin Image (TI only) pair with the cascade attribute, the clone attribute, or the diff clone
+attribute, and the Thin Image Advanced pair are available if both of the following conditions are met. This
+command is used to verify the pair status of the Thin Image (TI only) pair with the cascade attribute, the
+clone attribute, or the diff clone attribute, and the Thin Image Advanced pair that are displayed in Status in
+the pairdisplay command.
+Both the P-VOL and the S-VOL are used in a Thin Image (TI only) pair with the cascade attribute, the
+clone attribute, or the diff clone attribute in which an LU path is configured, or a Thin Image Advanced
+pair in which an LU path is configured.
+The ROW column in the pairdisplay command displays "Y".
+Syntax
+pairmon { -h | -q | -z[x] | -I[H][M][instance#] or 
+     -I[TC][SI][instance#] | -D | -allsnd | -resevt | -nowait 
+     | -s <status> ... }
+Options and parameters
+-h
+Displays help/usage and version information.
+-q
+Terminates the interactive mode and exits this command.
+-z or -zx
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 59/620
+
+=== PAGE 60 ===
+Makes the pairmon command enter the interactive mode. The -zx option guards performing of the
+HORCM in the interactive mode. When this option detects a HORCM shut down, interactive mode
+terminates.
+OpenVMS cannot use the -zx option.
+-I[H][M] [instance#] or -I[TC][SI] [instance#]
+Specifies a target pair type and instance number on which the command operates.
+-I[H][M] or -I[TC][SI]
+Specifies a target pair type on which the command operates.
+[H] or [TC]
+a TrueCopy, Universal Replicator, or global-active device pair
+[M] or [SI]
+a ShadowImage, Volume Migration, or Thin Image pair
+If not specified, the target pair type is determined by whether the HORCC_MRCF
+environment variable is set in the command execution environment.
+If the HORCC_MRCF environment variable is not set:
+a TrueCopy, Universal Replicator, or global-active device pair
+If the HORCC_MRCF environment variable is set:
+a ShadowImage, Volume Migration, or Thin Image pair
+[instance#]
+Specifies a number of an instance that is used when running the command.
+If not specified, the instance number is determined by whether the HORCMINST environment
+variable is set in the command execution environment.
+If the HORCMINST environment variable is not set:
+an instance with no instance number is used.
+If the HORCMINST environment variable is set:
+an instance whose instance number is set as the HORCMINST environment variable
+is used.
+Example
+Specify TrueCopy, Universal Replicator, or global-active device as a target pair type on which
+the command operates, and an instance number: -IH0
+-D
+Selects the default report mode. In the default mode, if there is pair status transition information to be
+reported, one event is reported and the event is reset. If there is no pair status transition information
+to be reported, the command waits. The report mode consists of the three flags: -allsnd, -resevt, and
+-nowait options.
+-allsnd
+Reports all events if there is pair status transition information.
+-resevt
+Reports events if there is pair status transition information, and then resets all events.
+-nowait
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 60/620
+
+=== PAGE 61 ===
+When this option is specified, the command does not wait when there is no pair status transition
+information.
+-s <status>...
+Specifies the pair status transition to be reported: smpl, copy (includes rcpy), pair, psus, psue. If two
+or more statuses are specified following -s, masking is done according to the logical OR of the
+specified statuses. If this option is not specified, pairmon displays all events which received
+information from HORCM.
+Examples
+The following shows an example of the pairmon command and its output.
+# pairmon  -allsnd   -nowait
+Group Pair vol Port  targ#lun#LDEV#…Oldstat code 
+oradb oradb1   CL1-A 1    5   145…SMPL      0x00 
+oradb oradb2   CL1-A 1    6   146…PAIR      0x02 
+Description of the pairmon command output:
+Group
+The group name (dev_group) described in the configuration definition file.
+Pair vol
+The paired volume name (dev_name) in the specified group that is described in the configuration
+definition file.
+Port targ# lun#
+The port ID, TID, and LUN which is described in the configuration definition file. For further
+information on fibre-to-SCSI address conversion, see the Command Control Interface Installation and
+Configuration Guide.
+LDEV#
+The LDEV ID for the specified device.
+Oldstat
+The pair status before changing the volume status.
+Newstat
+The pair status after changing the volume status.
+code
+The storage system-internal code for the specified status.
+The following table specifies the results of the pairmon command options.
+-D -nowait -resevt -allsnd Actions
+-D - - - When HORCM does not have an event, this option waits until
+an event occurs. If one or more events exist, then it reports
+one event and resets the event which it reported.
+Invalid - - -allsnd When HORCM does not have an event, this option waits until
+an event occurs. If one or more events exist, then it reports all
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 61/620
+
+=== PAGE 62 ===
+-D -nowait -resevt -allsnd Actions
+events.
+Invalid - -resevt - When HORCM does not have an event, this option waits until
+an event occurs. If one or more events exist, then it reports
+one event and resets all events.
+Invalid - -resevt -allsnd When HORCM does not have an event, this option waits until
+an event occurs. If one or more events exist, then it reports all
+events and resets all events.
+Invalid -nowait - - When HORCM does not have an event, this option reports
+event nothing. If one or more events exist, then it reports one
+event and resets the event which it reported.
+Invalid -nowait - -allsnd When HORCM does not have an event, this option reports
+event nothing. If one or more events exist, then it reports all
+events.
+Invalid -nowait -resevt - When HORCM does not have an event, this option reports
+event nothing. If one or more events exist, then it reports one
+event and resets all events.
+Invalid -nowait -resevt -allsnd When HORCM does not have an event, this option reports
+event nothing. If one or more events exist, then it reports all
+events and resets all events.
+pairvolchk*
+The pairvolchk command checks the attributes and status of a pair volume. It acquires and reports the
+attribute of a volume or group connected to the local host (issuing the command) or remote host. The volume
+attribute is SMPL (simplex), P-VOL (primary volume), or S-VOL (secondary volume). The -s[s] option reports
+the pair status in addition to the attribute.
+The operations in a Thin Image (TI only) pair with the cascade attribute, the clone attribute, or the diff clone
+attribute, and the Thin Image Advanced pair are available if both of the following conditions are met. This
+command is used to verify the pair status of the Thin Image (TI only) pair with the cascade attribute, the
+clone attribute, or the diff clone attribute, and the Thin Image Advanced pair that are displayed in Status in
+the pairdisplay command.
+Both the P-VOL and the S-VOL are used in a Thin Image (TI only) pair with the cascade attribute, the
+clone attribute, or the diff clone attribute in which an LU path is configured, or a Thin Image Advanced
+pair in which an LU path is configured.
+The ROW column in the pairdisplay command displays "Y".
+Note: If a snapshot is created by using the raidcom add snapshot command, the displayed
+consistency group ID is not correct. To verify the status of the snapshot created by using the raidcom
+add snapshot command, use the raidcom get snapshot command.
+Syntax
+pairvolchk { -h | -q | -z[x] | -I[H][M][instance#] or 
+   -I[TC][SI][instance#] | -g <group> | -d <pair Vol> | 
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 62/620
+
+=== PAGE 63 ===
+   -d[g] <raw_device> [MU#][-n] | -FHORC [MU#] | -FMRCF [MU#] | 
+   -d[g] <seq#> <LDEV#> [MU#] | -c | -ss |-nomsg }
+Options and parameters
+-h
+Displays help/usage and version information.
+-q
+Terminates the interactive mode and exits the pair volume check command.
+-z or -zx
+Makes the pairvolchk command enter the interactive mode. The -zx option guards performing of the
+HORCM in the interactive mode. When this option detects a HORCM shut down, interactive mode
+terminates.
+OpenVMS cannot use the -zx option
+-I[H][M] [instance#] or -I[TC][SI] [instance#]
+Specifies a target pair type and instance number on which the command operates.
+-I[H][M] or -I[TC][SI]
+Specifies a target pair type on which the command operates.
+[H] or [TC]
+a TrueCopy, Universal Replicator, or global-active device pair
+[M] or [SI]
+a ShadowImage, Volume Migration, or Thin Image pair
+If not specified, the target pair type is determined by whether the HORCC_MRCF
+environment variable is set in the command execution environment.
+If the HORCC_MRCF environment variable is not set:
+a TrueCopy, Universal Replicator, or global-active device pair
+If the HORCC_MRCF environment variable is set:
+a ShadowImage, Volume Migration, or Thin Image pair
+[instance#]
+Specifies a number of an instance that is used when running the command.
+If not specified, the instance number is determined by whether the HORCMINST environment
+variable is set in the command execution environment.
+If the HORCMINST environment variable is not set:
+an instance with no instance number is used.
+If the HORCMINST environment variable is set:
+an instance whose instance number is set as the HORCMINST environment variable
+is used.
+Example
+Specify TrueCopy, Universal Replicator, or global-active device as a target pair type on which
+the command operates, and an instance number: -IH0
+-g <group>
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 63/620
+
+=== PAGE 64 ===
+Specifies the group name defined in the configuration definition file. The command is executed for
+the specified group unless the -d <pair Vol> option is specified.
+-d <pair Vol>
+Specifies the paired logical volume name defined in the configuration definition file. When this option
+is specified, the command is executed for the specified paired logical volumes. This option is valid
+when the -g <group> option is specified.
+-d[g] <raw_device> [MU#][-n]
+Searches whether the specified raw_device is included in a group on the configuration definition file
+(local instance). If it is in the group, the target volume is executed as the paired logical volume (-d) or
+group (-dg). This option is effective without specification of -g <group> option. If the specified
+raw_device is contained in two or more groups, the command is executed for the first group.
+This -n option is specified to use a device file for NVMe. Specifying this option enables the use of
+both device files for NVMe and SCSI.
+If the HORCC_NVME environment variable is specified, both device files for NVMe and SCSI can be
+used without the -n option specified.
+To specify this option, a command device must be enabled in a namespace on the storage system.
+For more information about whether a command device can be enabled in a namespace on the
+storage system, see the Provisioning Guide for your storage system.
+For details about MU#, see Specifying a mirror unit (MU) number by using the -d option.
+-d[g] <seq#> <LDEV#> [MU#]
+Searches whether the specified LDEV is included in a group on the configuration definition file (local
+instance). If it is in the group, the target volume is executed as the paired logical volume (-d) or group
+(-dg). This option is effective without specification of '-g <group>' option. If the specified LDEV is
+contained in two or more groups, the command is executed on the first group. The <seq#> <LDEV#>
+values can be specified in hexadecimal (add the '0x' prefix) or decimal notation.
+When specifying the serial number for VSP One Block 85, add a “9” at the beginning of the
+serial number. For example, for serial number 12345, enter 912345.
+When specifying the serial number for VSP 5000 series, add a “5” at the beginning of the
+serial number. For example, for serial number 12345, enter 512345.
+When specifying the serial number for VSP G1x00 or VSP F1500, add a “3” at the beginning
+of the serial number. For example, for serial number 12345, enter 312345.
+For details about MU#, see Specifying a mirror unit (MU) number by using the -d option.
+-c
+Checks the conform ability of the paired volumes of the local and remote hosts and reports the
+volume attribute of the remote host. If this option is not specified, the volume attribute of the local
+host is reported.
+-ss
+Used when acquiring the attribute of a volume and the pair status of a volume. If this option is not
+specified, the volume attribute of the local host is reported.
+For details on the pair status to be displayed, see the table for pairvolchk group status.
+-nomsg
+Suppresses messages to be displayed when this command is executed. It is used to execute a
+command from a user program. This option must be specified at the beginning of a command
+argument. The command execution log is not affected by this option.
+-FHORC [MU#] or -FCA [MU#]
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 64/620
+
+=== PAGE 65 ===
+Forcibly specifies a cascaded remote copy volume for specified pair logical volumes on local copy
+environment. If no -c option is specified, this option acquires the attributes of a cascaded remote
+copy volume on a local host (near site). If the -c option is specified, this option acquires the attributes
+of a cascaded remote copy volume on a remote host (far site).
+-FMRCF [MU#] or -FBC [MU#]:
+Forcibly specifies a cascaded local copy volume for specified pair logical volumes on remote copy
+environment. If no -c option is specified, acquires the attributes of a cascaded local copy volume on a
+local host (near site). If the -c option is specified, acquires the attributes of a cascaded local copy
+volume on a remote host (far site).
+Returned values
+The pairvolchk command sets the following returned values during exit allowing you to check the execution
+results. See the table below for more details.
+When the -ss option is not specified
+Normal termination
+1 The volume attribute is SMPL.
+2 The volume attribute is P-VOL.
+3 The volume attribute is S-VOL.
+Abnormal termination
+other than 0 to 127 refer to the error codes for error details.
+When the -ss option is specified
+Normal termination
+11 The status is SMPL.
+Abnormal termination
+specific error codes (see Error Codes) and generic error codes.
+For TrueCopy, ShadowImage, Volume Migration, and global-active device
+22 The status is P-VOL_COPY or P-VOL_RCPY.
+23 The status is P-VOL_PAIR.
+24 The status is P-VOL_PSUS.
+25 The status is P-VOL_PSUE.
+26 The status is P-VOL_PDUB (LUSE volume only).
+32 The status is S-VOL_COPY or S-VOL_RCPY.
+33 The status is S-VOL_PAIR.
+34 The status is S-VOL_PSUS.
+35 The status is S-VOL_PSUE.
+36 The status is S-VOL_PDUB (LUSE volume only).
+For TrueCopy Async and Universal Replicator
+The following values (<status-code> + 20) are returned:
+42 The status is P-VOL_COPY.
+43 The status is P-VOL_PAIR.
+44 The status is P-VOL_PSUS.
+45 The status is P-VOL_PSUE.
+46 The status is P-VOL_PDUB. (LUSE volume only)
+47 The status is P-VOL_PFUL.
+48 The status is P-VOL_PFUS.
+52 The status is S-VOL_COPY or S-VOL_RCPY.
+53 The status is S-VOL_PAIR.
+54 The status is S-VOL_PSUS.
+55 The status is S-VOL_PSUE.
+56 The status is S-VOL_PDUB. (LUSE volume only)
+57 The status is S-VOL_PFUL.
+58 The status is S-VOL_PFUS.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 65/620
+
+=== PAGE 66 ===
+For Thin Image and Copy-on-Write Snapshot
+Snapshot must display the status when the snapshot pool is full as the snapshot
+status.
+The following values are returned:
+22 The status is P-VOL_COPY or P-VOL_RCPY.
+23 The status is P-VOL_PAIR.
+24 The status is P-VOL_PSUS.
+25 The status is P-VOL_PSUE.
+26 The status is P-VOL_PDUB. (LUSE volumes only)
+27 The status is P-VOL_PFUL.
+28 The status is P-VOL_PFUS.
+32 The status is S-VOL_COPY or S-VOL_RCPY.
+33 The status is S-VOL_PAIR.
+34 The status is S-VOL_PSUS.
+35 The status is S-VOL_PSUE.
+36 The status is S-VOL_PDUB. (LUSE volumes only)
+37 The status is S-VOL_PFUL.
+38 The status is S-VOL_PFUS.
+Note: For pairs in the SSWS status, the command returns the same value as the S-VOL_PSUS status.
+Error codes
+Category Error code Error message Recommended action Value
+Volume status
+(Unrecoverable)
+EX_ENQVOL Unmatched volume
+status within the
+group
+Using pairdisplay, confirm that all
+volumes in the group have the
+following pair status and volume
+attributes:
+Same fence level
+Same volume attributes
+Same CTG ID
+Pairs in the same software
+236
+EX_EVOLCE Pair volume
+combination error
+Confirm pair status using pairdisp
+lay, and change combination of
+volumes.
+235
+Example 1
+Display example for ShadowImage/Copy-on-Write Snapshot:
+# pairvolchk -g oradb 
+pairvolchk : Volstat is P-VOL.[status = PAIR ]
+Display example for ShadowImage (specified with '-m grp' option):
+# pairvolchk -g oradb 
+pairvolchk : Volstat is P-VOL.[status = PAIR, CTGID = 1 ]
+Display example for TrueCopy:
+# pairvolchk -g oradb 
+pairvolchk : Volstat is P-VOL.[status = PAIR, fence = DATA, 
+MINAP = 2 ]
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 66/620
+
+=== PAGE 67 ===
+Display example for TrueCopy Sync CTG:
+# pairvolchk -g oradb 
+pairvolchk : Volstat is P-VOL.[status = PAIR, fence = DATA, 
+CTGID = 2 MINAP = 2 ]
+Display example for TrueCopy Async:
+# pairvolchk -g oradb 
+pairvolchk : Volstat is P-VOL.[status = PAIR fence = ASYNC 
+CTGID = 2 MINAP = 2 ]
+Description of command output
+MINAP
+Displays the following two conditions (status) according to the pair status:
+PVOL
+This shows the minimum in Active Paths on specified group in TrueCopy/TrueCopy Async.
+SVOL_ SSUS(SSWS)
+MINAP shows the result of the suspend operation that indicates whether the remaining data
+on P-VOL was completely passed (synchronized) to S-VOL. If MINAP is 'one', all data is
+passed. Otherwise, all data is not passed from P-VOL.
+Note: If the microcode on the storage system does not support the active paths, then the 'MINAP' item is not
+displayed as follows:
+pairvolchk : Volstat is P-VOL.[status = PAIR fence = ASYNC CTGID = 2]
+Example 2
+Display example for Universal Replicator:
+# pairvolchk -g oradb
+pairvolchk : Volstat is P-VOL.[status = PAIR fence = ASYNC 
+CTGID = 2 MINAP = 2 ]
+Note: A consistency group ID is not assigned to pairs created by using HDvM - SN or BCM or to Universal
+Replicator for Mainframe pairs created by using tools for maintenance personnel. The CTG ID of these pairs
+is always displayed as 0. To determine whether a pair has no CTG ID assigned, see the output of CTGF for
+the raidcom get journal command.
+Description of command output
+MINAP
+Displays the following two conditions (status) according to the pair status:
+PVOL or SVOL_PAIR (except SSUS(SSWS))
+This shows the minimum in Active Paths on specified group in Universal Replicator.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 67/620
+
+=== PAGE 68 ===
+SVOL_ SSUS(SSWS)
+MINAP shows the result of the suspend operation that indicates whether or not the remaining
+All data on P-VOL were Passed (synchronized) to S-VOL completely. If MINAP is 'one', All
+data were passed. If not, all data were not passed from P-VOL.
+Note: If the microcode on the storage system does not support the active paths, then the 'MINAP' item is not
+displayed as follows:
+pairvolchk : Volstat is P-VOL.[status = PAIR fence = ASYNC 
+CTGID = 2]
+Example 3
+Display example for LDEV blockading:
+# pairvolchk -g oradb 
+pairvolchk : Volstat is P-VOL.[status = PAIR fence = DATA  
+MINAP = 2  LDEV = BLOCKED]
+Description of command output
+LDEV = BLOCKED
+Displays the status of LDEV blockading in order to detect a link failure of E-LUN.
+Example 4
+The following shows examples of the pairvolchk command and its output.
+TrueCopy Async:
+# pairvolchk -g oradb
+pairvolchk : Volstat is P-VOL.[status = PAIR fence = ASYNC 
+CTGID = 2]
+TrueCopy:
+# pairvolchk -g oradb
+pairvolchk : Volstat is P-VOL.[status = PAIR fence = DATA ]
+ShadowImage:
+pairvolchk -g oradb
+pairvolchk : Volstat is P-VOL.[status = PAIR ]
+ShadowImage pair splitting with specifying the consistency group:
+# pairvolchk -g oradb
+pairvolchk : Volstat is P-VOL.[status = PAIR CTGID = 1]
+Example 5
+The following shows a pairvolchk example that acquires the status (PVOL_PSUS) of the intermediate P/Pvol
+through specified pair group on ShadowImage environment. The following figure shows a pairvolchk
+example that acquires the status (PVOL_PSUS) of the intermediate S/Pvol (MU#1) through specified pair
+group on TrueCopy environment.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 68/620
+
+=== PAGE 69 ===
+See the following figure as an example of -FHORC option for pairvolchk.
+See the following figure as an example of -FMRCF option for pairvolchk
+The following table shows the pairvolchk group status.
+Option COPY/RCPY PSUE PDUB PFUS PSUS PFUL PAIR Group status
+ 
+Status of each volume in the group -
+-s* exist ignore ignore ignore ignore ignore ignore COPY/RCPY
+not-exist exist ignore ignore ignore ignore ignore PSUE
+not-exist not-
+exist
+exist ignore ignore ignore ignore PDUB
+not-exist not-
+exist
+not-
+exist
+exist ignore ignore ignore PFUS
+not-exist not-
+exist
+not-
+exist
+not-
+exist
+exist ignore ignore PSUS
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 69/620
+
+=== PAGE 70 ===
+Option COPY/RCPY PSUE PDUB PFUS PSUS PFUL PAIR Group status
+not-exist not-
+exist
+not-
+exist
+not-
+exist
+not-
+exist
+exist ignore PFUL
+not-exist not-
+exist
+not-
+exist
+not-
+exist
+not-
+exist
+not-
+exist
+exist PAIR
+-ss exist ignore ignore ignore ignore ignore ignore COPY/RCPY
+not-exist exist ignore ignore ignore ignore ignore PSUE
+not-exist not-
+exist
+exist ignore ignore ignore ignore PDUB
+not-exist not-
+exist
+not-
+exist
+ignore ignore exist ignore PFUL
+not-exist not-
+exist
+not-
+exist
+ignore ignore not-
+exist
+exist PAIR
+not-exist not-
+exist
+not-
+exist
+exist not-
+exist
+not-
+exist
+not-
+exist
+PFUS
+not-exist not-
+exist
+not-
+exist
+not-
+exist
+exist not-
+exist
+not-
+exist
+PSUS
+*This option can be used only when pairvolchk -s has the variable USE_OLD_VCHK.
+Legend:
+exist: The target status exists in the group.
+not-exist: The target status does not exist in the group.
+The PFUL state appears as PAIR by all commands (except the -fc option of the pairdisplay command), since
+PFUL indicates PAIR state with sidefile at the HWM.
+The PFUS state appears as PSUS by all commands (except the -fc option of the pairdisplay command),
+since PFUS indicates SUSPENDED state due to sidefile full.
+The SVOL_PSUS state appears as SSUS by the pairdisplay command and other commands.
+pairdisplay*
+The pairdisplay command displays the pair status allowing you to verify completion of pair operations (for
+example, paircreate, pairresync). The pairdisplay command is also used to confirm the configuration of the
+pair volume connection path (the physical link of paired volumes and servers). The pairdisplay command can
+be used for a paired volume or a group of paired volumes.
+If you want to view a Volume Migration pair created on HDvM - SN or VSP One Block Administrator, use
+HDvM - SN or VSP One Block Administrator. If you use the pairdisplay command, the SMPL status is
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 70/620
+
+=== PAGE 71 ===
+displayed.
+The operations in a Thin Image (TI only) pair with the cascade attribute, the clone attribute, or the diff clone
+attribute, and the Thin Image Advanced pair are available if both of the following conditions are met:
+Both the P-VOL and the S-VOL are used in a Thin Image (TI only) pair with the cascade attribute, the
+clone attribute, or the diff clone attribute in which an LU path is configured, or a Thin Image Advanced
+pair in which an LU path is configured.
+The ROW column in the pairdisplay command displays "Y".
+Syntax
+pairdisplay{ -h | -q | -z[x] | -I[H][M][instance#] or
+     -I[TC][SI][instance#] 
+     | -g <group> | -d <pair Vol> | -d[g] <raw_device> [MU#][-n] 
+     | -FHORC [MU#]| -FMRCF  [MU#] | -d[g] <seq#> <LDEV#> [MU#] 
+     | -c | -l  | -f[xcdmnew] | -CLI | -m <mode> | -v jnl[t] 
+     | -v ctg  | -v pid | -v pidb [-fp]}
+Options and parameters
+-h
+Displays help/usage and version information.
+-q
+Terminates the interactive mode and exits the pair volume check command.
+-z or -zx
+Makes the pairdisplay command enter interactive mode. The -zx option guards performing of the
+HORCM in the interactive mode. When this option detects a HORCM shut down, interactive mode
+terminates.
+OpenVMS cannot use the -zx option
+-I[H][M] [instance#] or -I[TC][SI] [instance#]
+Specifies a target pair type and instance number on which the command operates.
+-I[H][M] or -I[TC][SI]
+Specifies a target pair type on which the command operates.
+[H] or [TC]
+a TrueCopy, Universal Replicator, or global-active device pair
+[M] or [SI]
+a ShadowImage, Volume Migration, or Thin Image pair
+If not specified, the target pair type is determined by whether the HORCC_MRCF
+environment variable is set in the command execution environment.
+If the HORCC_MRCF environment variable is not set:
+a TrueCopy, Universal Replicator, or global-active device pair
+If the HORCC_MRCF environment variable is set:
+a ShadowImage, Volume Migration, or Thin Image pair
+[instance#]
+Specifies a number of an instance that is used when running the command.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 71/620
+
+=== PAGE 72 ===
+If not specified, the instance number is determined by whether the HORCMINST environment
+variable is set in the command execution environment.
+If the HORCMINST environment variable is not set:
+an instance with no instance number is used.
+If the HORCMINST environment variable is set:
+an instance whose instance number is set as the HORCMINST environment variable
+is used.
+Example
+Specify TrueCopy, Universal Replicator, or global-active device as a target pair type on which
+the command operates, and an instance number: -IH0
+-g <group>
+Specifies the group name defined in the configuration definition file. The command is executed for
+the specified group unless the -d <pair Vol> option is specified.
+-d <pair Vol>
+This option is used to specify the paired logical volume name defined in the configuration definition
+file. When this option is specified, the command is executed for the specified paired logical volumes.
+This option is valid when the -g <group> option is specified.
+-d[g] <raw_device> [MU#] [-n]
+Searches whether the specified raw_device is included in a group on the configuration definition file
+(local instance). If it is in the group, the target volume is executed as the paired logical volume (-d) or
+group (-dg). This option is effective without specification of -g <group> option. If the specified
+raw_device is contained in two or more groups, the command is executed for the first group.
+This -n option is specified to use a device file for NVMe. Specifying this option enables the use of
+both device files for NVMe and SCSI.
+If the HORCC_NVME environment variable is specified, both device files for NVMe and SCSI can be
+used without the -n option specified.
+To specify this option, a command device must be enabled in a namespace on the storage system.
+For more information about whether a command device can be enabled in a namespace on the
+storage system, see the Provisioning Guide for your storage system.
+For details about MU#, see Specifying a mirror unit (MU) number by using the -d option.
+-FHORC [MU#] or -FCA [MU#]
+Forcibly specifies a cascaded remote copy volume for specified pair logical volumes on local copy
+environment. If the -l option is specified, this option displays status of a cascaded remote copy
+volume on a local host (near site). If no -l option is specified, this option displays status of a cascaded
+remote copy volume on a remote host (far site). This option cannot be specified with -m <mode>
+option on the same command line.
+-FMRCF [MU#] or -FBC [MU#]
+Forcibly specifies a cascaded local copy volume for specified pair logical volumes on remote copy
+environment. If the -l option is specified, this option displays status of a cascaded local copy volume
+on a local host (near site). If no -l option is specified, this option displays status of a cascaded local
+copy volume on a remote host (far site). This option cannot be specified with -m <mode> option on
+the same command line.
+-d[g] <seq#> <LDEV#> [MU#]
+Searches whether the specified LDEV is included in a group on the configuration definition file (local
+instance). If it is in the group, the target volume is executed as the paired logical volume (-d) or group
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 72/620
+
+=== PAGE 73 ===
+(-dg). This option is effective without specification of '-g <group>' option. If the specified LDEV is
+contained in two or more groups, the command is executed on the first group. The <seq#> <LDEV#>
+values can be specified in hexadecimal (add the '0x' prefix) or decimal notation.
+When specifying the serial number for VSP One Block 85, add a “9” at the beginning of the
+serial number. For example, for serial number 12345, enter 912345.
+When specifying the serial number for VSP 5000 series, add a “5” at the beginning of the
+serial number. For example, for serial number 12345, enter 512345.
+When specifying the serial number for VSP G1x00 or VSP F1500, add a “3” at the beginning
+of the serial number. For example, for serial number 12345, enter 312345.
+For details about MU#, see Specifying a mirror unit (MU) number by using the -d option.
+-c
+Checks the configuration of the paired volume connection path (physical link of paired volume among
+the servers) and displays illegal pair configurations. If this option is not specified, the status of the
+specified paired volume is displayed without checking the path configuration.
+-l
+Displays the paired volume status of the local host (which issues this command).
+-fx
+Displays the LDEV ID as a hexadecimal number.
+-fc
+Displays copy operation progress, sidefile percentage, bitmap percentage, or Universal Replicator
+journal percentage. The Status item displays the following status in addition to the status displayed
+when the command is run without the option specified:
+PFUL/PFUS in TrueCopy Async and Universal Replicator
+SSWS displayed after S-VOL_SSUS-takeover
+-fd
+Displays the relationship between the Device_File and the paired volumes, based on the group (as
+defined in the local instance configuration definition file). If Device_File column shows 'Unknown' as
+shown in the Display example, it means that the volume cannot be recognized by the host because
+the volume has not been registered when you start CCI, and pair operation are rejected (except the
+local option such as '-l') in protection mode.
+Display example:
+# pairdisplay -g oradb -fd
+Group PairVol(L/R) Device_File M ,Seq#,LDEV#.P/S,Status, Seq#,P-LDEV# M 
+oradb oradev1(L) c0t3d0 0 35013 17..P-VOL COPY, 35013 18 -
+oradb oradev1(R) Unknown 0 35013 ****..---- ----, ----- -- - 
+Specify ENABLE for HORCM_NVME in the configuration file. If ENABLE is not specified, a device file
+name for NVMe is not displayed.
+-fm
+Displays the management units for the differential data of TC,UR,GAD, or SI pairs. If this option is
+specified, the management units are displayed in M column.
+-fe
+Displays the serial# and LDEV# of the external LUNs mapped to the LDEV and additional information
+for the pair volume. This option displays the information above by adding to last column, and then
+ignores the format of 80 column. This option is not valid if the cascade options (-m all,-m cas) are
+specified.
+Display example for TC/TC Async/UR/GAD:
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 73/620
+
+=== PAGE 74 ===
+#pairdisplay.exe -g gad008 -I100 -fe
+Group PairVol(L/R) (Port#,TID, LU),Seq#,LDEV#.P/
+S,Status,Fence,Seq#,P-LDEV# M CTG JID AP EM E-Seq# E-LDEV# R/W QM DM P PR CS D_St
+atus ST ELV PGID CT(s) LUT
+gad008 gad008dev001(L) (CL1-A-1, 1, 78)800089 78.P-VOL PAIR NEVER ,800013 78 - - 
+0 2 - - - L/M - S N D 3 PAIR 02 - 255 0 2023-11-02T19:42:15
+gad008 gad008dev001(R) (CL1-A-1, 1, 78)800013 78.S-VOL PAIR NEVER ,----- 78 - - 0 
+2 - - - L/M - S N D 3 PAIR 02 - 255 - 2023-11-02T19:42:01
+gad008 gad008dev002(L) (CL1-A-1, 1, 79)800089 79.P-VOL PAIR NEVER ,800013 79 - - 
+0 2 - - - L/M - S N D 3 PAIR 02 - 255 0 2023-11-02T19:42:15
+gad008 gad008dev002(R) (CL1-A-1, 1, 79)800013 79.S-VOL PAIR NEVER ,----- 79 - - 0 
+2 - - - L/M - S N D 3 PAIR 02 - 255 - 2023-11-02T19:42:01
+Display example for ShadowImage/Copy-on-Write Snapshot/Thin Image/Volume Migration:
+#pairdisplay.exe -g si -IM12 -fe
+Group PairVol(L/R) (Port#, TID, LU-M) ,Seq#,LDEV#.P/S,Status,Seq#,P-LDEV# M CTG C
+M EM E-Seq# E-LDEV# DM P CS D_Status ROW SNAP_MODE
+si sidev1(L) (CL7-H-0,16, 18-0 )500054 30020.P-VOL PAIR,500054 30022 - - N - - - 
+S N 3 - NI ------------
+si sidev1(R) (CL7-H-0,16, 20-0 )500054 30022.S-VOL PAIR,----- 30020 - - N - - - S 
+N - - NI ------------
+si sidev2(L) (CL7-H-0,16, 19-0 )500054 30021.P-VOL PAIR,500054 30023 - - N - - - 
+S N 3 - NI ------------
+si sidev2(R) (CL7-H-0,16, 21-0 )500054 30023.S-VOL PAIR,----- 30021 - - N - - - S 
+N - - NI ------------
+CTG: For TC, TC Async, UR, and GAD, it displays the consistency group ID when the fence
+level is ASYNC. For TC Sync CTG, it displays the consistency group ID when the fence level
+is DATA, STATUS, or NEVER.
+Note:
+If the snapshot is made by raidcom add snapshot, the displayed consistency group ID is
+not correct. To confirm the status of a snapshot that was made by raidcom add snapshot,
+use the raidcom get snapshot command.
+JID: The journal ID for P-VOL or S-VOL. In a GAD configuration, it shows the quorum ID and
+the fence level is set to 'Never'. When it is not a UR configuration, '-' is displayed.
+AP: The number of active paths for UR links on P-VOL, and it displays the number of active
+paths for UR links on P-VOL and S-VOL.'Unknown'is shown as '-'. Refer to 'MINAP'
+information that is displayed by running the pairvolchk command.
+CM: The Copy mode
+N: Non SnapShot
+S: Thin Image (TI only) snapshot with the cascade attribute disabled. In the SMPL
+status, the volume is a V-VOL used in Thin Image.
+C: Volume Migration
+R: Thin Image Advanced snapshot. This information is displayed only when the ROW
+column displays "Y".
+A: Thin Image (TI only) snapshot with the cascade attribute enabled. This information
+is displayed only when the ROW column displays "Y".
+EM: The external connection mode
+H: Mapped E-lun as hidden from the host.
+V: Mapped E-lun as visible to the host
+' - ': Unmapped to the E-lun
+BH: Mapped E-lun as hidden from the host, but LDEV blockading.
+BV: Mapped E-lun as visible to the host, but LDEV blockading
+B: Unmapped to the E-lun, but LDEV blockading
+E-Seq#: The production (serial) number of the external LUN. 'Unknown' is shown as '-'.
+The serial number for VSP One Block 85 is displayed with a "9" at the beginning
+("912345" = serial number 12345).
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 74/620
+
+=== PAGE 75 ===
+The serial number for VSP 5000 series is displayed with a "5" at the beginning
+("512345" = serial number 12345).
+The serial number for VSP G1x00 and VSP F1500 is displayed with a "3" at the
+beginning ("312345" = serial number 12345).
+E-LDEV#: The LDEV# of the external LUN, 'Unknown' is shown as '-'.
+R/W: Displays the I/O mode when Read/Write is performed. For GAD configuration, the
+following modes are displayed:
+L/L: Read/Write is performed on both the primary and secondary volumes.
+L/M: Read is performed on both the primary and secondary volumes. Write is
+performed on the primary volume first, and then done on the secondary volume.
+B/B: Read/Write is rejected (Illegal Request is replied). LU-undefined is returned as a
+response of the Inquiry command on this volume.
+QM: For GAD pairs, displays the pair operation mode when the quorum disk is blocked.
+SP: Pair suspended.
+AS: Pair retained (P-VOL accessible, S-VOL inaccessible).
+AA: Pair retained (Both P-VOL and S-VOL accessible).
+- (hyphen): Displayed for any of the following:
+A non-GAD pair
+A suspended GAD pair
+A GAD pair without operation mode display support
+A GAD pair, but the operation mode that is not supported by CCI is set
+No volume is set for the quorum disk.
+DM: Displays the differential data management method
+Supported storage systems:
+VSP One B85
+VSP 5000 series
+VSP G1x00 and VSP F1500
+VSP One B20 series
+VSP E series
+VSP G130, G/F350, G/F370, G/F700, G/F900
+S: The differential data is managed using a shared memory.
+D: The differential data is managed using a drive (tier difference method).
+- (hyphen): This information is not available.
+P: Displays the status of expansion processing of DP-VOL
+Supported storage systems:
+VSP One B85
+VSP 5000 series
+VSP G1x00 and VSP F1500
+VSP One B20 series
+VSP E series
+VSP G130, G/F350, G/F370, G/F700, G/F900
+E: Expansion is in progress.
+N: Not processed.
+- (hyphen): This information is not available.
+A hyphen (-) is displayed if the microcode version is not supported.
+PR: Displays the I/O preference mode when remote path failed of the GAD pair. This
+information is valid only for GAD pairs.
+P: Primary Volume.
+D: I/O Preference Mode When Remote Path Failed is disabled.
+- (hyphen): This information is not available.
+A hyphen (-) is displayed if the DKCMAIN microcode version is not supported, or the
+pair is not a GAD pair.
+-fe
+CS: Displays the copy pace.
+This display keyword can only be displayed for VSP One B20 series.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 75/620
+
+=== PAGE 76 ===
+A hyphen (-) is displayed if displaying this information is not supported on the storage system
+or the information is not valid.
+TrueCopy, TrueCopy Async, global-active device:
+When the track size is 1, the copy pace is slow.
+When the track size is 2 or 3, the copy pace is medium.
+When the track size is 4 or more, the copy pace is fast.
+ShadowImage
+When the track size is 1 or 2, the copy pace is slow.
+When the track size is 3, the copy pace is medium.
+When the track size is 4 or more, the copy pace is fast.
+D_Status: Displays the detailed pair status.
+This display keyword can only be displayed for VSP One B20 series.
+This status information might be changed or added in the future for further details.
+The following items are displayed in D_Status. For the other status, the same Status
+information as that displayed when the -fc option is specified is displayed.
+A hyphen (-) is displayed if displaying this information is not supported on the storage system
+or the information is not valid. This information is only supported in Universal Replicator,
+global-active device, ShadowImage, and Thin Image.
+CPPD: A ShadowImage pair or a Thin Image pair is in an initial copy process. For the
+Thin Image pair, this information is displayed only when the ROW column displays
+"Y".
+INIT: global-active device is about to start an initial copy operation.
+CPRS: A ShadowImage pair or a Thin Image pair is being resynchronized. For the
+Thin Image pair, this information is displayed only when the ROW column displays
+"Y".
+SMPP: A ShadowImage pair or a Thin Image pair is being deleted. For the Thin Image
+pair, this information is displayed only when the ROW column displays "Y".
+DELI: A Universal Replicator pair is being deleted.
+SUSI: A Universal Replicator pair is being suspended.
+HOLD: A Universal Replicator pair for delta resync is ready for delta resync.
+HLDI: A Universal Replicator pair for delta resync is being transitioned to the HOLD
+status.
+HLDE: An error occurred in a Universal Replicator pair for delta resync in the HOLD
+status.
+PSUP: A Thin Image pair is being split. This information is displayed only when the
+ROW column displays "Y".
+CPYP: The snapshot data of a Thin Image pair is being relocated. This information is
+displayed only when the ROW column displays "Y".
+CPYD: The differential data of a Thin Image pair is being copied. This information is
+displayed only when the ROW column displays "Y".
+ROW
+Displays whether the Thin Image Advanced pair operation is available by using the pairXX
+command.
+NI: The Thin Image Advanced pair operation cannot be performed because the
+instance started when HORCM_SUPROW is not listed in the configuration definition
+file or HORCM_SUPROW environment variables are not set.
+NM: The instance started when HORCM_SUPROW is listed in the configuration
+definition file or HORCM_SUPROW environment variables are set, however, the
+DKCMAIN microcode does not support the Thin Image Advanced pair operations by
+using the pairXX command.
+Y: The Thin Image Advanced pair operations are available by using the pairXX
+command. To view a Thin Image (TI only) pair with the cascade attribute, the clone
+attribute, or the diff clone attribute, or the Thin Image Advanced pair, use the pairXX
+command.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 76/620
+
+=== PAGE 77 ===
+The operations above are available if all the following conditions are met:
+Make sure to start the instances for both the P-VOL and the S-VOL with the
+same settings when HORCM_SUPROW is listed in the configuration definition
+file or HORCM_SUPROW environment variables are set.
+The DKCMAIN microcode supports the Thin Image Advanced pair operations
+by using the pairXX command.
+(hyphen): This information is not valid.
+SNAP_MODE
+Displays the same information as "MODE" in the raidcom get snapshot -key details
+command. This information is available only when the ROW column displays "Y". This
+information is not valid if the pair to be displayed is not a Thin Image pair, or if the ROW
+column displays a value that is not "Y".
+ST: Displays the pair status in TrueCopy, Universal Replicator, or global-active device in
+hexadecimal.
+This display keyword can only be displayed for VSP One B20 series.
+0x01: COPY status
+0x02: PAIR status
+Status other than those listed above: The same status as the pair suspend type
+ELV: Displays Y if the error level of a Universal Replicator pair is volume. Otherwise, displays
+N. A hyphen (-) is displayed if displaying this information is not supported on the storage
+system or the information is not valid.
+PGID: Displays the path group ID in decimal. A hyphen (-) is displayed if displaying this
+information is not supported on the storage system or the information is not valid.
+CT: Displays the pair copy time in decimal seconds. A hyphen (-) is displayed if displaying this
+information is not supported on the storage system or the information is not valid.
+LUT: Displays the date and time of the last update in the following format. A hyphen (-) is
+displayed if displaying this information is not supported on the storage system or the
+information is not valid.
+Format: YYYY-MM-DDThh:mm:ss
+YYYY is the 4-digit year, MM is the month, and DD is the day of the month. hh is the hour in
+24-hour format and the range is 0-23. mm is the minutes, and ss is the seconds.
+Example: The following displays January 2, 1970 at 1:00 PM.
+1970-01-02T13:00:00
+Note: T is the symbol that separates the date and the time.
+-fw
+Used when displaying the WWN setting (defined by '50060E80+RAID Type,Serial#,Port#)) to the port
+instead of a port name. If this option is specified with the '-fe' option at the same line, then 'LUN-
+WWN' appears as shown below. If values cannot be displayed for LUN-WWN, then 'Unknown'
+appears (for example, SCSI). For details about the cases where LUN WWNs cannot be displayed,
+see Displaying NAA identifiers (LUN WWNs) and namespace identifiers (NGU IDs).
+Display example:
+# pairdisplay -g PG01 -fw
+Group PairVol(L/R) (WWN, LU-M),Seq#,LDEV#.P/S,Status, Seq#,P-LDEV# M
+PG01 ora01(L) (500060e804f42001, 3-0) 62496 67. P-VOL COPY, 62496 69 -
+PG01 ora01(R) (500060e804f42001, 5-0) 62496 69. S-VOL COPY, ----- 67 -
+PG01 ora02(L) (500060e804f42001, 4-0) 62496 68. P-VOL COPY, 62496 64 -
+PG01 ora02(R) (500060e804f42001, 6-0) 62496 64. S-VOL COPY, ----- 68 -
+Display example:
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 77/620
+
+=== PAGE 78 ===
+# pairdisplay -IH -g PG01 -CLI -l -fwe
+Group PairVol L/R WWN LU Seq# LDEV# P/S Status Fence Seq# 
+P-LDEV# M CTG JID AP EM E-Seq# E-LDEV# LUN-WWN  R/W QM DM P PR 
+PG01  oradb01 L 500060e804fa0f01 1 64015 11 P-VOL PAIR ASYNC 62496 11 - 5 - 1 - - 
+- 60060e8005fa0f000000fa0f0000000b -/- - - - - 
+PG01  oradb02 L 500060e804fa0f01 2 64015 12 P-VOL PAIR ASYNC 62496 12 - 5 - 1 - - 
+- 60060e8005fa0f000000fa0f0000000c -/- - - - -
+NGUID: Displays the namespace identifier (NGU ID). If NGUID is not assigned, 'Unknown' is
+displayed.
+-fne
+Used when displaying the namespace identifier (NGU ID).
+Display example:
+#pairdisplay.exe -g ur008 -I100 -fne
+Group PairVol(L/R) (Port#,TID, LU),Seq#,LDEV#.P/S,Status,Fence,Seq#,P-LDEV# M CTG 
+JID AP EM E-Seq# E-LDEV# NGUID R/W QM DM P PR CS D_Status ST ELV PGID CT(s) LUT
+ur008 ur008dev001(L) (CL1-A-1, 1, 62)800089 62.P-VOL PAIR ASYNC ,800013 62 - 31 7 
+2 - - - 00500036000000000060e80800360101 -/- - S N - 3 PAIR 02 N 254 1 2023-11-02
+T19:51:46
+ur008 ur008dev001(R) (CL1-A-1, 1, 62)800013 62.S-VOL PAIR ASYNC ,----- 62 - 31 7 
+2 - - - 00500036000000000060e80800360102-/- - S N - 3 PAIR 02 N 254 - 2023-11-02T
+19:51:32
+NGUID: Displays the namespace identifier (NGU ID). If values cannot be displayed for
+NGUID, 'Unknown' is displayed. For details about the cases where NGU IDs cannot be
+displayed, see Displaying NAA identifiers (LUN WWNs) and namespace identifiers (NGU
+IDs).
+-fwne
+Used when displaying the namespace identifier (NGU ID) and LUNWWN.
+Display example:
+#pairdisplay.exe -g ur008 -I100 -fwne -CLI
+Group PairVol L/R WWN LU Seq# LDEV# P/S Status Fence Seq# P-LDEV# M CTG JID AP EM 
+E-Seq# E-LDEV# LUNWWN NGUID R/W QM DM P PR CS D_Status ST ELV PGID CT(s) LUT
+ur008 ur008dev001 L 50060e8028005900 62 800089 62 P-VOL PAIR ASYNC 800013 62 - 31 
+7 2 - - - Unknown 00500036000000000060e80800360101 -/- - S N - 3 PAIR 02 N 254 1 
+2023-11-02T19:51:46
+ur008 ur008dev001 R 50060e8028000d00 62 800013 62 S-VOL PAIR ASYNC - 62 - 31 7 2 
+- - - Unknown 00500036000000000060e80800360102 -/- - S N - 3 PAIR 02 N 254 - 2023
+-11-02T19:51:32
+NGUID: Displays the namespace identifier (NGU ID). If values cannot be displayed for
+NGUID, 'Unknown' is displayed. For details about the cases where NGU IDs cannot be
+displayed, see Displaying NAA identifiers (LUN WWNs) and namespace identifiers (NGU
+IDs).
+-CLI
+Used when specifying display for command line interface (CLI). This option displays to the same
+position that defined number of columns, and displays one header. The delimiters between columns
+are displayed as spaces or hyphens (-).
+Display example:
+Group PairVol L/R Port# TID LU-M  Seq# LDEV# P/S Status Seq#
+P-LDEV# M
+homrcf1 deva0  L   CL1-D  3  5 0 30053   271 P-VOL PAIR 30053
+    263 -
+homrcf1 deva1  L   CL1-D  3  5 1 30053   271  SMPL    -     -
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 78/620
+
+=== PAGE 79 ===
+      - - 
+homrcf1 deva2  L   CL1-D  3  5 2 30053   271  SMPL    -     -
+      - -
+-m <mode>
+Used when displaying a paired status of each mirror descriptors for the specified pair logical volume,
+and used for paired status indication of the cascaded volume. The <mode> option can be designated
+'cas' or 'all':
+The 'cas' option is used to verify whether a LDEV in the pair has a different mirror descriptor
+(MU#) in the configuration definition file in addition to the pair information specified with the -g
+or -d option. If the LDEV has a different mirror descriptor (MU#), the pair information is
+displayed.
+The 'all' option is used when displaying a paired status of all mirror descriptors (MU#).
+This option (-m <mode>) is not affected with command execution environment (TrueCopy/TrueCopy
+Async/Universal Replicator/GAD and ShadowImage/Copy-on-Write Snapshot/Thin Image/Volume
+Migration), and displays the paired status. This option cannot be specified with the -FHORC/-FMRCF
+option on the same command line.
+-v jnl[t]
+Displays the JNL status for the local and remote interconnected to the group. Also finds the journal ID
+for each local and remote interconnected to the group via the specified group or <raw_device>, and
+displays information of each journal ID corresponding the local and remote. The first line shows the
+journal information for the local host, second line shows the journal information for the remote host.
+The item for displaying is the same as raidvchkscan -v jnl[t]. The serial number (Seq#) display varies
+depending on storage system.
+The serial number for VSP One Block 85 is displayed with a "9" at the beginning ("912345" =
+serial number 12345).
+The serial number for VSP 5000 series is displayed with a "5" at the beginning ("512345" =
+serial number 12345).
+The serial number for VSP G1x00 and VSP F1500 is displayed with a "3" at the beginning
+("312345" = serial number 12345).
+Example:
+# pairdisplay -g VG01 -v jnl
+JID MU CTG JNLS AP U(%) Q-Marker Q-CNT D-SZ(BLK)  Seq# Nnm LDEV#
+001  0   2 PJNN  4   21 43216fde    30    512345 62500   2
+  265
+002  0   2 SJNN  4   95 3459fd43 52000    512345 62538   3
+  270
+Example:
+# pairdisplay -g VG01 -v jnlt
+JID MU CTG  JNLS  AP  U(%)   Q-Marker   Q-CNT  D-SZ(BLK)   Seq# DOW PBW APW
+001  1   2  PJNN   4    21   43216fde      30     512345  62500  20 300  40
+002  1   2  SJNN   4    95   3459fd43   52000     512345  62538  20 300  40
+Example:
+# pairdisplay -g VG01 -v jnl -FCA 1
+JID MU CTG  JNLS  AP  U(%)  Q-Marker   Q-CNT  D-SZ(BLK)   Seq# Nnm LDEV# 
+003  1   2  PJNN   4   21   43216fde      30     512345  62500   2   265
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 79/620
+
+=== PAGE 80 ===
+Note:
+This option can be specified with following options on the same command line:
+{-g<group> | -d <pair Vol> | -d[g] <raw_device> [MU#] | -FCA [MU#] | -d[g] <seq#> 
+<LDEV#> [MU#] | -l  | -f[x] }
+The '-FHORC [MU#]' or '-FCA [MU#]' option is used when displaying the journal information of
+cascaded Universal Replicator volume, and then it shows the journal information for the
+remote host only.
+This option displays nothing if the target volume is NOT a Universal Replicator volume.
+-v ctg
+This option finds the consistency group for each local and remote interconnected to the group via the
+specified group or <raw_device>, and displays any information of each consistency group
+corresponding the local and remote. The first line shows the consistency group information for the
+local host, second line shows the consistency group information for the remote host.
+Example:
+# pairdisplay -g VG01-v ctg
+CTG P/S Status AP U(%) Q-Marker  QM-Cnt SF(%) Seq# IFC OT/s
+CT/m RT/m
+001  P-VOL PAIR    2   0  00000080        3   50     63528 ON   90    5   5
+001  S-VOL PAIR    -   0  0000007d        -   50     63528 -     -    -   -
+CTG: Displays the consistency group ID.
+P/S: The attribute of a volume in first LDEV of the specified group.
+Status: The status of the paired volume in first LDEV of the specified group.
+AP: Displays the number of Active Path in Universal Replicator links on P-VOL, also displays the
+number of active path in Universal Replicator links on P-VOL and S-VOL, 'Unknown' is shown as '-'.
+U(%): The usage sidefile/journal data, it is valid at PAIR state. For VSP G350, G370, G700, G900,
+VSP F350, F370, F700, F900, this indicates the actual usage rate when the -fp option is specified.
+For TrueCopy Async: The sidefile percentage for consistency group in relationship to a 100% full
+sidefile in cache.
+For Universal Replicator: The usage rate of the current journal data as 100% of the journal data
+space.
+Q-Marker: In P-VOL, the latest sequence # of the MCU P-VOL when the write command was
+received. In S-VOL, the latest sequence # of the DFW on RCU. This item is valid at PAIR state.
+QM-Cnt: The number of remaining Q-Marker within consistency group of the Unit. TrueCopy Async
+sends a token called 'dummy recordset' at regular interval time, therefore QM-Cnt always shows '2'
+or '3' even if host has NO writing. This item is valid at PAIR state.
+SF(%):The usage of cache setting as the sidefile regardless of Universal Replicator and TrueCopy
+Async.
+Seq#: The serial number of the RAID storage system.
+The serial number for VSP One Block 85 is displayed with a "9" at the beginning ("912345" =
+serial number 12345).
+The serial number for VSP 5000 series is displayed with a "5" at the beginning ("512345" =
+serial number 12345).
+The serial number for VSP G1x00 and VSP F1500 is displayed with a "3" at the beginning
+("312345" = serial number 12345).
+IFC: Shows 'ON'/ 'OFF' for controlling Inflow.
+07/10/2026, 00:40 Virtual Storage Platform Family CCI Command Reference
+https://docs.hitachivantara.com/internal/api/webapp/print/e33d8d8e-888c-43c2-9b70-5aa57923d421 80/620
+

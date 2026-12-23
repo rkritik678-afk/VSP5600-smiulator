@@ -1,0 +1,51 @@
+=== Getting a list of storage systems ===
+Not found as heading: Getting a list of storage systems
+
+=== Getting information about a specific storage system ===
+Not found as heading: Getting information about a specific storage system
+
+=== Getting volume information ===
+Not found as heading: Getting volume information
+
+=== Creating a volume ===
+Not found as heading: Creating a volume
+
+=== Deleting a volume ===
+Not found as heading: Deleting a volume
+
+=== Getting pool information ===
+Not found as heading: Getting pool information
+
+=== Creating a pool ===
+Not found as heading: Creating a pool
+
+=== Getting information about parity groups ===
+Not found as heading: Getting information about parity groups
+
+=== Creating a parity group ===
+Not found as heading: Creating a parity group
+
+=== Getting information about host groups or iSCSI targets ===
+Not found as heading: Getting information about host groups or iSCSI targets
+
+=== Creating a host group or an iSCSI target ===
+Not found as heading: Creating a host group or an iSCSI target
+
+=== Setting the LU path ===
+Not found as heading: Setting the LU path
+
+=== Getting a list of job information ===
+Not found as heading: Getting a list of job information
+
+=== Getting job information ===
+Not found as heading: Getting job information
+
+=== Getting information about Thin Image pairs ===
+Not found as heading: Getting information about Thin Image pairs
+
+=== Creating a Thin Image pair ===
+Not found as heading: Creating a Thin Image pair
+
+=== Creating a pair (TrueCopy, Universal Replicator, or global-active device) ===
+Not found as heading: Creating a pair (TrueCopy, Universal Replicator, or global-active device)
+

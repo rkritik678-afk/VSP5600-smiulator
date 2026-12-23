@@ -1,0 +1,1550 @@
+=== Page 580 ===
+Problem Recommended action
+A GAD error message is displayed on the
+management PC.
+Correct the error and re-perform the GAD operation.
+The status of a path to the remote storage
+system is abnormal.
+Check the status of the paths using the raidcom get rcu
+command and make the required corrections.
+A timeout error occurred while creating a
+pair or resynchronizing a pair.
+If a timeout occurred due to a hardware error, a SIM is
+generated. Contact customer support, and after solving
+the problem, re-execute the GAD operation.
+Large workload: If a SIM is not generated, wait for 5 to 6
+minutes, and then check the status of the pair you want
+to create or resynchronize. If the pair status correctly
+changed, the failed operation completed after the
+timeout error message was displayed. If the pair status
+did not change as anticipated, the GAD operation
+cannot complete due to the large workload. The large
+workload indicates one of the following conditions:
+On the primary or secondary storage system,
+the processor utilization in the MP unit
+containing the P-VOL or the S-VOL is 70% or
+higher.
+On the primary or secondary storage system,
+the amount of update I/Os transferred to the P-
+VOL or the S-VOL is large.
+On the primary or secondary storage system,
+the write pending (WP) rate of the MP unit
+containing the P-VOL or the S-VOL is 65% or
+higher.
+In this case, recover from the large workload condition,
+and then retry the GAD operation.
+A pair cannot be created or
+resynchronized.
+Verify that the controller board is blocked on the primary or the
+secondary storage system. Restore the blocked controller
+board, then retry the operation.
+The pair status remains unchanged as
+follows when creating a pair or
+resynchronizing a pair:
+The pair status remains COPY.
+The pair resynchronization rate
+remains 0%.
+If a hardware failure occurs, a SIM is generated.
+Contact customer support, and take the following
+actions after the problem is solved.
+If either of the errors in the Problem column
+occurred when the pair was created:
+Delete the pair and then re-create it.
+If either of the errors in the Problem column
+occurred when the pair was resynchronized:
+Suspend the pair, and then resynchronize it.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 580/616
+
+=== Page 581 ===
+Problem Recommended action
+If no hardware failure occurs but the processing load is
+high, retry GAD operations when the processing load on
+the storage system is comparatively low.
+If the pair status remains unchanged when no hardware
+failure occurs (no SIM is generated) and the processing
+load is low, contact customer support.
+A GAD volume has pinned tracks. Recover the pinned track volume.
+Troubleshooting related to remote path status
+Remote path
+status and
+description
+Status description Recommended action
+Normal
+Normal
+This remote path is correctly set, and the
+path can be used for copying GAD.
+The remote path status is normal.
+Recovery is not required.
+Initialization Failed
+Initialization error
+The error occurred when the connection
+to the remote storage system was
+initialized due to the following reasons:
+A physical path connection
+between the local storage system
+and the remote storage system is
+not established.
+A connection bettween the local
+storage system and the switch is
+not established.
+The unsupported protocol,
+channel board, or port speed is
+used for the remote path.
+Check the following, and correct them if
+they are not correct:
+The cable between the ports of the
+local storage system and the
+remote storage system or between
+the ports of the local storage
+system and the switch of the local
+storage system is properly
+connected.
+The serial number (S/N) and
+system ID of the remote storage
+system, the port number of the local
+storage system, and the port
+number of the remote storage
+system are correct.
+The topology (Fabric, FC-AL, Point-
+to-point) of the ports of the local
+storage system and remote storage
+system is correctly set.
+Make sure to use a supported
+protocol, channel board, or port
+speed for the remote path.
+Communication
+Time Out
+A timeout occurred in a communication
+between the local storage system and
+remote storage system.
+Check the following, and correct them if
+they are not correct:
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 581/616
+
+=== Page 582 ===
+Remote path
+status and
+description
+Status description Recommended action
+Communication
+timeout
+The remote storage system is
+powered on, and the remote
+storage system can be used
+normally.
+The following network relaying
+devices are correctly configured,
+and can be properly used:
+Connectors
+Cables
+Switches (zoning settings)
+Channel extenders (if
+channel extenders are
+connected)
+Lines and systems
+connected among between
+channel extenders (if
+channel extenders are
+connected)
+Port Rejected
+Insufficient
+resources
+All resources of the local storage system
+or remote storage system are being used
+for other connections. Therefore, the
+local storage system or remote storage
+system rejected the connection control
+function that sets remote paths.
+In the Remove Remote Paths
+window, remove all remote paths
+that are not currently used.
+In the Remove Remote
+Connections window, remove all
+remote storage systems that are not
+currently used.
+Serial Number
+Mismatch
+Mismatched serial
+number
+The serial number of the remote storage
+system does not match the specified
+serial number.
+Check the following, and correct them if
+they are not correct:
+The serial number (S/N) and
+system ID of the remote storage
+system, the port number of the local
+storage system, and the port
+number of the remote storage
+system are correct.
+The topology (Fabric, FC-AL, Point-
+to-point) of the ports of the local
+storage system and remote storage
+system is correctly set.
+The following network relaying
+devices are correctly configured,
+and can be properly used:
+Connectors
+Cables
+Switches (zoning settings)
+Channel extenders (if
+channel extenders are
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 582/616
+
+=== Page 583 ===
+Remote path
+status and
+description
+Status description Recommended action
+connected)
+Lines and systems
+connected among between
+channel extenders (if
+channel extenders are
+connected)
+Invalid Port
+Invalid port
+The specified port of the local storage
+system is in the following status:
+The port is not mounted.
+The remote path already exists.
+The unsupported protocol,
+channel board, or port speed is
+used for the remote path.
+Check the following, and correct them if
+they are not correct:
+No remote path with the same
+configuration (the same port
+number of the local storage system
+and the same port number of the
+remote storage system) exists.
+The topology (Fabric, FC-AL, Point-
+to-point) of the ports of the local
+storage system and remote storage
+system is correctly set.
+The following network relaying
+devices are correctly configured,
+and can be properly used:
+Connectors
+Cables
+Switches (zoning settings)
+Channel extenders (if
+channel extenders are
+connected)
+Lines and systems
+connected among between
+channel extenders (if
+channel extenders are
+connected)
+The serial number (S/N) and
+system ID of the remote storage
+system, the port number of the local
+storage system, and the port
+number of the remote storage
+system are correct.
+Make sure to use a supported
+protocol, channel board, or port
+speed for the remote path.
+Pair-Port Number
+Mismatch
+Incorrect port
+number of the
+The specified port of the remote storage
+system is not physically connected to the
+local storage system.
+Check the following, and correct them if
+they are not correct:
+The port number of the remote
+storage system is correct.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 583/616
+
+=== Page 584 ===
+Remote path
+status and
+description
+Status description Recommended action
+remote storage
+system
+The cable between the ports of the
+local storage system and the
+remote storage system or between
+the ports of the local storage
+system and the switch of the local
+storage system is properly
+connected.
+The topology (Fabric, FC-AL, Point-
+to-point) of the ports of the local
+storage system and remote storage
+system is correctly set.
+Communication
+Failed
+Communication
+error
+The local storage system is correctly
+connected to the remote storage system,
+but a logical communication timeout
+occurred.
+Check the following, and correct them if
+they are not correct:
+The port of the remote storage
+system and the network relaying
+devices are correctly set.
+The following network relaying
+devices are correctly configured,
+and can be properly used:
+Connectors
+Cables
+Switches (zoning settings)
+Channel extenders (if
+channel extenders are
+connected)
+Lines and systems
+connected among between
+channel extenders (if
+channel extenders are
+connected)
+Path Blockade
+Logical blockade
+Blocked
+because path
+errors or link
+errors
+repeatedly
+occurred.
+The port of the local
+storage system is out of
+order.
+Repair the port of the local storage system.
+Then, recover the remote path.*
+The port of the remote
+storage system is out of
+order.
+Repair the port of the remote storage
+system.
+Then, recover the remote path.*
+A relaying device is out
+of order.
+Repair the relaying device.
+Then, recover the remote path.*
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 584/616
+
+=== Page 585 ===
+Remote path
+status and
+description
+Status description Recommended action
+The cable is damaged. Replace the cable.
+Then, recover the remote path.*
+Program Error A program error was detected. Recover the remote path.*
+In Progress A remote path is being created, the
+remote path is being deleted, or the port
+attribute (VSP 5000 series) is being
+changed.
+Wait until the processing ends.
+* Recover the remote path: Use the raidcom delete rcu_path command to remove the remote path, and then
+use the raidcom add rcu_path command to re-create the remote path.
+If the remote path is still not recovered after these operations, contact customer support.
+Error codes and messages
+If an error occurs during a global-active device operation, GAD displays an error message that describes the
+error and includes an error code.
+Make sure to record the error codes, so that you can report them if you need to contact customer support.
+Troubleshooting for CCI
+If an error occurs when you are using CCI to perform a GAD operation, you might be able to determine the
+cause of the error by viewing the logs that are output in the CCI window or the CCI operation logs.
+The following is an output example:
+The alphanumerics after "SSB=" indicate the error code. The last four digits of the alphanumerics before the
+comma (,) is SSB1 (example: B901), and the last four digits of the alphanumerics after the comma is SSB2
+(example: B992).
+For details about the CCI error codes, see the Command Control Interface User and Reference Guide.
+If the problem persists, send the contents of the /HORCM/log* folder to customer support.
+Table. Error codes and details when operating CCI (when SSB1 is 2E31, B901, B90A, B90B, B912 or D004)
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 585/616
+
+=== Page 586 ===
+Error code
+(SSB2)
+Details
+9100 The command cannot be executed because user authentication has not been
+performed.
+B952 The specified LU is not defined. A configuration of the storage system might have been
+changed. Restart CCI.
+B9A2 You cannot create the GAD pair, because the specified volume is a command device.
+B9A3 You cannot create the GAD pair, because the specified volume is a mainframe volume.
+B9A4 You cannot create the GAD pair because no SCSI path is defined on the specified
+volume.
+B9A5 You cannot create the GAD pair or perform a swap resync for the pair, because one of
+the following remote paths is not set:
+A bidirectional remote path between the storage systems at the primary site and
+secondary site
+A remote path from the storage system at the primary site to the storage system
+at the secondary site
+A remote path from the storage system at the secondary site to the storage
+system at the primary site
+B9A7 (VSP 5000
+series)
+An unsupported CTG ID is used. The following is a range of supported CTG ID numbers.
+For VSP G1x00 and VSP F1500: 0 to 255
+For VSP 5000 series: 0 to 1023
+B9A8 The I/O mode of the specified volume cannot be changed because the volume is not a
+GAD pair volume.
+B9BD A configuration of the LDEV in the storage system might have been changed while CCI
+was running. Restart CCI.
+B9C0 There are no free resources in the command device. Use LUN Manager to turn off and
+then turn on the command device.
+DB89 You cannot change the status of the GAD pair, even though a request to suspend or to
+delete the pair has been received. This is because the volume paired with the specified
+volume is in an unusable status.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 586/616
+
+=== Page 587 ===
+Error code
+(SSB2)
+Details
+DB8A You cannot change the status of the GAD pair, even though a request to suspend or to
+delete the pair has been received. This is because the volume paired with the specified
+volume is blocked.
+DB8B You cannot change the status of the GAD pair, even though a request to suspend or to
+delete the pair has been received. This is because the volume paired with the specified
+volume is in an unusable status.
+DB8D You cannot change the status of the GAD pair, even though a request to suspend or to
+delete the pair has been received. This is because the number of remote paths from the
+storage systems at the primary site to the storage systems at the secondary site is less
+than the minimum number of remote paths.
+FA00 (VSP
+G/F350, G/F370,
+G/F700, G/F900,
+VSP E series)
+You cannot create the GAD pair, because the capacity of the volume that has been
+specified as the primary volume is larger than the maximum capacity of a GAD pair that
+can be created.
+FA01 The operation failed because the specified P-VOL is an external volume mapped for
+migrating data online, and the cache mode is not Write Sync.
+FA02 You cannot create or resynchronize the GAD pair, because the storage system cache at
+the primary site is in one of the following statuses:
+One side is blocked or is transitioning to being blocked.
+One side is recovering.
+Recovering
+FA03 You cannot create the GAD pair, because the remote paths from the storage systems at
+the primary site to the storage systems at the secondary site are in either of the following
+status:
+The number of remote paths is 0 (unspecified).
+The number of remote paths is less than the minimum number.
+FA04 You cannot create the GAD pair, because the emulation type of the volume that has
+been specified as the primary volume is not OPEN-V.
+FA05 You cannot create the GAD pair, because the volume that has been specified as the
+primary volume is a migration volume of a product of another company.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 587/616
+
+=== Page 588 ===
+Error code
+(SSB2)
+Details
+FA07 The pair status of the volume that has been specified as the primary volume is not
+SMPL.
+FA08 The pair status of the volume that has been specified as the primary volume is not PSUS
+or PSUE.
+FA09 There is a pinned track on the volume that has been specified as the primary volume.
+FA0A You cannot create the GAD pair, because the volume that has been specified as the
+primary volume is blocked.
+FA0B You cannot create the GAD pair, because the volume that has been specified as the
+primary volume is in one of the following statuses:
+Blocked
+Being formatted
+Read only
+A pool to which the volume specified as the primary volume belongs contains a
+pool volume that is not in the normal status
+FA0C You cannot create the GAD pair, because the volume that has been specified as the
+primary volume is a mainframe volume.
+FA0D You cannot create the GAD pair because the virtual emulation type of the P-VOL is not
+supported.
+FA0E You cannot create the GAD pair, because the volume that has been specified as the
+primary volume is not a virtual volume of Dynamic Provisioning, Dynamic Tiering, or
+active flash.
+FA0F The device type of the volume that has been specified as the primary volume is not
+supported.
+FA10 You cannot create the GAD pair because the secondary volume is in an unusable status.
+FA12 You cannot create the pair, because the GAD reserve attribute has been set for the
+volume that was specified as the primary volume.
+FA13 The specified volume is being used by TrueCopy.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 588/616
+
+=== Page 589 ===
+Error code
+(SSB2)
+Details
+FA14 The specified volume is being used by Universal Replicator.
+FA15 The GAD pair operation cannot be performed due to one of the following reasons:
+The volume that has been specified as the primary volume of GAD is a primary
+volume of Thin Image which is being restored.
+The volume that has been specified as the secondary volume of GAD is a
+primary volume of Thin Image.
+The specified volume is a secondary volume of Thin Image.
+The specified volume is being used for Diff Clone operation in the VASA
+environment.
+FA16 The specified P-VOL or S-VOL is being used by ShadowImage. With the current
+ShadowImage pair status or pair attribute, you cannot perform GAD pair operations.
+FA17 The specified volume is being used by Volume Migration.
+FA18 The specified P-VOL or S-VOL is being used by ShadowImage. With the current
+ShadowImage pair status or pair attribute, you cannot perform GAD pair operations.
+FA1B You cannot create the GAD pair, because the information about the virtual storage
+machine at the primary site disagrees with the one at the secondary site.
+FA1C The access attribute set by Data Retention Utility for the primary volume cannot be
+transferred to the secondary volume because Data Retention Utility is not installed in the
+storage system at the secondary site.
+FA1D You cannot create the GAD pair, by using the specified secondary volume because of
+either one of the following two reasons:
+The specified secondary volume is already used for the other GAD pair.
+The information about the GAD pair still remains only in the secondary volume.
+FA1E You cannot create the GAD pair, because the primary volume is a command device.
+FA1F You cannot create the GAD pair, because the secondary volume is a command device.
+FA20 Internal process is taking time for the specified P-VOL. Retry the operation after a while.
+FA21 You cannot create or resynchronize the GAD pair, because the differential bitmap area
+cannot be secured due to either of the following reasons:
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 589/616
+
+=== Page 590 ===
+Error code
+(SSB2)
+Details
+The primary storage system does not have enough available shared memory.
+The DP pool of the volume specified as the P-VOL does not have enough
+available capacity.
+FA23 Internal process is taking time for the specified S-VOL. Retry the operation after a while.
+FA24 You cannot create the GAD pair, because the specified secondary storage system's
+microcode (for VSP 5000 series) or firmware (for VSP Gx00 models and VSP Fx00
+models) version does not support GAD consistency groups.
+FA25 The operation on the GAD pair failed. The T10 PI attribute setting for the primary volume
+is not the same as for the secondary volume.
+FA26 The operation failed because the microcode version of the local storage system or the
+remote storage system does not support GAD pair operation using nondisruptive
+migration.
+FA27 You cannot create the GAD pair, because the attribute of the volume specified as a P-
+VOL is not supported.
+FA28 You cannot resynchronize or swap-resync the GAD pair in a GAD+UR configuration,
+because the following conditions are not satisfied (both must be satisfied):
+The volume must be used as both a GAD P-VOL and a UR P-VOL.
+The volume must be used as both a GAD S-VOL and a UR delta resync P-VOL.
+FA29 You cannot create the GAD pair, because the volume that has been specified as the
+secondary volume is not installed or is a command device.
+FA2A You cannot create the GAD pair, because the volume that has been specified as the
+secondary volume is in the intervention-required condition.
+FA2B You cannot create the GAD pair, because the volume that has been specified as the
+secondary volume is blocked.
+FA2C The secondary volume is in an unusable status.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 590/616
+
+=== Page 591 ===
+Error code
+(SSB2)
+Details
+FA2F The create pair operation failed for either of the following reasons:
+An I/O error occurred in the S-VOL.
+The S-VOL cannot be used.
+FA30 The pair status of the volume that has been specified as the secondary volume is not
+PSUS or PSUE.
+FA31 The pair status of the volume that has been specified as the secondary volume is not
+SMPL.
+FA32 There is a pinned track on the volume that has been specified as the secondary volume.
+FA33 You cannot create the GAD pair, because the volume that has been specified as the
+secondary volume is in one of the following statuses:
+Blocked
+Being formatted
+Read only
+FA34 The operation cannot be performed because the specified CTG ID is outside the
+available range on the remote storage system.
+FA35 The GAD pair cannot be created due to one of the following reasons:
+The volume specified as the secondary volume is blocked.
+A pool to which the volume specified as the secondary volume belongs contains
+a pool volume that is not in the normal status.
+FA36 You cannot create or resynchronize the GAD pair, because the remote storage system's
+microcode (for VSP 5000 series) or firmware (for VSP Gx00 models and VSP Fx00
+models) version does not support pair creation using volumes that are not DP-VOLs.
+FA37 You cannot create the GAD pair, because the volume that has been specified as the
+secondary volume is a migration volume of a product of another company.
+FA38 You cannot create the GAD pair, because the volume that has been specified as the
+secondary volume is not OPEN-V.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 591/616
+
+=== Page 592 ===
+Error code
+(SSB2)
+Details
+FA3A You cannot create the GAD pair, because the capacity of the volume that has been
+specified as the secondary volume is larger than the maximum capacity of a GAD pair
+that can be created.
+FA3B The GAD pair operation failed because the volume that has been specified as the
+secondary volume is being used by nondisruptive migration.
+FA3C The device type of the volume that has been specified as the secondary volume is not
+supported.
+FA3D You cannot create the GAD pair, because the attribute of the volume specified as an S-
+VOL is not supported.
+FA3E The controller emulation types of the storage systems at the primary site and the
+secondary site are inconsistent.
+FA3F The global-active device feature is not installed in the storage systems at the secondary
+site.
+FA40 The shared memory that is required to create a GAD pair is not installed on the storage
+system at the secondary site.
+FA41 The volume that has been specified as the secondary volume is not installed.
+FA42 You cannot create or resynchronize the GAD pair, because the storage system cache at
+the secondary site is in one of the following statuses:
+One side is blocked or is transitioning to being blocked
+One side is recovering.
+Recovering
+FA43 You cannot create the GAD pair, because the remote path from the storage system at
+the secondary site to the storage system at the primary site is in either of the following
+status:
+The number of remote paths is 0 (unspecified).
+The number of remote paths is less than the minimum number.
+FA44 You cannot create the GAD pair, because the volume that has been specified as the
+secondary volume is a mainframe volume.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 592/616
+
+=== Page 593 ===
+Error code
+(SSB2)
+Details
+FA46 You cannot create the GAD pair, because the volume that has been specified as the
+secondary volume is not a virtual volume of Dynamic Provisioning, Dynamic Tiering, or
+active flash.
+FA48 The volume operation failed because the provisioning types or attributes of the P-VOL
+and the S-VOL are different.
+FA49 You cannot create the pair, because the serial numbers of the storage systems for the
+primary volume and the secondary volume are the same.
+FA4B You cannot create the pair, because the GAD reserve attribute is not set for the
+secondary volume.
+FA4C You cannot create the pair, because no virtual LDEV ID is set for the secondary volume.
+FA4D No LU path to the specified secondary volume is defined.
+FA4E You cannot create the GAD pair, because the capacities of the primary volume and the
+secondary volume are different.
+FA4F No LU path to the specified secondary volume is defined.
+FA50 One of the following is incorrect:
+A primary volume parameter (port name, host group ID, LUN ID)
+A secondary volume parameter (port name, host group ID, LUN ID)
+FA59 Timeout of communication between the storage system at the primary site and the
+storage system at the secondary site has occurred due to either of the following
+occurring:
+A physical path between the storage system at the primary site and the storage
+system at the secondary site is overloaded or the path has a failure.
+The storage system at the primary site or secondary site is overloaded.
+FA5B You cannot create the GAD pair, because the remote paths from the storage system at
+the primary site to the storage system at the secondary site are in one of the following
+states:
+The number of remote paths is 0 (unspecified).
+The requirement for the minimum number of paths is not met.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 593/616
+
+=== Page 594 ===
+Error code
+(SSB2)
+Details
+FA60 You cannot create a pair, because the remote storage system product or its microcode
+version does not support the global-active device function.
+FA62 You cannot create the GAD pair, because no virtual LDEV ID is set for the volume
+specified as the primary volume.
+FA63 Failed to create the GAD pair. An external volume for which the Data Direct Mapping
+attribute is enabled is specified as the primary volume.
+FA64 Failed to create the GAD pair. An external volume for which the Data Direct Mapping
+attribute is enabled is specified as the secondary volume.
+FA65 Failed to create the GAD pair. The Data Direct Mapping attribute of the volume that was
+specified as the secondary volume is enabled, but the M-DKC firmware version does not
+support the functionality for mapping external volumes with a capacity exceeding 4TB.
+FA66 Failed to create the GAD pair. The Data Direct Mapping attribute of the volume that was
+specified as the secondary volume is enabled, but the Data Direct Mapping attribute of
+the volume that was specified as the primary volume is disabled.
+FA67 Failed to create the GAD pair. The Data Direct Mapping attribute of the volume that was
+specified as the secondary volume is enabled, but the R-DKC firmware version does not
+support the functionality for mapping external volumes with a capacity exceeding 4TB.
+FA69 The GAD pair cannot be created or resynchronized because the firmware version of the
+local storage system does not support the combination of SLU and global-active device.
+FA6A You cannot create or resynchronize the GAD pair because no quorum disk volume is set
+for the GAD P-VOL and the RCU does not support configurations without quorum disk
+volume.
+FA6B You cannot create or resynchronize the GAD pair because the setting of the Add
+Quorum Disk without LDEV option differs between the primary and secondary storage
+systems.
+FA6C The GAD pair cannot be created or resynchronized because the firmware version of the
+remote storage system does not support the combination of SLU and global-active
+device.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 594/616
+
+=== Page 595 ===
+Error code
+(SSB2)
+Details
+FA6E The GAD pair cannot be created because a combination of volumes with the SLU or
+ALU attributes is not specified.
+FA70 The GAD pair cannot be created because the specified mirror ID is the same as the one
+of a UR pair created using the specified volume.
+FA73 The GAD pair cannot be created or resynchronized because the remote storage system
+does not support I/O preference mode when remote path failed.
+FA9C The pair operation cannot be performed because the LDEV specified as a P-VOL or an
+S-VOL is already assigned to the namespace on the NVM subsystem.
+FA9D A GAD pair cannot be created because one of the LDEVs specified as the P-VOL and
+the S-VOL is registered as a namespace, and the other is registered as an LU.
+FA9E A GAD pair cannot be created because the namespace ID or the NVM subsystem ID
+differs between the LDEVs specified as the P-VOL and the S-VOL.
+FA9F A GAD pair cannot be created because the LDEVs specified as the P-VOL and the S-
+VOL are registered as namespaces, and a UR pair has been created using the LDEVs.
+FB30 The command cannot be executed because the shared memory cannot be accessed.
+FB40 A GAD pair cannot be created because the virtual storage machine information differs
+between the specified volume and a volume in the consistency group that contains the
+specified volume.
+FB41 You cannot create the GAD pair, because the operation by the consistency group is
+performed in the consistency group to which the specified volume is registered.
+FB42 You cannot create the GAD pair, because the operation from the remote storage system
+or the processing of the suspension by failure is performed in the consistency group to
+which the specified volume is registered.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 595/616
+
+=== Page 596 ===
+Error code
+(SSB2)
+Details
+FB43 You cannot create the GAD pair in the consistency group to which the specified volume
+is registered, because either of the following volumes exists on the storage system that
+has the secondary volume:
+The primary volume whose pair status is COPY
+The volume whose I/O mode is Local
+FB44 You cannot create the GAD pair in the consistency group to which the specified volume
+is registered, because either of the following volumes exists on the storage system that
+has the primary volume.
+The secondary volume whose pair status is COPY
+The volume whose I/O mode is Block
+FB45 You cannot create the GAD pair, because the suspension by failure occurs in the
+consistency group to which the specified volume is registered.
+FB46 You cannot create the GAD pair, because you specify a value that is out of range as the
+consistency group ID.
+FB47 You cannot create the GAD pair, because the number of GAD pairs registered in one
+consistency group or mirror has reached the maximum.
+FB48 You cannot create the GAD pair, because you specify a different quorum disk ID from the
+ID used by the GAD pair registered in the consistency group.
+FB49 You cannot create the GAD pair, because you specify a different mirror ID from the ID
+used by the GAD pair registered in the consistency group.
+FB4A The GAD pair cannot be created or resynchronized because the consistency group
+contains a GAD pair with a different I/O preference mode when remote path failed.
+FB50 The pair operation failed because the operation by the consistency group is performed in
+the consistency group to which the specified volume is registered.
+FB51 You cannot resynchronize or swap resynchronize the GAD pair, because the operation
+from the remote storage system or the processing of the suspension by failure is
+performed in the consistency group to which the specified volume is registered.
+FB54 You cannot resynchronize or swap resynchronize the GAD pair, because the suspension
+by failure occurs in the specified consistency group.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 596/616
+
+=== Page 597 ===
+Error code
+(SSB2)
+Details
+FB60 You cannot suspend the GAD pair, because the processing of the suspension by the
+consistency group is performed in the consistency group to which the specified volume is
+registered.
+FB61 You cannot suspend the GAD pair, because either of the following volumes exists in the
+consistency group in the storage system that receives a request to suspend a pair.
+The secondary volume whose pair status is COPY
+The volume whose I/O mode is Block
+FB62 You cannot suspend the GAD pair, because either of the following volumes exists in the
+consistency group in the paired storage system of the storage system that receives a
+request to suspend a pair.
+The primary volume whose pair status is COPY
+The volume whose I/O mode is Local
+FB63 You cannot suspend the GAD pair, because the suspension by failure occurs in the
+specified consistency group.
+FB64 You cannot suspend the GAD pair, because the processing of the resynchronization by
+the consistency group is performed in the consistency group to which the specified
+volume is registered.
+FB65 You cannot suspend the GAD pair by the consistency group, because the operation by
+the volume is performed in the specified consistency group.
+FB6E You cannot swap suspend the GAD pairs registered to a consistency group by volume.
+FB70 You cannot delete the GAD pair, because the operation by the consistency group is
+performed in the consistency group to which the specified volume is registered.
+FB71 You cannot delete the GAD pair, because the suspension by failure occurs in the
+consistency group to which the specified volume is registered.
+FB80 The paircreate command or the pairresync command was rejected for one of the
+following reasons:
+You specified the -fg option. When you specify the -fg option, confirm that the
+microcode version of the primary storage system supports GAD consistency
+groups.
+The specified quorum disk ID is out of range.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 597/616
+
+=== Page 598 ===
+Error code
+(SSB2)
+Details
+If none of the above applies, contact customer support.
+FB92 You cannot create or resynchronize the GAD pair, because the differential bitmap area
+cannot be secured due to either of the following reasons:
+The secondary storage system does not have enough available shared memory.
+The DP pool of the volume specified as the S-VOL does not have enough
+available capacity.
+FBB0 A request to delete the GAD pair was received, but the pair cannot be deleted because
+the volume paired with the specified volume is shared with ShadowImage, Volume
+Migration, or nondisruptive migration.
+FBB1 A request to delete the GAD pair was received, but the pair cannot be deleted because
+the volume paired with the specified volume is shared with Thin Image.
+FBE0 The command operating on the GAD pair was rejected because the -f data or -f status
+option was specified for the paircreate or pairresync command.
+FBE1 The command operating on the GAD pair was rejected because the -SM block or -SM
+unblock option was specified for the paircreate or pairresync command.
+FBE8 The command operating on the GAD pair was rejected because the -P option was
+specified for the pairsplit command.
+FBE9 The command operating on the GAD pair was rejected because the -rw option was
+specified for the pairsplit command.
+FBEA The command operating on the GAD pair was rejected because the -RB option was
+specified for the pairsplit command.
+FBEB The command operating on the GAD pair was rejected because the -SM block or -SM
+unblock option was specified for the pairsplit command.
+FC10 The command was rejected because the storage system of the specified volume is in
+one of the following states:
+The storage system includes microcode that does not support GAD.
+The GAD feature is not installed.
+If none of the above applies, contact customer support.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 598/616
+
+=== Page 599 ===
+Error code
+(SSB2)
+Details
+FC12 The same operation or a different operation is already being executed.
+FC13 An operation to suspend the pair is being processed because an error was detected.
+FC14 You cannot execute the command, because you specify a different consistency group ID
+from the ID of the consistency group to which the specified volume is registered.
+FC16 The operation cannot be performed because the pair operation is being performed in a
+different GAD pair created using the specified volume of the GAD pair.
+FC18 The operation cannot be performed because a different GAD pair created using the
+specified volume is in a status that the specified GAD pair operation cannot be
+performed.
+FC19 The operation cannot be performed because a different GAD pair created using the
+specified volume is in a status that does not support data migration.
+FC20 You cannot create a pair for one of the following reasons:
+The primary storage system does not have enough available shared memory.
+The DP pool of the volume specified as the P-VOL does not have enough
+available capacity.
+No shared memory is installed in the primary storage system.
+No Resource Partition Manager license is installed in the storage system of the
+specified volume.
+The GAD license capacity in the storage system of the specified volume is
+insufficient.
+FC21 You cannot create a pair for one of the following reasons:
+The secondary storage system does not have enough available shared memory.
+The DP pool of the volume specified as the S-VOL does not have enough
+available capacity.
+No shared memory is installed in the secondary storage system.
+No Resource Partition Manager license is installed in the storage system of the
+volume to be paired with the specified volume.
+The GAD license capacity in the storage system of the volume to be paired with
+the specified volume is insufficient.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 599/616
+
+=== Page 600 ===
+Error code
+(SSB2)
+Details
+FC22 You cannot create a pair for one of the following reasons:
+The pair status of the specified volume is not SMPL.
+The specified volume is a single volume or is not the primary volume in the GAD
+pair.
+FC23 You cannot create a pair for one of the following reasons:
+The pair status of the volume to be paired with the specified volume is not SMPL
+or COPY.
+The volume to be paired with the specified volume is a single volume or is not the
+secondary volume in the GAD pair.
+FC24 You cannot create a pair at the primary site for either one of the following two reasons:
+The capacity of the specified volume is being expanded.
+The pool containing the specified volume is being initialized.
+The volume does not have a virtual LDEV ID.
+FC25 You cannot create or resynchronize a pair at the secondary site for one of the following
+reasons:
+The capacity of the volume to be paired with the specified volume is being
+expanded.
+The pool of the volume paired with the specified volume is being initialized.
+The virtual LDEV ID of the volume to be paired with the specified volume is
+duplicated in the virtual storage machine.
+You specified the virtual LDEV ID at the primary site the same as the actual
+LDEV ID at the secondary site from the volume to be paired with the specified
+volume. However, the actual information of the virtual emulation type (including
+the settings for CVS and LUSE) or the virtual SSID is different from the virtual
+information.
+The virtual LDEV ID of the volume to be paired with the specified volume is
+already in use.
+The number of LUN paths defined in the volume to be paired with the specified
+volume exceeds the number of LUN paths that can be used by ALUA.
+The ALUA settings do not match between the primary and the secondary
+volumes.
+FC26 You cannot create a pair, because verification of the remote path between storage
+systems failed in the storage system of the specified volume.
+FC27 You cannot create a pair, because verification of the remote path between storage
+systems failed in the storage system of the volume to be paired with the specified
+volume.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 600/616
+
+=== Page 601 ===
+Error code
+(SSB2)
+Details
+FC28 You cannot create a pair for one of the following reasons:
+The mirror count for a single volume is depleted for the specified volume.
+The GAD pairs in two different mirrors are already created using the specified
+volume.
+The pair management table of the specified volume is depleted.
+A GAD pair is already created using the specified volume registered as a
+namespace.
+FC29 You cannot create a pair for one of the following reasons:
+The mirror count for a single volume is depleted for the volume to be paired with
+the specified volume.
+The GAD pairs in two different mirrors are already created using the volume to be
+paired with the specified volume.
+The pair management table of the volume to be paired with the specified volume
+is depleted.
+A GAD pair is already created using the specified volume registered as a
+namespace.
+FC2A You cannot create a pair for one of the following reasons:
+The storage system is in an internal process or the configuration is being
+changed due to a different operation.
+The specified mirror ID is the same as the one of a different GAD pair created
+using the specified volume.
+FC2B The operation cannot be performed because the storage system is enabling or disabling
+ALUA mode. Wait a while, and then try again.
+FC2C The GAD pair cannot be created with the -nocopy option specified because a GAD pair
+has already been created with the specified volume.
+FC2D The GAD pair cannot be created because the specified quorum disk ID is the same as
+the one of a different GAD pair created using the specified volume.
+FC2E The GAD pair cannot be created because a different GAD pair is already created using
+the specified secondary volume of the GAD pair.
+FC30 The pair resynchronization or swap resync was rejected for one of the following reasons:
+The pair status of the volume specified for the pair resynchronization is not PSUS
+or PSUE.
+The volume specified for the pair resynchronization is not the primary volume of
+the GAD pair.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 601/616
+
+=== Page 602 ===
+Error code
+(SSB2)
+Details
+The I/O mode of the volume specified for the pair resynchronization is Block.
+The pair status of the volume paired with the volume specified for the swap
+resync is not PSUS or PSUE.
+The I/O mode of the volume paired with the volume specified for the swap resync
+is not Block.
+FC31 The pair resynchronization or swap resync was rejected for one of the following reasons:
+The pair status of the volume specified for the swap resync is not SSWS.
+The volume specified for the swap resync is not the secondary volume of the
+GAD pair.
+The I/O mode of the volume specified for the swap resync is Block.
+The pair status of the volume paired with the volume specified for the pair
+resynchronization is not SSUS or PSUE.
+The I/O mode of the volume paired with the volume specified for the pair
+resynchronization is not Block.
+FC32 You cannot resynchronize or swap resynchronize the GAD pair for one of the following
+reasons:
+You execute the command with specifying the consistency group ID to the
+volume that is not registered to the consistency group.
+You execute the command without specifying the consistency group ID to the
+volume that is registered to the consistency group.
+You execute the swap resynchronization by the volume to the volume that is
+registered in the consistency group.
+FC33 The GAD pair cannot be resynchronized because the capacity of the primary and
+secondary volumes is not the same.
+FC38 A request to suspend a pair was received, but the pair cannot be suspended because
+the specified volume meets one of the following conditions:
+An instruction specifying that the primary volume be suspended is directed at the
+secondary volume.
+An instruction specifying that the secondary volume be suspended is directed at
+the primary volume.
+The pair status is not PAIR or COPY.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 602/616
+
+=== Page 603 ===
+Error code
+(SSB2)
+Details
+FC39 A request to suspend a pair was received, but the pair cannot be suspended because
+the volume paired with the specified volume meets one of the following conditions:
+The paired volume is the primary volume, but an instruction specifies that the
+primary volume be suspended.
+The paired volume is the secondary volume, but an instruction specifies that the
+secondary volume be suspended.
+The pair status is not PAIR or COPY.
+FC3A You cannot suspend the GAD pair for either of the following reasons:
+You execute the command with specifying the consistency group ID to the
+volume that is not registered in the consistency group.
+You execute the command without specifying the consistency group ID to the
+volume that is registered in the consistency group.
+FC40 A request to delete a pair was received, but the pair cannot be deleted because the
+specified volume meets one of the following conditions:
+An instruction specifying that the primary volume be deleted is directed at the
+secondary volume.
+An instruction specifying that the secondary volume be deleted is directed at the
+primary volume.
+The pair status is not PSUS, SSUS, SSWS, or PSUE.
+The I/O mode is not Local.
+The volume is shared with a Universal Replicator pair.
+FC41 A request to delete a pair was received, but the pair cannot be deleted because the
+volume paired with the specified volume meets one of the following conditions:
+The paired volume is the primary volume, but an instruction specifies that the
+primary volume be deleted.
+The paired volume is the secondary volume, but an instruction specifies that the
+secondary volume be deleted.
+The pair status is not PSUS, SSUS, SSWS, or PSUE.
+The I/O mode is not Block.
+The volume is shared with a Universal Replicator pair.
+FC44 The request to delete the virtual LDEV ID forcibly was rejected because the volume of
+the specified GAD pair is the target volume of nondisruptive migration.
+FC49 You cannot change the I/O mode because the specified volume is not a GAD pair
+volume.
+FC4A You cannot change the I/O mode because the pair is not suspended.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 603/616
+
+=== Page 604 ===
+Error code
+(SSB2)
+Details
+FC7E A request to create a pair, resynchronize a pair, or perform a swap resync was received,
+but the request was rejected because the status of the quorum disk meets one of the
+following conditions:
+The ID of the specified quorum disk is out of range.
+The quorum disk has not been created.
+The specified remote storage system is not the same as when the quorum disk
+was created.
+The same quorum disk ID is allocated to separate external volumes in the
+storage systems at the primary and secondary sites.
+The quorum disk is blocked.
+An error occurred on the external path between the storage systems at the
+primary and secondary sites and the external storage system for the quorum
+disk.
+The quorum disk was used to suspend the pair.
+Table. Error codes and details when operating CCI (when SSB1 is B90A)
+Error code
+(SSB2)
+Details
+B928 The command was rejected because the volume status is SMPL.
+Table. Error codes and details when operating CCI (when SSB1 is B912)
+Error code
+(SSB2)
+Details
+B96D The command was rejected because the volume status is SMPL.
+SIM reports of GAD operations
+If a storage system requires maintenance, a SIM is issued and displayed in Device Manager - Storage
+Navigator. A SIM is also issued when the pair status of a primary or secondary GAD volume changes. SIMs are
+categorized into service, moderate, serious, and acute according to their severity.
+The GAD operation history appears in the History window and displays the most recent operations, up to a
+maximum of 8,192 operations, within the last seven days. If the history information of more than 8,192
+operations is generated within seven days, the excess information is deleted in the order from oldest to newest.
+In addition, whenever the date changes, the information on the oldest date is deleted from the stored
+information and the information older than seven days is not shown.
+If SNMP is installed on the storage systems, SIMs trigger an SNMP trap that is sent to the corresponding
+server. For details about SNMP operations, see the Hitachi Alert Notification Guide.
+Procedure for recovering pinned track of a GAD volume
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 604/616
+
+=== Page 605 ===
+To recover the pinned track and secure the entire data integrity of the pair at the same time, follow this
+procedure:
+1. Connect to the storage system of the primary site for a GAD pair that contains the pinned track volume,
+and then select a correct CU.
+2. Remove the GAD pair that contains the pinned track volume.
+3. Perform a normal procedure for recovering data from the pinned track. Use the pinned track recovery
+procedure of the OS that is being used, or contact customer support.
+4. Use the Create GAD Pairs window to create the pair. Make sure to select Entire for Initial Copy Type.
+Restoring pair statuses when a GAD consistency group contains local I/O mode
+pairs and block I/O mode pairs
+When a GAD pair is suspended due to a failure, if a GAD consistency group contains pairs whose volumes are
+in Local I/O mode and pairs in Block I/O mode, you can restore pair statuses in the consistency group after
+recovering from the failure.
+When using GAD and UR, delete UR pairs and UR delta resync pairs first.
+After restoring the status of pairs in the consistency group, re-create UR delta resync pairs and UR pairs.
+Restoring pair statuses in the consistency group when the primary
+volume is at the primary site
+When a GAD pair is suspended due to a failure and the primary volume is at the primary site, you can restore
+pair statuses in the consistency group after recovering from the failure.
+1. Resynchronize a suspended pair.
+When the I/O mode of the primary volume is Local, resynchronize the pair by specifying the primary
+volume.
+Command example:
+ pairresync -g oraHA -d dev0 -IH0
+2. At the secondary site, swap suspend the pair by specifying a consistency group.
+Command example:
+pairsplit -g oraHA -RS -IH1
+3. At the secondary site, swap resynchronize the pair by specifying a consistency group.
+Command example:
+pairresync -g oraHA -swaps -IH1
+4. At the primary site, swap suspend the pair by specifying a consistency group.
+Command example:
+pairsplit -g oraHA -RS -IH0
+5. At the primary site, swap resynchronize the pair by specifying a consistency group.
+Command example:
+pairresync -g oraHA -swaps -IH0
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 605/616
+
+=== Page 606 ===
+Restoring pair statuses in the consistency group when the primary
+volume is at the secondary site
+When a GAD pair is suspended due to a failure and the primary volume is at the secondary site, you can
+restore pair statuses in the consistency group after recovering from the failure.
+1. Resynchronize a suspended pair.
+When the I/O mode of the primary volume is Local, resynchronize the pair by specifying the primary
+volume.
+Command example:
+ pairresync -g oraHA -d dev0 -IH1
+2. At the primary site, swap suspend the pair by specifying a consistency group.
+Command example:
+pairsplit -g oraHA -RS -IH0
+3. At the primary site, swap resynchronize the pair by specifying a consistency group.
+Command example:
+pairresync -g oraHA -swaps -IH0
+4. At the secondary site, swap suspend the pair by specifying a consistency group.
+Command example:
+pairsplit -g oraHA -RS -IH1
+5. At the secondary site, swap resynchronize the pair by specifying a consistency group.
+Command example:
+pairresync -g oraHA -swaps -IH1
+Troubleshooting when GAD pair creation fails with SSB = FB48 (HDvM - SN error
+code 06205 208077)
+Use this procedure to troubleshoot if GAD pair creation fails with SSB = FB48 (error code 06205 208077 when
+operated from HDvM - SN).
+Follow one of the two choices for creating a GAD pair.
+If a GAD pair cannot be created with SSB = FB48 (HDvM - SN error code 06205 208077), specify the
+same Quorum disk ID as the GAD pair in the consistency group specified as the destination, and then
+create the pair again.
+If a GAD pair cannot be created even if you specify the same Quorum disk ID as the GAD pair in the
+specified target consistency group, register the pair in the consistency group using the following
+procedure:
+a. Create a pair without registering the pair in a consistency group.
+Make sure to specify the same Quorum disk ID as the GAD pair in the consistency group in
+which you want to register the pair.
+Command example:
+paircreate -g oraHA -d dev0 -vl -jq 0 -IH0
+b. Suspend the pair created in step 1 by specifying the P-VOL.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 606/616
+
+=== Page 607 ===
+Command example:
+pairsplit -g oraHA -d dev0 -IH0
+c. Resynchronize the pair suspended in step 2 with the option to register the pair in the
+consistency group by specifying the P-VOL.
+Command example:
+pairresync -g oraHA -d dev0 -fg never 1 -IH0
+Troubleshooting when GAD pair resynchronization fails with SSB = FB48 (HDvM -
+SN error code 06205 208077)
+If a GAD pair cannot be resynchronized with SSB = FB48 (HDvM - SN error code 06205 208077), restore the
+pair status and register the pair in the consistency group using the following procedure.
+1. Verify that the target pair is suspended.
+Command example:
+pairdisplay -g oraHA -d dev0 -IH0
+2. Delete the target pair.
+Command example:
+pairsplit -g oraHA -d dev0 -IH0
+3. Retry the pair creation without registering the pair in a consistency group.
+Make sure to specify the same Quorum disk ID as the GAD pair in the consistency group in which you
+want to register the pair.
+Command example:
+paircreate -g oraHA -d dev0 -vl -jq 0 -IH0
+4. Suspend the pair created in step 3 by specifying the P-VOL.
+Command example:
+pairsplit -g oraHA -d dev0 -IH0
+5. Resynchronize the pair suspended in step 4 with the option to register the pair in the consistency group
+by specifying the P-VOL.
+Command example:
+pairresync -g oraHA -d dev0 -fg never 1 -IH0
+Correspondence between GUI operations
+and CLI commands
+You can perform global-active device operations using either the GUI or the CLI, whichever you prefer, but a
+few operations can be performed using only the GUI (for example, editing remote replica options) or only the
+CLI (for example, disaster recovery procedures).
+Correspondence between GUI operations and CCI commands
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 607/616
+
+=== Page 608 ===
+The following tables show the correspondence between CCI commands and Device Manager - Storage
+Navigator operations. For details about GUI operations, see the Online Help for global-active device.
+Table. Correspondence between GUI operations and CCI commands: configuration operations
+Operation GUI CCI
+Supported? Supported? Command
+Edit ports1 Yes Yes raidcom modify port
+Add remote connections Yes4 Yes raidcom add rcu
+Select external path groups Yes2 Yes raidcom add
+external_grp
+Create external volumes Yes2 Yes raidcom add ldev
+Add quorum disks Yes Yes raidcom modify ldev
+Create virtual storage
+machines (resource groups)
+No Yes raidcom add
+resource
+Reserve host group IDs No Yes raidcom add
+resource
+Delete virtual LDEV IDs
+(release reserve attribute)
+Yes3 Yes raidcom unmap
+resource
+Reserve LDEV IDs Yes3 Yes raidcom add
+resource
+Assign GAD reserve attribute Yes Yes raidcom map
+resource
+Create host groups Yes3 Yes raidcom add
+host_grp
+Create pools Yes3 Yes raidcom add dp_pool
+Create virtual volumes Yes3 Yes raidcom add ldev
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 608/616
+
+=== Page 609 ===
+Operation GUI CCI
+Supported? Supported? Command
+Add LU paths Yes3 Yes raidcom add lun
+Notes:
+1. Applies only to VSP 5000 series. You do not need to set the ports on VSP Gx00 models and VSP
+Fx00 models.
+2. See the Hitachi Universal Volume Manager User Guide.
+3. See the Provisioning Guide for your system.
+4. In a configuration where VSP E590 or VSP E790 is connected to the following storage systems, you
+cannot perform operations involving remote paths from HDvM - SN on a storage system other than
+VSP E590 and VSP E790. Perform operations involving remote paths from CCI.
+VSP G/F350, G/F370, G/F700, G/F900: microcode version earlier than 88-08-01-xx/xx
+VSP E990: microcode version earlier than 93-04-01-xx/xx
+In a configuration where the following storage systems are connected with each other, you cannot
+perform operations involving remote paths from HDvM - SN on VSP 5000 series. Perform operations
+involving remote paths from CCI.
+VSP 5000 series (all versions) and VSP E1090
+Table. Correspondence between GUI operations and CCI commands: pair operations
+Operation Parameter GUI CCI
+Supported? Supported? Command Option
+Create GAD
+pairs
+Fence Level No1 Yes paircreate -f never
+Copy Pace Yes Yes paircreate -c <size>
+No initial copy Yes Yes paircreate -nocopy
+Registration to a
+consistency group
+Yes Yes paircreate -fg never
+<CTG ID>
+ALUA mode
+change
+Yes Yes raidcom modify
+ldev
+-
+alua{enable
+| disable}
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 609/616
+
+=== Page 610 ===
+Operation Parameter GUI CCI
+Supported? Supported? Command Option
+I/O preference
+mode when
+remote path failed
+No Yes paircreate -pr pvol
+Suspend pairs P-VOL
+specification
+Yes Yes pairsplit -r
+S-VOL
+specification
+Yes2 Yes pairsplit -RS
+Suspend consistency groups Yes Yes pairsplit None3
+Resync pairs P-VOL
+specification
+Yes Yes pairresync
+S-VOL
+specification
+Yes Yes pairresync -swaps
+Copy Pace Yes Yes pairresync -c <size>
+Registration to a
+consistency
+group4
+Yes Yes pairresync -fg never
+<CTG ID>
+ALUA mode
+change
+Yes Yes raidcom modify
+ldev
+-
+alua{enable
+| disable}
+I/O preference
+mode when
+remote path failed
+No Yes pairresync -pr{pvol |
+disable}
+Resync
+consistency
+groups
+None Yes Yes pairresync None3
+ALUA mode
+change
+Yes Yes raidcom modify
+ldev
+-
+alua{enable
+| disable}
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 610/616
+
+=== Page 611 ===
+Operation Parameter GUI CCI
+Supported? Supported? Command Option
+Delete pairs P-VOL
+specification
+Yes Yes pairsplit -S
+S-VOL
+specification
+Yes Yes pairsplit -R
+Delete pairs
+forcibly5
+P-VOL
+specification
+(Enable is
+specified for
+Volume Access.)
+Yes Yes pairsplit -SFV
+P-VOL
+specification
+(Disable is
+specified for
+Volume Access.)
+Yes Yes pairsplit -SF
+S-VOL
+specification
+(Enable is
+specified for
+Volume Access.)
+Yes Yes pairsplit -RFV
+S-VOL
+specification
+(Disable is
+specified for
+Volume Access.)
+Yes Yes pairsplit -RF
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 611/616
+
+=== Page 612 ===
+Operation Parameter GUI CCI
+Supported? Supported? Command Option
+Notes:
+1. The fence level is set to Never automatically.
+2. If you want to suspend a pair registered to a consistency group from the storage system that contains
+the S-VOL, you must use the Suspend Consistency Groups window. You cannot suspend a pair
+registered to a consistency group from the storage system that contains the S-VOL by selecting the
+S-VOL on the GAD Pairs tab in the Remote Replication window and opening the Suspend Pairs
+window.
+3. When you suspend or resynchronize pairs registered to a consistency group without specifying any
+option, the pairs are suspended or resynchronized by the consistency group.
+4. When you resynchronize pairs not registered to a consistency group, you can register the pairs to a
+consistency group.
+5. Delete pairs forcibly when the I/O mode of both P-VOL and S-VOL is Block.
+Table. Correspondence between GUI operations and CCI commands: displaying status
+Operation Parameter GUI CCI
+Supported? Supported? Command Option
+View pair
+properties
+I/O mode Yes Yes pairdisplay -fxce or
+-fxde
+Status Yes Yes pairdisplay -fxc or
+-fxce
+View consistency
+group properties
+Consistency
+group ID
+Yes Yes pairdisplay -fxc or -fxce
+Consistency
+group status
+Yes No None
+View pair synchronization rate Yes Yes pairdisplay -fxc
+View remote connection properties Yes Yes raidcom get rcu
+View virtual storage machines Yes Yes raidcom get
+resource
+-key opt
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 612/616
+
+=== Page 613 ===
+Operation Parameter GUI CCI
+Supported? Supported? Command Option
+Check quorum
+disks
+Information
+about quorum
+disk
+Yes Yes raidcom get ldev
+Quorum disk
+status
+No Yes raidcom get quorum
+Check the status
+of volumes
+Existence of a
+virtual LDEV ID
+Yes* Yes raidcom get ldev
+Existence of the
+GAD reserve
+attribute
+Yes* Yes raidcom get ldev
+View the ALUA mode Yes Yes raidcom get ldev
+View the asymmetric access status Yes* Yes raidcom get host_grp
+*See the Provisioning Guide for your system.
+Table. Correspondence between GUI operations and CCI commands: changing settings
+Operation Parameter GUI CCI
+Supported? Supported? Command Option
+Edit remote replica options Yes No None
+Edit virtualization
+management
+settings
+Virtual LDEV ID Yes1 Yes raidcom map
+resource
+raidcom unmap
+resource
+-virtual_ldev_
+id <ldev#>
+Virtual emulation
+type (including
+CVS and LUSE
+settings)
+Yes1 Yes raidcom map
+resource
+-emulation
+<emulation
+type>
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 613/616
+
+=== Page 614 ===
+Operation Parameter GUI CCI
+Supported? Supported? Command Option
+Virtual SSID Yes1 Yes raidcom map
+resource
+-ssid <ssid>
+Edit quorum
+disks
+Read Response
+Guaranteed
+Time When
+Quorum
+Monitoring
+Stopped
+Yes Yes raidcom modify
+quorum
+-timeout
+<timeout>
+Remove quorum disks Yes Yes raidcom modify ldev
+Release GAD reserve attribute Yes Yes raidcom unmap
+resource
+-virtual_ldev_
+id reserve
+Delete pairs
+forcibly2
+P-VOL
+specification
+(Enable is
+specified for
+Volume Access.)
+Yes Yes pairsplit -SFV
+P-VOL
+specification
+(Disable is
+specified for
+Volume Access.)
+Yes Yes pairsplit -SF
+S-VOL
+specification
+(Enable is
+specified for
+Volume Access.)
+Yes Yes pairsplit -RFV
+S-VOL
+specification
+(Disable is
+specified for
+Volume Access.)
+Yes Yes pairsplit -RF
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 614/616
+
+=== Page 615 ===
+Operation Parameter GUI CCI
+Supported? Supported? Command Option
+Edit remote
+connection
+options
+RIO MIH time Yes3 Yes raidcom modify
+rcu
+-rcu_option
+<mpth> <rto>
+<rtt>
+Add remote paths Yes3 Yes raidcom add rcu_path
+Remove remote paths Yes3 Yes raidcom delete rcu_path
+Remove remote connections Yes3 Yes raidcom delete rcu
+Change the I/O mode forcibly (to
+Local) Yes Yes
+Pairsplit -iomd local
+Change the I/O mode forcibly (to
+Block) Yes Yes
+Pairsplit -iomd block
+Notes:
+1. See the Provisioning Guide for your system.
+2. Delete pairs forcibly when the I/O mode of both P-VOL and S-VOL is Block.
+3. In a configuration where VSP E590 or VSP E790 is connected to the following storage systems, you
+cannot perform operations involving remote paths from HDvM - SN on a storage system other than
+VSP E590 and VSP E790. Perform operations involving remote paths from CCI.
+VSP G/F350, G/F370, G/F700, G/F900: microcode version earlier than 88-08-01-xx/xx
+VSP E990: microcode versino earlier than 93-04-01-xx/xx
+In a configuration where VSP 5000 series (all versions) and VSP E1090 are connected with each
+other, you cannot perform operations involving remote paths from HDvM - SN on VSP 5000 series.
+Perform operations involving remote paths from CCI.
+Parameter range for CCI options
+The following table shows the range of parameters that can be set for CCI options. For details about CCI
+commands, see the Command Control Interface Command Reference.
+Parameter Range
+Mirror ID (MU#) VSP F350, F370, F700, F900, VSP G350, G370, G700, G900: 0
+to 3
+VSP E series: 0 to 3
+VSP 5000 series: 0 to 3
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 615/616
+
+=== Page 616 ===
+Parameter Range
+CTG ID VSP E990, VSP E1090: 0 to 255
+VSP E590 and VSP E790: 0 to 127
+VSP F350, VSP F370, VSP F700, VSP G350, VSP G370VSP
+G700: 0 to 127
+VSP F900, VSP G900: 0 to 255
+VSP 5000 series: 0 to 1023
+Quorum ID VSP F350, F370, F700, F900, VSP G350, G370, G700, G900, :
+0 to 31
+VSP E series: 0 to 31
+VSP 5000 series: 0 to 31
+Path group ID VSP F350, F370, F700, F900, VSP G350, G370, G700, G900: 0
+to 255
+VSP E series: 0 to 255
+VSP 5000 series: 0 to 255
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 616/616
+

@@ -1,0 +1,680 @@
+=== Page 100 ===
+Other paths are used when failures occur in the paths (including alternate paths) that should be used for
+normal operations. Host mode option (HMO) 78, the nonpreferred path option, must be configured to specify
+nonpreferred paths, which are used when failures occur.
+For example, if servers and storage systems are connected in a cross-path configuration, I/O response is
+prolonged because the primary-site server is distant from the secondary storage system, and the secondary-
+site server is distant from the primary storage system. Normally in this case you use paths between the primary
+server and primary storage system and paths between the secondary server and secondary storage system. If
+a failure occurs in a path used in normal circumstances, you will use the paths between the primary server and
+secondary storage system, and paths between the secondary server and primary storage system.
+When the settings are applied to HDLM, the attribute of the HDLM path to which HMO 78 was set changes to
+non-owner path. The attribute of the HDLM path to which HMO 78 was not set changes to owner path. For
+details, see the document for HDLM version 8.7.0 or later for VSP 5100 and VSP 5500, the document for
+HDLM version 8.8.1 or later for VSP 5200 and VSP 5600, or the document for HDLM version 8.0.1 or later for
+VSP E series.
+Hitachi Dynamic Link Manager
+Hitachi Dynamic Link Manager (HDLM) allows you to specify alternate paths to be used for normal global-
+active device operations. Other paths are used when failures occur in the paths (including alternate paths) that
+should be used for normal operations. Host mode option (HMO) 78, the nonpreferred path option, must be
+configured to specify nonpreferred paths, which are used when failures occur.
+For example, if servers and storage systems are connected in a cross-path configuration, I/O response is
+prolonged because the primary-site server is distant from the secondary storage system, and the secondary-
+site server is distant from the primary storage system. Normally in this case you use paths between the primary
+server and primary storage system and paths between the secondary server and secondary storage system. If
+a failure occurs in a path used in normal circumstances, you will use the paths between the primary server and
+secondary storage system, and paths between the secondary server and primary storage system.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 100/616
+
+=== Page 101 ===
+After you incorporate the storage system settings to HDLM, the attribute of the HDLM path to which HMO 78
+was set changes to non-owner path. If HMO 78 is not set to the path, the HDLM path attribute changes to
+owner path.
+Planning physical paths
+When configuring physical paths to connect the storage systems at the primary and secondary sites, make
+sure that the paths can handle all of the data that could be transferred to the primary and secondary volumes
+under all circumstances.
+When you plan physical paths, keep in mind the required bandwidth, Fibre Channel or iSCSI data path
+requirements, and whether you plan a direct connection, a connection using switches, or a connection using
+channel extenders.
+You can use the same protocol for data paths between a host and a storage system and between primary and
+secondary storage systems. When different protocols are used in the data paths (for example, Fibre Channel
+data paths between the host and storage system and iSCSI data paths between the storage systems), make
+sure the timeout period for commands between the host and the storage system is equal to or greater than the
+timeout period for commands between the storage systems.
+To establish iSCSI connections between the storage systems, make sure to use ports on the 10-Gbps iSCSI
+channel board. The 25-Gbps iSCSI channel board cannot be used for iSCSI connections between the storage
+systems.
+CAUTION:
+You can use iSCSI data paths between a host and storage system. However, if a failover to the secondary
+occurs or you are using this in an active/active configuration, the remote side will not have the same reserves
+as the primary and data corruption can occur.
+Determining the required bandwidth
+You must have sufficient bandwidth to handle all data transfers at all workload levels. The amount of required
+bandwidth depends on the amount of server I/O to the primary volumes.
+To identify the required bandwidth, you must first collect the write workload data under all workload conditions,
+including peak write workload, and then measure and analyze the data. You can use performance-monitoring
+software such as Hitachi Tuning Manager or Performance Monitor to collect the workload data.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 101/616
+
+=== Page 102 ===
+Fibre Channel connections
+You can use Fibre Channel connections for direct connections, switch connections, and extender connections.
+Use short-wave (optical multi-mode) or long-wave (optical single-mode) optical fibre cables to connect the
+storage systems at the primary and secondary sites. The required cables and network relay devices differ
+depending on the distance between the primary and secondary storage systems, as described in the following
+table.
+Distance between
+storage systems
+Cable type Network relay device
+Up to 1.5 km Short wave (optical multi-mode) Switches are required if the
+distance is 0.5 to 1.5 km.
+1.5 to 10 km Long wave (optical single-mode)* Not required.
+10 to 30 km Long wave (optical single-mode)* Switches must be used.
+30 km or longer Communication line An authorized third-party channel
+extender is required.
+* Long wave cannot be used for FCoE (VSP 5000 series).
+No special settings are required for the storage system if switches are used in a Fibre Channel environment.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 102/616
+
+=== Page 103 ===
+Long-wave (optical single-mode) cables can be used for direct connection at a maximum distance of 10 km.
+The maximum distance that might result in the best performance differs depending on the link speed, as shown
+in the following table. For details about the availability of serial-channel GAD connections, contact customer
+support.
+Link speed Maximum distance for best performance
+1 Gbps (VSP 5000
+series)
+10 km
+2 Gbps (VSP 5000
+series)
+6 km
+4 Gbps 3 km
+8 Gbps 2 km
+16 Gbps 1 km
+32 Gbps (VSP Gx00
+models)
+0.6 km
+iSCSI data path requirements
+You can use iSCSI connections for direct connections, switch connections, and extender connections.
+The following table lists the requirements and cautions for systems using iSCSI data paths. For details about
+the iSCSI interface, see the Provisioning Guide.
+Item Requirement
+Remote paths If iSCSI is used for a remote path, the setting value for Blocked Path Monitoring must
+be set to at least 40 seconds (default). If the setting value for Blocked Path
+Monitoring is less than 40 seconds, the path might be blocked due to a delay in the
+network such as many switches in a spanning tree protocol (STP) network or a long
+distance connection.
+Physical paths To add a remote path to a path group, you should configure the remote paths
+by using the same protocol. The configuration containing both of the Fibre
+Channel and iSCSI connections might impact the performance.
+Before replacing Fibre Channel or iSCSI physical paths, remove the GAD
+pair and the remote path that are using the physical path to be replaced.
+Using the same protocol in the physical path between the host and a storage
+system, or between storage systems is recommended.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 103/616
+
+=== Page 104 ===
+Item Requirement
+As in the example below, if protocols are mixed, set the same or a greater
+command timeout value between the host and a storage system than
+between storage systems.
+Example:
+Physical path between the host and a storage system: Fibre Channel
+Physical path between storage systems: iSCSI
+To establish iSCSI connections between the storage systems, make sure to
+use ports on the 10-Gbps iSCSI channel board. The 25-Gbps iSCSI channel
+board cannot be used for iSCSI connections between the storage systems.
+Ports When the parameter settings of an iSCSI port are changed, the iSCSI
+connection is temporarily disconnected and then reconnected. To minimize
+the impact on the system, change the parameter settings when the I/O load is
+low.
+If you change the settings of an iSCSI port connected to the host, a log might
+be output on the host, but this does not indicate a problem. In a system that
+monitors system logs, an alert might be output. If an alert is output, change
+the iSCSI port settings, and then check if the host is reconnected.
+When you use an iSCSI interface between storage systems, disable Delayed
+ACK in the Edit Ports window. By default, Delayed ACK is enabled.
+If Delayed ACK is enabled, it might take time for the host to recognize the
+volume used by a GAD pair. For example, when the number of volumes is
+2,048, it takes up to 8 minutes.
+Do not change the default setting (enabled) of Selective ACK for ports.
+In an environment in which a delay occurs in a line between storage systems,
+such as long-distance connections, you must set an optimal window size of
+iSCSI ports in storage systems at the primary and secondary sites after
+verifying various sizes. The maximum value you can set is 1,024 KB. The
+default window size is 64 KB, so you must change this setting.
+iSCSI ports do not support the fragmentation (splitting packets) functionality.
+When the value for the maximum transfer unit (MTU) of a switch is smaller
+than the MTU value of the iSCSI port, packets are lost, and communication
+might not be performed correctly. The MTU value for the iSCSI port must be
+greater than 1500. Set the same MTU value (or greater) for the switch as the
+iSCSI port. For more information about the MTU setting and value, see the
+switch manual.
+In a WAN environment in which the MTU value is smaller than 1500,
+fragmented data cannot be sent or received. In this environment, set a
+smaller value for the maximum segment size (MSS) of the WAN router
+according to the WAN environment, and then connect the iSCSI port.
+Alternatively, use iSCSI in an environment in which the MTU value is 1500 or
+greater.
+When using a remote path on the iSCSI port for which virtual port mode is
+enabled, use the information about the iSCSI port that has virtual port ID (0).
+You cannot use virtual port IDs other than 0 as a virtual port.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 104/616
+
+=== Page 105 ===
+Item Requirement
+On the VSP Gx00 models and VSP Fx00 models, a port can be used for
+connections to the host (target attribute) and to a storage system (initiator
+attribute). However, to minimize the impact on the system if a failure occurs
+either in the host or in a storage system, you should connect the port for the
+host and for the storage system to separate CHBs.
+Network setting Disable the spanning tree setting for a port on a switch connected to an
+iSCSI port. If the spanning tree function is enabled on a switch, packets do
+not loop through a network when the link is up or down. When this happens,
+packets might be blocked for about 30 seconds. If you need to enable the
+spanning tree setting, enable the Port Fast function of the switch.
+In a network path between storage systems, if you use a line that has a
+slower transfer speed than the iSCSI port, packets are lost, and the line
+quality is degraded. Configure the system so that the transfer speed for the
+iSCSI ports and the lines is the same.
+Delays in lines between storage systems vary depending on system
+environments. Validate the system to check the optimal window size of the
+iSCSI ports in advance. If the impact of the line delay is major, consider using
+devices for optimizing or accelerating the WAN.
+When iSCSI is used, packets are sent or received using TCP/IP. Because of
+this, the amount of packets might exceed the capacity of a communication
+line, or packets might be resent. As a result, performance might be greatly
+affected. Use Fibre Channel data paths for critical systems that require high
+performance.
+Connection types
+Three types of connections are supported for GAD physical paths: direct, switch, and channel extenders.
+You can use CCI to configure ports and topologies.
+Establish bidirectional physical path connections from the primary to the secondary storage system and from
+the secondary to the primary storage system.
+Direct connection
+You can connect two storage systems directly to each other.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 105/616
+
+=== Page 106 ===
+You can use the following host mode option (HMO) to improve response time of host I/O by improving
+response time between the storage systems for distance direct connections (up to 10 km Long Wave) when
+the open package is used.
+HMO 51 (Round Trip Set Up Option)
+Note: If you use iSCSI, the HMO settings become invalid.
+For more information about HMOs, see the Provisioning Guide for your storage system.
+The fabric and topology settings depend on the settings of packages, the protocol used for the connection
+between the storage systems, and the setting of HMO 51. The link speed that can be specified differs for each
+condition.
+Table.
+Package name Protocol HMO 51 setting Fabric setting Topology:
+remote
+replication
+ports
+Link speed that
+can be
+specified
+CHB(FC32G) 32GbpsFC OFF OFF FC-AL 4 Gbps
+8 Gbps
+  
+ON OFF FC-AL 4 Gbps
+8 Gbps
+  
+OFF OFF Point-to-Point 16 Gbps
+32 Gbps
+  
+ON OFF Point-to-Point 16 Gbps
+32 Gbps
+Connection using switches
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 106/616
+
+=== Page 107 ===
+You can use host mode options to improve response times when switches are used for distance connections.
+Note: You do not need to set the port attributes on VSP G/F350, G/F370, G/F700, G/F900 models, VSP E
+series.
+Switches from some vendors require F_port.
+You can use the following host mode option (HMO) to improve response time of host I/O by improving
+response time between the storage systems when switches are used for distance connections (up to
+approximately 500 km with a round-trip response of 20 ms or less) and the open package is used.
+HMO 51 (Round Trip Set Up Option)
+For details about HMOs, see the Provisioning Guide for the storage system.
+The fabric and topology settings depend on the settings of packages, and protocol used for the connection
+between storage systems, and the HMO 51 setting. The link speed that can be specified differs on each
+condition.
+Table.
+Package name Protocol HMO 51 setting Fabric setting Topology:
+Initiator and
+RCU Target
+Link speed that
+can be
+specified
+CHB(FC32G) 32GbpsFC OFF ON Point-to-Point 4 Gbps
+8 Gbps
+16 Gbps
+32 Gbps
+CHB(FC32G)
+(VSP G/F350,
+G/F370,
+G/F700,
+G/F900, VSP E
+series)
+32GbpsFC ON ON Point-to-Point 4 Gbps
+8 Gbps
+16 Gbps
+32 Gbps
+* 4HF32R (4 ports, FC 32 Gbps Ready Package) supports multiple transfer speed protocol. Depending on
+the mounted SFP parts, you can use either 16 Gbps or 32 Gbps protocol.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 107/616
+
+=== Page 108 ===
+Connection using channel extenders
+You should use channel extenders and switches for long-distance connections (up to 500 km and the round trip
+time is 20 ms or less). Set Fabric to ON and topology to Point-to-Point for the remote replication ports.
+Note: You do not need to set the port attributes on VSP G/F350, G/F370, G/F700, G/F900 models, VSP E
+series.
+Note:
+When the primary and secondary storage systems are connected using switches with a channel
+extender, and multiple data paths are configured, the capacity of data to be transmitted might
+concentrate on particular switches, depending on the configuration and the settings of switch routing.
+Contact customer support for more information.
+Make sure that your channel extenders can support remote I/O. For details, contact customer support.
+Create at least two independent physical paths (one per cluster) between the primary and secondary
+storage systems for hardware redundancy for this critical element.
+If you plan to use more than 4,000 pairs, when creating pairs you should restrict the number of pairs to
+4,000 or less per physical path to distribute the load across multiple physical paths.
+Planning ports (VSP 5000 series)
+Data is transferred from Bidirectional ports in one storage system to Bidirectional ports in the other system.
+After identifying the peak write workload, which is the amount of data transferred during peak periods, you can
+determine the amount of bandwidth and the number of Bidirectional ports required.
+The following describes the port attributes that you must set on the VSP 5000 series.
+Target port: Connect the storage system to the host servers. When a server issues a write request, the
+request is sent from a Target port on the storage system to a VSP 5000 series volume. Target ports
+cannot be used as RCU Target ports for remote copy.
+Bidirectional port: Used as the initiator or target for remote copy or for connection with external storage
+systems. A bidirectional port can have one of the following four port attributes. Although a bidirectional
+port can also be used to connect a host server, we do not recommend this use when you consider
+performance.
+Initiator ports
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 108/616
+
+=== Page 109 ===
+Send remote copy commands and data to the RCU Target ports on a connected storage
+system. One Initiator port can be connected to a maximum of 64 RCU Target ports.
+CAUTION:
+Do not add or delete a remote connection or add a remote path at the same time that the SCSI
+path definition function is in use.
+RCU Target ports
+Receive remote copy commands and data from the Initiator ports on a connected storage
+system. One RCU Target port can be connected to a maximum of 16 Initiator ports.
+The number of remote paths that can be specified does not depend on the number of ports. The
+number of remote paths can be specified for each remote connection.
+Target ports
+Connect the storage system to the host servers. When a server issues a write request, the
+request is sent from a Target port on the storage system to a VSP 5000 series volume.
+External ports
+Connect the storage system to external storage systems or iSCSI-attached servers configured
+using Universal Volume Manager. The external storage system or iSCSI-attached server for the
+GAD quorum disk is connected to an external port on the primary and secondary storage
+systems.
+Fibre Channel used as remote paths
+Before configuring a system using Fibre Channel, there are restrictions that you need to consider. For details
+about Fibre Channel, see the Provisioning Guide for your system.
+When you use Fibre Channel as a remote path, if you specify Auto for Port Speed, specify 10 seconds
+or more for Blocked Path Monitoring. If you want to specify 9 seconds or less, do not set Auto for Port
+Speed.
+If the time specified for Blocked Path Monitoring is not long enough, the network speed might be
+slowed down or the period for speed negotiation might be exceeded. As a result, paths might be
+blocked.
+Restrictions on NVMe connections
+The following list provides requirements and cautions that apply when you configure the system by using
+NVMe-oF for the connection between the host and the storage system. For more information about NVMe-oF,
+see the Provisioning Guide for Open Systems.
+Remote paths (when using NVMe-oF)
+The configuration in which NVMe-oF is used for a remote path is not supported.
+Physical paths between the host and the storage system (when using NVMe-oF)
+For the timeout period for the commands between the host and the storage system, set a value that is
+equal to or greater than the timeout period for the commands between the storage systems.
+Pair creation by using an NVMe-oF volume and a Fibre Channel or iSCSI volume with an LU path
+defined
+A pair that uses an NVMe-oF volume (on which a namespace on the NVM subsystem with an NVM
+subsystem port added is defined) and a Fibre Channel or iSCSI volume (with an LU path defined)
+cannot be created. The following table lists whether pair creation is available by combining a P-VOL
+and an S-VOL.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 109/616
+
+=== Page 110 ===
+P-VOL S-VOL Pair creation
+NVMe-oF NVMe-oF Yes
+NVMe-oF Fibre Channel or iSCSI No
+Fibre Channel or iSCSI NVMe-oF No
+Fibre Channel or iSCSI Fibre Channel or iSCSI Yes
+Configuration that uses a volume connected to a host via NVMe-oF
+The following restrictions apply when a volume connected to a host via NVMe-oF is used as a volume
+of a GAD pair.
+The Reservation command is not supported.
+The NVM subsystem ID must be the same between the NVM subsystems with namespaces of
+a P-VOL and an S-VOL defined. For the NVM subsystem ID used on the S-VOL, make sure to
+specify the same NVM subsystem ID as the NVM subsystem with the namespace of the P-VOL
+defined. If the same NVM subsystem ID as the P-VOL is already used on the secondary storage
+system, the virtual NVM subsystem ID can be used. For more information, see (2) Reserving an
+NVM subsystem ID for a resource group.
+The namespace ID must be the same between the namespaces of the P-VOL and the S-VOL.
+To create the namespace of the S-VOL, make sure to specify the same namespace ID as the
+namespace of the P-VOL.
+Configuration that is used with Universal Replicator
+A GAD pair created by using a volume connected to a host via NVMe-oF cannot be used with Universal
+Replicator. Using the volumes connected to hosts via NVMe-oF are not supported in the following
+configurations or operations:
+3DC delta resync configuration with GAD and UR
+Environment configuration with GAD and UR
+UR environment migration by using GAD
+GAD and UR environment migration by using GAD
+Pair operation by using CCI
+To use a volume connected to a host via NVMe-oF, specify a pair volume using a dummy LU. For more
+information, see the topic related to the pair operations on namespaces for NVMe-oF in the Command
+Control Interface User and Reference Guide.
+Planning the quorum disk
+If you use an external storage system, it must be prepared for the GAD quorum disk. If you use a disk in a
+server as the quorum disk, you do not need to prepare the external storage system for the quorum disk.
+The minimum quorum disk size is 12,292 MB (25,1774,016 blocks).
+Installation of the external storage system
+Where you install the external storage system depends on the number of sites in your configuration. In a three-
+site configuration, you install the external storage system in a third site away from the primary and secondary
+sites. I/O from servers continues if any failure occurs at the primary site, the secondary site, or the site where
+the external storage system is installed.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 110/616
+
+=== Page 111 ===
+In a two-site configuration, you install the external storage system at the primary site. If failure occurs at the
+secondary site, I/O from servers will continue. However, if a failure occurs at the primary site, I/O from servers
+will stop.
+At the secondary site, you cannot install any external storage system for quorum disks.
+Note: When you use iSCSI in the remote paths between the primary storage system and the external storage
+system for the quorum disk or between the secondary storage system and the external storage system for the
+quorum disk, the quorum disk blockade might occur due to one remote path failure.
+Relationship between the quorum disk and number of remote
+connections
+When you use multiple remote connections, you should prepare as many quorum disks as remote connections
+to avoid the possibility of a single remote connection failure causing the suspension of the GAD pairs that are
+using the other normal remote connections.
+Simultaneously, you must make a combination of one quorum disk, one remote connection from the primary
+storage system to the secondary storage system, and one remote connection from the secondary storage
+system to the primary storage system.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 111/616
+
+=== Page 112 ===
+Tip: If you are planning to manage many GAD pairs using one quorum disk, if more than 8 physical paths are
+necessary for the remote connection, you can configure the system with one quorum disk for two or more
+remote connections.
+When all paths used in the remote connection are blocked, the GAD pairs will be suspended in units of quorum
+disks. In the configuration shown below, the GAD pairs that are using remote connection 1 will be suspended
+even if the failure occurred at remote connection 2. Also, when a failure occurs at the path from the volume at
+the primary site or the secondary site to the quorum disk, the GAD pairs that are using the same quorum disk
+will be suspended.
+Suspended pairs depending on failure location (quorum disk not shared)
+When the same number of quorum disks as the remote connections are used, only GAD pair that uses the
+failed remote connection, a quorum disk or a path to the quorum disk, is suspended.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 112/616
+
+=== Page 113 ===
+The GAD pair that uses the normal remote connection, quorum disk and path to the quorum disk, can keep the
+status being mirrored. The following figure shows the relationship between the failure locations and the GAD
+pair suspended by the failure.
+# Failure locations GAD pair 1 GAD pair 2
+1 Remote connection 1 from the primary site
+to the secondary site
+Suspended Not suspended
+2 Remote connection 1 from the secondary
+site to the primary site
+Suspended Not suspended
+3 Remote connection 2 from the primary site
+to the secondary site
+Not suspended Suspended
+4 Remote connection 2 from the secondary
+site to the primary site
+Not suspended Suspended
+5 Path to the quorum disk 1 Not suspended Not suspended
+6 Quorum disk 1 Not suspended Not suspended
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 113/616
+
+=== Page 114 ===
+# Failure locations GAD pair 1 GAD pair 2
+7 Path to the quorum disk 2 Not suspended Not suspended
+8 Quorum disk 2 Not suspended Not suspended
+Suspended pairs depending on failure location (quorum disk shared)
+When a quorum disk is shared by more than one connections, all GAD pairs which share a quorum disk are
+suspended, regardless of the failure locations, as shown below.
+# Failure locations GAD pair 1 GAD pair 2
+1 Remote connection 1 from the primary site
+to the secondary site
+Suspended Suspended
+2 Remote connection 1 from the secondary
+site to the primary site
+Suspended Suspended
+3 Remote connection 2 from the primary site
+to the secondary site
+Suspended Suspended
+4 Remote connection 2 from the secondary
+site to the primary site
+Suspended Suspended
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 114/616
+
+=== Page 115 ===
+# Failure locations GAD pair 1 GAD pair 2
+5 Path to the quorum disk 1 Not suspended Not suspended
+6 Quorum disk 1 Not suspended Not suspended
+Relationship between quorum disks and consistency groups
+A single quorum disk can be shared by multiple consistency groups.
+When creating GAD pairs to be registered to different consistency groups, you can specify the same quorum
+disk ID. When no volume is set for the quorum disk, the relationship is the same. In this case, no physical
+volume for the quorum disk exists, but the ID for the quorum disk is assigned.
+You can register a pair in a consistency group when creating or resynchronizing a GAD pair. However, a pair
+whose Quorum Disk ID is different from the pair in the target consistency group cannot be registered.
+Pairs registered to the same consistency group must use the same quorum disk. When creating pairs in a
+single consistency group, you cannot specify multiple quorum disk IDs.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 115/616
+
+=== Page 116 ===
+Response time from the external storage system
+You should monitor the response time of the quorum disks regularly using Performance Monitor on the primary
+or secondary storage system to detect possible issues.
+If the response time from the external storage system for quorum disks is delayed for more than one second,
+GAD pairs might be suspended by some failures. Specify External storage > Logical device > Response time
+(ms) on the monitoring objects. If the response time exceeds 100 ms, review the configuration and consider the
+following actions:
+Lower the I/O load, if the I/O load of volumes other than the quorum disk is high in the external storage
+system.
+Remove the causes of the high cache load, if the cache load is high in the external storage system.
+Lower the I/O load of the entire external storage system, when you perform maintenance of the external
+storage system. Alternatively, perform maintenance on the external storage system with settings that
+will minimize the impact to the I/O, referring to the documentation for the external storage system.
+Cache pending rate of the CLPR to which the quorum disk is assigned
+If the write-pending rate of the CLPR to which the quorum disk (external volume) on the primary or secondary
+storage systems is assigned is high, the I/O performance of the GAD pair volumes might decrease or the GAD
+pairs might be suspended by some failure.
+To address this situation:
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 116/616
+
+=== Page 117 ===
+1. Use Performance Monitor on the primary or secondary storage system to perform regular monitoring of
+the write-pending rate of the CLPR to which the quorum disks are assigned (specify Cache > Write
+Pending Rate (%) on the monitoring objects). For details, see the Performance Guide for the storage
+system.
+2. If the write-pending rate exceeds 70%, review your configuration and consider the following actions:
+Lower the I/O load in the storage system.
+If the cache load is high:
+- Lower the I/O load.
+- Migrate the quorum disk to a CLPR for which the cache load is low.
+- Add cache memory to increase the cache capacity of the storage system.
+The cache pending rate might exceed 70% temporarily due to failures on the primary and
+secondary storage systems. To prevent the I/O performance of the GAD pair volumes from
+decreasing or the GAD pairs from being suspended by failures related to this situation, the
+write-pending rate should be below 35% under normal conditions.
+Planning GAD pairs and pair volumes
+This section describes planning for differential data management, calculating the maximum number of GAD
+pairs, and the requirements for primary and secondary volumes related to the GAD configuration.
+Differential data
+Differential data is managed by the bitmap in units of tracks. A track that receives a write command while the
+pair is split is managed as differential data in the bitmap. When the pair is resynchronized, the differential data
+is copied to the S-VOL in units of tracks.
+When a GAD pair contains a DP-VOL that is larger than 4,194,304 MB (8,589,934,592 blocks), the differential
+data is managed by the pool to which the GAD pair volume is related.
+In this case, additional pool capacity (up to 4 pages, depending on the software configuration) is required for
+each increase of user data size by 4,123,168,604,160 bytes (~4 TB). For a GAD pair with a DP-VOL that is
+larger than 4,194,304 MB (8,589,934,592 blocks), data management might fail due to insufficient pool capacity.
+If this occurs, all of the P-VOL data (all tracks) is copied to the S-VOL when the pair is resynchronized.
+For instructions on releasing the differential data (pages) managed in a pool, see Releasing the differential
+data managed in a pool.
+Maximum number of GAD pairs
+The maximum number of GAD pairs per storage system is specified in Requirements and restrictions. The
+maximum number of pairs per storage system is subject to restrictions, such as the number of cylinders used
+in volumes or the number of bitmap areas used in volumes. The maximum number of pairs might be smaller
+than the number listed in the Requirements and restrictions table because the amount of used bitmap area
+differs depending on the user environment (volume size).
+When you create all pairs with DP-VOLs or external volumes, the maximum number of pairs is calculated by
+subtracting the number of quorum disks (at least one) from the maximum number of virtual volumes that can
+be defined in a storage system (total number of DP-VOLs plus external volumes: 63,231 for VSP 5000 series).
+If you do not set a volume for the quorum disk, the maximum number of pairs is 63,232.
+In the calculation formulas below, "ceiling" is the function that rounds up the value inside the parentheses to the
+next integer. "Floor" is the function that rounds down the value inside the parentheses to the next integer.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 117/616
+
+=== Page 118 ===
+Note: If the volume size is larger than 4,194,304 MB (8,589,934,592 blocks), bitmap area is not used.
+Therefore, the calculation for the bitmap areas is not necessary when creating GAD pairs with DP-VOLs that
+are larger than 4,194,304 MB (8,589,934,592 blocks).
+Calculating the number of cylinders
+To calculate the number of cylinders, start by calculating the number of logical blocks, which indicates volume
+capacity measured in blocks.
+number-of-logical-blocks = volume-capacity-in-bytes / 512
+Then use the following formula to calculate the number of cylinders:
+number-of-cylinders = ceiling(ceiling(number-of-logical-blocks / 512) / 15)
+Calculating the number of bitmap areas
+Calculate the number of bitmap areas using the number of cylinders.
+number-of-bitmap-areas = ceiling((number-of-cylinders × 15) / 122,752)
+122,752 is the differential quantity per bitmap area. The unit is bits.
+Note: You must calculate the number of required bitmap areas for each volume. If you calculate the total
+number of cylinders in multiple volumes and then use this number to calculate the number of required bitmap
+areas, the calculation results might be incorrect.
+The following are examples of correct and incorrect calculations, assuming that one volume has 10,017
+cylinders and another volume has 32,760 cylinders.
+Correct:
+ceiling((10,017 × 15) / 122,752) = 2
+ceiling((32,760 × 15) / 122,752) = 5
+The calculation result is seven bitmap areas in total.
+Incorrect:
+10,017 + 32,760 = 42,777 cylinders
+ceiling((42,777 × 15) / 122,752) = 6
+The calculation result is six bitmap areas in total.
+Calculating the number of available bitmap areas
+The total number of bitmap areas available in the storage system is:
+VSP 5000 series: 65,536
+VSP G1x00, VSP F1500: 65,536
+VSP E series: 65,536
+VSP G/F350: 36,000
+VSP G/F370, VSP G/F700, VSP G/F900: 65,536
+VSP G200: 36,000
+VSP G/F400, VSP G/F600, VSP G/F800: 65,536
+The number of bitmap areas is shared by TrueCopy, TrueCopy for Mainframe, Universal Replicator, Universal
+Replicator for Mainframe, and GAD. If you use these software products, subtract the number of bitmap areas
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 118/616
+
+=== Page 119 ===
+required for these products from the total number of bitmap areas in the storage system, and then use the
+formula in the next section to calculate the maximum number of GAD pairs. For details about calculating the
+number of bitmap areas required for the other software products, see the appropriate user guide.
+Calculating the maximum number of pairs
+Use the following values to calculate the maximum number of pairs:
+The number of bitmap areas required for pair creation.
+The total number of available bitmap areas in the storage system, or the number of available bitmap
+areas calculated in Calculating the number of available bitmap areas.
+Calculate the maximum number of pairs using the following formula with the total number of bitmap
+areas in the storage system (or the number of available bitmap areas) and the number of required
+bitmap areas, as follows:
+maximum-number-of-pairs-that-can-be-created = floor(total-number-of-bitmap-areas-in
+-storage-system / number-of-required-bitmap-areas)
+Calculate the maximum number of pairs using the already calculated necessary number of bitmap areas, and
+the number of bitmap areas in storage systems listed in the following table. The number of bitmap areas in a
+storage system is determined by the availability of shared memory extended for GAD and the storage system
+model.
+Extension status of shared
+memory for GAD
+Number of bitmap areas in storage systems
+Base (no extension) Varies depending on the model:
+VSP G1x00, VSP F1500: 0
+VSP G350, VSP F350: 3,712
+VSP G370, VSP G700, VSP F370, VSP F700: 36,000
+VSP 5000 series: 65,536
+VSP E series: 65,536
+VSP G900, VSP F900: 65,536
+With extension Varies depending on the model:
+VSP G350, VSP F350: 36,000
+VSP 5000 series: 65,536
+VSP E series: 65,536
+VSP G370, VSP G700, VSP G900, VSP F370, VSP F700, VSP F900:
+65,536
+VSP G1x00, VSP F1500: 65,536
+S-VOL resource group and storage system: same serial number and
+model
+You can create GAD pairs specifying a volume in a resource group that has the same serial number and model
+as the storage system for the S-VOL.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 119/616
+
+=== Page 120 ===
+In this case, you must specify a volume in the resource group (virtual storage machine) whose serial number
+and model are same as the secondary storage system for the P-VOL.
+When you create GAD pairs, the virtual LDEV ID of the P-VOL is copied to the virtual LDEV ID of the S-VOL. In
+the following figure, the copied virtual LDEV ID of the P-VOL is equal to the original virtual LDEV ID of the S-
+VOL. The volume in a resource group that has the same serial number and the same model as the storage
+system and whose original LDEV ID is equal to the virtual LDEV ID will be treated as a normal volume, not as a
+virtualized volume by the global storage virtualization function.
+When virtual information is copied from the P-VOL to the S-VOL and a normal volume requirement is not met,
+you cannot create GAD pairs. For example, when the copied virtual emulation type of the P-VOL is not the
+same as the original emulation type of the S-VOL. The virtual emulation type includes the virtual CVS attribute
+(-CVS).VSP E series, VSP G/F350, G/F370, G/F700, G/F900, VSP G200, G400, G600, G800, VSP F400,
+F600, F800 do not support LUSE, so volumes with the LUSE configuration (*n) cannot be specified as P-VOLs.
+Restrictions when creating an LU whose LU number is 2048 or greater
+A pair can be created using LUs whose LU numbers are 2048 to 4095 if you connect VSP 5000 series, whose
+DKCMAIN program version is 90-02-0x-xx/xx or later, as the source storage system.
+Do not try to create a pair using LUs whose LU numbers are 2048 to 4095 unless the storage system to which
+you are connecting is also VSP 5000 series, whose DKCMAIN program version is 90-02-0x-xx/xx or later.
+Failures, such as Pair Suspend, might occur if you try to create a pair using LUs whose LU numbers are 2048
+or greater and the storage system to which you are connecting is one of the following:
+A storage system other than a VSP 5000 series
+A VSP 5000 series whose DKCMAIN program version is earlier than 90-02-0x-xx/xx.
+For VSP 5000 series whose DKCMAIN program version is 90-02-0x-xx/xx or later, up to 4096 LU paths are
+possible for a Fibre Channel port or iSCSI port. These restrictions are not applied to NVMe-oF ports.
+If you set a host group for a Fibre Channel port, up to 4096 LU paths can be set for a host group. In
+addition, up to 4096 LU paths can be set for a port through the host group.
+If you configure an iSCSI target for an iSCSI port, you can configure up to 4096 LU paths for an iSCSI
+target. In addition, up to 4096 LU paths can be set for a port through the iSCSI target.
+For VSP E series, up to 2048 LU paths are possible. These restrictions are not applied to NVMe-oF ports.
+If you set a host group for a Fibre Channel port, up to 2048 LU paths can be set for a host group. In
+addition, up to 2048 LU paths can be set for a port through the host group.
+If you configure an iSCSI target for an iSCSI port, you can configure up to 2048 LU paths for an iSCSI
+target. In addition, up to 2048 LU paths can be set for a port through the iSCSI target.
+The following table lists LU numbers that can be used when different target storage systems and DKCMAIN
+program versions are connected to VSP 5000 series.
+10/7/26, 4:55 PM Global Active Device
+https://docs.hitachivantara.com/internal/api/webapp/print/0b04d192-243b-4c89-baae-528921b3b351 120/616
+

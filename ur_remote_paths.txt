@@ -1,0 +1,1194 @@
+--- PAGE 74 ---
+The operation commands (that is, for pair creation, and resynchronization) are sent from primary site initiator
+ports to secondary site RCU target ports.
+For initial or update copy, the secondary site initiator port sends the read-journal command to the primary site
+RCU target port. The data is then sent through these ports, that is, from primary site RCU target ports to
+secondary site RCU initiator ports.
+Note the following:
+An initiator port in one system must be connected to an RCU target port in the other system.
+Two or more initiator ports must be configured before you can create the UR relationship with the
+secondary storage system and create pairs. (VSP 5000 series)
+The amount of data that each port can transmit is limited. Therefore, it is critical to know the amount of
+data that will be transferred during peak periods. This knowledge will ensure that you can set up a
+sufficient number of ports as initiator and RCU target ports in order to handle all workloads.
+If your UR system supports a disaster recovery failover/failback environment, the same number of
+initiator and RCU target ports should be configured on primary and secondary storage systems to
+enable replication from the secondary site to primary site in a failover scenario.
+Up to eight paths can be established in both directions. It is recommended that you establish at least
+two independent data paths to provide hardware redundancy.
+Example configuration
+Two initiator ports on the primary storage system, with two matching RCU target ports on the secondary
+storage system.
+Four initiator ports on the secondary storage system, with four matching RCU target ports on the
+primary storage system.
+Port types
+You should know about the ports that Universal Replicator systems use for connecting storage systems to
+hosts, and for transmitting Universal Replicator commands and data between the primary and secondary
+storage systems.
+Ports have the following characteristics:
+Ports for receiving data and sending data are the same.
+Tip: Establish bidirectional logical paths between the primary and secondary sites. When setting logical
+paths, confirm that the number of logical paths from the primary site to the secondary site, and the
+number of logical paths from the secondary site to the primary site are the same.
+The amount of data that each port can transmit is limited.
+Tip:
+It is critical to know the amount of data that will be transferred during peak periods. This
+knowledge will ensure that you can set up a sufficient number of ports in order to handle all
+workloads.
+You need to determine ports for Universal Replicator and for Universal Volume Manager before
+starting operation.
+If a system supports failover for disaster recovery, set the same port size for the primary storage
+system and for the secondary storage system.
+Note: When ports are shared by primary and secondary storage systems of Universal Replicator, and
+primary and secondary storage systems of Universal Volume Manager, if you perform either of the
+following operations, I/Os stop temporarily until the processing completes:
+When a remote path and a path for Universal Volume Manager are defined, remove either of
+them.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 74/477
+
+
+--- PAGE 75 ---
+When either a remote path or a path for Universal Volume Manager is defined, define the path
+which is not defined.
+Supported data path configurations
+The data path can be configured using one of the following connection types. For port and topology setting,
+use Device Manager - Storage Navigator or CCI commands. For a switch connection, you must set the port to
+Fabric on, Point-to-Point (F-port).
+Create at least two independent data paths (one per cluster) between the primary storage system and the
+secondary storage system for hardware redundancy for this critical element. Configure the paths bidirectionally
+by using the same connection type for each path:
+A path from the primary storage system to the secondary storage system
+A path from the secondary storage system to the primary storage system
+Direct connection
+A direct connection (loop only) is a direct link between the primary and secondary arrays. NL-port (Node Loop)
+connections are supported for the data path and host-to-system path.
+Set the Fabric to OFF for the initiator port and the RCU target port.
+Set the topology to FC-AL.
+Fab settings, topology settings, and available link speeds depend on the settings of channel boards and
+protocols used for the connections between storage systems as listed in the following table. Auto can be set
+regardless of the settings of fab and topology.
+Table.
+Package name Protocol Fab setting Topology Available link
+speed
+CHB (FC32G) 32GbpsFC OFF FCAL 4 Gbps
+8 Gbps
+Auto*
+CHB (FC32G) 32GbpsFC OFF Point-to-Point 16 Gbps
+32 Gbps
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 75/477
+
+
+--- PAGE 76 ---
+Package name Protocol Fab setting Topology Available link
+speed
+Auto*
+* When the link is up with Auto setting, the link speed is automatically determined depending on the speed of
+the port to which the storage system is connected.
+Switch connection
+Switch connections push data from the local switch through a Fibre Channel link across a WAN to the remote
+switch and Fibre Channel of the secondary storage system. F-port (point-to-point) and FL-port (loop) switch
+connections are supported.
+Set the Fabric to ON for the initiator port and the RCU target port.
+Set the topology to Point-to-Point.
+Fab settings, topology settings, and available link speeds depend on the settings of channel boards and
+protocols used for the connections between storage systems as listed in the following table. Auto can be set
+regardless of the settings of fab and topology.
+Switches from some vendors, McData ED5000 for example, require an F-port.
+Package name Protocol Fab setting Topology Available link
+speed
+CHB (FC32G) 32GbpsFC ON Point-to-Point 4 Gbps
+8 Gbps
+16 Gbps
+32 Gbps
+Auto*
+* When the link is up with Auto setting, the link speed is automatically determined depending on the speed of
+the port to which the storage system is connected.
+Extender connection
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 76/477
+
+
+--- PAGE 77 ---
+Make sure that the extender supports remote I/O. Contact customer support for details.
+Set the Fabric to ON for the initiator port and the RCU target port.
+Set the topology to Point-to-Point.
+Note: When the primary and secondary storage systems are connected using switches with a channel
+extender, and multiple data paths are configured, the capacity of data to be transmitted might concentrate on
+particular switches, depending on the configuration and the settings of switch routing. For more information
+contact customer support.
+Fibre Channel data path requirements
+Multimode or single-mode optical fiber cables are required on primary and secondary storage systems. The
+type of cable and number of switches depends on the distance between primary and secondary sites, as
+specified in the following table.
+Distance Cable type Data path relay
+0 km to 1.5 km (4,920
+feet)
+Multimode shortwave Fibre Channel
+interface cables.
+Switch is required between 0.5 km to
+1.5 km.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 77/477
+
+
+--- PAGE 78 ---
+Distance Cable type Data path relay
+1.5 km to 10 km (6.2
+miles)
+Single-mode longwave optical fibre cables. Not required.
+10 km to 30 km (18.6
+miles)
+Single-mode longwave optical fibre cables. Switch is required.
+Greater than 30 km (18.6
+miles)
+Communications lines are required. Approved third-party channel
+extender products.
+With Fibre Channel connections using switches, no special settings are required for the physical storage
+system. Direct connections up to 10 km with single-mode longwave Fibre Channel interface cables are
+supported.
+Link speed determines the maximum distance you can transfer data and still achieve good performance. The
+following table shows maximum distances at which performance is maintained per link speed over single-mode
+longwave Fibre Channel.
+Link speed Distance maximum performance maintained
+4 Gbps 3 km
+8 Gbps 2 km
+16 Gbps 1 km
+32 Gbps 0.6 km
+This information is illustrated in the graphic in Additional switches. Note that the type of cable determines the
+type of SFP used for the port. Longwave cables must be connected to longwave SFPs in the storage system
+and switch. Shortwave cables must be connected to shortwave SFPs in the storage system and switch. The
+default Fibre Channel SFP type is shortwave.
+Additional switches
+When the initiator port on the primary storage system sends data to the secondary storage system, the Fibre
+Channel protocol accommodates a certain number of un-acknowledged frames before the sender must stop
+sending. These are known as buffer credits. As Fibre Channel frames are sent out, available buffer credits are
+exhausted. As acknowledgments come back, the supply of buffer credits is replenished. Because it takes
+longer for acknowledgments to return as distance increases, exhausting the supply of buffer credits becomes
+increasingly likely as distance increases.
+Adding Fibre Channel switches on either end of the replication network provides the additional credits
+necessary to overcome buffer shortages due to the network latency.
+The following figure shows data path types, switches, and distances.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 78/477
+
+
+--- PAGE 79 ---
+Fibre Channel used as remote paths
+Before configuring a system using Fibre Channel, there are restrictions that you need to consider.
+For details about Fibre Channel, see the Provisioning Guide for your system.
+When you use Fibre Channel as a remote path, if you specify Auto for Port Speed, specify 10 seconds
+or more for Blocked Path Monitoring. If you want to specify 9 seconds or less, do not set Auto for Port
+Speed.
+If the time specified for Blocked Path Monitoring is not long enough, the network speed might be
+slowed down or the period for speed negotiation might be exceeded. As a result, paths might be
+blocked.
+iSCSI data path requirements
+For the iSCSI interface, direct, switch, and channel extender connections are supported. The following table
+lists the requirements and cautions for systems using iSCSI data paths. For details about the iSCSI interface,
+see the Provisioning Guide.
+Item Requirement
+Remote paths If iSCSI is used in a remote path, Blocked Path Monitoring must be at least 40
+seconds (default). If Blocked Path Monitoring is less than 40 seconds, the path could
+become blocked bacause of a delaying factor on the network, such as the spanning
+tree of a switch.
+Physical paths To add a remote path to a path group, it is recommended to configure the
+remote paths by using the same protocol. The configuration containing both
+of the Fiber Channel and iSCSI connections might impact the performance.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 79/477
+
+
+--- PAGE 80 ---
+Item Requirement
+Before replacing Fibre Channel or iSCSI physical paths, remove the UR pair
+and the remote path that are using the physical path to be replaced.
+Using the same protocol in the physical path between the host and a storage
+system, or between storage systems is recommended.
+As in the example below, if protocols are mixed, set the same or a greater
+command timeout value between the host and a storage system than
+between storage systems.
+Example:
+- Physical path between the host and a storage system: Fibre Channel
+- Physical path between storage systems: iSCSI
+To establish iSCSI connections between the storage systems, make sure to
+use ports on the 10-Gbps iSCSI channel board. The 25-Gbps iSCSI channel
+board cannot be used for iSCSI connections between the storage systems.
+Ports When the parameter settings of an iSCSI port are changed, the iSCSI
+connection is temporarily disconnected and then reconnected. To minimize
+the impact on the system, change the parameter settings when the I/O load is
+low.
+If you change the settings of an iSCSI port connected to the host, a log might
+be output on the host, but this does not indicate a problem. In a system that
+monitors system logs, an alert might be output. If an alert is output, change
+the iSCSI port settings, and then check if the host is reconnected.
+When you use an iSCSI interface between storage systems, disable Delayed
+ACK in the Edit Ports window in HDvM - SN, or execute the raidcom modify
+port -delayed_ack_mode disable command in CCI. By default, Delayed ACK
+is enabled.
+If Delayed ACK is enabled, it might take time for the host to recognize the
+volume used by a UR pair. For example, when the number of volumes is
+2,048, it takes up to 8 minutes.
+Do not change the default setting (enabled) of Selective ACK for ports.
+In an environment in which a delay occurs in a line between storage systems,
+such as long-distance connections, you must set an optimal window size of
+iSCSI ports in storage systems at the primary and secondary sites after
+verifying various sizes. The maximum value you can set is 1,024 KB. The
+default window size is 64 KB, so you must change this setting.
+iSCSI ports do not support fragment processing (dividing a packet). When the
+maximum transmission unit (MTU) of a switch is smaller than that of an iSCSI
+port, packets might be lost, and data cannot be transferred correctly. Set the
+same MTU value (or greater) for the switch as the value used for the iSCSI
+port. For more information about the MTU setting and value, see the switch
+manual.
+Note, however, that you cannot set an MTU value of 1500 or smaller for
+iSCSI ports. In a WAN environment in which the MTU value is less than
+1500, fragmented data cannot be transferred. In this case, lower the
+maximum segment size (MSS) of the WAN router according to the WAN
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 80/477
+
+
+--- PAGE 81 ---
+Item Requirement
+environment, and then connect to an iSCSI port. Alternatively, use a WAN
+environment in which the MTU value is at least 1500.
+When using a remote path on the iSCSI port for which virtual port mode is
+enabled, use the information about the iSCSI port that has virtual port ID (0).
+You cannot use virtual port IDs other than 0 as a virtual port.
+A port can be used for connections to the host (target attribute) and to a
+storage system (initiator attribute). However, to minimize the impact on the
+system if a failure occurs either on the host or in a storage system, you
+should connect the port for the host and for the storage system to separate
+CHBs.
+Network setting Disable the spanning tree setting for a port on a switch connected to an
+iSCSI port. If the spanning tree function is enabled on a switch, packets do
+not loop through a network when the link is up or down. When this happens,
+packets might be blocked for about 30 seconds. If you need to enable the
+spanning tree setting, enable the Port Fast function of the switch.
+In a network path between storage systems, if you use a line that has a
+slower transfer speed than the iSCSI port, packets are lost, and the line
+quality is degraded. Configure the system so that the transfer speed for the
+iSCSI ports and the lines is the same.
+Delays in lines between storage systems vary depending on system
+environments. Validate the system to check the optimal window size of the
+iSCSI ports in advance. If the impact of the line delay is major, consider using
+devices for optimizing or accelerating the WAN.
+When iSCSI is used, packets are sent or received using TCP/IP. Because of
+this, the amount of packets might exceed the capacity of a communication
+line, or packets might be resent. As a result, performance might be greatly
+affected. Use Fibre Channel data paths for critical systems that require high
+performance.
+Restrictions when using NVMe-oF
+The following restrictions apply when you configure the system by using NVMe over Fibre Channel (NVMe-oF)
+for the connection between hosts and the storage system. For details about the supported storage systems
+and DKCMAIN microcode versions for using NVMe-oF, see System requirements. For details about NVMe-oF,
+see the Provisioning Guide for Open Systems.
+Restrictions on remote paths
+Configurations using NVMe-oF for a remote path are not supported.
+Restrictions on physical paths between hosts and the storage system
+Set a larger value for the timeout time of command execution between hosts and the storage system than the
+timeout time of command execution between the storage systems.
+Restrictions on a mixed use with LU path definition using Fibre Channel or iSCSI
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 81/477
+
+
+--- PAGE 82 ---
+A pair cannot be created in the combination of NVMe-oF volume (a volume that is set as a namespace on the
+NVM subsystem for which NVM subsystem ports have been added) and Fibre Channel or iSCSI volume (a
+volume to which LU path is set). The following table indicates combinations that can or cannot create a pair.
+P-VOL S-VOL A pair can be created
+NVMe-oF NVMe-oF Yes
+NVMe-oF Fibre Channel or iSCSI No
+Fibre Channel or iSCSI NVMe-oF No
+Fibre Channel or iSCSI Fibre Channel or iSCSI Yes
+Restrictions on a 3DC configuration
+3DC configurations that use a volume connected to a host by using NVMe-oF are not supported.
+Restrictions on connection with other storage systems
+For details about the combinations of storage systems that support the P-VOL and S-VOL connected to a host
+by using NVMe-oF, contact customer support.
+Restrictions on pair operations using CCI
+When you use a volume connected to a host by using NVMe-oF as a pair volume, specify the pair volume as a
+dummy LU. For details, see the relevant topic in the Command Control Interface User and Reference Guide.
+UR configuration operations
+Configuring Universal Replicator requires you to understand and follow a configuration workflow.
+For details about GAD 3DC delta resync (GAD+UR) configuration operations, see GAD 3DC delta resync
+(GAD+UR) operations.
+Configuration workflow
+The configuration workflow lists the tasks necessary to prepare your storage systems for Universal Replicator.
+You must have Storage Administrator (Remote Copy) role to perform Universal Replicator operations. Be sure
+to check the prerequisites for each procedure (in "Before you begin"). Some tasks are performed from both
+primary and secondary storage systems. Other tasks are performed from one or the other.
+Perform the following tasks to configure your systems for Universal Replicator operations:
+1. Define the Fibre Channel or iSCSI port attributes. See Defining Fibre Channel or iSCSI port attributes
+(VSP 5000 series).
+2. Set up remote paths between the primary and secondary storage systems. See Configuring primary
+and secondary storage systems for UR.
+3. Register journal volumes in a journal. See Creating journals and adding journal volumes.
+4. Assign an MP unit to a journal. See Assigning an MP unit to a journal.
+When you create a 3DC multi-target configuration in which three UR sites are combined, perform this
+step, and then perform the procedure described in Workflow for 3DC multi-target configuration with
+three UR sites.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 82/477
+
+
+--- PAGE 83 ---
+When you create a 3DC cascade configuration in which three UR sites are combined, perform this step,
+and then perform the procedure described in Workflow for 3DC cascade configuration with three UR
+sites.
+A 3DC multi-target configuration with three UR sites and a 3DC cascade configuration with three UR
+sites are supported in version 90-01-42 or later (VSP 5000 series). When you use journals created
+using earlier versions in a 3DC multi-target configuration with three UR sites or in a 3DC cascade
+configuration with three UR sites, split or resynchronize the journals for each mirror, or add pairs to the
+journals.
+(VSP E series) Before the initial copy operations, you might also want to add more remote paths. See
+Configuring additional remote paths. You can also specify the number of volumes to copy at one time.
+For information, see Changing the maximum initial copy activities option.
+Workflow for 3DC multi-target configuration with three UR sites
+You must create two UR pairs for the two mirrors, create a delta resync pair, and allocate remote command
+devices to finish creating a 3DC multi-target configuration with three UR sites.
+When you create a 3DC multi-target configuration with three UR sites, you must perform the following
+procedure after step 4 in Configuration workflow .
+1. Create a UR pair for the first mirror in the primary site. Specify from 0 to 3 for the mirror ID when you
+create a UR pair.
+2. Wait until the UR pair status has changed to PAIR.
+3. Create a UR pair for the second mirror in the primary site. Specify the same master journal volume and
+P-VOL used for the first mirror. Specify from 0 to 3 for the mirror ID. Assign a mirror ID not used in step
+1.
+4. Wait until the UR pair status has changed to PAIR. To create a 3DC multi-target configuration using the
+delta resync, perform the following procedure from steps 5 to 7.
+5. Create a UR delta resync pair with the S-VOLs in the two secondary sites by doing the following:
+Specify the S-VOL of the first mirror in the secondary site as the P-VOL.
+Specify the S-VOL of the second mirror in the secondary site as the S-VOL.
+Specify from 0 to 3 for the mirror ID. Assign a mirror ID not used in steps 1 and 3.
+Note: Specify the P-VOL and S-VOL for the delta resync pair for convenience. When you actually
+perform a delta resync operation, the failover destination site is used as the P-VOL.
+6. Allocate remote command devices for each two mirror IDs in the primary site.
+7. Allocate remote command devices for a mirror ID of the UR delta resync pair in each secondary site.
+Note:
+When you delete a UR pair of the first mirror created in step 1 or delete a UR pair of the second mirror
+created in the step 3, the delta resync mirror's UR pair created in step 5 will also be deleted.
+Perform the pair operations by using CCI for the 3DC multi-target configuration with three UR sites.
+Workflow for 3DC cascade configuration with three UR sites
+You must create two UR pairs for the two mirrors, create a delta resync pair, and allocate remote command
+devices to finish creating a 3DC cascade configuration with three UR sites.
+When you create a 3DC cascade configuration with three UR sites, you must perform the following procedure
+after step 4 in Configuration workflow .
+1. Create a UR pair for the first mirror in the primary site.
+Specify from 0 to 3 for the mirror ID when you create a UR pair.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 83/477
+
+
+--- PAGE 84 ---
+2. Wait until the UR pair status has changed to PAIR.
+3. Create a UR pair for the second mirror in the intermediate site.
+Specify the restore journal volume and S-VOL for the master journal volume and P-VOL used in the first
+mirror. Specify from 0 to 3 for the mirror ID. Assign a mirror ID not used in step 1.
+If the UR pair in the first mirror created in step 1 is suspended before the pair status changes to PAIR,
+and then if you perform step 3, the UR pair in the second mirror created in step 3 might be suspended
+due to an error.
+If the UR pair in the first mirror is suspended before the pair status changes to PAIR, resynchronize the
+UR pair in the first mirror so that the pair status changes to PAIR, and then perform step 3.
+4. Wait until the UR pair status is changed to PAIR. When you set up the delta resync configuration, use
+the steps from 5 to 7.
+5. Create a UR delta resync pair with the primary and secondary site volumes by doing the following:
+Specify P-VOL for P-VOL in the primary site of the first mirror.
+Specify S-VOL for S-VOL in the secondary site of the second mirror.
+Specify from 0 to 3 for a mirror ID. Assign a mirror ID not used in the step 1 and 3.
+6. Allocate remote command devices for each two mirror IDs in the primary site.
+Allocate remote command devices also for the UR delta resync pair's mirror ID.
+7. Allocate remote command devices for the mirror ID in the intermediate site.
+8. Allocate remote command devices for the mirror ID in the secondary site.
+Note: When you delete a UR pair of the first mirror created in step 1 or delete a UR pair of the second mirror
+created in step 3, the delta resync mirror's UR pair created in step 5 will also be deleted.
+Defining Fibre Channel or iSCSI port attributes (VSP 5000 series)
+Bidirectional ports must be set up on the primary and secondary storage systems for Universal Replicator
+command and data transfer.
+Before a Fibre Channel or iSCSI target port can be changed to a bidirectional port, the following must
+be performed:
+Disconnect the port from the host.
+Release all affected pairs.
+Delete all remote paths from the bidirectional port to the secondary storage system.
+Remove all cables to the port.
+Before a Fibre Channel or iSCSI bidirectional port can be changed to target or RCU target, the
+following must be performed:
+Release all affected pairs.
+Delete all remote paths from the bidirectional port to the secondary storage system.
+After remote paths are deleted, remove the cables connecting the primary storage system to the
+secondary storage system.
+To prevent disconnection, limit the number of hosts connected to the target port to 128 or less.
+1. In the Explorer pane, expand the Storage Systems tree.
+2. Expand the target storage system tree, and click Ports/Host Groups/iSCSI Targets
+3. In the Ports tab, click the port whose attribute you want to change then click Edit Ports
+4. In the Edit Ports window, select the Port Attribute: Bidirectional. If you need to specify other settings,
+see the Provisioning Guide.
+5. Click Finish.
+6. In the Confirm window, review the settings, enter a task name, and then click Apply.
+Related concepts
+Planning ports for data transfer
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 84/477
+
+
+--- PAGE 85 ---
+Configuring primary and secondary storage systems for UR
+You associate the primary and secondary storage systems in the Universal Replicator relationship and define
+the remote paths between them in one procedure. This procedure must be performed on both primary and
+secondary storage systems.
+To perform this task in CCI, use the raidcom add rcu command and the raidcom modify rcu command.
+Note: When VSP 5000 series, VSP E990 is connected to VSP E590 or VSP E790, you can also perform
+remote path operations using HDvM - SN on VSP 5000 series, VSP E990.
+The primary and secondary storage systems must already be configured for Universal Replicator
+operations. For details, see System requirements.
+The data path must be set up. For details, see Planning the data path.
+The port attributes on the primary and secondary storage systems must be configured for UR. For
+details, see Defining Fibre Channel or iSCSI port attributes (VSP 5000 series).
+The system’s serial number and model will be required during this procedure.
+A path group ID will be required. This is a group of a maximum of remote paths. For details, see the
+Path Group item in System requirements.
+1. In the Explorer pane, expand the Storage Systems tree.
+2. Expand the target storage system tree, expand Replication, and click Remote Connections.
+3. In the Connections (To) tab, click Add Remote Connection.
+4. In the Add Remote Connection window, for Connection Type, select System.
+5. In the Remote Storage System area, for Model, select the secondary storage system model and
+number.
+For VSP 5000 series, select 8
+If the local storage does not display VSP 5000 series (8) in the pull-down menu for Model, enter
+8 to specify VSP 5000 series storage.
+For VSP G1000, VSP G1500, and VSP F1500, select 7
+For VSP, select 6
+For VSP G/F350, G/F370, G/F700, G/F900, VSP E series, select 18 (available only if
+Connection Type is System)
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 85/477
+
+
+--- PAGE 86 ---
+Note: If the current storage system is one of the following, VSP E series, VSP G/F350, G/F370,
+G/F700, G/F900, VSP is not supported as the remote storage system.
+6. For Serial Number, enter the secondary storage system serial numbers (five or six digits).
+Note:
+When using virtual storage machine volumes, make sure to specify the serial number of the
+physical storage system. The serial number of a virtual storage machine cannot be specified.
+When the secondary storage system is VSP 5000 series, specify 5 + serial number (6 digits in
+total) in CCI, or specify the serial number only (5 digits in total) in Device Manager - Storage
+Navigator.
+When the secondary storage system is VSP G1x00 or VSP F1500, specify 3 + serial number (6
+digits in total) in CCI, or specify the serial number only (5 digits in total) in Device Manager -
+Storage Navigator.
+7. For Path Group ID, select the ID (00-FF) for the path group you want to use. You can register 1 to 64
+path group IDs for each storage system.
+8. For Minimum Number of Paths, select the lowest number of paths between the local storage system
+and remote storage system (range = 1 to 8). For UR, select 1. If the number drops below this setting,
+the primary storage system will split the pair.
+9. For Select Type, select the port type.
+10. Select the port used by the local storage system and the remote storage system. If you selected iSCSI
+for the port type, enter the IP address and the TCP port number of the port on the remote storage
+system. To add a path, click Add Path. You can add a maximum of eight paths.
+You can add and remove paths later as needed using the Add Remote Paths window. For instructions,
+see Configuring additional remote paths.
+11. Click Options to enter RIO MIH Time (remote I/O missing interrupt handler), which is the waiting time
+from when copy starts until when it ends.
+This value applies to the slots which received the request of copying data between storage systems.
+Exceeding the value causes the data transfer operation to be reported as failed by the system. Valid
+values range from 10 seconds to 100 seconds, and the default is 15 seconds.
+Note: The recommended RIO MIH setting for a 3DC cascade configuration is 20 seconds.
+12. Click Finish.
+13. In the Confirm window, review the settings, enter a task name, and then click Apply.
+Configuring additional remote paths
+You can configure additional remote paths as needed. A maximum of eight remote paths can be configured
+between storage systems.
+To perform this task in CCI, use the raidcom add rcu_path command or the raidcom add rcu_iscsi_port
+command.
+Review and understand the path-related prerequisites Configuring primary and secondary storage
+systems for UR.
+1. In the Explorer pane, expand the Storage Systems tree.
+2. Expand the target storage system tree, expand Replication, and click Remote Connections.
+3. In the Connections (To) tab, select the remote connection where you want to add remote paths.
+4. Click More Actions > Add Remote Paths.
+5. For Select Type, select the port type.
+6. Select the port used by the storage system at the primary site and the port used by the storage system
+at the secondary site. If you selected iSCSI for the port type, enter the IP address and the TCP port
+number of the port used by the storage system at the secondary site. To add two or more paths, click
+Add Path.
+7. Click Finish.
+8. In the Confirm window, review the settings, enter a task name, and then click Apply.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 86/477
+
+--- PAGE 123 ---
+This section describes the procedure for creating the UR delta resync pairs in your GAD 3DC delta resync
+(GAD+UR) configuration.
+1. Creating the configuration definition file
+2. Starting CCI
+3. Adding remote connections
+4. Setting up the GAD secondary storage system
+5. Setting up the UR secondary storage system
+6. Updating the CCI configuration definition files
+7. Creating the UR delta resync pairs
+8. Creating the UR pairs in a GAD+UR configuration
+Creating the configuration definition file
+Create the CCI configuration definition file in the server at the UR secondary site. The following shows the
+description example of the configuration definition file.
+horcm2.conf
+HORCM_MON
+#ip_address    service    poll(10ms)     timeout(10ms)
+localhost        31002      -1                    3000
+HORCM_CMD
+\\.\CMD-544444-52733
+Starting CCI
+Start the CCI instance in the server at the UR secondary site. The following shows the example of command
+execution for Windows.
+Note: The configuration definition file created when the GAD pair was created is used for instance 1.
+1. Start CCI instances 1 and 2.
+Server connected to the GAD secondary storage system
+horcmstart 1
+starting HORCM inst 1
+HORCM inst 1 starts successfully.
+Server connected to the UR secondary storage system
+horcmstart 2
+starting HORCM inst 2
+HORCM inst 2 starts successfully.
+2. Enter the user name and the password to authenticate the user.
+Server connected to the GAD secondary storage system
+raidcom -login <username> <password> -IH1
+Server connected to the UR secondary storage system
+raidcom -login <username> <password> -IH2
+The -IH option in this example is used for each command to specify an instance. You can also perform
+the operation using a shell for each instance. To start the shell, specify an instance number to the
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 123/477
+
+
+--- PAGE 124 ---
+environment variable HORCMINST, and then execute the command.
+Connecting the GAD secondary system and the UR secondary system
+To connect the GAD secondary storage system and the UR secondary storage system, set the port attributes
+and then add the remote connection between the two storage systems.
+Setting the port attributes
+To establish the bi-directional remote connections between the GAD secondary storage system and the UR
+secondary storage system, first set the port attributes on each storage system. The following shows the
+example of command execution for Windows.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 124/477
+
+
+--- PAGE 125 ---
+1. Set the attributes of the Bidirectional ports in the GAD secondary storage system and the UR
+secondary storage system.
+Server connected to the GAD secondary storage system
+raidcom modify port -port CL6-C -port_attribute ALL -IH1
+raidcom modify port -port CL7-C -port_attribute ALL -IH1
+Server connected to the UR secondary storage system
+raidcom modify port -port CL6-C -port_attribute ALL -IH2
+raidcom modify port -port CL7-C -port_attribute ALL -IH2
+Note: Use the same procedure to change the port attributes for the alternate paths.
+2. Check the setting of the port attribute.
+Server connected to the GAD secondary storage system
+raidcom get port -IH1
+PORT   TYPE   ATTR  SPD  LPID  FAB  CONN  SSW  SL  Serial#  WWN               PHY_P
+ORT
+(Omitted)
+CL6-C  FIBRE  MCU   AUT  E8    N    FCAL  N    0   522222   50060e8008000300  -
+(Omitted)
+CL7-C  FIBRE  RCU   AUT  97    N    FCAL  N    0   522222   50060e8008000320  -
+(Omitted)
+Server connected to the UR secondary storage system
+raidcom get port -IH2
+PORT   TYPE   ATTR  SPD  LPID  FAB  CONN  SSW  SL  Serial#  WWN              PHY_PO
+RT
+(Omitted)
+CL6-C  FIBRE  RCU   AUT  E8    N    FCAL  N    0   544444   50060e8008000300  -
+(Omitted)
+CL7-C  FIBRE  MCU   AUT  97    N    FCAL  N    0   544444   50060e8008000320  -
+(Omitted)
+Adding remote connections
+After setting the port attributes, you can add the bidirectional remote connections between the GAD secondary
+storage system and UR secondary storage system. Use the same path group ID for the bidirectional remote
+connections.
+The following shows the example of command execution for Windows.
+Note:
+In a configuration where the following storage systems are connected with each other, you cannot
+perform operations involving remote paths from Device Manager - Storage Navigator on VSP 5000
+series. Perform operations involving remote paths from CCI.
+VSP 5000 series (any microcode version) and VSP E1090
+When the secondary storage system is VSP 5000 series, specify 5 + serial number (6 digits in total) in
+CCI, or specify the serial number only (5 digits in total) in Device Manager - Storage Navigator.
+When the secondary storage system is VSP G1x00 or VSP F1500, specify 3 + serial number (6 digits in
+total) in CCI, or specify the serial number only (5 digits in total) in Device Manager - Storage Navigator.
+To specify the VSP 5000 series, enter R900.
+The VSP 5000 series is displayed as R9 in command output.
+To specify VSP G350, G370, G700, G900 and VSP F350, F370, F700, F900, enter M800.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 125/477
+
+
+--- PAGE 126 ---
+VSP G350, G370, G700, G900 and VSP F350, F370, F700, F900 are displayed as M8 in command
+output.
+1. Add a bi-directional remote connection between the GAD primary storage system and UR secondary
+storage system.
+Add a remote connection whose path group ID is 1 from port CL6-C in the GAD secondary storage
+system to port CL6-C in the UR secondary storage system, and add a remote connection whose path
+group ID is 1 from port CL6-C in the UR secondary storage system to port CL6-C in the GAD
+secondary storage system. Specify the same path group ID to the bidirectional remote connections.
+After executing the command, confirm that the asynchronous command processing ended normally.
+Server connected to the GAD secondary storage system
+raidcom add rcu -cu_free 544444 R900 1 -mcu_port CL6-C -rcu_port CL6-C -IH1
+raidcom get command_status -IH1
+HANDLE   SSB1    SSB2    ERR_CNT    Serial#    Description
+00c3     -       -       0          522222     -
+Server connected to the UR secondary storage system
+raidcom add rcu -cu_free 522222 R900 1 -mcu_port CL7-C -rcu_port CL7-C -IH2
+raidcom get command_status -IH2
+HANDLE    SSB1    SSB2    ERR_CNT    Serial#    Description
+00c3      -       -       0          544444     -
+After adding the initial connections between the storage systems using the raidcom add rcu
+command, add the alternate paths between the storage systems using the raidcom add rcu_path
+command.
+2. Check the settings of the remote connection.
+Server connected to the GAD secondary storage system
+raidcom get rcu -cu_free 544444 R900 1 -IH1
+Serial# ID PID  MCU  RCU  M/R  T  PNO  MPORT RPORT STS_CD SSIDs
+544444  R9   0    -    -  RCU  F    1  CL6-C CL6-C NML_01     -
+Server connected to the UR secondary storage system
+raidcom get rcu -cu_free 522222 R900 1 -IH2
+Serial# ID PID  MCU  RCU  M/R  T  PNO  MPORT RPORT STS_CD SSIDs
+522222  R9   0    -    -  RCU  F    1  CL7-C CL7-C NML_01     -
+Setting up the GAD secondary storage system
+To set up the GAD secondary storage system, you must create a pool volume of HDP pool for journal, create
+an HDP pool for journal, create a journal volume, and create a journal. The following shows the example of
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 126/477
+
+
+--- PAGE 127 ---
+command execution for Windows.
+1. Create a pool volume. Specify Parity group 2-1 and create volume 100 GB whose LDEV ID is 0x9999.
+After executing the command, confirm that the asynchronous command processing ended normally.
+raidcom add ldev -ldev_id 0x9999 -parity_grp_id 2-1 -capacity 100G -IH1
+raidcom get command_status -IH1
+HANDLE  SSB1  SSB2  ERR_CNT  Serial#  Description
+00c3       -     -        0   522222            -
+2. Perform quick format of the created volume. After executing the command, confirm that the
+asynchronous command processing ended normally.
+raidcom initialize ldev -operation qfmt -ldev_id 0x9999 -IH1
+raidcom get command_status -IH1
+HANDLE  SSB1  SSB2  ERR_CNT  Serial#  Description
+00c3       -     -        0   522222            -
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 127/477
+
+
+--- PAGE 128 ---
+3. Create a pool. Specify the created volume 0x9999 in the pool volume and create an HDP pool whose
+pool ID is 1 and pool name is LJNL_POOL. After executing the command, confirm that the
+asynchronous command processing ended normally.
+raidcom add dp_pool -pool_id 1 -pool_name LJNL_POOL -ldev_id 0x9999 -IH1
+raidcom get command_status -IH1
+HANDLE  SSB1  SSB2  ERR_CNT  Serial#  Description
+00c3       -     -        0   522222            -
+4. Confirm that the volume (LDEV ID: 0x9999) is set in the pool volume in the pool (Pool ID: 1).
+raidcom get ldev -ldev_id 0x9999 -fx -IH1
+Serial# : 522222
+LDEV : 9999
+(Omitted)
+F_POOLID : 1
+VOL_ATTR : CVS : POOL
+(Omitted)
+5. Check the pool capacity.
+raidcom get dp_pool -IH1
+PID  POLS  U(%)  AV_CAP(MB)  TP_CAP(MB)  W(%)  H(%)  Num  LDEV#  LCNT  TL_CAP(MB)
+001  POLN     0      98196      98196   70   80    
+1  39321     0          0
+6. Check the pool name.
+raidcom get pool -key opt -IH1
+PID  POLS  U(%) POOL_NAME  Seq#  Num LDEV#  H(%) VCAP(%) 
+TYPE PM
+001  POLN     0  LJNL_POOL 522222   1  39321    80        
+- OPEN  N
+7. Create a journal volume. Create a virtual volume (DP-VOL) whose capacity is 30 GB and LDEV ID is
+0x8888 in HDP pool ID 1. After executing the command, confirm that the asynchronous command
+processing ended normally.
+raidcom add ldev -pool 1 -ldev_id 0x8888 -capacity 30G -IH1
+raidcom get command_status -IH1
+HANDLE  SSB1  SSB2  ERR_CNT  Serial#  Description
+00c3       -     -        0   522222            -
+8. Check the created volume.
+raidcom get ldev -ldev_id 0x8888 -fx -IH1
+Serial# : 522222
+LDEV : 8888
+(omitted)
+VOL_ATTR : CVS : HDP
+(omitted)
+9. Create a journal. Specify the volume whose LDEV ID is 0x8888 to create a journal whose journal ID is
+0. After executing the command, confirm that the asynchronous command processing ended normally.
+raidcom add journal -journal_id 0 -ldev_id 0x8888 -IH1
+raidcom get command_status -IH1
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 128/477
+
+
+--- PAGE 129 ---
+HANDLE  SSB1  SSB2  ERR_CNT  Serial#  Description
+00c3       -     -        0   522222            -
+10. Confirm that the volume (LDEV ID: 0x8888) is registered to the journal (journal ID: 0) and check the
+journal capacity.
+raidcom get journal -IH1
+JID MU CTG JNLS AP U(%) Q-Marker Q-CNT D-SZ(BLK)   Seq# Num LDEV#
+000  0   1 PJNN  4   21 43216fde    30  62914560 522222 1   34952
+Setting up the UR secondary storage system
+To set up the UR secondary storage system, you must create a pool volume of HDP pool for journal, create an
+HDP pool for journal, create a journal volume, create a journal, create a pool volume of HDP pool for the UR S-
+VOL, create an HDP pool for the UR S-VOL, create a UR S-VOL, create a host group, and add an LU path.
+The following figure provides an overview of creating a journal and the UR secondary volume in the UR
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 129/477
+
+
+--- PAGE 130 ---
+secondary storage system.
+The following shows the example of command execution for Windows.
+Note: This example uses a pool volume of HDP pool for the UR S-VOL. This is not a requirement.
+1. Use the following parameters and procedure to create pool volumes of HDP pool for journal, create
+HDP pool for journal, create journal volume, and create journal in the UR secondary storage system:
+Parameters:
+RM instance ID: 2
+Parity group : 2-1
+Pool volume LDEV ID: 0x9999
+Pool volume LDEV capacity : 100 GB
+Pool ID: 1
+Pool name : RJNL_POOL
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 130/477
+
+
+--- PAGE 131 ---
+Journal volume LDEV ID: 0x8888
+Journal volume LDEV capacity: 30 GB
+Journal ID: 0
+a. Create a pool volume. Specify Parity group 2-1 and create volume 100 GB whose LDEV ID is
+0x9999. After executing the command, confirm that the asynchronous command processing
+ended normally.
+raidcom add ldev -ldev_id 0x9999 -parity_grp_id 2-1 -capacity 100G -IH2
+raidcom get command_status -IH2
+HANDLE  SSB1  SSB2  ERR_CNT  Serial#  Description
+00c3      -      -        0   544444  -
+b. Perform quick format of the created volume. After executing the command, confirm that the
+asynchronous command processing ended normally.
+raidcom initialize ldev -operation qfmt -ldev_id 0x9999 -IH2
+raidcom get command_status -IH2
+HANDLE  SSB1  SSB2  ERR_CNT  Serial#  Description
+00c3      -      -        0   544444  -
+c. Create a pool. Specify the created volume 0x9999 in the pool volume and create an HDP pool
+whose pool ID is 1 and pool name is RJNL_POOL. After executing the command, confirm that
+the asynchronous command processing ended normally.
+raidcom add dp_pool -pool_id 1 -pool_name RJNL_POOL -ldev_id 0x9999 -IH2
+raidcom get command_status -IH2
+HANDLE  SSB1  SSB2  ERR_CNT  Serial#  Description
+00c3      -      -        0   544444  -
+d. Confirm that the volume (LDEV ID: 0x9999) is set in the pool volume in the pool (Pool ID: 1).
+raidcom get ldev -ldev_id 0x9999 -fx -IH2
+Serial# : 544444
+LDEV : 9999
+(Omitted)
+F_POOLID : 1
+VOL_ATTR : CVS : POOL
+(Omitted)
+e. Check the pool capacity.
+raidcom get dp_pool -IH2 
+PID POLS U(%) AV_CAP(MB) TP_CAP(MB) W(%) H(%) Num LDEV# LCNT TL_CAP(MB)
+001 POLN   0  98196      98196      70  80   1   
+39321 0   0
+f. Check the pool name.
+raidcom get pool -key opt -IH2
+PID POLS U(%) POOL_NAME Seq#   Num LDEV# H(%) VCAP(%) TYPE  PM
+001 POLN 0    RJNL_POOL 544444 1   39321 80   -       OPEN  N
+g. Create a journal volume. Create a virtual volume (DP-VOL) whose capacity is 30 GB and LDEV
+ID is 0x8888 in HDP pool ID 1. After executing the command, confirm that the asynchronous
+command processing ended normally.
+raidcom add ldev -pool 1 -ldev_id 0x8888 -capacity 30G -IH2
+raidcom get command_status -IH2
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 131/477
+
+
+--- PAGE 132 ---
+HANDLE  SSB1  SSB2  ERR_CNT  Serial#  Description
+00c3      -      -        0   544444  -
+h. Check the created journal volume.
+raidcom get ldev -ldev_id 0x8888 -fx -IH2
+Serial# : 544444
+LDEV : 8888
+(omitted)
+VOL_ATTR : CVS : HDP
+(omitted)
+i. Create a journal. Specify the volume whose LDEV ID is 0x8888 to create a journal whose
+journal ID is 0. After executing the command, confirm that the asynchronous command
+processing ended normally.
+raidcom add journal -journal_id 0 -ldev_id 0x8888 -IH2
+raidcom get command_status -IH2
+HANDLE  SSB1  SSB2  ERR_CNT  Serial#  Description
+00c3      -      -        0   544444  -
+j. Confirm that the volume (LDEV ID: 0x9999) is registered to the journal (journal ID: 0) and check
+the journal capacity.
+raidcom get journal -IH2
+JID   MU   CTG   JNLS   AP   U(%)   Q-Marker   Q-CNT   D-SZ(BLK)   Seq#    Nu
+m   LDEV#
+000   0    1     PJNN   4    21     43216fde   30      62914560    522222  1     
+34952
+2. Use the following parameters and procedure to create pool volumes of HDP pool for the UR S-VOL and
+create an HDP pool for the UR S-VOL in the UR secondary storage system:
+RM instance ID: 2
+Parity group : 13-4
+Pool volume LDEV ID: 0x7777
+Pool volume LDEV capacity : 100 GB
+Pool ID: 0
+Pool name : VOL_POOL
+a. Create a pool volume. Specify Parity group 13-4 and create volume 100 GB whose LDEV ID is
+0x7777. After executing the command, confirm that the asynchronous command processing
+ended normally.
+raidcom add ldev -ldev_id 0x7777 -parity_grp_id 13-4 -capacity 100G -IH2
+raidcom get command_status -IH2
+HANDLE  SSB1  SSB2  ERR_CNT  Serial#  Description
+00c3      -      -        0   544444  -
+b. Perform quick format of the created volume. After executing the command, confirm that the
+asynchronous command processing ended normally.
+raidcom initialize ldev -operation qfmt -ldev_id 0x7777 -IH2
+raidcom get command_status -IH2
+HANDLE  SSB1  SSB2  ERR_CNT  Serial#  Description
+00c3      -      -        0   544444  -
+c. Create a pool. Specify the created volume 0x7777 in the pool volume and create an HDP pool
+whose pool ID is 0 and pool name is VOL_POOL. After executing the command, confirm that
+the asynchronous command processing ended normally.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 132/477
+
+
+--- PAGE 133 ---
+raidcom add dp_pool -pool_id 0 -pool_name VOL_POOL -ldev_id 0x7777 -IH2
+raidcom get command_status -IH2
+HANDLE  SSB1  SSB2  ERR_CNT  Serial#  Description
+00c3      -      -        0   544444  -
+d. Confirm that the volume (LDEV ID: 0x7777) is set in the pool volume in the pool (Pool ID: 0).
+raidcom get ldev -ldev_id 0x7777 -fx -IH2
+Serial# : 544444
+LDEV : 7777
+(Omitted)
+F_POOLID : 0
+VOL_ATTR : CVS : POOL
+(Omitted)
+e. Check the pool capacity.
+raidcom get dp_pool -IH2
+PID POLS U(%) AV_CAP(MB) TP_CAP(MB) W(%) H(%) Num
+LDEV# LCNT TL_CAP(MB)
+000 POLN 0    98196     98196     7
+0   80   0   30583 0   0
+f. Check the pool name.
+raidcom get pool -key opt -IH2
+PID POLS U(%) POOL_NAME Seq#   Num LDEV# H(%) VCAP
+(%) TYPE PM
+001 POLN 0    VOL_POOL  544444 0   30583 80   -       
+OPEN N
+3. Create the UR S-VOL. Create a virtual volume (DP-VOLs) whose capacity is 1,024,000 blocks and
+LDEV ID is 0x6666 in HDP pool 0. After executing the command, confirm that the asynchronous
+command processing ended normally.
+raidcom add ldev -pool 1 -ldev_id 0x6666 -capacity 1024000 -IH2
+raidcom get command_status -IH2
+HANDLE  SSB1  SSB2  ERR_CNT  Serial#  Description
+00c3      -      -        0   544444  -
+4. Check the information of the volumes (LDEV ID: 0x6666).
+raidcom get ldev -ldev_id 0x6666 -fx -IH2
+Serial# : 544444
+LDEV : 6666 VIR_LDEV : 6666
+(Omitted)
+VOL_Capacity(BLK) : 41943040
+(Omitted)
+VOL_ATTR : CVS : HDP
+B_POOLID : 0
+(Omitted)
+5. Create a host group. In port CL1-A, create a host group whose host group ID is 1 and host group name
+is REMOTE. Set the host mode for the host group as necessary.
+Note:
+A host group with host group ID 0 exists by default. Perform this procedure only if you want to create a
+host group with host group ID 1 or greater.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 133/477
+
+
+--- PAGE 134 ---
+raidcom add host_grp -port CL1-A-1 -host_grp_name REMOTE -IH2
+raidcom modify host_grp -port CL1-A-1 -host_mode WIN -IH2
+6. Check the information of the host group set in the port (CL1-A).
+raidcom get host_grp -port CL1-A -IH2
+PORT   GID  GROUP_NAME  Serial#  HMD    HMO_BITs
+CL1-A   0   1C-G00      544444   WIN    
+CL1-A   1   REMOTE      544444   WIN
+7. Add an LU path to the UR S-VOL. When adding an LU path to UR S-VOL 0x6666, specify host group
+CL1-A-1 and LU 1.
+raidcom add lun -port CL1-A-1 -lun_id 1 -ldev_id 0x6666 -IH2
+8. Check the LU path information defined in host group CL1-A-0.
+raidcom get lun -port CL1-A-1 -fx -IH2
+PORT  GID HMD LUN NUM LDEV CM Serial# HMO_BITs
+CL1-A 1   WIN 1   1   6666 -  544444
+Updating the CCI configuration definition files
+Update the CCI configuration definition file to create a UR delta resync pair. The following shows an example of
+command execution for Windows and the description example of the configuration definition file for Windows.
+1. Stop the CCI instances at the GAD secondary site and UR secondary site.
+Server connected to the GAD secondary storage system
+horcmshutdown 1
+inst 1:
+horcmshutdown inst 1 !!!
+Server connected to the UR secondary storage system
+horcmshutdown 2
+inst 2:
+horcmshutdown inst 2 !!!
+2. Edit the configuration definition files at the GAD secondary site and UR secondary site. Add the
+underlined parts below to the configuration definition files at the GAD secondary site and UR secondary
+site.
+Note: Make sure to specify the actual LDEV IDs for the GAD pair volumes, not the virtual LDEV IDs.
+Example of editing the configuration definition file at the GAD secondary site: horcm1.conf
+HORCM_MON
+#ip_address service poll(10ms) timeout(10ms)
+localhost 31001 -1 3000
+HORCM_CMD
+\\.\CMD-522222-52734
+HORCM_LDEV
+#GRP      DEV   SERIAL  LDEV#  MU#
+oraHA     dev1  522222  44:44  h0
+oraDELTA  dev3  522222  44:44  h2
+                            
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 134/477
+
+
+--- PAGE 135 ---
+HORCM_INST
+#GPR      IP ADR     PORT#
+oraHA     localhost  31000
+HORCM_INSTP
+#dev_group   ip_address   service      pathID
+oraDELTA     localhost    31002        1
+Example of editing the configuration definition file at the UR secondary site: horcm2.conf
+HORCM_MON
+#ip_address service poll(10ms) timeout(10ms)
+localhost 31002 -1 3000
+HORCM_CMD
+\\.\CMD-522222-52733
+HORCM_LDEV
+#GRP      DEV   SERIAL  LDEV#  MU#
+oraDELTA  dev3  522222  66:66  h2
+HORCM_INSTP
+#dev_group   ip_address   service      pathID
+oraDELTA     localhost    31001        1
+3. Start the CCI instances at the GAD secondary site and UR secondary site.
+Server connected to the GAD secondary storage system
+horcmstart 1
+starting HORCM inst 1
+HORCM inst 1 starts successfully.
+Server connected to the UR secondary storage system
+horcmstart 2
+starting HORCM inst 2
+HORCM inst 2 starts successfully.
+Creating the UR delta resync pairs
+Create a UR delta resync pair. The following shows the example of command execution for Windows.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 135/477
+
+
+--- PAGE 136 ---
+Note: Specify a different mirror ID for the GAD pair and the UR pair sharing a volume.
+1. Create a UR delta resync pair from the GAD secondary storage system. Specify the group name
+oraDELTA, journal ID 0 of the GAD secondary site (delta UR P-VOL), journal ID 0 of the UR secondary
+site (delta UR S-VOL), and the UR delta resync pair creation option (-nocsus).
+paircreate -g oraDELTA -f async -vl -jp 0 -js 0 -nocsus -IH1
+2. Confirm that the UR delta resync pair creation is completed. In CCI, the pair status of P-VOL is
+displayed as PSUE, and the mirror status of the journal is displayed as PJNS.
+pairdisplay -g oraDELTA -fxce -IH1
+Group    PairVol(L/R) (Port#, TID, LU),Seq#,  LDEV#.P/S, Status, Fence,  %, P-LDE
+V# M CTG JID AP EM E-Seq# E-LDEV# R/W
+oraDELTA dev3(L)     (CL1-A-1, 0, 1)  522222 4444.P-VOL PSUE    ASYN
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 136/477
+
+
+--- PAGE 137 ---
+C , 0  6666    - 0   0   -  -  -      -       -/-
+oraDELTA dev3(R)     (CL1-A-1, 0, 1)  544444 6666.S-VOL SSUS    ASYN
+C , 0  4444    - 0   0   -  -  -      -       -/-
+pairdisplay -g oraDELTA -v jnl -IH1
+JID MU CTG JNLS AP U(%) Q-Marker Q-CNT D-SZ(BLK)
+Seq#  Num LDEV#
+000 1  1  PJNS 4  21   43216fde 30    512345    
+62500 1   39321
+Creating the UR pairs in a GAD+UR configuration
+This section describes the procedure for creating the UR pair in a GAD+UR configuration.
+1. Setting port attributes
+2. Adding remote connections
+3. Setting up the primary storage system
+4. Updating the CCI configuration definition files
+5. Creating the UR pairs
+Setting port attributes
+You can establish the bi-directional remote connections between the primary storage system and UR
+secondary storage system by first setting the port attributes on each storage system.
+The following shows the example of command execution for Windows.
+1. Set the attributes of the Bidirectional ports in the primary storage system and UR secondary storage
+system.
+Server connected to the primary storage system
+raidcom modify port -port CL6-A -port_attribute ALL -IH0
+raidcom modify port -port CL7-A -port_attribute ALL -IH0
+Server connected to the UR secondary storage system
+raidcom modify port -port CL6-A -port_attribute ALL -IH2
+raidcom modify port -port CL7-A -port_attribute ALL -IH2
+Use the same procedure to change the port attributes for the alternate paths.
+2. Check the setting of the port attribute.
+Server connected to the primary storage system
+raidcom get port -IH0
+PORT  TYPE  ATTR SPD LPID FAB CONN SSW SL Serial# WWN              PHY_PORT
+(Omitted)
+CL6-A FIBRE MCU  AUT E8   N   FCAL N   0  511111  50060e8008000340 -
+(Omitted)
+CL7-A FIBRE RCU  AUT 97   N   FCAL N   0  511111  50060e8008000360 -
+(Omitted)
+Server connected to the UR secondary storage system
+raidcom get port -IH2
+PORT  TYPE  ATTR SPD LPID FAB CONN SSW SL Serial# WWN              PHY_PORT
+(Omitted)
+CL6-A FIBRE RCU  AUT E8   N   FCAL N   0  544444  50060e8008000340 -
+(Omitted)
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 137/477
+
+
+--- PAGE 138 ---
+CL7-A FIBRE MCU  AUT 97   N   FCAL N   0  544444  50060e8008000360 -
+(Omitted)
+Adding remote connections
+After setting the port attributes, add the remote connections between the primary storage system and UR
+secondary storage system. The following shows the example of command execution for Windows.
+Note:
+In a configuration where the following storage systems are connected with each other, you cannot
+perform operations involving remote paths from Device Manager - Storage Navigator on VSP 5000
+series. Perform operations involving remote paths from CCI.
+VSP 5000 series (all microcode versions) and VSP E1090
+When the secondary storage system is VSP 5000 series, specify 5 + serial number (6 digits in total) in
+CCI, or specify the serial number only (5 digits in total) in Device Manager - Storage Navigator.
+When the secondary storage system is VSP G1x00 or VSP F1500, specify 3 + serial number (6 digits in
+total) in CCI, or specify the serial number only (5 digits in total) in Device Manager - Storage Navigator.
+To specify the VSP 5000 series, enter R900 or XP8.
+The VSP 5000 series is displayed as R9 in command output.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 138/477
+
+
+--- PAGE 139 ---
+1. Add a bi-directional remote connection between the GAD primary storage system and UR secondary
+storage system. Add a remote connection whose path group ID is 2 from port CL6-A in the primary
+storage system to port CL6-A in the UR secondary storage system, and add a remote connection
+whose path group ID is 2 from port CL7-A in the UR secondary storage system to port CL7-A in the
+primary storage system. After executing the command, confirm that the asynchronous command
+processing ended normally.
+Server connected to the primary storage system
+raidcom add rcu -cu_free 544444 R900 2 -mcu_port CL6-A -rcu_port CL6-A -IH0
+raidcom get command_status -IH0
+HANDLE SSB1 SSB2 ERR_CNT Serial# Description
+00c3   -    -    0       511111 -
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 139/477
+
+
+--- PAGE 140 ---
+Server connected to the UR secondary storage system
+raidcom add rcu -cu_free 511111 R900 2 -mcu_port CL7-A -rcu_port CL7-A -IH2
+raidcom get command_status -IH2
+HANDLE SSB1 SSB2 ERR_CNT Serial# Description
+00c3  -    -    0       544444 -
+Add the alternate paths between the storage systems using the raidcom add rcu_path command.
+2. Check the settings of the remote connection.
+Server connected to the primary storage system
+raidcom get rcu -cu_free 544444 R900 2 -IH0
+Serial# ID PID MCU RCU M/R T PNO MPORT RPORT
+STS_CD SSIDs
+544444  R9 0   -   -   RCU F 2   CL6-A CL6-A
+NML_01 -
+Server connected to the UR secondary storage system
+raidcom get rcu -cu_free 511111 R900 2 -IH2
+Serial# ID PID MCU RCU M/R T PNO MPORT RPORT
+STS_CD SSIDs
+511111  R9 0   -   -   RCU F 2   CL7-A CL7-A
+NML_01 -
+Setting up the primary storage system
+On the primary storage system, create a pool volume of HDP pool for journal, create an HDP pool for journal,
+create a journal volume, and create a journal. The following shows the example of command execution for
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 140/477
+
+
+--- PAGE 141 ---
+Windows.
+1. Create a pool volume. Specify Parity group 2-1 and create a volume whose capacity is 100 GB and
+whose LDEV ID is 0x9999. After executing the command, confirm that the asynchronous command
+processing ended normally.
+raidcom add ldev -ldev_id 0x9999 -parity_grp_id 2-1 -capacity 100G -IH0
+raidcom get command_status -IH0
+HANDLE SSB1 SSB2 ERR_CNT Serial# Description
+00c3   -    -    0       511111 -
+2. Perform a quick format of the created volume. After executing the command, confirm that the
+asynchronous command processing ended normally.
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 141/477
+
+
+--- PAGE 142 ---
+raidcom initialize ldev -operation qfmt -ldev_id 0x9999 -IH0
+raidcom get command_status -IH0
+HANDLE SSB1 SSB2 ERR_CNT Serial# Description
+00c3   -    -    0       511111 -
+3. Create a pool. Specify the created volume 0x9999 in the pool volume and create an HDP pool whose
+pool ID is 1 and whose pool name is PJNL_POOL. After executing the command, confirm that the
+asynchronous command processing ended normally.
+raidcom add dp_pool -pool_id 1 -pool_name PJNL_POOL -ldev_id 0x9999 -IH0
+raidcom get command_status -IH0
+HANDLE SSB1 SSB2 ERR_CNT Serial# Description
+00c3   -    -    0       511111 -
+4. Confirm that the volume (LDEV ID: 0x9999) is set in the pool volume in the pool (Pool ID: 1).
+raidcom get ldev -ldev_id 0x9999 -fx -IH0
+Serial# : 511111
+LDEV : 9999
+(Omitted)
+F_POOLID : 1
+VOL_ATTR : CVS : POOL
+(Omitted)
+5. Check the pool capacity.
+raidcom get dp_pool -IH0
+PID POLS U(%) AV_CAP(MB) TP_CAP(MB) W(%) H(%) Num LDE
+V# LCNT TL_CAP(MB)
+001 POLN 0    98196     98196     70   8
+0   1   39321 0   0
+6. Check the pool name.
+raidcom get pool -key opt -IH0
+PID POLS U(%) POOL_NAME Seq#   Num LDEV# H(%) VCAP(%) TYP
+E PM
+001 POLN 0   PJNL_POOL 511111 1   39321 80   -       
+OPEN N
+7. Create a journal volume. Create a virtual volume (DP-VOL) whose capacity is 30 GB and whose LDEV
+ID is 0x8888 in HDP pool ID 1. After executing the command, confirm that the asynchronous command
+processing ended normally.
+raidcom add ldev -pool 1 -ldev_id 0x8888 -capacity 30G -IH0
+raidcom get command_status -IH0
+HANDLE SSB1 SSB2 ERR_CNT Serial# Description
+00c3   -    -    0       511111 -
+8. Check the created volume.
+raidcom get ldev -ldev_id 0x8888 -fx -IH0
+Serial# : 511111
+LDEV : 8888
+(omitted)
+VOL_ATTR : CVS : HDP
+(omitted)
+10/7/26, 3:23 PM Universal Replicator User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/43815e87-f9e2-44c2-9205-758c162ca9b9 142/477
+

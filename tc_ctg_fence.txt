@@ -1,0 +1,787 @@
+=== PAGE 35 ===
+Order of the initial
+copy operations
+P-VOL Initial Copy Priority
+setting
+Remarks
+5 LDEV 11 1 Scheduled later.
+6 LDEV 10 2 Scheduled later.
+Restrictions when creating an LU whose LU number is 2048 or greater
+A pair can be created using LUs whose LU numbers are 2048 to 4095 if you connect VSP 5000 series, whose
+DKCMAIN program version is 90-02-0x-xx/xx or later, as the source storage system.
+Do not try to create a pair using LUs whose LU numbers are 2048 to 4095 unless the storage system to which
+you are connecting is also VSP 5000 series, whose DKCMAIN program version is 90-02-0x-xx/xx or later.
+Failures, such as Pair Suspend, might occur if you try to create a pair using LUs whose LU numbers are 2048
+or greater and the storage system to which you are connecting is one of the following:
+A storage system other than a VSP 5000 series
+A VSP 5000 series whose DKCMAIN program version is earlier than 90-02-0x-xx/xx.
+For VSP 5000 series whose DKCMAIN program version is 90-02-0x-xx/xx or later, up to 4096 LU paths are
+possible for a Fibre Channel port or iSCSI port.
+If you set a host group for a Fibre Channel port, up to 4096 LU paths can be set for a host group. In
+addition, up to 4096 LU paths can be set for a port through the host group.
+If you configure an iSCSI target for an iSCSI port, you can configure up to 4096 LU paths for an iSCSI
+target. In addition, up to 4096 LU paths can be set for a port through the iSCSI target.
+The following table lists LU numbers that can be used when different source storage systems and DKCMAIN
+program versions are connected to VSP 5000 series, whose DKCMAIN program version is 90-02-0x-xx/xx or
+later.
+Connecting target
+storage system
+Connecting source storage system Restrictions
+Storage system Program verion of
+DKCMAIN
+LU number that
+can create a pair
+Number of LU
+paths that can be
+set for a port
+VSP 5000 series
+(90-02-0x-xx/xx or
+later)
+VSP G1x00, VSP
+F1500
+Earlier than 80-06-
+7x-xx/xx
+Disabled Disabled
+80-06-7x-xx/xx or
+later
+0 to 2047 0 to 2048
+VSP G/F350,
+G/F370, G/F700,
+G/F900
+Earlier than 88-04-
+0x-xx/xx
+Disabled Disabled
+88-04-0x-xx/xx or
+later
+0 to 2047 0 to 2048
+VSP E series Any 0 to 2047 0 to 2048
+VSP 5000 series Earlier than 90-02-
+0x-xx/xx
+0 to 2047 0 to 2048
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 35/255
+
+=== PAGE 36 ===
+Connecting target
+storage system
+Connecting source storage system Restrictions
+Storage system Program verion of
+DKCMAIN
+LU number that
+can create a pair
+Number of LU
+paths that can be
+set for a port
+90-02-0x-xx/xx or
+later
+0 to 4095 0 to 4096
+VSP G200, G400,
+G600, G800, VSP
+F400, F600, F800
+Any Disabled Disabled
+VSP 5000 series
+(90-04-04-00/00 or
+later)
+VSP G200, G400,
+G600, G800, VSP
+F400, F600, F800
+Earlier than 83-05-
+37-x0/00, or 83-06-
+01-x0/00 to 83-06-
+09-x0/00
+Disabled Disabled
+83-06-09-x0/00 or
+later, or 83-05-37-
+x0/00 to 83-05-xx-
+x0/00
+0 to 2047 0 to 2048
+Consistency group planning
+You determine which storage system pairs to include in each consistency group based on business criteria for
+keeping the status consistent across a group of pairs, and for performing specific operations at the same time
+on all pairs in the group.
+Consistency groups allow you to perform one operation on all pairs in the group at the same time. Consistency
+groups also ensure that all pairs are managed in a consistent status.
+A consistency group has the following characteristics:
+A maximum of four storage system pairings can be placed in one consistency group.
+A consistency group can consist of the following:
+TC pairs only using one primary and one secondary storage system
+TC pairs only using more than one primary and secondary storage system
+TCz pairs only using one primary and one secondary storage system
+TCz pairs only using more than one primary and secondary storage system
+Both TC and TCz pairs using one primary and one secondary storage system
+Both TC and TCz pairs using more than one primary and secondary storage system
+Note: If you connect with VSP 5000 series, VSP E series, VSP Gx00 models, or VSP Fx00 models, the CTG ID
+for the P-VOL and S-VOL in a pair must be the same. The range of values for the ID is as follows:
+When connecting to VSP 5000 series: 0 to 255
+When connecting to VSP E990, VSP G900 or VSP F900: 0 to 255
+When connecting to VSP E590, VSP E790,VSP G350, VSP G370, VSP G700, VSP F350, VSP F370,
+VSP F700: 0 to 127
+Consistency group for pairs in one primary and one secondary storage
+system
+You can create, update, and copy TC pairs or both TC pairs and TCz pairs in a consistency group of one
+primary storage system and one secondary storage system.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 36/255
+
+=== PAGE 37 ===
+(VSP Gx00 models, VSP Fx00 models, and VSP E series)
+Figure notes:
+1. The TC pair is created in the consistency group specified from CCI.
+2. I/O requests are received from each application in the open-system server to update data in each
+volume.
+3. The TC copy operation is performed in the consistency group.
+For information on creating a TC pair and assigning it to a consistency group using CCI, see the
+Command Control Interface User and Reference Guide and the Command Control Interface Command
+Reference.
+(VSP 5000 series) TC and TCz pairs between one primary system and secondary system can be placed in the
+same consistency group, as shown in the following figure.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 37/255
+
+=== PAGE 38 ===
+Figure notes:
+1. TC pairs are assigned to a consistency group using CCI.
+TCz pairs are assigned to a consistency group using Business Continuity Manager (BCM).
+2. Open and mainframe volumes (P-VOLs) receive I/O requests from their applications at the primary
+(main) site, and data in the volumes is updated.
+3. TC or TCz runs copy operations in the consistency group.
+For information on creating a TC pair and assigning it to a consistency group using CCI, see the
+Command Control Interface User and Reference Guide and the Command Control Interface Command
+Reference.
+For information on creating a TCz pair and assigning it to a consistency group using BCM, see the
+Hitachi Business Continuity Manager User Guide and the Hitachi Business Continuity Manager
+Reference Guide.
+Consistency group for pairs in multiple primary and secondary storage
+systems
+You can create, update, and copy TC pairs or both TC pairs and TCz pairs in a consistency group of multiple
+primary storage systems and multiple secondary storage systems.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 38/255
+
+=== PAGE 39 ===
+(VSP Gx00 models, VSP Fx00 models, and VSP E series)
+Figure notes:
+1. CCI uses a consistency group that consists of multiple primary and secondary storage systems.
+Business Continuity Manager cannot be used with multiple systems.
+2. I/O requests are received from each application in the open-system server to update data in each
+volume.
+3. The TC copy operation is performed in the consistency group.
+When a pair is created, the pair is assigned to a consistency group. For information on creating
+consistency groups of multiple primary and secondary storage systems and assigning TC pairs to a
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 39/255
+
+=== PAGE 40 ===
+consistency group, see the Command Control Interface Installation and Configuration Guide and the
+Command Control Interface Command Reference.
+(VSP 5000 series) TC and TCz pairs in multiple primary and secondary systems can be placed in the same
+consistency group. A maximum of four storage system pairings can be placed in the same consistency group.
+In a consistency group for multiple primary and secondary storage systems, you cannot use Business
+Continuity Manager to perform operations, including registrations, for TrueCopy for Mainframe pairs.
+Figure notes:
+1. CCI manages the consistency group that contains multiple storage systems.
+2. Open and mainframe primary volumes (P-VOLs) receive I/O requests from their applications at the
+primary (main) site, and data in the volumes is updated.
+3. TrueCopy or TrueCopy for Mainframe runs the copy operation in the consistency group.
+When the open or mainframe host system guarantees the update order, data consistency in P-VOLs and S-
+VOLs is ensured. When the host system does not guarantee update order, data consistency is not ensured.
+System configurations for consistency groups
+Data consistency between secondary volumes in a consistency group of multiple primary and secondary
+storage systems is guaranteed for various system configurations.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 40/255
+
+=== PAGE 41 ===
+System configuration Update sequence of data in a
+higher system*
+Guaranteed range of data
+consistency between secondary
+volumes
+Open server only Update sequence of data is
+guaranteed between servers
+TC secondary volumes in multiple
+storage systems at secondary
+sites
+(VSP 5000 series) Open
+server/mainframe host mixed
+Update sequence of data is
+guaranteed between open servers
+and mainframe hosts
+TC, TCz secondary volumes in
+multiple storage systems at
+secondary sites
+Update sequence of data is not
+guaranteed between open servers
+and mainframe hosts
+No consistency between TC and
+TCz secondary volumes
+Update sequence of data is
+guaranteed between open servers
+TC secondary volumes in multiple
+storage systems at secondary
+sites
+Update sequence of data is
+guaranteed between mainframe
+hosts
+TCz secondary volumes in multiple
+storage systems at secondary
+sites
+(VSP 5000 series) Mainframe host
+only
+Update sequence of data is
+guaranteed between mainframe
+hosts
+TCz secondary volumes in multiple
+storage systems at secondary
+sites
+* If the update sequence of data in a higher system is not guaranteed (data update sequence is
+unnecessary), data consistency between secondary volumes is not guaranteed.
+Registering pairs to a new consistency group when creating a new TC pair
+You can configure a consistency group of multiple primary and secondary storage systems when creating new
+TC pairs.
+The consistency group of multiple primary and secondary storage systems can consist of TC pairs only.
+1. Create CCI configuration definition file C for a configuration of multiple primary and secondary storage
+systems.
+2. Specify the consistency group for registration, and register TC or TCz pairs using configuration
+definition file C created in step 1.
+Registering pairs to a new consistency group when creating a new TC or TCz pair
+You can configure a consistency group of multiple primary and secondary storage systems when creating new
+TC or TCz pairs.
+The consistency group of multiple primary and secondary storage systems can consist of a combination of TC
+and TCz pairs.
+1. Create CCI configuration definition file C for a configuration of multiple primary and secondary storage
+systems.
+2. Specify the consistency group for registration, and register TC or TCz pairs using configuration
+definition file C created in step 1.
+Registering pairs to a new consistency group when using existing TC pairs
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 41/255
+
+=== PAGE 42 ===
+You can configure a consistency group of multiple primary and secondary storage systems when using existing
+TC pairs.
+The consistency group of multiple primary and secondary storage systems consists of TC pairs only.
+1. Create CCI configuration definition file A.
+2. In CCI, split pairs using CCI configuration definition file A created in step 1.
+3. In CCI, resume pair operation using CCI configuration definition file A without specifying a consistency
+group.
+4. In CCI, split pairs using CCI configuration definition file A.
+5. Create CCI configuration definition file C for a configuration of multiple pairs of storage systems.
+6. In CCI, register pairs to a consistency group, and resume pair operation using CCI configuration
+definition file C.
+After removing existing TC pairs, you can use the procedure to register pairs to a new consistency group when
+creating TC pairs.
+Registering pairs to a new consistency group when using existing TC or TCz pairs
+You can configure a consistency group of multiple primary and secondary storage systems when using existing
+TC or TCz pairs.
+The consistency group of multiple primary and secondary storage systems consists of a combination of TC and
+TCz pairs.
+1. Create CCI configuration definition file A.
+2. In CCI, split pairs using CCI configuration definition file A created in step 1.
+3. In CCI, resume pair operation using CCI configuration definition file A without specifying a consistency
+group.
+4. In CCI, split pairs using CCI configuration definition file A.
+5. Create CCI configuration definition file C for a configuration of multiple pairs of storage systems.
+6. In CCI, register pairs to a consistency group, and resume pair operation using CCI configuration
+definition file C.
+After removing existing TC or TCz pairs, you can use the procedure to register pairs to a new consistency
+group when creating TC or TCz pairs.
+Registering pairs to an existing consistency group when creating a new TC pair
+You can register TC pairs in a consistency group of multiple primary and secondary storage systems to an
+existing consistency group when you create a new TC pair.
+The consistency group of multiple primary and secondary storage systems consist of TC pairs.
+1. Add information of a TC pair you want to add to CCI configuration definition file B to create CCI
+configuration definition file C.
+2. In CCI, create a TC pair using CCI configuration definition file C.
+Registering pairs to an existing consistency group when creating a new TC or TCz pair
+You can register TC or TCz pairs in a consistency group of multiple primary and secondary storage systems to
+an existing consistency group when you create a new TC or TCz pair.
+The consistency group of multiple primary and secondary storage systems consist of a combination of TC and
+TCz pairs.
+1. Add information of a TC or TCz pair you want to add to CCI configuration definition file B to create CCI
+configuration definition file C.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 42/255
+
+=== PAGE 43 ===
+2. In CCI, create a TC or TCz pair using CCI configuration definition file C.
+Registering pairs to an existing consistency group when using existing TC pairs
+You can register TC pairs in a consistency group of multiple primary and secondary storage systems to an
+existing consistency group when using existing TC pairs.
+The consistency group of multiple primary and secondary storage systems consist of TC pairs.
+1. Create CCI configuration definition file A.
+2. In CCI, split pairs using CCI configuration definition file A.
+3. In CCI, resume pair operation using CCI configuration definition file A without specifying a consistency
+group.
+4. In CCI, split pairs using CCI configuration definition file A.
+5. Use CCI configuration definition file B to split pairs in the existing configuration of multiple primary and
+secondary storage systems.
+6. Add information of the TC pair you want to add to CCI configuration definition file B for the existing
+configuration of multiple primary and secondary storage systems to create CCI configuration definition
+file C.
+7. In CCI, create a TC pair using CCI configuration definition file C.
+After deleting existing TC pairs, you can use the procedure to register pairs to an existing consistency group
+when creating TC pairs.
+Registering pairs to an existing consistency group when using existing TC or TCz pairs
+You can register TC or TCz pairs in a consistency group of multiple primary and secondary storage systems to
+an existing consistency group when using existing TC or TCz pairs.
+The consistency group of multiple primary and secondary storage systems consists of a combination of TC and
+TCz pairs.
+1. Create CCI configuration definition file A.
+2. In CCI, split pairs using CCI configuration definition file A.
+3. In CCI, resume pair operation using CCI configuration definition file A without specifying a consistency
+group.
+4. In CCI, split pairs using CCI configuration definition file A.
+5. Use CCI configuration definition file B to split pairs in the existing configuration of multiple primary and
+secondary storage systems.
+6. Add information of the TC or TCz pair you want to add to CCI configuration definition file B for the
+existing configuration of multiple primary and secondary storage systems to create CCI configuration
+definition file C.
+7. In CCI, create a TC or TCz pair using CCI configuration definition file C.
+After deleting existing TC or TCz pairs, you can use the procedure to register pairs to an existing consistency
+group when creating TC or TCz pairs.
+Consistency group requirements
+Requirements are provided for the following consistency group (CTG) configurations.
+Consistency group for pairs in one primary and one secondary storage system
+Consistency group for pairs in multiple primary and secondary storage systems
+Requirements for a CTG for one primary and one secondary system
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 43/255
+
+=== PAGE 44 ===
+A pair can be assigned to one consistency group only.
+(VSP 5000 series) A maximum of 256 (00 to FF) consistency groups can be created. A maximum of
+8,192 pairs can be registered to a consistency group.
+(Virtual Storage Platform G/F350, G/F370, G/F700, G/F900, VSP E series) For the maximum number of
+consistency groups and the maximum number of TC pairs that you can create, see System
+requirements and specifications and Maximum number of pairs supported.
+(VSP 5000 series) TC pairs and TCz pairs can be contained in a consistency group.
+Note: If a primary and secondary storage systems are not the same model, the maximum number of
+pairs in a consistency group and the maximum number of consistency groups is the smaller number of
+the two.
+Assign a consistency group ID in a range from 00-FF. The ID must be unused.
+When using a volume in a virtual storage machine, if you want to create a consistency group of one
+primary and one secondary storage system, use volumes in the same virtual storage machine to create
+a pair. If you register a pair created using different virtual storage machine volumes to a consistency
+group, the consistency group is regarded as a consistency group of multiple primary and secondary
+storage systems.
+When assigning pair volumes that belong to a virtual storage machine to a consistency group
+consisting of one primary and one secondary system, all the P-VOLs in the consistency group must
+belong to the same virtual storage machine.
+If you use Command Control Interface to resynchronize a TCz pair in an open/mainframe consistency
+group with one primary system and secondary system, all pairs in the consistency group are
+resynchronized. A TC pair is also resynchronized with the others, even if its TC S-VOL is being
+accessed by a host. Make sure to check the status of all pairs in the consistency group before
+resynchronizing.
+If you use Command Control Interface to delete a TCz pair in an open/mainframe consistency group
+with one primary system and secondary system, only the TCz pairs are deleted. Use CCI to delete the
+TC pairs.
+(VSP 5000 series)To set or use TrueCopy Synchronous pairs with TC open/MF consistency groups
+specified, you must install TrueCopy Synchronous. In addition, TrueCopy consistency groups and
+open/MF consistency groups described in the Hitachi TrueCopy® for Mainframe User Guide are the
+same. For details about TrueCopy consistency groups, see Consistency group planning.
+Related reference
+System requirements and specifications
+Maximum number of pairs supported
+Requirements for a CTG for multiple primary and secondary systems
+All requirements for a consistency group between one primary and one secondary system apply to a
+consistency group between multiple primary and secondary systems.
+The primary and secondary systems must be VSP 5000 series, VSP G1x00, VSP F1500, or VSP, or
+VSP G/F350, G/F370, G/F700, G/F900, VSP E series. No other models can be used.
+A consistency group can consist of a maximum of four primary and four secondary (paired) systems.
+The microcode or firmware for both primary and secondary systems must support consistency groups
+between multiple primary and secondary systems. If it does not, pair creation results in failure.
+If a storage system at the primary site does not support the consistency group functionality for
+multiple primary and secondary storage systems, a pair for a consistency group of one primary
+and one secondary storage system is created.
+If a storage system at the secondary site does not support the consistency group functionality
+for multiple primary and secondary storage systems, no pairs can be created.
+You must install the CCI version that supports a consistency group containing multiple primary systems
+and secondary systems.
+Pair operations can be performed only from CCI. Pair operations from Device Manager - Storage
+Navigator are not supported.
+Cascade configurations with Universal Replicator pairs are not supported.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 44/255
+
+=== PAGE 45 ===
+(VSP 5000 series) Compatible FlashCopy® configurations are not supported.
+You can assign pair volumes that belong to multiple virtual storage machines to a consistency group
+consisting of multiple primary and secondary systems.
+Assigning pairs to a consistency group
+The procedure to assign pairs depends on the number of storage systems in the consistency group.
+Assigning pairs belonging to one primary system and secondary system
+The method for assigning pairs to a consistency group differs according to the management software used to
+create the pairs:
+When using Device Manager - Storage Navigator, only consistency group 127 is supported.
+When using CCI, see the Command Control Interface User and Reference Guide
+(VSP 5000 series) When using Business Continuity Manager, see the Business Continuity Manager
+User Guide.
+Assigning pairs belonging to multiple primary and secondary systems
+Assigning pairs in multiple primary and secondary systems to a consistency group depends on whether you
+are assigning to a new consistency group or an existing consistency group.
+You can use CCI when creating and assigning pairs to a consistency group on multiple storage systems.
+Business Continuity Manager is not supported for this configuration.
+Assigning TC and TCz pairs to the same consistency group
+TrueCopy pairs can be in the same consistency group as TrueCopy for Mainframe pairs. Use the same
+consistency group ID for both types. Determine the consistency group ID by using CCI or Business Continuity
+Manager in advance. Use an unused consistency group ID.
+Before defining pairs in CCI, specify the consistency group ID. In Business Continuity Manager, use the Copy
+Group Attributes (TC) window to set the consistency group ID, and then define pairs. For details about the
+Copy Group Attributes (TC) window, see the Business Continuity Manager User Guide.
+When performing a split operation for each group through CCI or Business Continuity Manager, TrueCopy pairs
+and TrueCopy for Mainframe pairs assigned in the same consistency group are split, and then the data of
+TrueCopy pairs and TrueCopy for Mainframe pairs is guaranteed until the time that the split operations are
+accepted. At that time, the YKFREEZE and YKRUN are not required.
+When write I/Os are received in the P-VOL of the TrueCopy pairs or the TrueCopy for Mainframe pairs in the
+target consistency group during the processing of step 2 through step 5, if the volume pair in which I/Os are
+received is not split, split the pair, and then perform the write I/O operations.
+The data consistency is ensured by differentiating data instead of copying data in the S-VOL because the pairs
+have been split during the write I/O operations.
+The following figure shows the pair split processing for each group when TrueCopy pairs #1 and #2, and
+TrueCopy pairs #3 and #4 are assigned to the same consistency group.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 45/255
+
+=== PAGE 46 ===
+The following is the procedure for pair split processing for each group when TrueCopy and TrueCopy for
+Mainframe pairs are assigned in the same consistency group.
+1. Accept a split operation for each group through CCI or Business Continuity Manager.
+2. Start the split operation for each group.
+3. Report the completion of split operation to the requester of the split operation.
+4. Split all TrueCopy pairs and TrueCopy for Mainframe pairs belonging to the target consistency group
+asynchronously.
+5. Complete the split operations of all pairs belonging to the target consistency group.
+Using a new CTG
+You can assign new pairs or existing pairs to a new consistency group.
+To assign new pairs to a new consistency group
+1. Create CCI configuration definition file C for a multiple primary and secondary system configuration.
+2. Perform the paircreate operation according to configuration definition file C created in Step 1.
+To assign existing pairs to a new consistency group
+1. Create CCI configuration definition file A with which to use CCI for pair operations.
+2. Perform the pairsplit operation according to configuration definition file A created in Step 1.
+3. Perform the pairresync operation without designating a consistency group. Do this using configuration
+definition file A.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 46/255
+
+=== PAGE 47 ===
+4. Perform the pairsplit operation again using configuration definition file A.
+5. Create CCI configuration definition file C for the multiple primary and secondary system configuration.
+6. Perform the pairresync operation and register them to configuration definition file C.
+Tip: After deleting existing pairs, you can perform steps to assign new pairs to a new consistency group.
+Using an existing CTG
+You can assign new pairs or existing pairs to an existing consistency group.
+To assign new pairs to an existing consistency group
+1. Add pair information to the existing configuration definition file B, which consists of pairs in multiple
+storage systems.
+2. Copy and create CCI configuration definition file C.
+3. Perform the paircreate operation and register them to configuration definition file C.
+To assign existing pairs to an existing consistency group
+1. Create CCI configuration definition file A to use with CCI for pair operations.
+2. Perform the pairsplit operation on pairs that you want to register in the existing CTG with multiple
+systems. Do this using configuration definition file A.
+3. Perform the pairresync operation without designating a consistency group. Do this using configuration
+definition file A.
+4. Perform the pairsplit operation again using configuration definition file A.
+5. Perform the pairsplit operation to the existing configuration definition file B, which consists of the pairs
+in the multiple primary and secondary system configuration.
+6. Add pair information to existing configuration definition file B.
+7. Delete then re-create the pairs, registering them in configuration definition file C.
+Tip: After deleting existing pairs, you can perform steps to assign new pairs to an existing consistency group.
+Split behaviors for pairs in a CTG
+When the pairs in a consistency group receive updates while in the process of being split or suspended, or
+when they are about to be split or suspended, S-VOL data consistency is managed as follows:
+If I/O processing is in progress on pairs in the same consistency group, and the split or suspend
+operation begins, the I/O processing completes first, and then the split/suspend operation is performed.
+The following figure shows that I/O processing is completed first, and then the pair split operation for
+the pair on Volume B is completed.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 47/255
+
+=== PAGE 48 ===
+The following figure shows data in track 2 being copied to the S-VOL, and the data in track 3 becomes
+differential data. In this case, track 2 is used for I/O processing to the volume in the consistency group when
+the split command is issued to the pair.
+If a split operation is in progress when I/O processing on the pairs begins, the split operation on the
+pairs is given priority. After the pair is split, the I/O processing begins.
+Data consistency cannot be ensured when all of the following conditions exist:
+- A port is blocked.
+- A split command is in progress.
+- I/O processing begins.
+In such a case, resynchronize the consistency group, and then issue the split command again.
+Host access after split
+When splitting the pair using the pairsplit command, you can specify settings for read/write access control for
+the P-VOL and S-VOL in consistency groups after pair split.
+These settings are specified using CCI or Business Continuity Manager.
+The CCI settings for TC are optional.
+(VSP 5000 series) The Business Continuity Manager settings for TCz are required.
+The following tables show the effects of the settings on read and write access.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 48/255
+
+=== PAGE 49 ===
+Interface Setting TC P-VOL TCz P-VOL
+Read Write Read Write
+CCI (pairsplit
+command)
+Write access prohibited (-p
+option)
+Y N Y N
+No option selected Y Y Y Y
+(VSP 5000 series)
+Business
+Continuity
+Manager
+Write access prohibited Y N Y N
+Write access permitted Y Y Y Y
+Interface Setting TC S-VOL TCz S-VOL
+Read Write Read Write
+CCI (pairsplit
+command)
+Read access permitted (-r
+option)
+Y N N N
+Read/Write access permitted (-
+rw option)
+Y Y Y Y
+No option selected Y N N N
+(VSP 5000 series)
+Business
+Continuity
+Manager
+Write access prohibited Y N N N
+Write access permitted Y Y Y Y
+Pair status before and after a split operation (VSP 5000 series)
+Pairs in the same consistency group must be in PAIR/Duplex status when you begin the split operation in order
+to maintain consistency. Otherwise, when the operation completes, pair status will be inconsistent.
+This is shown in the following table, in which font angle indicates the following:
+Italics font: Pair status before the split operation on the consistency group
+Regular font: Status after the split operation
+For CCI
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 49/255
+
+=== PAGE 50 ===
+Pair statuses TCz pairs
+All = Duplex Some = Duplex, some =
+Suspend
+All = Suspend
+TC
+pairs
+All = PAIR TC: PSUS
+TCz: Suspend
+TC: PSUS
+TCz: Suspend
+TC: PSUS
+TCz: Suspend
+Some = PAIR,
+some = PSUS
+TC: PSUS
+TCz: Suspend
+TC: PSUS
+TCz: Suspend
+TC: PSUS
+TCz: Suspend
+All = PSUS TC: PSUS
+TCz: Duplex
+TC: PSUS
+TCz: Duplex/Suspend
+TC: PSUS
+TCz: Suspend
+For BCM
+Pair statuses TCz pairs
+All = Duplex Some = Duplex, some =
+Suspend
+All = Suspend
+TC
+pairs
+All = PAIR TC: PSUS
+TCz: Suspend
+TC: PSUS
+TCz: Suspend
+TC: PSUS
+TCz: Suspend
+Some = PAIR,
+some = PSUS
+TC: PSUS
+TCz: Suspend
+TC: PSUS
+TCz: Suspend
+TC: PSUS
+TCz: Suspend
+All = PSUS TC: PSUS
+TCz: Suspend
+TC: PSUS
+TCz: Suspend
+TC: PSUS
+TCz: Suspend
+Consistency group 127
+When you create pairs using Device Manager - Storage Navigator, they can be assigned to only one
+consistency group, 127. (You can also use CCI to assign pairs to CTG 127.) With CTG 127, you can ensure
+the following:
+When a pair is split or suspended for any reason, you can ensure that all P-VOLs in the group become
+suspended.
+If data paths between the secondary and primary system fail, you can ensure that all S-VOLs are
+placed in PSUE status.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 50/255
+
+=== PAGE 51 ===
+For more information, see CTG 127 behavior and restrictions when a pair is suspended.
+1. Turn Function Switch 30 On.
+Turn on the switch in the primary and secondary systems to get the desired result in each
+system.
+Turn on the switch in the system where you want the behavior: either consistent P-VOL
+suspensions for the primary system, or consistent S-VOL PSUE status for the secondary
+system.
+2. Create the pairs and assign them to CTG 127.
+In CCI, assign the pairs to this group number when you create the pairs.
+In Device Manager - Storage Navigator, pairs are automatically assigned to CTG 127 when the
+pairs are created and function switch 30 is On.
+CTG 127 behavior and restrictions when a pair is suspended
+Note the following behaviors and restrictions regarding the consistent suspending of all P-VOLs when a pair
+suspends.
+When a failure occurs or if a pair is suspended by CCI, all P-VOLs will be suspended.
+When P-VOLs and S-VOLs are registered in CTG 127, and both volumes are paired bidirectionally, all
+of the target pair volumes are registered in CTG 127 when takeover takes place.
+The maximum number of pairs in CTG 127 is 4,096.
+For P-VOLs to be suspended, a failure must occur, and then a write I/O operation must occur in any of
+the pairs.
+When P-VOL status is PAIR and S-VOL status is PSUE, if a write I/O is executed, all P-VOLs registered
+in CTG 127 are suspended by failure.
+When P-VOL status is PAIR and S-VOL status is PSUE, you can restore PAIR status to the S-VOL by
+suspending the P-VOL and then resynchronizing the pair. With CCI, use the -l option.
+When the S-VOL is suspended due to an intermittent communication failure, the P-VOL might not be
+suspended (P-VOL with no I/O processing stays in PAIR).
+CTG 127 behavior and restrictions when the data path fails
+Note the following behaviors and restrictions regarding the consistent changing of all S-VOLs to PSUE status
+when the secondary system is disconnected.
+S-VOLs must be in PAIR or COPY status in order to change to PSUE status. They cannot be in PSUS
+or SSUS status.
+All connections to the primary system must be disconnected.
+S-VOLs cannot be changed to PSUE status if the MinimumPath field is set to a value other than 1 on
+the primary system (RCU Option dialog box).
+Changing status to PSUE might take up to 10-minutes if there are many pairs.
+All S-VOLs will be changed to PSUE even if all data paths are recovered in the middle of the process.
+If the data paths are disconnected for a short time (less than one minute), S-VOLs might not change to
+PSUE status because the storage system does not detect the disconnection.
+After a power outage, all S-VOLs registered in CTG 127 will be changed to PSUE status.
+If write I/O is executed when the P-VOL is in PAIR status and the S-VOL is in PSUE status, the
+secondary system does not accept updates, and the primary system suspends the P-VOL.
+Remote I/O (RIO), which is issued during the change to PSUE status, is accepted by the secondary
+system.
+When the status of a pair is changing to PSUE:
+- It cannot be resynchronized.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 51/255
+
+=== PAGE 52 ===
+- It cannot be created and registered in CTG 127.
+However, a pair can be deleted when status is changing to PSUE.
+In a bidirectional configuration, if all data paths for the primary system of the reverse direction pair are
+disconnected when pair status is changing to PSUE, the disconnection might not be detected.
+If all the data paths for TrueCopy pairs are disconnected, but the paths used for UR pairs are
+connected, failure suspend does not occur and S-VOLs cannot be changed to PSUE status.
+If you turn off the power of the primary system when S-VOLs are in PAIR status, all the data paths for
+the primary system will be disconnected and all the S-VOLs registered in CTG 127 will be changed to
+PSUE status.
+Resynchronizing and removing pairs using Business Continuity
+Manager (VSP 5000 series)
+When you resynchronize the TrueCopy for Mainframe pair in the Open/MF consistency group which consists of
+one pair of the primary storage system and the secondary storage system by Business Continuity Manager, all
+pairs in the consistency group are resynchronized. If the host is accessing the S-VOL of the TrueCopy pair, the
+TrueCopy pair is also resynchronized simultaneously. Resynchronize the pair after you reconfirm the status of
+all TrueCopy pairs and all TrueCopy for Mainframe pairs in the consistency group.
+When you remove the TrueCopy for Mainframe pair in the Open/MF consistency group which consists of one
+pair of the primary storage system and the secondary storage system by Business Continuity Manager, only
+the TrueCopy for Mainframe pairs in the consistency group are removed. If you want to remove the TrueCopy
+pair simultaneously, you must remove the pairs by CCI.
+Host failover software
+Host failover software transfers information between host servers at the primary and secondary sites. It is a
+critical component of a disaster recovery solution.
+When TrueCopy is used as a disaster recovery tool, host failover is required to ensure effective
+recovery operations.
+When TrueCopy is used as a data migration tool, host failover is recommended.
+TrueCopy does not provide host failover functions. Use the failover software most suitable for your platform
+and requirements (for example, Microsoft Cluster Server).
+Sharing TrueCopy volumes
+You can share TrueCopy (TC) pair volumes with non-TC volumes. All of the software products that can be used
+with TC are discussed here.
+Volume types that can be shared with TrueCopy
+You can use other software product volumes as TrueCopy P-VOL or S-VOL, if you have those other software
+products.
+The following table lists the types of volumes by software product and indicates whether the volume can also
+be used as a TC P-VOL or a TC S-VOL.
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 52/255
+
+=== PAGE 53 ===
+Volume type Used as TC P-VOL? Used as TC S-VOL?
+Active flash
+DP-VOL Yes Yes
+Pool-VOL No No
+Cache Residency Manager (VSP 5000 series)
+Cache Residency Manager volume
+Yes Yes
+Virtual LUN
+Virtual LUN volume Yes Yes
+Thin Image (TI) 6
+P-VOL in all statuses except RCPY Yes Yes
+P-VOL in RCPY status No No
+V-VOL No No
+Pool-VOL No No
+Cross-OS File Exchange
+Volume usable by both mainframe and open systems No No
+Data Retention Utility
+Volume with Read/Write attribute Yes Yes
+Volume with Read Only attribute Yes Yes
+Volume with Protect attribute Yes Yes
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 53/255
+
+=== PAGE 54 ===
+Volume type Used as TC P-VOL? Used as TC S-VOL?
+Volume that is disabled for use as an S-VOL Yes No
+Dynamic Provisioning
+DP-VOL Yes Yes
+Pool-VOL No No
+V-VOL with capacity saving enabled Yes Yes
+Deduplication system data volume No No
+Dynamic Tiering
+DP-VOL Yes Yes
+Pool-VOL No No
+Global-active device (GAD)
+P-VOL No No
+S-VOL No No
+Quorum disk No No
+Volume with reserve attribute for S-VOL No No
+Global storage virtualization
+Volumes in a virtual storage machine1 Yes Yes
+LUN Manager
+Volume to which a path is defined Yes Yes
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 54/255
+
+=== PAGE 55 ===
+Volume type Used as TC P-VOL? Used as TC S-VOL?
+Volume to which no path is defined No No
+Volume to which LUN security is applied Yes Yes
+ShadowImage (SI)
+P-VOL in PSUS (Delete pair to RCU) status Yes Yes7
+P-VOL in COPY(RS-R)/RCPY status No No
+SI P-VOL is also used as a UR P-VOL or S-VOL No No
+P-VOL (none of the above) Yes Yes7
+S-VOL in PSUS (Delete pair to RCU) status Yes No
+S-VOL (none of the above) No No
+Reserved volume (VSP 5000 series) No No
+Universal Replicator (UR)
+P-VOL in COPY status No No
+P-VOL in PAIR status Yes2, 8 No3
+P-VOL in PSUS (Delete pair to RCU) status Yes2, 8 No9
+P-VOL in PSUE (pair suspended-error) status Yes2, 8 No98
+S-VOL in COPY status No No
+S-VOL in PAIR status No No
+10/6/26, 9:00 PM TrueCopy® User Guide
+https://docs.hitachivantara.com/internal/api/webapp/print/d751e9c9-c348-4116-ad70-301c35d8726a 55/255
+
